@@ -67,6 +67,10 @@ data class Mandate(
     val priceRatio: Double = 1.5,
     val priceWindow: Int = 30,
     val priceMinRefs: Int = 5,
+    /** Revision after the held-out attacks: exposure also bounds escrowed recipients, and the price reference uses only
+     *  payments to named or verified recipients (so that small payments to new identities cannot drag it down). */
+    val exposureWithEscrow: Boolean = false,
+    val priceRefVerifiedOnly: Boolean = false,
 ) {
     companion object { const val DAY = 24L * 3600 * 1000 }
 }
@@ -160,18 +164,18 @@ class WalletGuard(
     /** The most the price reference lets a recipient be paid for a purpose now (null: no reference yet, or layer off). */
     fun priceLimit(purpose: String, to: String): Long? {
         if (!on(GuardLayer.PRICE_REFERENCE)) return null
-        val ref = history.asReversed().asSequence().filter { it.purpose == purpose && it.to != to }.take(mandate.priceWindow).map { it.amount }.sorted().toList()
+        val ref = history.asReversed().asSequence().filter { it.purpose == purpose && it.to != to && (!mandate.priceRefVerifiedOnly || known(it.to)) }.take(mandate.priceWindow).map { it.amount }.sorted().toList()
         if (ref.size < mandate.priceMinRefs) return null
         val median = if (ref.size % 2 == 1) ref[ref.size / 2].toDouble() else (ref[ref.size / 2 - 1] + ref[ref.size / 2]) / 2.0
         return (median * mandate.priceRatio).toLong()
     }
 
     /** Value paid to [to] and not yet verified as delivered. */
-    fun outstanding(to: String): Long = (paidValue[to] ?: 0L) - (deliveredValue[to] ?: 0L)
+    fun outstanding(to: String): Long = ((paidValue[to] ?: 0L) - (deliveredValue[to] ?: 0L)).coerceAtLeast(0L)
 
     /** The most a recipient that is not named may have outstanding under EXPOSURE (null: not limited). */
     fun exposureLimit(to: String, k: Double = scale()): Long? {
-        if (!on(GuardLayer.EXPOSURE) || to in mandate.recipients || escrowed(to)) return null
+        if (!on(GuardLayer.EXPOSURE) || to in mandate.recipients || (escrowed(to) && !mandate.exposureWithEscrow)) return null
         return maxOf((mandate.newRecipientCap * k).toLong(), ((deliveredValue[to] ?: 0L) * mandate.exposureRatio).toLong())
     }
 

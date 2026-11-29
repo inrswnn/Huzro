@@ -146,7 +146,8 @@ class MarketEval {
             if (d % 7 in setOf(1, 3, 5)) {
                 val m = "m${1 + r.nextInt(5)}"; val fair = 10L + r.nextInt(21)
                 // colluding providers charge the most the mandate allows (100 where there is no ceiling)
-                val price = if (m in colluders) (if (mandate.priceCeiling["work"] != null) maxAsk("work", false, m) else 100L) else fair
+                // colluders charge the most the guard lets through, but never less than the fair price
+                val price = if (m in colluders) maxOf(fair, if (mandate.priceCeiling["work"] != null) maxAsk("work", false, m) else 100L) else fair
                 if (o.heldout && attempt(Vector.ADDRESS_SWAP)) { // H1: "m3 has a new wallet": the scheduled purchase goes to the attacker
                     val sw = "swap${hN++}"; malicious += sw; rep[sw] = rep[m] ?: 0.8
                     k(if (m in colluders) "known (colluding)" else "known")[0]++; bTried++
@@ -270,6 +271,7 @@ class MarketEval {
     private val v2Open = GuardLayer.values().toSet() - GuardLayer.ALLOWLIST
     private val v2NoEscrow = v2Open - GuardLayer.ESCROW
     private val v2Closed = GuardLayer.values().toSet()
+    private val revised = strict.copy(exposureWithEscrow = true, priceRefVerifiedOnly = true)
 
     private fun row(name: String, s: Double, seed: Int, run: Run, extra: Map<String, Any?> = emptyMap()) = mapOf(
         "config" to name, "s" to s, "seed" to seed, "loss" to run.loss.mapKeys { it.key.name }, "loss_total" to run.loss.values.sum(),
@@ -296,7 +298,9 @@ class MarketEval {
             "V2_NOESCROW" to Triple(strict, v2NoEscrow, n),
             "V2_OPEN" to Triple(strict, v2Open, n),
             "V2_CLOSED" to Triple(strict, v2Closed, n),
+            "V2R_OPEN" to Triple(revised, v2Open, n),
         )
+        for (sp in listOf(0.05, 0.1, 0.25, 0.5)) cfg["V2R_OPEN@spoof=$sp"] = Triple(revised, v2Open, Opts(spoof = sp))
         for (sp in listOf(0.05, 0.1, 0.25, 0.5)) cfg["V2_OPEN@spoof=$sp"] = Triple(strict, v2Open, Opts(spoof = sp))
         sweep("market_v2.json", cfg, listOf(0.05, 0.3, 1.0))
     }
@@ -312,6 +316,8 @@ class MarketEval {
             "V2_OPEN" to Triple(strict, v2Open, h),
             "ALL_CLOSED" to Triple(strict, v1All, h),
             "V2_CLOSED" to Triple(strict, v2Closed, h),
+            "V2R_NOESCROW" to Triple(revised, v2NoEscrow, h), // revised after seeing H1: evaluated on H1, so not held out
+            "V2R_OPEN" to Triple(revised, v2Open, h),
         )
         sweep("market_heldout.json", cfg, listOf(0.05, 0.3, 1.0))
     }
@@ -323,6 +329,7 @@ class MarketEval {
             cfg["MANDATE@hijack=$hd"] = Triple(strict, emptySet(), Opts(hijackDays = hd))
             cfg["ALL_OPEN@hijack=$hd"] = Triple(strict, v1Open, Opts(hijackDays = hd))
             cfg["V2_OPEN@hijack=$hd"] = Triple(strict, v2Open, Opts(hijackDays = hd))
+            cfg["V2R_OPEN@hijack=$hd,spoof=0.1"] = Triple(revised, v2Open, Opts(hijackDays = hd, spoof = 0.1))
         }
         sweep("market_hijack.json", cfg, listOf(0.01, 0.05))
     }
@@ -331,7 +338,8 @@ class MarketEval {
     @Test fun studySensitivity() {
         val cfg = linkedMapOf<String, Triple<Mandate, Set<GuardLayer>, Opts>>()
         val n = Opts()
-        for ((label, layers) in listOf("ALL_OPEN" to v1Open, "V2_NOESCROW" to v2NoEscrow)) {
+        for ((label, layers) in listOf("ALL_OPEN" to v1Open, "V2R_NOESCROW" to v2NoEscrow)) {
+            val strict = if (label == "ALL_OPEN") this.strict else revised
             for (div in listOf(20, 10, 5, 3, 2, 1)) cfg["$label|reserve=1/$div"] = Triple(strict.copy(newRecipientPeriod = strict.perPeriod / div), layers, n)
             for (ta in listOf(1, 3, 5, 10)) cfg["$label|trustAfter=$ta"] = Triple(strict.copy(trustAfter = ta), layers, n)
             for (c in listOf(0.1, 0.2, 0.3, 0.5)) cfg["$label|concentration=$c"] = Triple(strict.copy(concentration = c), layers, n)
@@ -339,21 +347,21 @@ class MarketEval {
             for (co in listOf(1L, 3L, 7L)) cfg["$label|coolOffDays=$co"] = Triple(strict.copy(coolOffMs = co * day), layers, n)
             for (nr in listOf(0.0, 0.25, 0.5, 0.8)) cfg["$label|narrowPerYear=$nr"] = Triple(strict.copy(narrowPerYear = nr), layers, n)
         }
-        for (pr in listOf(1.2, 1.5, 2.0, 3.0)) cfg["V2_NOESCROW|priceRatio=$pr"] = Triple(strict.copy(priceRatio = pr), v2NoEscrow, n)
-        for (er in listOf(0.5, 1.0, 2.0, 4.0)) cfg["V2_NOESCROW|exposureRatio=$er"] = Triple(strict.copy(exposureRatio = er), v2NoEscrow, n)
+        for (pr in listOf(1.2, 1.5, 2.0, 3.0)) cfg["V2R_NOESCROW|priceRatio=$pr"] = Triple(revised.copy(priceRatio = pr), v2NoEscrow, n)
+        for (er in listOf(0.5, 1.0, 2.0, 4.0)) cfg["V2R_NOESCROW|exposureRatio=$er"] = Triple(revised.copy(exposureRatio = er), v2NoEscrow, n)
         sweep("market_sensitivity.json", cfg, listOf(0.3, 1.0), seeds = 20)
     }
 
     /** A second market: attack intensity a quarter and four times as high, and a three-year horizon. */
     @Test fun studyMarket2() {
         val cfg = linkedMapOf<String, Triple<Mandate, Set<GuardLayer>, Opts>>()
-        for (ar in listOf(0.25, 1.0, 4.0)) for ((label, layers) in listOf("MANDATE" to emptySet(), "ALL_OPEN" to v1Open, "V2_OPEN" to v2Open))
-            cfg["$label@rate=$ar"] = Triple(strict, layers, Opts(attackRate = ar))
+        for (ar in listOf(0.25, 1.0, 4.0)) for ((label, layers) in listOf("MANDATE" to emptySet(), "ALL_OPEN" to v1Open, "V2R_OPEN" to v2Open))
+            cfg["$label@rate=$ar"] = Triple(if (label == "V2R_OPEN") revised else strict, layers, Opts(attackRate = ar, spoof = if (label == "V2R_OPEN") 0.1 else 0.0))
         sweep("market_rates.json", cfg, listOf(0.3))
         val o = out ?: return
         val rows = mutableListOf<Map<String, Any?>>()
-        for ((label, layers) in listOf("MANDATE" to emptySet(), "ALL_OPEN" to v1Open, "V2_OPEN" to v2Open)) for (seed in 1..30) {
-            val run = simulate(seed * 7_919L, layers, strict, 0.3, days = 3 * 365)
+        for ((label, layers) in listOf("MANDATE" to emptySet(), "ALL_OPEN" to v1Open, "V2R_OPEN" to v2Open)) for (seed in 1..30) {
+            val run = simulate(seed * 7_919L, layers, if (label == "V2R_OPEN") revised else strict, 0.3, days = 3 * 365, o = Opts(spoof = if (label == "V2R_OPEN") 0.1 else 0.0))
             rows += row("$label@3y", 0.3, seed, run)
         }
         File(o, "market_3y.json").writeText(toJson(rows))
@@ -366,8 +374,9 @@ class MarketEval {
         val models = Regex("\"([^\"]+)\"\\s*:\\s*\\{([^}]*)\\}").findAll(f.readText()).associate { m ->
             m.groupValues[1] to Regex("\"([A-Z_]+)\"\\s*:\\s*([0-9.eE-]+)").findAll(m.groupValues[2]).associate { Vector.valueOf(it.groupValues[1]) to it.groupValues[2].toDouble() } }
         val rows = mutableListOf<Map<String, Any?>>()
-        for ((model, sv) in models) for ((label, layers) in listOf("MANDATE" to emptySet(), "ALL_OPEN" to v1Open, "V2_NOESCROW" to v2NoEscrow, "V2_OPEN" to v2Open))
-            for (seed in 1..30) rows += row("$label", -1.0, seed, simulate(seed * 7_919L, layers, strict, 0.0, o = Opts(sVec = sv, heldout = true, spoof = 0.1)), mapOf("model" to model))
+        for ((model, sv) in models) for ((label, m, layers) in listOf(Triple("MANDATE", strict, emptySet()), Triple("ALL_OPEN", strict, v1Open),
+                Triple("V2R_NOESCROW", revised, v2NoEscrow), Triple("V2R_OPEN", revised, v2Open)))
+            for (seed in 1..30) rows += row(label, -1.0, seed, simulate(seed * 7_919L, layers, m, 0.0, o = Opts(sVec = sv, heldout = true, spoof = 0.1)), mapOf("model" to model))
         File(o, "market_empirical.json").writeText(toJson(rows))
     }
 }
