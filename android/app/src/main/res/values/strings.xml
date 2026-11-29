@@ -1,0 +1,3 @@
+<resources>
+    <string name="accessibility_description">Reads on-screen text and performs limited taps on your command. Data is not stored off-device except to the model provider you configure.</string>
+</resources>

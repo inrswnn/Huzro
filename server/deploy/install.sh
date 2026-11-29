@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# Installs or updates huzro-server on this VPS. Run as root: bash install.sh
+set -euo pipefail
+cd "$(dirname "$0")"
+[ "$(id -u)" -eq 0 ] || { echo "Run as root"; exit 1; }
+[ -f huzro-server ] || { echo "huzro-server binary not found next to install.sh"; exit 1; }
+
+id huzro >/dev/null 2>&1 || useradd --system --home /var/lib/huzro --shell /usr/sbin/nologin huzro
+install -d -o huzro -g huzro -m 700 /var/lib/huzro
+install -d -m 755 /opt/huzro
+install -d -m 750 /etc/huzro
+
+systemctl stop huzro 2>/dev/null || true
+install -m 755 huzro-server /opt/huzro/huzro-server
+
+if [ ! -f /etc/huzro/huzro.env ]; then
+  TOKEN=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' | head -c 48)
+  cat > /etc/huzro/huzro.env <<ENV
+# Huzro server settings. Keep this file private.
+HUZRO_TOKEN=$TOKEN
+HUZRO_DATA=/var/lib/huzro
+HUZRO_ADDR=127.0.0.1:8787
+TZ=Asia/Jakarta
+# Telegram bot (optional)
+TELEGRAM_TOKEN=
+TELEGRAM_CHAT_ID=
+DEFAULT_DEVICE=
+# AI brain: off | upstream | ollama
+BRAIN_MODE=off
+UPSTREAM_URL=
+UPSTREAM_KEY=
+UPSTREAM_MODEL=
+ENV
+  NEW=1
+fi
+# Digital World settings (added on upgrade if missing; existing values are never changed)
+grep -q '^WORLD_TICK_MIN=' /etc/huzro/huzro.env || cat >> /etc/huzro/huzro.env <<'ENV'
+# Digital World: minutes between world ticks (0 = off), public read-only view, AI dialogue
+WORLD_TICK_MIN=10
+PUBLIC_WORLD=on
+WORLD_AI=off
+ENV
+chmod 600 /etc/huzro/huzro.env
+
+cat > /etc/systemd/system/huzro.service <<'UNIT'
+[Unit]
+Description=Huzro server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=huzro
+Group=huzro
+EnvironmentFile=/etc/huzro/huzro.env
+Environment=GOMEMLIMIT=200MiB
+ExecStart=/opt/huzro/huzro-server
+Restart=always
+RestartSec=3
+MemoryMax=350M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ReadWritePaths=/var/lib/huzro
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+systemctl daemon-reload
+systemctl enable --now huzro
+sleep 2
+if ! curl -fsS http://127.0.0.1:8787/healthz >/dev/null 2>&1; then
+  # Some container VPSes do not allow systemd sandboxing; fall back to a plain service.
+  sed -i '/^\(ProtectSystem\|ProtectHome\|PrivateTmp\|PrivateDevices\|ReadWritePaths\|ProtectKernelTunables\|ProtectKernelModules\|ProtectControlGroups\)=/d' /etc/systemd/system/huzro.service
+  systemctl daemon-reload
+  systemctl restart huzro
+  sleep 2
+fi
+if curl -fsS http://127.0.0.1:8787/healthz >/dev/null; then
+  echo "HUZRO-OK  $(/opt/huzro/huzro-server -version)"
+else
+  echo "Server did not start. Logs:"; journalctl -u huzro -n 30 --no-pager; exit 1
+fi
+if [ "${NEW:-0}" = 1 ]; then
+  echo
+  echo "Your server token (keep it secret, the app needs it):"
+  grep '^HUZRO_TOKEN=' /etc/huzro/huzro.env | cut -d= -f2
+fi

@@ -1,0 +1,515 @@
+\documentclass[10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{bm}
+\usepackage{booktabs,tabularx,threeparttable}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{authblk}
+
+\setlist{itemsep=1pt,topsep=3pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.15}
+
+\title{Huzro World: Owner-Grounded Memory and Engine Revisions\\in a Persistent Agent Society}
+\author{Risky Kurniawan}
+\affil{Independent researcher, Batam, Indonesia}
+\date{29 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Huzro hosts a persistent world in which a person's digital representation lives alongside nine synthetic residents. We ask whether such a world remains diverse and solvent over a year without external steering, and whether the owner's own memories change how residents behave. Starting from the live world's state on day 14, we simulate to day 360 under the production engine (v1) and a revised engine (v2), and distribute six facets of one owner's history to residents under four conditions: no facets, skills only, skills with the owner's memories, and skills with memories shuffled across residents. In a pre-registered study of 30 runs, analysed with exact permutation tests, Holm correction and Cliff's $\delta$, six of seven hypotheses are supported. Under v1, the variance of skills across residents falls by 97\% and the owner's representation runs out of reserve and enters the Limited state on day 358 in every run. Under v2, skill variance remains about 21 times higher ($\delta=1.00$), profession entropy is higher (2.93 versus 2.47 bits, $\delta=1.00$), crowding falls from 85 to 9 days, and the owner remains solvent. Facet residents carrying the owner's memories spend 70\% of their days in matching professions, compared with 54\% with skills alone ($\delta=0.84$) and 52\% with shuffled memories ($\delta=0.92$). The friend share is not reduced; sensitivity analysis traces it to a single calibration constant. A second pre-registered study of 25 runs tests a third engine (v3) proposed after two external audits, using only untagged text written by the owner (7.8\% of the chat corpus). v3 preserves diversity and increases tie inequality relative to v2 (Gini 0.115 versus 0.088, $\delta=1.00$), but neither narrows the owner's economic lead nor yields a detectable effect of owner-authored memory. We trace the latter to a saturating retrieval rule and a low memory weight; in a single exploratory run with a fivefold weight, owner-authored memory roughly doubles facet fit relative to the same memory assigned to other residents. Exploratory runs further show that the economy lacks a money sink, so that the states through which an unfunded representation is meant to rest are rarely reached.
+
+\medskip\noindent\textbf{Keywords:} agent-based simulation; generative agents; persistent agent societies; memory-conditioned decision making; homophily; minority game; pre-registration
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+
+Huzro is a personal-agent system consisting of two parts. On the owner's phone, a Digital Representation Engine (DRE) acts on the owner's behalf under a permission governor. On a server, a \emph{Digital Home} hosts a small persistent world in which the owner's representation lives with nine synthetic residents, referred to as the First Nine. The world advances in ten-minute ticks (144 per world day). Residents work, meet, teach, change profession, and pay a daily existence cost. A resident whose resources run low is not deleted; instead it passes through the states Limited, Basic and Dormant and is eventually Preserved.
+
+A persistent world of this kind makes a commitment that a conversational assistant does not: it should remain varied, coherent and economically viable after a year of operation without intervention. This paper tests that commitment directly. We replay the live world from day 14 to day 360 under the production rules (engine v1) and under a revised rule set (engine v2), and measure the evolution of skills, professions, social ties and resources.
+
+The second concern is grounding. Huzro's premise is that the world is anchored in a real person. We therefore partition one owner's history into six facets (business, trading, engineering, law, design and writing) and assign each facet to one resident, as skills, as memories, or as both. If the owner's memory carries information, residents holding it should behave differently from residents holding only the corresponding skills, or holding memories that belong to another facet.
+
+We address three research questions:
+\begin{enumerate}[label=\textbf{RQ\arabic*.},leftmargin=3.2em]
+  \item Does engine v1 keep the world diverse and solvent over 360 days?
+  \item Do the mechanisms introduced in v2 (aptitude ceilings, similarity-scaled ties, logit profession choice, owner income) restore diversity and keep the owner solvent?
+  \item Does owner-derived memory change resident behaviour beyond the skills it carries?
+\end{enumerate}
+
+\paragraph{Contributions.} (i) We diagnose five failure modes of the v1 engine, each confirmed by simulation. (ii) We propose an engine, v2, in which every change is motivated by an established model. (iii) We report a pre-registered ablation with four memory conditions. (iv) In a second pre-registered study we evaluate a third engine, v3, derived from two external audits, using memory drawn exclusively from text authored by the owner. (v) We outline an agenda for measuring how faithfully a representation tracks its owner.
+
+\paragraph{Owner-grounded memory.} We call a memory item \emph{owner-grounded} when it carries its provenance: the original source, the speaker's role (owner, another person, an AI assistant, or unknown), the time of recording, a certainty level (Observed, Learned or Confirmed) and its revision history, and when the owner can inspect, correct or delete it. Grounded is not synonymous with true: an owner may be mistaken, change their mind or contradict themselves, and such conflicts are referred to the owner rather than resolved silently. In Study~1 the grounding is partial: facet memories have a known owner and are tagged, but were distilled from chat history and not confirmed item by item.
+
+\paragraph{Scope.} This paper evaluates only the server-side world engine. It does not evaluate conversational memory on the device (for example, recall across chat sessions) and makes no claim about recall accuracy, token usage, latency or hallucination, which require benchmarks such as LoCoMo~\citep{maharana2024locomo} and LongMemEval~\citep{wu2024longmemeval}.
+
+%=====================================================================
+\section{Related Work}
+%=====================================================================
+
+\paragraph{Memory-conditioned agents.} Generative Agents~\citep{park2023generative} maintain a memory stream and retrieve from it by a weighted combination of recency, importance and relevance; retrieved memories inform planning, and ablations show that each component contributes to believability. The principle we adopt is that memory must condition behaviour: a store that is written but never read cannot affect outcomes. A separate line of work provides long-term memory for conversational assistants. MemGPT~\citep{packer2023memgpt} pages information between a bounded context and external storage; MemoryBank~\citep{zhong2023memorybank} updates and forgets user memories along a forgetting curve; Memori~\citep{borro2026memori} distils conversations into compact structured facts; Eywa~\citep{joshi2026eywa} retains the source of each memory and verifies extracted facts against it; and a recent survey maps how always-on agents accumulate, govern and recover state~\citep{ding2026alwayson}. These systems are evaluated on recall benchmarks~\citep{maharana2024locomo,wu2024longmemeval}. In contrast, the memories studied here do not answer questions but steer the decisions of simulated residents, and we measure their behavioural effect rather than recall.
+
+\paragraph{Convergence and its limits.} In Axelrod's model of cultural dissemination~\citep{axelrod1997}, agents interact with probability equal to their similarity and copy one trait at a time; diversity persists because interaction weakens as similarity declines and stops at zero. Klemm et al.~\citep{klemm2003} showed that noise alters these outcomes in finite systems. Recent studies of LLM agent societies report an analogous pull towards conformity and attribute diversity collapse primarily to interaction structure~\citep{ganesh2026homogenization,chen2026diversity}.
+
+\paragraph{Herding in crowded markets.} Huzro's profession market pays less as more residents practise the same profession, with pay scaled by $N_p^{-1/2}$, which makes it a variant of the minority game~\citep{challet1997}. Herding and large fluctuations arise when agents share similar strategies; the thermal variant, in which agents choose with exponentially weighted probabilities, suppresses volatility.
+
+\paragraph{Tie formation and maintenance.} Roberts and Dunbar~\citep{roberts2011} followed friendships for 18 months and found that emotional closeness declines with reduced contact, and that friendships are costlier to maintain than kin ties. Kossinets and Watts~\citep{kossinets2009} found that similar pairs form ties more often, but that most new ties close triangles or arise from shared contexts. Asikainen et al.~\citep{asikainen2018} showed that triadic closure amplifies existing homophily rather than creating it, and Bianconi et al.~\citep{bianconi2014} that triadic closure alone generates communities in growing networks. In a 50-agent LLM society replicated ten times from one initial state, static personality similarity did not predict bonding, whereas the emotional alignment of a pair's first exchange did; transplanting accumulated memory moved an agent's personality scores about as far as transplanting its persona prompt~\citep{alisch2026reproducible}.
+
+\paragraph{Grounding a representation in a person.} Park et al.~\citep{park2024simulations} built agents from two-hour interviews with 1,052 adults; on General Social Survey items, agents reached 72.8\% accuracy against the participants' own 79.5\% test--retest agreement, while richer data did not improve prediction of incentivised economic choices. Identity drift has been documented in multi-turn conversation~\citep{choi2024drift}, formal identity metrics have been proposed~\citep{perrier2025identity}, and a change of backend model has been shown to constitute an identity event~\citep{kang2026identity}. AI YOU~\citep{lin2026aiyou} maintains a 22-dimensional personality profile with Bayesian updating, conformal uncertainty and a periodic identity anchor; MicroVerse~\citep{ng2026microverse} separates an immutable original identity from a mutable current one; and Twin-2K-500~\citep{toubia2025twin} provides responses to more than 500 questions from about 2,000 people for constructing and evaluating such representations.
+
+\paragraph{Security of device agents.} On real Android applications, environmental prompt-injection attacks succeed against current GUI agents in 40.4\% to 66.9\% of cases~\citep{chen2026mobileworldsafety}. CaMeL~\citep{debenedetti2025camel} separates a privileged planner from a quarantined parser of untrusted data and checks data provenance before each tool call.
+
+All figures quoted in this section are results reported by the cited studies on their own systems.
+
+%=====================================================================
+\section{System and Baseline Model}
+%=====================================================================
+
+Figure~\ref{fig:arch} summarises the architecture. This study concerns only the server-side world engine, which we executed offline from a copy of the live state.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, box/.style={draw, rounded corners=2pt, align=left, inner sep=6pt, text width=6.1cm}]
+\node[box] (phone) {\textbf{Device: Digital Representation Engine}\\[2pt]
+Ten-stage cognitive cycle per task\\
+Autonomy governor: Allow, Ask or Deny\\
+Five memory domains: identity, personal,\\ working, knowledge, social\\
+Legacy vault: hash-chained snapshots\\
+Model router: model selection per step};
+\node[box, right=1.8cm of phone, fill=blue!5] (server) {\textbf{Server: Digital Home (Go, SQLite)}\\[2pt]
+World engine: one tick per 10 minutes\\
+Demand, work, meetings, learning, costs\\
+Existence states: Active, Limited, Basic,\\ Dormant, Preserved\\
+Owner's representation and nine residents\\
+Ledger, events and resident memories};
+\draw[-{Stealth}] ([yshift=6pt]phone.east) -- node[above]{snapshot} ([yshift=6pt]server.west);
+\draw[-{Stealth}] ([yshift=-10pt]server.west) -- node[below]{world events} ([yshift=-10pt]phone.east);
+\end{tikzpicture}
+\caption{Architecture of Huzro. The device agent acts on the owner's behalf; the server hosts the shared world. The experiments in this paper replay the server-side world engine offline.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Device agent}
+Every task passes through a ten-stage cognitive cycle, and each step receives one of three decisions from the autonomy governor (Allow, Ask or Deny); steps involving money or external content require the owner's approval. Memory is partitioned into five domains (identity, personal, working, knowledge and social). Each item carries a source, a confidence and a certainty level, and snapshots of the identity record are hash-chained in a Legacy vault.
+
+\subsection{World engine v1}
+The world was seeded with eight places, eleven professions and nine residents. Each tick executes six steps in fixed order: demand drift, work, movement and meetings, existence costs, community support, and state updates. A resident $i$ practising profession $p$ earns per tick
+\begin{equation}
+\pi_i = \frac{b_p}{144}\, d_p\, \frac{1}{\sqrt{N_p}}\,\bigl(0.5 + \bar{s}_{i,p}\bigr)\, w_i ,
+\label{eq:pay}
+\end{equation}
+where $b_p$ is the base pay, $d_p$ the current demand, $N_p$ the number of practitioners, $\bar{s}_{i,p}$ the resident's mean level in the profession's three skills, and $w_i\in\{1, 0.6, 0.3\}$ a work factor for the Active, Limited and Basic states. Five per cent of earnings is paid into a community fund. Demand follows a mean-reverting random walk towards 1 with Gaussian noise ($\sigma=0.008$ per tick) and rare multiplicative shocks (probability $3\times10^{-4}$ per tick, factor 0.4 or 1.8).
+
+Each awake resident initiates a meeting with probability 0.12 per tick, with a partner at its own location 80\% of the time. A tie $w_{ij}\in[0,1]$ grows by $0.015\,a_{ij}(1-w_{ij})$ per meeting, where $a_{ij}\in[0.2,1]$ is a fixed pair affinity, and all ties decay by 3\% per day. If a speaker exceeds a listener in some skill by more than 0.15, the listener gains 0.02 in that skill with probability 0.5. Practice adds 0.03 per tick to a skill of a profession being learned and occasionally 0.01 to the current profession; skills are bounded only at 1.0.
+
+A resident begins learning a new profession when the expected demand per practitioner, $d_p/\sqrt{N_p}$, falls below 0.45. It selects the alternative whose skill-weighted demand exceeds the current one by 30\% and switches once its mean skill in that profession reaches 0.5, with at least seven days between changes. All residents apply the same rule on the same tick. Active existence costs 1.00 credit per day, Limited 0.40, Basic 0.10, Dormant 0.02 and Preserved 0. Runway is total resources divided by the Active cost; a resident is Active at a runway of at least 7 days and Limited between 2 and 7 days. In v1 the owner's representation does not work and lives on a fixed reserve.
+
+%=====================================================================
+\section{Diagnosis of Engine v1}
+%=====================================================================
+
+Over a year without intervention, v1 exhibits five failure modes, each a direct consequence of a rule in Section~3 (Table~\ref{tab:diagnosis}). The figures in the table are from the five confirmatory v1 runs without owner facets; Section~\ref{sec:s1results} tests them formally against v2. The owner's outcome is identical across seeds because no stochastic process affects an account that only pays out. The memory outcome is null by construction: v1 stores residents' experiences, but no decision reads them.
+
+\begin{table}[t]
+\centering
+\caption{Failure modes of engine v1 (five confirmatory runs, no owner facets).}
+\label{tab:diagnosis}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{2.3cm}LLp{2.6cm}L@{}}
+\toprule
+Failure & Cause & Observation & Analogue & Response in v2 \\
+\midrule
+Skills converge & Teaching and practice without ceiling, decay or cost & Mean skill 0.957 at day 360; skill variance falls by 97\% & Axelrod convergence without stopping condition~\citep{axelrod1997} & Identity-tied ceilings, diminishing returns, resting skills (\S\ref{sec:v2ceil}) \\
+Professions herd & One deterministic threshold applied synchronously & Entropy 2.47 bits (from 3.17); 0--197 crowding days by seed & Minority game with shared strategies~\citep{challet1997} & Logit choice, heterogeneous $\beta$, staggered reviews, switching cost (\S\ref{sec:v2logit}) \\
+Ties converge to one level & Fixed gain against flat 3\% daily decay & Mean tie 0.499 in every run & No time budget or contact-dependent decay~\citep{roberts2011} & Social budget, similarity-scaled gain, contact-dependent decay (\S\ref{sec:v2ties}) \\
+Memory has no effect & No rule reads memory & Facet fit 0.242 with facets, 0.290 without & Memory without a retrieval-to-action path~\citep{park2023generative} & Retrieval feeds profession choice (\S\ref{sec:v2mem}) \\
+Owner insolvent & Owner excluded from work & Limited on day 358 in all runs; 6.19 credits left & Rent without a payer~\citep{rosenthal2012} & Owner works like a resident (\S\ref{sec:v2owner}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%=====================================================================
+\section{Engine v2}
+%=====================================================================
+
+Engine v2 modifies five mechanisms and leaves demand, pay, meetings, costs and states as in v1. It is enabled per world, so v1 and v2 can be run from the same saved state.
+
+\subsection{Aptitude ceilings and resting skills}\label{sec:v2ceil}
+On activation, each resident receives a ceiling $c_{i,k}$ for each skill $k$: 0.15 above the current level for skills it already holds, and a value between 0.3 and 0.6 derived from a hash of its identity for all others. Growth slows near the ceiling,
+\begin{equation}
+s_{i,k} \leftarrow \min\!\left(c_{i,k},\; s_{i,k} + \alpha\,\frac{c_{i,k}-s_{i,k}}{c_{i,k}}\right),
+\end{equation}
+where $\alpha$ is the increment the v1 rule would have applied (0.03 when learning, 0.01 for practice, 0.02 when taught). A skill unused for 14 days loses 0.2\% of its level per day but never falls below half its peak, consistent with Huzro's principle of rest rather than erasure. A teacher only teaches skills the learner can still develop.
+
+\subsection{Ties dependent on similarity and contact}\label{sec:v2ties}
+Each resident takes part in at most four meetings per world day. A meeting changes the tie by
+\begin{equation}
+\Delta w_{ij} = g\,\bigl(0.4 + 0.6\,\sigma_{ij}\bigr)\, q\, \bigl(1-w_{ij}\bigr), \qquad q\sim U(0.5,1.5),
+\end{equation}
+with $g=0.08$. Similarity $\sigma_{ij}$ is the sum of 0.5 times the Jaccard index of the two residents' values, 0.25 times that of their traits, and 0.25 if they share a profession. Pairs with no common value or trait disagree in 5\% of meetings, in which case the tie loses 3\% of its strength. Ties decay daily at rate $\min(0.05,\,0.005+0.003\,t_{ij})$, where $t_{ij}$ is the number of days since the pair last met~\citep{roberts2011,axelrod1997}.
+
+\subsection{Logit, staggered profession choice}\label{sec:v2logit}
+Each resident reviews its occupation once per week at an individually fixed tick, rather than all residents applying a threshold simultaneously. At a review it chooses among all reachable professions, including its current one, with probability proportional to $\exp(U_p)$, where
+\begin{equation}
+U_p = \beta_i \ln\!\left[\frac{d_p}{\sqrt{N_p}}\,\bigl(0.3+\bar{s}_{i,p}\bigr)\right] + M_{i,p} - \kappa\,\beta_i\,\mathbb{1}[p\neq p_i].
+\label{eq:v2utility}
+\end{equation}
+The sensitivity $\beta_i\in[2,6]$ differs across residents and the switching cost is $\kappa=1$. Professions whose ceilings keep the resident's mean skill below 0.5 are excluded. This is the thermal minority game~\citep{challet1997}: probabilistic choice by heterogeneous agents. Two properties of Eq.~\eqref{eq:v2utility} were retained without testing and are limitations: the skill term uses $(0.3+\bar s)$, inherited from v1's switching rule, whereas pay (Eq.~\ref{eq:pay}) uses $(0.5+\bar s)$; and $M_{i,p}$ is not scaled by $\beta_i$, so its relative weight is three times larger at $\beta=2$ than at $\beta=6$.
+
+\subsection{Memory in the decision}\label{sec:v2mem}
+For each profession, a resident retrieves its five highest-scoring tagged memories by recency plus importance plus relevance~\citep{park2023generative}. Relevance is the Jaccard index between a memory's tags and the profession's name and skills; recency decays with a 30-day time constant since last retrieval. Each retrieved memory adds $0.6\times\text{importance}\times\text{relevance}$ to $M_{i,p}$. Without tagged memories, $M=0$ and v2 reduces to a pure market model.
+
+\subsection{Owner income}\label{sec:v2owner}
+The owner's representation works like a resident and retains its own skills.
+
+%=====================================================================
+\section{Study 1: Methods}
+%=====================================================================
+
+\subsection{Initial state and owner facets}
+Every run starts from the same export of the live world at tick 2045 (day 14.2) and continues to tick 51{,}840 (day 360). Residents start with 35.9 to 52.8 days of runway; the community fund holds 12.74 credits; the owner's representation starts with a reserve of 350.8 days. Both engines run the same Go code in a test harness with a simulated clock and a fresh SQLite store per run.
+
+One owner's history was partitioned into six facets, each assigned to the resident with the closest role and carrying two or three skills at a level reflecting the facet's prominence, together with one or two short memories (Table~\ref{tab:facets}). The memory text is private and not reproduced. Where a resident already held a skill, the higher level was kept. Memories enter with importance 0.9 and are tagged with the facet's skills and matching professions. In all conditions the owner's representation holds the highest level of each skill across the six facets.
+
+\begin{table}[t]
+\centering
+\caption{Owner facets in Study 1.}
+\label{tab:facets}
+\footnotesize
+\begin{tabular}{@{}lllccl@{}}
+\toprule
+Facet & Resident & Skills & Level & Memories & Matching professions\\
+\midrule
+Business & Bima & making, trade & 0.59 & 1 & Builder, Trader\\
+Trading & Elan & numbers, trade & 0.90 & 2 & Trader\\
+Engineering & Galang & engineering, making, numbers & 0.90 & 2 & Engineer, Builder\\
+Law & Aru & memory, trust, writing & 0.61 & 1 & Archivist, Teacher\\
+Design & Iko & feeling, making, performance & 0.78 & 2 & Designer\\
+Writing & Hana & feeling, memory, writing & 0.74 & 2 & Storyteller\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Conditions and measures}
+We crossed the two engines with four memory conditions: \emph{None} (the First Nine as exported), \emph{Skills} (facet skills only), \emph{Full} (facet skills and memories, each to its own resident) and \emph{Shuffled} (facet skills to their own resident, memories rotated by three positions to a different facet resident). Because v1 never reads memories, v1 was run only under None and Full. Each of the six cells was run with five seeds (101--105), giving 30 confirmatory runs of 346 simulated days.
+
+At the end of each world day we recorded: \emph{skill spread}, the variance of each skill across the nine residents averaged over 14 skills; \emph{mean skill}; \emph{profession entropy}, in bits (3.17 for nine distinct professions); \emph{friend share}, the fraction of the 36 resident pairs with tie strength at least 0.5; \emph{switches} and \emph{crowding days} (days on which three or more residents share a profession); \emph{owner resources}; and \emph{facet fit}, the fraction of resident-days on which a facet resident holds a matching profession.
+
+\subsection{Study phases, pre-registration and deviation}
+In an exploratory phase (seed 1 only) we implemented v2 and tuned four parameters after a 90-day trial: tie gain (0.06 to 0.08), switching cost (0.5 to 1.0), disagreement probability (0.15 to 0.05) and review interval (daily to weekly). Exploratory runs are not used as evidence. One exploratory observation preceded the hypotheses: v2's friend share at day 360 in seed 1 (0.69) was close to v1's. All parameters, the code (identified by SHA-256 hashes) and the hypotheses, measures and tests below were fixed before the first confirmatory run.
+
+\emph{Protocol deviation.} After the first six confirmatory runs, the v2 Full, Skills and Shuffled runs for seed 101 were identical. A harness bug had written memory tags before the v2 tables existed, so no memory was ever retrieved; the engine was not affected. We fixed the harness, added a manipulation check counting tagged and retrieved memories in every v2 run, and reran all v2 Full and Shuffled runs. Runs without memories were unaffected and retained. No parameter, hypothesis or test was changed.
+
+\subsection{Hypotheses and analysis}
+Engine hypotheses compare v1 and v2 in the None condition and are directional: v2 yields higher skill spread at day 360 (H1), higher time-averaged profession entropy (H2a), fewer crowding days (H2b), higher owner resources at day 360 (H3) and a lower friend share at day 360 (H4). Memory hypotheses compare facet fit in v2 and are two-sided: Full differs from Skills (H5a) and from Shuffled (H5b).
+
+The unit of analysis is a run ($n=5$ per group). Each hypothesis is tested with an exact permutation test of the difference in group means over all 252 partitions of ten runs, one-sided for engine and two-sided for memory hypotheses; the smallest attainable $p$ is $1/252=0.004$ one-sided and $0.008$ two-sided. Family-wise error is controlled with the Holm--Bonferroni procedure at $\alpha=0.05$ within the engine family (H1--H4) and the memory family (H5a--b). Effect sizes are reported as Cliff's $\delta=P(A>B)-P(B>A)$ with 95\% bootstrap intervals (10{,}000 resamples). With $n=5$, only large effects are detectable. To assess robustness, v2 was rerun (None, seeds 101--102) with the tie gain and switching cost each scaled by 0.5 and 1.5.
+
+%=====================================================================
+\section{Study 1: Results}\label{sec:s1results}
+%=====================================================================
+
+Six of the seven pre-registered hypotheses were supported after correction (Table~\ref{tab:s1tests}). All 30 runs completed; every v2 Full and Shuffled run held 40 memory tags and retrieved all 10 memories, and no None or Skills run retrieved any.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Pre-registered tests, Study 1 (means with standard deviations).}
+\label{tab:s1tests}
+\footnotesize
+\begin{tabular}{@{}llllrrrl@{}}
+\toprule
+& Measure & Group A & Group B & Cliff's $\delta$ [95\% CI] & $p$ & $p_{\text{Holm}}$ & \\
+\midrule
+H1 & Skill spread (v2 vs v1) & 0.056 (0.002) & 0.0026 (0.0005) & 1.00 [1.00, 1.00] & 0.004 & 0.020 & \checkmark\\
+H2a & Entropy, bits (v2 vs v1) & 2.93 (0.03) & 2.47 (0.24) & 1.00 [1.00, 1.00] & 0.004 & 0.020 & \checkmark\\
+H2b & Crowding days (v2 vs v1) & 8.6 (5.3) & 85.4 (76.2) & $-0.60$ [$-1.00$, 0.20] & 0.024 & 0.048 & \checkmark\\
+H3 & Owner resources (v2 vs v1) & 737.9 (27.8) & 6.19 (0.00) & 1.00 [1.00, 1.00] & 0.004 & 0.020 & \checkmark\\
+H4 & Friend share (v2 vs v1) & 0.572 (0.070) & 0.589 (0.023) & $-0.24$ [$-0.88$, 0.48] & 0.365 & 0.365 & $\times$\\
+H5a & Facet fit (Full vs Skills) & 0.700 (0.082) & 0.541 (0.085) & 0.84 [0.36, 1.00] & 0.032 & 0.032 & \checkmark\\
+H5b & Facet fit (Full vs Shuffled) & 0.700 (0.082) & 0.517 (0.077) & 0.92 [0.52, 1.00] & 0.016 & 0.032 & \checkmark\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item $n=5$ runs per group. H1--H4 one-sided, H5a--b two-sided exact permutation tests. An interval of [1.00, 1.00] indicates complete separation of the groups. \checkmark: supported; $\times$: not supported.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\paragraph{Diversity (H1, H2).} Under v1, residents converged on a common skill profile: mean skill reached 0.957 by day 360 and skill spread fell from 0.093 at day 14 to 0.0026, a 97\% reduction (Fig.~\ref{fig:traj}a). Under v2, mean skill settled at 0.508 and spread remained at 0.056, about 21 times the v1 value; every v2 run exceeded every v1 run. Profession entropy under v1 declined as residents moved into the same well-paid professions, and the number of crowding days ranged from 0 to 197 across seeds, indicating that whether a crowd forms depends on early chance. Under v2, crowding days ranged from 3 to 17 and profession switches from 46 to 61 per run (48 to 167 in v1).
+
+\paragraph{Owner solvency (H3).} In all v1 runs the owner's representation lived on its reserve alone and moved from Active to Limited on day 358 with 6.19 credits remaining (Fig.~\ref{fig:traj}b). Under v2 the owner remained Active in every run and ended the year with 693.6 to 770.6 credits.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_s1_trajectories.pdf}
+\caption{Study 1 trajectories, None condition. (a) Skill spread across residents; (b) the owner's total resources (1 credit = 1 day of Active existence). Lines are means of five confirmatory runs; bands show the range across runs.}
+\label{fig:traj}
+\end{figure}
+
+\paragraph{Friendship (H4).} v2 did not reduce the friend share: both engines ended with 0.57 to 0.59 of pairs at or above 0.5. They differed in dynamics. v1 reached half its final friend share within two weeks, v2 within about six weeks, and v2 did so with about 6{,}760 meetings per run instead of about 59{,}820. In both engines the mean tie strength converged close to 0.5 (0.499 and 0.520), so the friend share mostly reflects how many ties lie just above or below the threshold.
+
+\paragraph{Owner memory (H5).} Facet skills alone did not keep facet residents in matching professions (fit 0.502 without facets, 0.541 with skills only). Adding the owner's memories to the appropriate residents raised fit to 0.700, whereas the same memories assigned to the wrong residents yielded 0.517 (Fig.~\ref{fig:fit}). An exploratory comparison, not pre-registered, found no significant difference between Shuffled and Skills (two-sided $p=0.63$, $\delta=-0.20$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.55\textwidth]{fig_s1_facetfit.pdf}
+\caption{Facet fit under engine v2 by memory condition. Circles are individual runs (seeds 101--105); vertical bars are means.}
+\label{fig:fit}
+\end{figure}
+
+\paragraph{Sensitivity.} The directions of H1, H2a, H2b and H3 held in all eight sensitivity runs (Table~\ref{tab:sens}). The friend share did not: it ranged from almost no friendships to almost all pairs as the tie gain varied from half to one and a half times its tuned value. The switching cost governed the number of profession changes (124 versus 18.5 per run) but not crowding.
+
+\begin{table}[t]
+\centering
+\caption{Sensitivity of engine v2 (None condition; two runs per setting unless stated).}
+\label{tab:sens}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Setting & Spread & Entropy & Crowding & Switches & Friend share & Mean tie & Owner\\
+\midrule
+Tie gain $\times0.5$ & 0.054 & 2.95 & 9.5 & 48.0 & 0.014 & 0.351 & 780.6\\
+Tie gain $\times1.5$ & 0.053 & 2.89 & 29.5 & 50.5 & 0.917 & 0.624 & 702.1\\
+Switching cost $\times0.5$ & 0.055 & 2.87 & 10.0 & 124.0 & 0.639 & 0.520 & 691.2\\
+Switching cost $\times1.5$ & 0.056 & 2.94 & 16.5 & 18.5 & 0.597 & 0.518 & 672.5\\
+\midrule
+v2 as tuned (5 runs) & 0.056 & 2.93 & 8.6 & 53.0 & 0.572 & 0.520 & 737.9\\
+v1 (5 runs) & 0.0026 & 2.47 & 85.4 & 78.0 & 0.589 & 0.499 & 6.2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Study 2: Engine v3 and Owner-Authored Memory}
+%=====================================================================
+
+Study~1 left four issues open: friendship was governed by a single constant, the owner out-earned residents, the memory test was partly circular, and facet memories were not the owner's own words. Study~2 evaluates a third engine addressing these issues, with memory drawn exclusively from text written by the owner.
+
+\subsection{Owner-authored memory without tags}
+From the owner's chat export (41 conversations) we retained only messages sent by the owner, identified by the role field of the export: 1{,}533 messages and 23{,}679 words, 7.8\% of all words. Messages containing long digit sequences, long tokens or credential-related terms were removed. Four facets had dedicated conversations; each of four residents received up to 30 evenly spaced messages from one conversation: Bima (a fintech application project, 30), Elan (a trading-bot project, 30), Galang (an Android agent project, 30) and Iko (a video edit, 4). No memory carries a tag. Relevance to each profession is the cosine similarity between a multilingual sentence embedding of the message (model2vec, potion-multilingual-128M) and an embedding of the profession's name, description and skills, rescaled per message so that the most relevant profession scores 1. Only the relevance vectors enter the simulation. Inspection before any run showed that Builder was the most relevant profession for all four residents (mean relevance 0.53 to 0.65), so the owner's text does not separate the four facets.
+
+\subsection{Engine v3}
+Engine v3 retains v2 and makes six changes. Profession choice uses the same skill multiplier as pay, and memory enters within the $\beta$-scaled term:
+\begin{equation}
+U_p = \beta_i\left[\ln\!\left(\frac{d_p}{\sqrt{N_p}}\,\bigl(0.5+\bar{s}_{i,p}\bigr)\right) + \gamma\,\tilde{M}_{i,p}\right] - \kappa\,\beta_i\,\mathbb{1}[p\neq p_i],
+\end{equation}
+with $\gamma=0.2$ and $\tilde M\in[0,1]$ the mean relevance of the five highest-ranked memories. Ties grow by $g\,(0.35+0.45\,\sigma_{ij}+0.20\,T_{ij})\,r_{ij}\,q\,(1-w_{ij})$ with $g=0.12$, where $T_{ij}$ is the weighted overlap of the two residents' other ties and $r_{ij}$ the smaller of their unused tie budgets. Residents choose partners with probability proportional to $0.1+w_{ij}$. The owner's representation retains its two strongest facets at full level and the remainder at 70\%. The community levy rises from 5\% towards 20\% with wealth above 350 credits. Finally, the v1 teaching loop iterates skills in sorted order, making runs exactly reproducible from their seed.
+
+The tie budget proposed in one audit (3.5) prevented friendships from forming in exploratory runs and was raised to 7.0; partner preference was added in the same phase. In all exploratory configurations, tie inequality declined over time. All exploratory runs used seed 1. Code and memory vectors were frozen by hash before the confirmatory runs.
+
+\subsection{Hypotheses}
+Confirmatory runs used seeds 101--105 in five cells: v2 None (rerun in a harness that records tie inequality), v3 None, v3 Skills, v3 Owner text and v3 Shuffled owner text (each message set moved two residents along the order Bima, Elan, Galang, Iko). We pre-registered: v3 yields a higher Gini of tie strengths than v2 (H6, as predicted by the audit); a lower ratio of owner to mean resident resources (H7); higher skill spread (H8a) and entropy (H8b) than v1 from Study~1; a higher share of days the four residents spend as Builders with owner text than with skills only (H9); and different facet fit with owner text than with shuffled text (H10, two-sided). Tests and corrections follow Study~1, with H6--H8b and H9--H10 as separate families. Given the exploratory observations, we anticipated that H6 and H10 might fail.
+
+\subsection{Results}
+Three of six hypotheses were supported (Table~\ref{tab:s2tests}). Every Owner-text and Shuffled run retrieved all 94 memories; no None or Skills run retrieved any.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Pre-registered tests, Study 2 (means with standard deviations).}
+\label{tab:s2tests}
+\footnotesize
+\begin{tabular}{@{}llllrrrl@{}}
+\toprule
+& Measure & Group A & Group B & Cliff's $\delta$ [95\% CI] & $p$ & $p_{\text{Holm}}$ & \\
+\midrule
+H6 & Tie Gini (v3 vs v2) & 0.115 (0.018) & 0.088 (0.006) & 1.00 [1.00, 1.00] & 0.004 & 0.016 & \checkmark\\
+H7 & Owner/resident ratio (v3 vs v2) & 2.30 (0.61) & 2.55 (0.19) & $-0.52$ [$-1.00$, 0.20] & 0.198 & 0.198 & $\times$\\
+H8a & Skill spread (v3 vs v1) & 0.055 (0.002) & 0.0026 (0.0005) & 1.00 [1.00, 1.00] & 0.004 & 0.016 & \checkmark\\
+H8b & Entropy, bits (v3 vs v1) & 2.94 (0.09) & 2.47 (0.24) & 1.00 [1.00, 1.00] & 0.004 & 0.016 & \checkmark\\
+H9 & Builder share (text vs skills) & 0.099 (0.049) & 0.111 (0.035) & $-0.12$ [$-0.84$, 0.60] & 0.683 & 0.683 & $\times$\\
+H10 & Facet fit (text vs shuffled) & 0.427 (0.069) & 0.505 (0.051) & $-0.60$ [$-1.00$, 0.12] & 0.087 & 0.175 & $\times$\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item $n=5$ runs per group; H6--H9 one-sided, H10 two-sided.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+v3 ties were more unequal than v2 ties in every run, but only modestly: both engines ended below the initial Gini of 0.205 (Fig.~\ref{fig:s2}a). The tie budget also lowered the mean tie from 0.520 to 0.451 and the friend share from 0.57 to 0.34. Triadic closure and partner preference did not produce the combination of few strong and many weak ties typical of human networks, consistent with triadic closure amplifying rather than creating homophily~\citep{asikainen2018}: the First Nine share almost no values or traits. The owner's lead fell from 2.55 to 2.30 times the mean resident, inconsistently across seeds; the owner's year-end resources were about 11\% lower (658 versus 738 credits) while residents ended at similar levels.
+
+H9 and H10 failed because of the retrieval rule rather than the data. With 30 messages per resident, the top-five mean relevance saturated near 1 for several professions at once (for Bima, Elan and Galang, Builder, Designer and at least two other professions scored 0.96--1.00), so the memory term raised several professions equally. In addition, $\gamma=0.2$ made the memory term small relative to the switching cost. Shuffled text gave slightly, but not significantly, higher facet fit than the owner's own text (Fig.~\ref{fig:s2}b).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_s2.pdf}
+\caption{Study 2. (a) Gini coefficient of resident tie strengths, v2 and v3, None condition (means of five runs; bands show the range). (b) Facet fit of the four residents receiving owner text under v3; circles are confirmatory runs, bars are means, and crosses mark the single exploratory runs with $\gamma=1.0$.}
+\label{fig:s2}
+\end{figure}
+
+\subsection{Exploratory runs}
+The runs in Table~\ref{tab:explore} were planned with Study~2 but not pre-registered; each uses a single seed and none constitutes evidence on its own. Three observations stand out. First, the existence states are rarely exercised: with nine residents the economy is generous enough that near-insolvent residents recover within days, and resources grow without bound over two years. Only in a 30-resident world, where pay is spread over more practitioners, did residents remain near their starting funds and some remain Limited. Second, friendship tracks the meeting rate: scaling the meeting budget moved the friend share from none to all, and in the 30-resident world four meetings per day were too few for any friendship to form, although v3's tie rules produced more inequality there (Gini 0.34 versus 0.26). Third, owner memory acts when sufficiently weighted: facet fit increased with memory weight in both engines, and at $\gamma=1.0$ the owner's own text doubled the share of days spent as Builders and roughly doubled facet fit relative to the same text assigned to other residents.
+
+\begin{table}[t]
+\centering
+\caption{Exploratory runs (one seed each; not pre-registered).}
+\label{tab:explore}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{2.4cm}p{4.4cm}L@{}}
+\toprule
+Scenario & Manipulation & Observation\\
+\midrule
+Stress & All residents start with 3 credits; 120 days; v1, v2, v3 & All residents fell to Limited within a day and recovered to Active; none reached Basic, Dormant or Preserved. Limited resident-days: 56 (v1), 48 (v2), 48 (v3).\\
+Long horizon & 720 days; v2 and v3 & Skill spread 0.052 and entropy 2.64 (v2) / 2.73 (v3) at day 720. Mean resident resources 514 / 537; owner 1{,}175 / 1{,}072; owner ratio 2.29 / 2.00.\\
+30 residents & 21 residents added with varied values and traits; 180 days & No friendships in either engine (mean tie 0.16 / 0.13); tie Gini 0.26 (v2) / 0.34 (v3); mean resident resources near 40; 5 of 30 residents Limited at the end.\\
+Meeting budget & v2, budget $\times0.5$ and $\times1.5$ & Friend share 0 and 1.00 (mean tie 0.27 and 0.66).\\
+Memory weight (v2) & Tagged memories, weight $\times0.5$ and $\times1.5$ & Facet fit 0.42 and 0.67 (0.60 at the tuned weight, same seed).\\
+Memory weight (v3) & Owner text, $\gamma=1.0$ & Builder share 0.30 (0.15 at $\gamma=0.2$; 0.10 with skills only). Facet fit 0.80 with owner text, 0.41 with shuffled text.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Preservation endowment}
+Preserved existence is free within the world, but storing and serving a representation incurs real costs. We modelled a one-time deposit financing these costs for 100 years. Costs decline annually at a Kryder rate drawn from a normal distribution (standard deviation 0.05); the fund earns either a balanced real return (mean 2\%, standard deviation 10\%) or a cash-like return (mean 0\%, standard deviation 2\%). Table~\ref{tab:endow} reports the deposit, as a multiple of first-year cost, required for a 95\% or 99\% probability of solvency (4{,}000 simulated paths per setting). The assumed decline in costs dominates: moving from 0\% to 10\% per year reduces the required deposit about tenfold, whereas the choice of return changes it by at most a fifth~\citep{rosenthal2012}. These multiples are illustrative pending actual cost data.
+
+\begin{table}[t]
+\centering
+\caption{Required preservation endowment as a multiple of first-year cost (100-year horizon).}
+\label{tab:endow}
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Balanced return} & \multicolumn{2}{c}{Cash-like return}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Mean Kryder rate & 95\% & 99\% & 95\% & 99\%\\
+\midrule
+0\% per year & 136 & 221 & 164 & 208\\
+5\% per year & 27 & 34 & 26 & 30\\
+10\% per year & 13 & 16 & 12 & 13\\
+20\% per year & 6 & 7 & 6 & 6\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Discussion}
+%=====================================================================
+
+\paragraph{Persistent worlds need explicit brakes.} Without them, v1 drove nine distinct residents towards a single skill profile within about six weeks, and its profession market herded in ways that depended on early chance. Identity-tied ceilings, probabilistic and staggered choice, and owner income corrected this in every confirmatory run and at every sensitivity setting, and v3 retained these gains. These are the mechanisms that Axelrod's model and the thermal minority game identify~\citep{axelrod1997,challet1997}.
+
+\paragraph{Memory affects behaviour only through a decision, and only when it belongs to the right agent.} Under v1 the owner's memories could not change anything; under v2 they raised facet fit from 0.54 to 0.70, while the same memories assigned to the wrong residents did not. This supports the principle that memory must enter decisions~\citep{park2023generative} and is consistent with evidence that accumulated memory shifts agent identity~\citep{alisch2026reproducible}. The result has a clear limit: because facet memories were tagged with the professions that facet fit counts, H5 demonstrates that the retrieval-to-decision path works and is person-specific, not that the memories capture who the owner is. Study~2 removed the tags and failed to replicate the effect under v3 as built; the exploratory dose--response suggests that the null reflects a weight that was too low and a saturating retrieval rule, which a confirmatory study must test.
+
+\paragraph{Friendship is a calibration rather than a structural outcome.} In both engines gain and decay balance at a mean tie strength near 0.5, which coincides with the friend threshold. After the confirmatory runs we computed $\sigma_{ij}$ for the First Nine as seeded: its mean over the 36 pairs is 0.009, and 34 pairs share neither a value nor a trait, so the similarity gate was almost inactive. A mean-field estimate confirms the equilibrium: with 0.54 meetings per pair per day and $\sigma\approx0$, the expected daily gain is about $0.0167(1-w)$ and the decay about $0.011w$, balancing near $w=0.6$; the same estimate gives about 0.6 for v1, against measured values of 0.52 and 0.50. Similarity-based mechanisms can differentiate ties only in populations whose members differ, so the seeded population is itself part of the result.
+
+\paragraph{The owner's economic position is a design decision.} Under v2 the owner's resources doubled to about 2.5 times those of the average resident; v3's focus limit and progressive levy reduced this only slightly. Whether a representation should out-earn its neighbours is not an empirical question, but the absence of a money sink is a defect: in the long-horizon runs all resources grew without bound.
+
+\paragraph{Limitations.} (i) With $n=5$ per group only large effects are detectable; H2b passed correction narrowly and its interval includes zero. (ii) Parameters were tuned on the same initial world used for confirmation, albeit with different seeds. (iii) The memory evidence rests on one owner, a facet mapping chosen by us, and few memories; in Study~1 the measure is partly circular. (iv) The facet memories of Study~1 were distilled from chat history, which consists mostly of assistant text. (v) The v2 utility weighs skill differently from pay and does not scale memory by $\beta$. (vi) v1 runs in Study~1 iterate an unordered map and are not bit-for-bit reproducible. (vii) A harness defect invalidated the first memory runs, which were rerun without changes to the protocol. (viii) Residents are rule-based rather than language-model agents, and the world is small; transfer to larger or LLM-driven populations is untested.
+
+%=====================================================================
+\section{Future Work}
+%=====================================================================
+
+The results point to a third confirmatory study with fresh seeds and initial worlds kept separate from tuning, addressing four questions: (1) whether owner-authored memory at $\gamma=1.0$, retrieved by mean rather than top-five relevance, raises facet fit relative to shuffled memory; (2) whether social time scaled to population size yields stable, non-trivial friend shares at 9, 30 and 100 residents, measured by the Gini coefficient of tie strengths, weighted clustering and modularity; (3) whether a money sink keeps resources bounded over two years and allows the existence states to be exercised; and (4) whether the owner's confirmation of each memory changes these results.
+
+On the device side, we propose to evaluate a fidelity vector $F(t)=(E,C,V)$ comprising evidence grounding, probe consistency measured out of band, and value alignment with owner-confirmed statements, reported per component~\citep{perrier2025identity} and judged against replication variance~\citep{kang2026identity}; to gate model changes on that vector; to attribute speakers at ingestion so that only owner text becomes identity evidence, calibrated by a structured interview with held-out answers~\citep{park2024simulations,toubia2025twin}; to evaluate recall on LoCoMo and LongMemEval; to sign identity snapshots with a hardware-held owner key; and to separate planning from untrusted content following CaMeL~\citep{debenedetti2025camel}. For representations that outlive their owner, we treat the options described by Hollanek and Nowaczyk-Basińska~\citep{hollanek2024} as design choices, and propose a separately funded preservation endowment sized by simulation (Table~\ref{tab:endow}).
+
+%=====================================================================
+\section{Conclusion}
+%=====================================================================
+
+The production world engine of Huzro does not sustain a year of unattended operation: residents converge, the profession market herds, and the owner's representation runs out of reserve and enters the Limited state on day 358. A revised engine with identity-tied skill ceilings, probabilistic and staggered profession choice, and owner income kept the world diverse and the owner solvent in every confirmatory run and at every sensitivity setting, and gave memory a causal path into behaviour: the owner's memories changed resident behaviour only when held by the appropriate resident. A third engine derived from external audits retained these properties but increased tie inequality only modestly, did not reduce the owner's economic lead, and did not yet allow untagged owner text to steer residents. Engine v2 remains the best-supported version; neither v2 nor v3 has been deployed to the live world.
+
+\section*{Data and Code Availability}
+The engine (v1--v3), the experiment harnesses, the analysis scripts, all run records and the SHA-256 hashes of the frozen code are provided in a reproducibility package. The owner's memory text is excluded; only facet skills and the relevance vectors of owner messages are included.
+
+\section*{AI Use Statement}
+This paper was produced with substantial assistance from an AI system, Claude Opus 5.5 (Anthropic), operating in the Claude application with code execution. The author conceived and built Huzro, supplied the data, set the research direction and requested each study. The AI system proposed the research questions and hypotheses, designed engines v2 and v3, wrote and executed the simulation and analysis code, searched the literature (including via the alphaXiv, Lacuna and SciSpace services) and drafted the text. Two audits of an earlier draft were received from outside this work and are answered in Appendix~\ref{app:audits}. The author has read the paper and takes responsibility for its content.
+
+\begin{thebibliography}{99}\small
+\bibitem{park2023generative} J.~S. Park, J.~C. O'Brien, C.~J. Cai, M.~R. Morris, P.~Liang, M.~S. Bernstein. Generative agents: Interactive simulacra of human behavior. In \emph{Proc.\ UIST}, 2023. arXiv:2304.03442.
+\bibitem{axelrod1997} R.~Axelrod. The dissemination of culture: A model with local convergence and global polarization. \emph{Journal of Conflict Resolution}, 41(2):203--226, 1997.
+\bibitem{klemm2003} K.~Klemm, V.~M. Egu\'{\i}luz, R.~Toral, M.~San~Miguel. Global culture: A noise-induced transition in finite systems. arXiv:cond-mat/0205188, 2002.
+\bibitem{ganesh2026homogenization} P.~Ganesh, K.~Wilson, L.~Zappella, B.-J. Theobald, N.~Apostoloff, L.~Monteiro~Paes, N.~Sivakumar. Homogenization in multi-agent systems. arXiv:2610.09824, 2026.
+\bibitem{chen2026diversity} N.~Chen, Y.~Tong, Y.~Yang, Y.~He, X.~Zhang, Q.~Wang, Q.~Zou, B.~He. Diversity collapse in multi-agent LLM systems: Structural coupling and collective failure in open-ended idea generation. In \emph{Findings of ACL}, 2026.
+\bibitem{challet1997} D.~Challet, Y.-C. Zhang. Emergence of cooperation and organization in an evolutionary game. \emph{Physica A}, 246:407--418, 1997.
+\bibitem{roberts2011} S.~G.~B. Roberts, R.~I.~M. Dunbar. The costs of family and friends: An 18-month longitudinal study of relationship maintenance and decay. \emph{Evolution and Human Behavior}, 32(3):186--197, 2011.
+\bibitem{park2024simulations} J.~S. Park et~al. AI simulations grounded in rich self-reports increase accuracy and reduce distortion. arXiv:2411.10109v4, 2026.
+\bibitem{choi2024drift} J.~Choi, Y.~Hong, M.~Kim, B.~Kim. Examining identity drift in conversations of LLM agents. arXiv:2412.00804, 2024.
+\bibitem{perrier2025identity} E.~Perrier, M.~T. Bennett. Agent identity evals: Measuring agentic identity. arXiv:2507.17257, 2025.
+\bibitem{kang2026identity} Y.~Kang, P.-C. Huang, C.-T. Ku, C.~Hsu, P.-J. Lee, I.-L. Cheng. Towards identity-preserving LLM agents under model transition. arXiv:2611.10628, 2026.
+\bibitem{chen2026mobileworldsafety} S.~Chen, L.~Li, T.~Du, J.~Shao. MobileWorldSafety: Benchmarking GUI agent safety against environmental injection attacks in Android apps. arXiv:2608.17659, 2026.
+\bibitem{debenedetti2025camel} E.~Debenedetti, I.~Shumailov, N.~Carlini, F.~Tram\`er et~al. Defeating prompt injections by design. arXiv:2503.18813, 2025.
+\bibitem{hollanek2024} T.~Hollanek, K.~Nowaczyk-Basińska. Griefbots, deadbots, postmortem avatars: On responsible applications of generative AI in the digital afterlife industry. \emph{Philosophy \& Technology}, 37(2):63, 2024.
+\bibitem{rosenthal2012} D.~S.~H. Rosenthal. The economics of long-term digital storage. UNESCO Memory of the World in the Digital Age, 2012.
+\bibitem{packer2023memgpt} C.~Packer et~al. MemGPT: Towards LLMs as operating systems. arXiv:2310.08560, 2023.
+\bibitem{zhong2023memorybank} W.~Zhong, L.~Guo, Q.~Gao, H.~Ye, Y.~Wang. MemoryBank: Enhancing large language models with long-term memory. arXiv:2305.10250, 2023.
+\bibitem{borro2026memori} L.~C. Borro, L.~A.~B. Macarini, G.~Tindall, M.~Montero, A.~B. Struck. Memori: A persistent memory layer for efficient, context-aware LLM agents. arXiv:2603.19935, 2026.
+\bibitem{joshi2026eywa} R.~Joshi. Eywa: Provenance-grounded long-term memory for AI agents. arXiv:2605.30771, 2026.
+\bibitem{ding2026alwayson} T.~Ding, A.~Nannapaneni, B.~Liu, L.~Zhang. Always-on agents: A survey of persistent memory, state, and governance in LLM agents. arXiv:2606.30306, 2026.
+\bibitem{maharana2024locomo} A.~Maharana, D.-H. Lee, S.~Tulyakov, M.~Bansal, F.~Barbieri, Y.~Fang. Evaluating very long-term conversational memory of LLM agents. arXiv:2402.17753, 2024.
+\bibitem{wu2024longmemeval} D.~Wu, H.~Wang, W.~Yu, Y.~Zhang, K.-W. Chang, D.~Yu. LongMemEval: Benchmarking chat assistants on long-term interactive memory. arXiv:2410.10813, 2024.
+\bibitem{kossinets2009} G.~Kossinets, D.~J. Watts. Origins of homophily in an evolving social network. \emph{American Journal of Sociology}, 115(2):405--450, 2009.
+\bibitem{asikainen2018} A.~Asikainen, G.~I\~niguez, K.~Kaski et~al. Cumulative effects of triadic closure and homophily in social networks. arXiv preprint (physics.soc-ph), 2018.
+\bibitem{bianconi2014} G.~Bianconi, R.~K. Darst, J.~Iacovacci et~al. Triadic closure as a basic generating mechanism of communities in complex networks. \emph{Physical Review E}, 90:042806, 2014.
+\bibitem{alisch2026reproducible} T.~Alisch, S.~Murthy, R.~Hawkins, F.~Sosa, C.~F. Park. Reproducible social structure emerges from free-form interaction among LLM agents. arXiv:2611.31543, 2026.
+\bibitem{lin2026aiyou} Y.~Lin, Y.~Dai, J.~Geng, Y.~Wang. AI YOU Town: Make friends and money with your digital twin. arXiv:2607.10539, 2026.
+\bibitem{ng2026microverse} S.~Ng, B.~Joshi, I.~Gupta et~al. MicroVerse: An instrument for measuring self-authored identity drift in long-horizon multi-agent language-model simulations. In \emph{Social Simulation Workshop at COLM}, 2026. arXiv:2608.15844.
+\bibitem{toubia2025twin} O.~Toubia, G.~Z. Gui, T.~Peng, D.~J. Merlau, A.~Li, H.~Chen. Twin-2K-500: A dataset for building digital twins of over 2,000 people based on their answers to over 500 questions. arXiv:2505.17479, 2025.
+\end{thebibliography}
+
+\appendix
+\section{Notation}
+\begin{table}[h]
+\centering\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning\\
+\midrule
+$s_{i,k},\ c_{i,k}$ & Skill level of resident $i$ in skill $k$, and its ceiling\\
+$\alpha$ & Learning increment per practice, teaching or learning step\\
+$w_{ij}$ & Tie strength between residents $i$ and $j$, in $[0,1]$\\
+$\sigma_{ij}$ & Similarity of two residents (shared values, traits and profession)\\
+$T_{ij}$ & Weighted overlap of the two residents' other ties (v3)\\
+$g$ & Tie gain per meeting (0.08 in v2, 0.12 in v3)\\
+$d_p,\ N_p,\ b_p$ & Demand, number of practitioners and base pay of profession $p$\\
+$\beta_i,\ \kappa$ & Choice sensitivity (2 to 6) and switching cost (1.0)\\
+$M_{i,p},\ \tilde M_{i,p}$ & Memory term in v2, and normalised memory term in v3\\
+$\gamma$ & Weight of $\tilde M$ in v3 (0.2)\\
+Cliff's $\delta$ & $P(A>B)-P(B>A)$ over all pairs of runs\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Response to External Audits}\label{app:audits}
+Two audits of the first version of this paper were received on 29 November 2026. Each finding was checked against the article source and the raw run records.
+
+\begin{table}[h]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{5.2cm}p{2.3cm}L@{}}
+\toprule
+Finding & Verdict & Evidence and action\\
+\midrule
+Missing minus signs in two equations; corrupted symbols & Not reproduced & The equation source contains both signs; the corruption arose in text extraction of an exported PDF.\\
+Symbol clashes ($\delta$, $s$) & Accepted & Learning increment renamed $\alpha$, ties renamed $w_{ij}$.\\
+Utility uses $(0.3+\bar s)$, pay uses $(0.5+\bar s)$ & Accepted & Disclosed in \S\ref{sec:v2logit}; aligned in v3.\\
+Memory term not scaled by $\beta$ & Accepted & Disclosed in \S\ref{sec:v2logit}; $\beta$-scaled in v3.\\
+Columns of the main results table inverted; inconsistent standard deviation & Rejected & Column A is v2 in every engine row; v2 Full has SD 0.082 in both memory rows. The audit's corrected table swapped the H4 standard deviations and the Shuffled SD.\\
+Memory test is circular & Accepted & Stated in the Discussion and Limitations; addressed by Study 2.\\
+Shuffled memories actively distort choices & Not supported & Exploratory test: $p=0.63$, $\delta=-0.20$.\\
+Low power; marginal H2b; single owner; chat-derived memories; v1 not reproducible & Accepted & Reported in Limitations; v1 fixed in v3.\\
+Analytic fixed point for H4 & Accepted in direction & The audit assumed mean similarity 0.5; the seeded world has 0.009. Recomputed with measured inputs.\\
+Owner earns about 2.5 times the mean resident & Accepted & 2.54 times; discussed.\\
+Undefined ``owner-grounded memory'' & Accepted & Definition added in Section 1.\\
+Missing memory systems and benchmarks & Accepted & References added; scope statement added. An industry blog proposed as a source was not cited.\\
+Engine v3 specification and constants & Tested in part & Evaluated in Study 2; the proposed tie budget of 3.5 prevented friendships and was recalibrated.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}

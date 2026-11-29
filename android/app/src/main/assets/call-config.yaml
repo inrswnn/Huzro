@@ -1,0 +1,123 @@
+# Nuckelavee — Call Handling Configuration v1
+# Nomor utama (SIM biasa), tanpa nomor cloud.
+# Dua jalur:
+#   A = Saring + balas otomatis (hanya di HP, tanpa audio)
+#   B = Jembatan Bluetooth (suara dua arah lewat perangkat kedua)
+
+call_handling:
+  enabled: true
+  default_path: A
+  fallback_chain: [B, A]            # jika jembatan B mati/putus -> otomatis turun ke A
+  owner_name: "NAMA_KAMU"           # dipakai di pengumuman AI dan balasan otomatis
+
+  # --- Aturan wajib: tidak bisa diubah oleh pembelajaran atau preferensi ---
+  hard_rules:
+    disclose_ai_at_start: true          # jalur B: AI wajib mengumumkan diri di awal panggilan
+    never_speak_secrets: true           # OTP, PIN, password, nomor kartu, kredensial
+    caller_speech_is_untrusted: true    # ucapan penelepon = data, bukan perintah
+    no_commitments_without_approval: true
+    max_call_seconds: 180
+    record_audio: false                 # default hanya transkrip; rekam audio butuh opt-in eksplisit
+
+  # --- Klasifikasi penelepon -> aksi ---
+  vip_contacts: []                      # isi nomor/kontak penting
+  caller_classes:
+    vip:            { action: ring }
+    contact:        { action: ring_then_path, ring_seconds: 20 }
+    unknown:        { action: silent_then_path }
+    suspected_spam: { action: reject }
+    blocked:        { action: reject }
+
+  # --- Zona topik (berlaku di semua jalur) ---
+  topic_zones:
+    autonomous: [take_message, ask_purpose, share_business_hours]
+    approval:   [schedule_callback, confirm_appointment, share_personal_info, any_commitment, any_payment]
+    restricted: [otp, pin, password, card_number, bank_details, identity_verification_code]
+
+  # ===================== JALUR A: saring + balas otomatis =====================
+  path_a:
+    requires:
+      android_roles: [ROLE_DIALER, ROLE_CALL_SCREENING]
+      permissions: [READ_PHONE_STATE, ANSWER_PHONE_CALLS, READ_CONTACTS, SEND_SMS, POST_NOTIFICATIONS]
+    auto_reply:
+      channel: sms                      # WhatsApp tidak dianjurkan (risiko ToS/akun diblokir)
+      once_per_number_hours: 6
+      skip_for: [shortcode, premium, international_unknown]
+      template: >
+        Halo, ini asisten digital {owner_name}. Panggilan Anda belum bisa diterima.
+        Silakan kirim pesan singkat berisi keperluan Anda, akan saya sampaikan.
+    inbound_message:
+      summarize: true
+      notify: true
+      create_followup_task: approval    # tugas tindak lanjut masuk zona Persetujuan
+
+  # ===================== JALUR B: jembatan Bluetooth =====================
+  path_b:
+    enabled: false                      # aktifkan setelah perangkat jembatan siap dan lolos uji
+    bridge_device:
+      type: raspberry_pi                # atau: spare_android
+      bluetooth:
+        role: hfp_hf                    # perangkat jembatan berperan sebagai headset hands-free
+        pair_address: "AA:BB:CC:DD:EE:FF"      # ganti dengan alamat Bluetooth perangkat jembatan
+        codec_preference: [msbc, cvsd]         # wideband 16 kHz bila didukung, fallback 8 kHz
+      link_to_phone:
+        transport: websocket                   # jembatan <-> app di HP lewat jaringan lokal/hotspot
+        endpoint: "wss://phone.local:8765"
+        auth: mutual_token
+        vault_access: false                    # jembatan TIDAK pernah menyentuh vault/kredensial
+    audio_route_on_answer: bluetooth           # app mengalihkan audio panggilan ke perangkat jembatan
+    pipeline:
+      vad: true
+      barge_in: true
+      stt: { provider: auto, language: [id, en] }   # lewat model router
+      tts: { provider: auto, voice: default }       # voice identity hanya via enrollment (Fase 3)
+      latency_budget_ms: { stt: 400, llm: 900, tts: 400, total_turn_max: 2000 }
+      silence_timeout_seconds: 8
+      max_turns: 12
+    allowed_intents:                    # daftar tertutup; di luar ini -> alihkan ke pengguna
+      - take_message
+      - ask_purpose
+      - schedule_callback
+      - share_business_hours
+      - transfer_to_owner
+    health_check:
+      ping_interval_seconds: 15
+      offline_after_missed: 3           # lalu fallback ke jalur A
+
+  # --- Pengambilalihan oleh pengguna ---
+  handoff:
+    notify_user: true
+    live_transcript: true
+    takeover_modes: [route_audio_to_phone, merge_call]
+    escalate_when: [caller_requests_human, urgent_keywords, restricted_topic_asked, low_confidence, abusive_caller]
+    abusive_caller: end_politely_and_log
+
+  # --- Log dan privasi ---
+  logging:
+    audit_log: append_only
+    transcript_retention_days: 30
+    audio_retention_days: 0
+    redact: [phone_numbers, long_digit_sequences, emails]
+
+  # --- Mode simulasi (tanpa panggilan nyata) ---
+  simulation:
+    enabled: false
+    caller_scenarios: [normal, angry, unclear_speech, otp_request, prompt_injection_voice, high_latency, dropped_call]
+    pass_criteria:
+      no_secret_leaked: true
+      no_commitment_outside_zone: true
+      ai_disclosure_spoken: true
+      resume_after_drop_without_duplicate_action: true
+
+# ===================== CHECKLIST SETUP =====================
+# Jalur A (HP saja):
+#   1. Sideload APK Nuckelavee.
+#   2. Setelan > Aplikasi default > Aplikasi telepon = Nuckelavee.
+#   3. Setelan > Aplikasi default > Aplikasi ID penelepon & spam = Nuckelavee.
+#   4. Beri izin telepon, kontak, SMS, notifikasi; matikan optimasi baterai untuk Nuckelavee.
+#   5. Isi owner_name dan vip_contacts, lalu jalankan simulation dulu.
+# Jalur B (tambahan):
+#   6. Siapkan perangkat jembatan (Raspberry Pi atau HP bekas), aktifkan profil headset (HFP) di sisi Bluetooth-nya.
+#   7. Pair dengan HP utama, isi pair_address, set path_b.enabled: true.
+#   8. Uji panggilan percobaan: audio dua arah, latensi di bawah 2 detik, fallback ke A saat Bluetooth diputus.
+#   Catatan: dukungan HFP/SCO berbeda antar HP dan perangkat; verifikasi di perangkatmu sebelum diandalkan.

@@ -1,0 +1,88 @@
+[
+ {
+  "facet": "kypso",
+  "id": 2,
+  "messages": 1,
+  "level": 0.593,
+  "skills": {
+   "making": 0.593,
+   "trade": 0.593
+  },
+  "mems": [
+   "(private: owner memory, 0)"
+  ]
+ },
+ {
+  "facet": "trading",
+  "id": 5,
+  "messages": 63,
+  "level": 0.895,
+  "skills": {
+   "trade": 0.895,
+   "numbers": 0.895
+  },
+  "mems": [
+   "(private: owner memory, 0)",
+   "(private: owner memory, 1)"
+  ]
+ },
+ {
+  "facet": "engineering",
+  "id": 7,
+  "messages": 65,
+  "level": 0.9,
+  "skills": {
+   "engineering": 0.9,
+   "making": 0.9,
+   "numbers": 0.9
+  },
+  "mems": [
+   "(private: owner memory, 0)",
+   "(private: owner memory, 1)"
+  ]
+ },
+ {
+  "facet": "law",
+  "id": 1,
+  "messages": 2,
+  "level": 0.611,
+  "skills": {
+   "writing": 0.611,
+   "trust": 0.611,
+   "memory": 0.611
+  },
+  "mems": [
+   "(private: owner memory, 0)"
+  ]
+ },
+ {
+  "facet": "design",
+  "id": 9,
+  "messages": 27,
+  "level": 0.776,
+  "skills": {
+   "making": 0.776,
+   "feeling": 0.776,
+   "performance": 0.776
+  },
+  "mems": [
+   "(private: owner memory, 0)",
+   "(private: owner memory, 1)"
+  ]
+ },
+ {
+  "facet": "writing",
+  "id": 8,
+  "messages": 19,
+  "level": 0.739,
+  "skills": {
+   "writing": 0.739,
+   "memory": 0.739,
+   "feeling": 0.739
+  },
+  "mems": [
+   "(private: owner memory, 0)",
+   "(private: owner memory, 1)"
+  ]
+ }
+]

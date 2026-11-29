@@ -1,0 +1,50 @@
+[
+ {
+  "kryder": 0.0,
+  "returns": "balanced 2% real, sd 10%",
+  "q95": 136.1,
+  "q99": 221.4
+ },
+ {
+  "kryder": 0.0,
+  "returns": "cash 0% real, sd 2%",
+  "q95": 163.6,
+  "q99": 208.0
+ },
+ {
+  "kryder": 0.05,
+  "returns": "balanced 2% real, sd 10%",
+  "q95": 27.0,
+  "q99": 34.4
+ },
+ {
+  "kryder": 0.05,
+  "returns": "cash 0% real, sd 2%",
+  "q95": 26.3,
+  "q99": 30.3
+ },
+ {
+  "kryder": 0.1,
+  "returns": "balanced 2% real, sd 10%",
+  "q95": 13.0,
+  "q99": 15.8
+ },
+ {
+  "kryder": 0.1,
+  "returns": "cash 0% real, sd 2%",
+  "q95": 12.2,
+  "q99": 13.4
+ },
+ {
+  "kryder": 0.2,
+  "returns": "balanced 2% real, sd 10%",
+  "q95": 6.2,
+  "q99": 7.0
+ },
+ {
+  "kryder": 0.2,
+  "returns": "cash 0% real, sd 2%",
+  "q95": 5.8,
+  "q99": 6.1
+ }
+]

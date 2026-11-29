@@ -1,0 +1,11 @@
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+numpy
+librosa
+soundfile
+resemblyzer          # verifikasi penutur (embedding suara)
+faster-whisper       # verifikasi frasa tantangan (ASR)
+torch
+# OpenVoice v2 (konversi warna suara, lisensi MIT): pip install git+https://github.com/myshell-ai/OpenVoice.git
+# Piper TTS dasar bahasa Indonesia: pip install piper-tts  (model: id_ID-news_tts-medium)
