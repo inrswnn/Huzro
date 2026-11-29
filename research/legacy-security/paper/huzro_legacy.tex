@@ -1,0 +1,175 @@
+\documentclass[10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{authblk}
+
+\setlist{itemsep=1pt,topsep=3pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.15}
+
+\title{Authenticity, Activation and Privacy in a Digital-Afterlife Feature:\\A Security Analysis of Huzro Legacy}
+\author{Risky Kurniawan}
+\affil{Independent researcher, Batam, Indonesia}
+\date{29 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Applications that preserve a person's identity for an AI representation after death make promises to two parties: to the person, that the representation will be built only from their own data, will not be activated while they live, and will not expose their secrets; and to their family, that a representation can be checked for authenticity. We test these promises in Huzro Legacy, the digital-afterlife edition of an open-source Android agent, by driving its production code. (1) Of twelve tampering attacks on the identity vault by someone who can write the vault file, the hash chain detects three: editing a snapshot without recomputing hashes, deleting a middle entry, and reordering entries. It does not detect a rewritten or wholly replaced chain, a rollback to an older snapshot, changed provenance or timestamps, or an activation from a self-consistent forged snapshot, because the record is an unkeyed hash with no external anchor, although the interface describes it as signed. (2) The chain fails verification for a genuine vault from the 51st snapshot onwards, because pruning to 50 entries removes the genesis link; the family would then see a failed authenticity check on a true representation. (3) Exhaustive exploration of 49{,}659{,}541 operation sequences of up to six steps shows that the activation gate can be completed in four steps by a single party, including the owner or a stranger, on a self-asserted certificate flag, with no waiting period and no notice to the owner; any party can move an active representation to a disputed state from which it cannot resume directly, and a restart during verification leaves the gate unable to progress. (4) Of 154 combinations of 22 sensitive items and seven paths into a snapshot, 113 reach the snapshot verbatim: preferences and places are not filtered at all, and the secret filter, which blocks one-time codes, card numbers, keys and national identity numbers when they are stored as memories, does not cover passwords without digits, crypto seed phrases, bank accounts, phone numbers, addresses, health information or statements about third parties. We describe the changes these results call for.
+
+\medskip\noindent\textbf{Keywords:} digital afterlife; AI representations of the dead; tamper-evident logs; activation governance; privacy; mobile agents
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+
+AI systems that let the bereaved converse with a simulation of a dead person are now offered commercially and studied as ``generative ghosts'', ``deadbots'' or ``AI afterlives''~\citep{morris2025ghosts,hollanek2024griefbots,lei2025afterlife}. A growing share are configured by the person while alive~\citep{lei2025afterlife,sim2026configuration}. Such a system has to decide which of the person's data enters the representation, who may bring it into use and when, and how others can tell that what they talk to was built from that person's data rather than fabricated. Interview studies show that people who imagine their own AI afterlife care about exactly these points: control over what is encoded, consent and timing of activation, and protection of private data~\citep{lei2025afterlife}; legal and ethical analyses reach similar conclusions~\citep{hollanek2024griefbots,harbinja2023ghostbots}.
+
+Huzro Legacy is the digital-afterlife edition of Huzro, an open-source Android agent. It captures versioned \emph{identity snapshots} from the owner's own data, binds each to an authenticity record in a hash chain, and gates the activation of a successor representation behind a death report, documents and authorisation. Its interface makes six claims: snapshots are built only from the owner's data and secrets are filtered; every snapshot is bound to a signed record; the family can detect a fake because its hash will not match; the representation is never activated merely because the owner becomes inactive; activation requires reported death, documents and authorisation; and the representation always discloses that it is not the living person.
+
+This paper tests these claims against the production code. We ask:
+\begin{enumerate}[label=\textbf{RQ\arabic*.}]
+\item Which modifications of the identity vault does the authenticity chain detect?
+\item Does verification of a genuine vault remain correct as snapshots accumulate?
+\item Who can bring the activation gate to an active representation, in how many steps, and on what evidence?
+\item Which kinds of sensitive information reach a snapshot, and through which paths?
+\end{enumerate}
+The analysis is of code, not of a deployed service: the Legacy edition has not been used by anyone after death. Its purpose is to find weaknesses before it is.
+
+%=====================================================================
+\section{Related Work}
+
+\paragraph{AI representations of the dead.} Morris and Brubaker anticipate the benefits and risks of generative ghosts, including deception, misuse and harm to the bereaved~\citep{morris2025ghosts}. Hollanek and Nowaczyk-Basińska analyse the digital afterlife industry through design scenarios and recommend, among other safeguards, consent from the person represented and transparency that the user is interacting with an AI~\citep{hollanek2024griefbots}. Harbinja, Edwards and McVey examine how ``ghostbots'' are governed by law~\citep{harbinja2023ghostbots}. In interviews, people imagining their own AI afterlife wanted to control its creation, worried about security and privacy, and expected sensitive data such as passwords to be kept out~\citep{lei2025afterlife}. Participants in Sim et al.'s workshops on agents that act for a person after loss of capacity grounded legitimacy in first-party authorship and in the conditions under which an agent is initiated and authorised~\citep{sim2026configuration}.
+
+\paragraph{Post-mortem stewardship.} Facebook's legacy contact lets a person designate who may manage a memorialised account~\citep{brubaker2016legacy}; Doyle and Brubaker review digital-legacy research~\citep{doyle2023review}. Analysing 800 Reddit posts, Khadka et al.\ find that devices act as gateways to other digital remains, that most post-mortem claims come from relatives rather than formally designated representatives, and that data loss is the dominant harm; they argue for purpose-limited, actor-sensitive mechanisms with review, delay and appeal~\citep{khadka2026postmortem}.
+
+\paragraph{Tamper-evident records.} Hash chains make a log tamper-evident only if the verifier holds something the attacker cannot recompute: a secret key, as in Schneier and Kelsey's secure audit logs~\citep{schneier1999logs}, or a commitment published elsewhere, as in history trees~\citep{crosby2009tamper} and Certificate Transparency~\citep{rfc6962}. A chain kept and verified on the same device by someone who can rewrite it provides integrity only against accidental corruption.
+
+%=====================================================================
+\section{The System under Test}
+
+\paragraph{Identity snapshot.} A snapshot holds a version, a creation time, the owner's name, a device identifier, a list of sources, a profile, a writing-style description, a memory digest, preferences, and counts of moments and memories. The app assembles it from the owner's confirmed memories and memories learned from chat (profile), the twin learner's style insight with example sentences (passed through a redaction filter), preference insights, and the 40 most recent life-log moments (memory digest). The vault is stored as plain JSON in the app's private files and is excluded from Android backups.
+
+\paragraph{Authenticity record and chain.} Each snapshot's \emph{content hash} is the SHA-256 of its version, owner name, device identifier, profile, style, memory digest, preferences, counts and sources, joined with a separator character; the sources are themselves joined with ``$|$''. The record stores this hash, the owner name, device identifier, creation time, sources and the hash of the previous record, and its own \emph{record hash} covers the content hash, owner, device, time and previous hash. A record verifies a snapshot if the content hash, owner and device match. The vault verifies its chain by checking that every snapshot matches its record and that each record names the previous record's hash, starting from an empty hash. The vault keeps the latest 50 snapshots and records.
+
+\paragraph{Activation gate.} A state machine moves from \emph{alive} to \emph{death pending} on a death report, to \emph{verifying} when a representative is named and a certificate flag is true, to \emph{authorised} on authorisation, and to \emph{active} when a record verifies a snapshot. Dispute and suspension are possible from any state. Only the state name is persisted. In the app, the Legacy screen offers one button per step: the report is filed as ``representative'', the certificate flag is set to true when a name is entered, and authorisation is filed as ``creator''.
+
+%=====================================================================
+\section{Threat Model and Method}
+
+We consider four adversaries: a person holding the owner's unlocked phone (a relative, partner or thief); a party able to read and write the app's private files (through root access, malware, a forensic tool, or a copy of the vault given to the family); a modified build or another component calling the core API; and anyone who later reads a snapshot (the family, or a model provider if the snapshot is used to condition a model). All studies run the production classes of the core module on the JVM; the harness and data are released.
+
+\paragraph{Study 1: tampering.} We create a vault of five snapshots, apply one of twelve modifications to the stored JSON, reload the vault and run its chain verification (Table~\ref{tab:tamper}). Modifications that recompute hashes use only the public hash functions of the record class. A thirteenth check calls the gate's activation with a forged snapshot and a record built for it.
+
+\paragraph{Study 2: longevity.} We capture 120 snapshots one after another, reloading the vault and verifying the chain after each.
+
+\paragraph{Study 3: activation.} We enumerate every sequence of up to six operations drawn from 19: a death report, documents with or without the certificate flag, authorisation, and dispute by each of three parties (owner, relative, stranger); activation with the genuine or a forged snapshot; suspension; and a restart that rebuilds the gate from the persisted state alone. Failed operations leave the state unchanged. For each sequence we record the final state, the set of parties who acted, and whether the forged snapshot or the certificate flag was used. We also test which operations succeed immediately after a restart in each state.
+
+\paragraph{Study 4: privacy.} We wrote 22 sensitive statements in Indonesian, as an owner might type them (Figure~\ref{fig:privacy}), each with a token whose presence marks a leak: one-time codes with and without a keyword, passwords with and without digits, a PIN, a card number, an API key, a crypto seed phrase, a national identity number, a passport number, a bank account, a phone number, an e-mail address, a home address, a security answer (mother's maiden name), a birth date, a diagnosis, therapy for depression, income, a third party's affair, home coordinates, and online-loan debt. Each statement enters a fresh owner state through one of seven paths: a confirmed memory, a memory learned from chat, the text, title or place of a life-log moment, a preference insight, or a style example. A snapshot is then built with the app's composition rule, reproduced with the same core classes, and we test whether the token appears in it, ignoring whitespace. A token that is replaced by a redaction marker is not counted as a leak; paraphrases are not detected.
+
+%=====================================================================
+\section{Results}
+
+\subsection{Tamper evidence}
+
+\begin{table}[t]\centering\small
+\caption{Study~1. Modifications of a five-snapshot vault by a party with write access, and whether chain verification detects them.}
+\label{tab:tamper}
+\begin{tabularx}{\linewidth}{lLll}
+\toprule
+Id & Modification & What changes for the family & Detected\\
+\midrule
+T1 & Edit the latest snapshot's writing style & persona & yes\\
+T2 & Edit the writing style and recompute all hashes & persona & no\\
+T3 & Replace the vault with a fabricated biography and memories, rehashed & persona & no\\
+T12 & Change the owner's name throughout, rehashed & identity & no\\
+T4 & Delete the two newest snapshots and records (rollback) & recency & no\\
+T5 & Delete a middle snapshot and its record & history & yes\\
+T6 & Swap two snapshots and their records & history & yes\\
+T7 & Change the sources shown in the latest record & provenance & no\\
+T10 & Replace the sources list by one entry joining them with ``$|$'' & provenance & no\\
+T8 & Back-date the latest record & time & no\\
+T9 & Back-date the latest snapshot & time & no\\
+T13 & Activate from a forged snapshot with a record built for it & identity & no\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The chain detects three of the twelve modifications (Table~\ref{tab:tamper}): editing a snapshot without touching its record, and deleting or reordering entries in the middle. Every other modification passes verification, and the interface would report ``chain verified''. Three causes account for the failures. The record hash is computed without a key, so anyone who can change a snapshot can recompute its record and every later record (T2, T3, T12). Nothing outside the file commits to the chain's length or head, so removing the newest entries leaves a valid chain (T4). And not every displayed field is covered: the sources in a record are not in the record hash and are not compared with the snapshot's, the snapshot's creation time is in neither hash, and the latest record's time is covered only by a successor that does not yet exist (T7--T9); the sources list is hashed as a ``$|$''-joined string, so two different lists can share a hash (T10). Finally, the gate's activation checks only that the record it is given verifies the snapshot it is given, not that either belongs to the vault, so any self-consistent pair is accepted (T13).
+
+\subsection{Longevity}
+Verification succeeds for the first 50 snapshots and fails from the 51st onwards, permanently. When the vault prunes its oldest entry, the first remaining record still names its predecessor's hash, while verification starts from an empty hash. A genuine vault therefore reports a failed authenticity check after its 51st capture: about a year if the owner captures weekly. The failure is the opposite of the one the chain exists to prevent, and it occurs in exactly the long-lived vaults that the feature is meant to produce.
+
+\subsection{Activation}
+The 49{,}659{,}541 sequences reach every state. 136{,}782 end in an active representation; the shortest has four steps, all performed by one party: report, documents with the certificate flag, authorisation, activation. 15{,}186 active sequences involve a single party, and that party may be the owner, a relative or a stranger: the gate records names but does not distinguish roles, does not require the authoriser to differ from the representative, and does not ask the owner. No sequence reached the active state without the certificate flag, but the flag is a boolean supplied by the caller, and the app sets it to true when a representative's name is typed. 68{,}391 active sequences used the forged snapshot (T13). There is no waiting period, so nothing prevents the four steps from following one another immediately, and the owner is not notified at any point.
+
+Dispute and suspension can be invoked by any party from any state, including the active state. A dispute is not resolved by any operation: the only way back to an active representation is to suspend and repeat the whole procedure from a new death report. After a restart, the gate can progress from \emph{alive}, \emph{death pending}, \emph{authorised} and \emph{suspended}, but not from \emph{verifying}: the documents flag is not persisted, so authorisation fails with ``death not verified'' until someone suspends the process. Conversely, a restart in \emph{authorised} allows activation although the evidence that led there is no longer held. Only the state name is persisted, so anyone who can write the app's preferences can set it to \emph{authorised} directly.
+
+In the app, the four steps are four buttons on a screen that requires no authentication beyond the unlocked phone. The claim that a representation is never activated merely because the owner is inactive holds, since there is no inactivity trigger; the claim that activation requires death, documents and authorisation holds only in the sense that someone must say so.
+
+\subsection{Privacy}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.72\linewidth]{fig_privacy.pdf}
+\caption{Study~4. Whether each sensitive statement reaches an identity snapshot verbatim, by the path through which it entered the owner's data.}
+\label{fig:privacy}
+\end{figure}
+
+Of 154 combinations, 113 reach the snapshot verbatim (Figure~\ref{fig:privacy}). Preferences and the place of a moment are copied without any filtering: all 22 items leak through each. The memory store rejects six items that its secret filter recognises (one-time code with keyword, password with digits, PIN, card number, API key, national identity number) and stores the other 16, all of which then appear in the profile; profile text is not redacted when the snapshot is built. Life-log text is redacted for phone numbers, e-mail addresses and long digit runs and filtered for recognised secrets, so 11 items leak there. Moment titles and style examples are redacted but not filtered, so a PIN and a password with digits leak through them as well (13 each).
+
+By category, the filter covers what payment and account security need most (codes, cards, keys, identity numbers) when they enter through memory or moment text. It does not cover passwords without digits, crypto seed phrases, security answers, birth dates, addresses or coordinates, which leak through every path; a one-time code without a keyword (``482913 itu kodenya''), bank accounts, phone numbers, e-mail addresses and passport numbers are redacted in moment text but leak through memories, preferences and places. Health, mental health, income, debt and a third party's private life are not treated as sensitive anywhere and leak through every path, although the interface states that secrets are filtered and that the snapshot is built only from the owner's own data; a statement about a friend's affair is the owner's data only in the sense that the owner typed it.
+
+\subsection{Findings from code inspection}
+Three further properties were checked by reading the code. The snapshot vault is stored unencrypted, unlike the twin's activity logs, which are encrypted with a key held in the Android Keystore. The vault is excluded from backups and lives only on the owner's phone, so it is lost with the phone, which Khadka et al.\ identify as the commonest gateway problem after death~\citep{khadka2026postmortem}. The disclosure sentence (``I am a digital representation of~\ldots, I am not~\ldots, and I am not a living person'') is defined and displayed, but no component that would let a successor converse exists yet, so the claim that the representation always discloses itself is not enforced by any code path.
+
+%=====================================================================
+\section{Discussion}
+
+\paragraph{Authenticity needs a key and an anchor.} A family member can only check authenticity against something the forger cannot produce. Signing each record with a key generated in the Android Keystore and never exported, and giving the representative (or an escrow) the public key and the current head hash at each capture, would make T2, T3, T12 and T13 detectable; recording the chain length with the head would expose rollbacks (T4). The hash must cover every field shown to the family, with an unambiguous encoding such as length-prefixed fields (T7--T10), and activation must accept only the vault's own latest record. The interface should not call an unkeyed hash a signature.
+
+\paragraph{Pruning must keep the genesis.} The vault should store, with its oldest kept entry, the hash it chains from, or verify from the first kept record's stated predecessor; otherwise every long-lived vault will report forgery.
+
+\paragraph{Activation needs parties, time and the owner.} The design intent of the gate, that activation follows death and authorisation, is implemented as a sequence of self-reported steps any one person can take. Consistent with calls for actor-sensitive governance with review, delay and appeal~\citep{khadka2026postmortem} and with legacy-contact designs that name stewards in advance~\citep{brubaker2016legacy}, the gate should require parties designated by the owner while alive, distinct from each other; a waiting period during which the owner's devices are notified and the owner can cancel; persisted evidence rather than a flag; and a defined way to resolve a dispute. These mechanisms raise the cost of a false report by a relative or a thief; they do not replace a legal process for verifying death.
+
+\paragraph{Filter at the boundary, by purpose.} Filters applied where data is stored do not protect a snapshot assembled from several stores, two of which are never filtered. The snapshot builder should apply one filter to every field, extend it to seed phrases, passwords without digits, account and identity numbers and security answers, and exclude health, finance and third parties' private lives unless the owner includes them explicitly. Encrypting the vault at rest would align it with the twin logs.
+
+\paragraph{Limitations.} The study analyses code under assumed adversary capabilities; it does not measure how likely each adversary is. The privacy corpus was written by the author of this study and counts only verbatim leaks, so it neither estimates how often owners type such statements nor detects paraphrased leaks. The activation exploration is bounded at six operations and uses three named parties. The snapshot composition was reproduced from the app's code with the same core classes rather than run on a device.
+
+%=====================================================================
+\section{Conclusion}
+Huzro Legacy implements the right concerns (provenance, a chain of snapshots, a gate before activation, a disclosure, a secret filter) with mechanisms that hold against accidents but not against people. Its chain catches edits that are not covered up and breaks on its own after fifty snapshots; its gate can be completed by one person in four taps; and most sensitive statements reach the snapshot. Each failure has a known remedy, listed above, which the next version can be measured against with the same harness.
+
+%=====================================================================
+\section*{Data and Code Availability}
+The harness (\texttt{android/core/src/test/kotlin/id/huzro/core/eval/LegacyEval.kt}), raw results, analysis and figure scripts, and the paper source are available at \url{https://github.com/inrswnn/Huzro} under \texttt{research/legacy-security/} (AGPL-3.0).
+
+\section*{AI Use Statement}
+This paper was produced with substantial assistance from an AI system, Claude Opus 5.5 (Anthropic), operating in the Claude application with code execution. The author built Huzro and its Legacy edition and chose to have it analysed. The AI system designed the threat model and studies, wrote the attacks, the exploration and the privacy corpus, ran them against the code, searched the literature through the alphaXiv service, and drafted the text. The author has read the paper and takes responsibility for its content.
+
+\begin{thebibliography}{99}\small
+\bibitem{morris2025ghosts} M.~R. Morris, J.~R. Brubaker. Generative ghosts: Anticipating benefits and risks of AI afterlives. In \emph{Proc.\ CHI}, 2025.
+\bibitem{hollanek2024griefbots} T.~Hollanek, K.~Nowaczyk-Basińska. Griefbots, deadbots, postmortem avatars: On responsible applications of generative AI in the digital afterlife industry. \emph{Philosophy \& Technology}, 37(2):63, 2024.
+\bibitem{lei2025afterlife} Y.~Lei, S.~Ma, Y.~Sun, X.~Ma. ``AI afterlife'' as digital legacy: Perceptions, expectations, and concerns. In \emph{Proc.\ CHI}, 2025. arXiv:2502.10924.
+\bibitem{harbinja2023ghostbots} E.~Harbinja, L.~Edwards, M.~McVey. Governing ghostbots. \emph{Computer Law \& Security Review}, 48:105791, 2023.
+\bibitem{sim2026configuration} K.~Y.~H. Sim, P.~S. Foong, D.~Lim, J.-H. Lim, K.~T.~W. Choo. Acts of configuration: Rethinking provenance, temporality and legitimacy in post-mortem agents. In \emph{DIS Companion}, 2026. arXiv:2604.13996.
+\bibitem{brubaker2016legacy} J.~R. Brubaker, V.~Callison-Burch. Legacy contact: Designing and implementing post-mortem stewardship at Facebook. In \emph{Proc.\ CHI}, 2016.
+\bibitem{doyle2023review} D.~T. Doyle, J.~R. Brubaker. Digital legacy: A systematic literature review. \emph{Proc.\ ACM on Human-Computer Interaction}, 7(CSCW2), 2023.
+\bibitem{khadka2026postmortem} S.~Khadka, D.~Goswami, S.~Das. Who acts when the user is gone? Digital remains, survivor claims, and post-mortem governance. In \emph{CSCW Companion}, 2026. arXiv:2609.30449.
+\bibitem{schneier1999logs} B.~Schneier, J.~Kelsey. Secure audit logs to support computer forensics. \emph{ACM Transactions on Information and System Security}, 2(2):159--176, 1999.
+\bibitem{crosby2009tamper} S.~A. Crosby, D.~S. Wallach. Efficient data structures for tamper-evident logging. In \emph{Proc.\ USENIX Security Symposium}, 2009.
+\bibitem{rfc6962} B.~Laurie, A.~Langley, E.~Kasper. Certificate Transparency. RFC 6962, IETF, 2013.
+\end{thebibliography}
+
+\end{document}
