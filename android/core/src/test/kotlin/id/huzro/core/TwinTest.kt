@@ -51,8 +51,17 @@ class TwinTest {
     @Test fun autoApproveRespectsThreshold() {
         val l = trained(send(), approved = 17, denied = 3) // 85%
         assertFalse(l.decideOnTimeout(send(), AutoApproveSettings()).approve)
-        repeat(13) { l.record(send(), ApprovalOutcome.APPROVED) } // 30/33 = 90.9%
+        repeat(13) { l.record(send(), ApprovalOutcome.APPROVED) } // 30/33 overall, but only 17/20 in the recent window
+        assertFalse(l.decideOnTimeout(send(), AutoApproveSettings()).approve)
+        repeat(5) { l.record(send(), ApprovalOutcome.APPROVED) } // recent window 18/20 = 90%
         assertTrue(l.decideOnTimeout(send(), AutoApproveSettings()).approve)
+    }
+
+    @Test fun recentDenialStopsAutoApproval() {
+        val l = trained(send(), approved = 30)
+        assertTrue(l.decideOnTimeout(send(), AutoApproveSettings()).approve)
+        l.record(send(), ApprovalOutcome.DENIED) // the owner changed their mind
+        assertFalse(l.decideOnTimeout(send(), AutoApproveSettings()).approve)
     }
 
     @Test fun timeoutsAndAutoDoNotInflateRate() {

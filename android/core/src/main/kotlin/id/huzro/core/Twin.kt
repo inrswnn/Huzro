@@ -82,10 +82,20 @@ data class ApprovalStat(
     val auto: Int = 0,
     val lastAt: Long = 0,
     val title: String = "",
+    /** The owner's most recent answers, oldest first ('A' approved, 'D' denied), at most [WINDOW]. */
+    val recent: String = "",
 ) {
     /** Only the owner's real answers count (timeouts and auto-approvals do not affect the rate). */
     val decided get() = approved + denied
-    val rate get() = if (decided == 0) 0.0 else approved.toDouble() / decided
+    /** Approval rate over the recent window, so that a change of mind counts at once instead of being averaged away. */
+    val rate get() = if (recent.isNotEmpty()) recent.count { it == 'A' }.toDouble() / recent.length
+        else if (decided == 0) 0.0 else approved.toDouble() / decided
+    /** Approval rate over every answer ever given. */
+    val lifetimeRate get() = if (decided == 0) 0.0 else approved.toDouble() / decided
+    /** The owner denied this action in one of their last [RECENT_DENIAL] answers. */
+    val recentlyDenied get() = 'D' in recent.takeLast(RECENT_DENIAL)
+
+    companion object { const val WINDOW = 20; const val RECENT_DENIAL = 3 }
 }
 
 data class AutoApproveSettings(
@@ -151,8 +161,8 @@ class ApprovalLearner(private val clock: () -> Long = System::currentTimeMillis)
         val key = signature(step)
         val s = stats[key] ?: ApprovalStat(title = step.title.take(120))
         stats[key] = when (outcome) {
-            ApprovalOutcome.APPROVED -> s.copy(approved = s.approved + 1)
-            ApprovalOutcome.DENIED -> s.copy(denied = s.denied + 1)
+            ApprovalOutcome.APPROVED -> s.copy(approved = s.approved + 1, recent = (s.recent + "A").takeLast(ApprovalStat.WINDOW))
+            ApprovalOutcome.DENIED -> s.copy(denied = s.denied + 1, recent = (s.recent + "D").takeLast(ApprovalStat.WINDOW))
             ApprovalOutcome.TIMEOUT_DENIED -> s.copy(timeouts = s.timeouts + 1)
             ApprovalOutcome.AUTO_APPROVED -> s.copy(auto = s.auto + 1)
         }.copy(lastAt = clock(), title = step.title.take(120))
@@ -180,7 +190,10 @@ class ApprovalLearner(private val clock: () -> Long = System::currentTimeMillis)
         }
         val st = stat(step)
         if (st.decided < s.minSamples) return no("Only ${st.decided} examples for this action so far (minimum ${s.minSamples})")
-        if (st.rate < s.threshold) return no("Approval rate ${pct(st.rate)} below ${pct(s.threshold)}")
+        if (st.recentlyDenied) return no("You declined this recently")
+        // Both the recent and the lifetime rate must clear the threshold: the recent one follows a change of mind,
+        // the lifetime one keeps a lucky run of approvals from passing on its own.
+        if (st.rate < s.threshold || st.lifetimeRate < s.threshold) return no("Approval rate ${pct(minOf(st.rate, st.lifetimeRate))} below ${pct(s.threshold)}")
         if (money) {
             val amt = step.financial ?: return no("Amount not readable")
             if (amt > s.maxFinancial) return no("Amount ${rupiah(amt)} exceeds the per-action limit ${rupiah(s.maxFinancial)}")
@@ -193,7 +206,7 @@ class ApprovalLearner(private val clock: () -> Long = System::currentTimeMillis)
     @Synchronized
     fun export(): String = toJson(mapOf(
         "stats" to stats.map { (k, v) ->
-            mapOf("k" to k, "a" to v.approved, "d" to v.denied, "t" to v.timeouts, "x" to v.auto, "at" to v.lastAt, "title" to v.title)
+            mapOf("k" to k, "a" to v.approved, "d" to v.denied, "t" to v.timeouts, "x" to v.auto, "at" to v.lastAt, "title" to v.title, "r" to v.recent)
         },
         "cp" to counterparties.toList(),
         "spent" to spent,
@@ -206,7 +219,7 @@ class ApprovalLearner(private val clock: () -> Long = System::currentTimeMillis)
         stats.clear(); counterparties.clear(); spent.clear()
         (m["stats"] as? List<Map<String, Any?>>)?.forEach {
             fun n(k: String) = (it[k] as? Number)?.toInt() ?: 0
-            stats[it["k"].toString()] = ApprovalStat(n("a"), n("d"), n("t"), n("x"), (it["at"] as? Number)?.toLong() ?: 0L, it["title"]?.toString().orEmpty())
+            stats[it["k"].toString()] = ApprovalStat(n("a"), n("d"), n("t"), n("x"), (it["at"] as? Number)?.toLong() ?: 0L, it["title"]?.toString().orEmpty(), it["r"]?.toString().orEmpty())
         }
         (m["cp"] as? List<*>)?.forEach { counterparties += it.toString() }
         (m["spent"] as? Map<String, Any?>)?.forEach { (k, v) -> spent[k] = (v as? Number)?.toLong() ?: 0L }

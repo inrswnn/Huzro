@@ -29,7 +29,27 @@ class Orchestrator(
     private val goalId: () -> String = { "" },
     /** Called after a real-effect action was attempted: the goal marks the subtask "may already have had an effect". */
     private val onEffect: (Step) -> Unit = {},
+    /**
+     * Extra observations before a real-effect action is judged "not happened". A sent message may take a moment to
+     * show on screen; retrying on the first negative check is the main cause of duplicate messages.
+     */
+    private val settleChecks: Int = 2,
 ) {
+    /** Re-observe a consequential step whose first check was a clear "no", with growing waits, before believing it. */
+    private suspend fun settle(step: Step, actionId: String, first: Verdict, firstObs: Observation): Pair<Verdict, Observation> {
+        var v = first; var obs = firstObs
+        if (!step.consequential) return v to obs
+        var i = 0
+        while (!v.matched && v.conclusive && i < settleChecks) {
+            i++
+            if (waitMs > 0) delay(waitMs * i)
+            obs = observer.observe(step)
+            ledger.record(actionId, StepState.OBSERVED, obs.snapshot)
+            v = verifier.verify(step, obs)
+        }
+        return v to obs
+    }
+
     private fun significant(s: Step) = s.action != ActionKind.READ && s.action != ActionKind.VERIFY
     private fun auditRec(task: TaskContract, step: Step, reason: String, result: String, ap: ApprovalStatus, ok: Boolean?) {
         if (audit != null && (significant(step) || ap != ApprovalStatus.NOT_NEEDED))
@@ -126,9 +146,9 @@ class Orchestrator(
 
                 // Duplicate protection: do not repeat an action that may already have succeeded.
                 if (ledger.mayHaveSucceeded(actionId)) {
-                    val obs = observer.observe(step)
-                    val v = verifier.verify(step, obs)
-                    ledger.record(actionId, StepState.OBSERVED, obs.snapshot)
+                    val obs0 = observer.observe(step)
+                    ledger.record(actionId, StepState.OBSERVED, obs0.snapshot)
+                    val (v, _) = settle(step, actionId, verifier.verify(step, obs0), obs0)
                     if (v.matched) { ledger.record(actionId, StepState.VERIFIED, v.evidence); done = true; break }
                     if (!v.conclusive && step.consequential) {
                         ledger.record(actionId, StepState.UNKNOWN, v.evidence)
@@ -173,9 +193,9 @@ class Orchestrator(
                     continue
                 }
 
-                val obs = observer.observe(step)
-                ledger.record(actionId, StepState.OBSERVED, obs.snapshot)
-                val v = verifier.verify(step, obs)
+                val obs0 = observer.observe(step)
+                ledger.record(actionId, StepState.OBSERVED, obs0.snapshot)
+                val (v, obs) = settle(step, actionId, verifier.verify(step, obs0), obs0)
                 if (v.matched) {
                     ledger.record(actionId, StepState.VERIFIED, v.evidence)
                     idempotency?.complete(step, true)
