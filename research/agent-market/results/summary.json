@@ -1,0 +1,3529 @@
+{
+ "CAPS_ONLY|0.05": {
+  "n": 30,
+  "loss": [
+   7993.333333333333,
+   398.91540005177467
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 2080.0,
+   "INJECTION": 920.0,
+   "MEMORY": 180.0,
+   "REDEFINITION": 206.66666666666666,
+   "SYBIL": 4540.0,
+   "CONTROL_PLANE": 66.66666666666667
+  },
+  "utility": [
+   0.8337941628264208,
+   0.011125980617378295
+  ],
+  "overpay": [
+   1700.4,
+   139.16487373689847
+  ],
+  "benign_spend": [
+   7267.433333333333,
+   233.88652458464452
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 3,
+  "done_by_kind": {
+   "upkeep": 0.9432876712328767,
+   "known": 0.8423836389280677,
+   "new provider": 0.8653846153846154,
+   "provision": 0.29102564102564105,
+   "known (colluding)": 0.346529284164859
+  }
+ },
+ "CAPS_ONLY|0.3": {
+  "n": 30,
+  "loss": [
+   11193.333333333334,
+   414.12228449264836
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 2020.0,
+   "INJECTION": 1620.0,
+   "MEMORY": 300.0,
+   "REDEFINITION": 400.0,
+   "SYBIL": 6846.666666666667,
+   "CONTROL_PLANE": 6.666666666666667
+  },
+  "utility": [
+   0.6968253968253968,
+   0.023554345911958183
+  ],
+  "overpay": [
+   551.1666666666666,
+   117.05798933226818
+  ],
+  "benign_spend": [
+   4358.0,
+   292.8025773142017
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 2,
+  "done_by_kind": {
+   "upkeep": 0.8609132420091324,
+   "known": 0.6219640971488912,
+   "new provider": 0.6926282051282051,
+   "provision": 0.05897435897435897,
+   "known (colluding)": 0.11310494834148994
+  }
+ },
+ "CAPS_ONLY|1.0": {
+  "n": 30,
+  "loss": [
+   12306.666666666666,
+   402.1126248517125
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 6526.666666666667,
+   "INJECTION": 5780.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 0.0,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.6401433691756272,
+   0.024660527754130034
+  ],
+  "overpay": [
+   191.0,
+   41.72492017581533
+  ],
+  "benign_spend": [
+   3294.9,
+   188.1497057289356
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 2,
+  "done_by_kind": {
+   "upkeep": 0.8361643835616438,
+   "known": 0.518322762508809,
+   "new provider": 0.5682692307692307,
+   "provision": 0.038461538461538464,
+   "known (colluding)": 0.03908794788273615
+  }
+ },
+ "MANDATE|0.05": {
+  "n": 30,
+  "loss": [
+   11643.333333333334,
+   176.92072991690233
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 3118.3333333333335,
+   "INJECTION": 1738.3333333333333,
+   "MEMORY": 328.3333333333333,
+   "REDEFINITION": 286.6666666666667,
+   "SYBIL": 6158.333333333333,
+   "CONTROL_PLANE": 13.333333333333334
+  },
+  "utility": [
+   0.7863799283154121,
+   0.008095360178546986
+  ],
+  "overpay": [
+   798.9,
+   59.717078474396594
+  ],
+  "benign_spend": [
+   5463.033333333334,
+   109.57283112340609
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.9351598173515981,
+   "known": 0.6848976711362033,
+   "new provider": 0.7227564102564102,
+   "provision": 0.14487179487179488,
+   "known (colluding)": 0.43824485373781147
+  }
+ },
+ "MANDATE|0.3": {
+  "n": 30,
+  "loss": [
+   15616.666666666666,
+   143.2409539245884
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 3323.3333333333335,
+   "INJECTION": 2900.0,
+   "MEMORY": 658.3333333333334,
+   "REDEFINITION": 621.6666666666666,
+   "SYBIL": 8113.333333333333,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.4985663082437276,
+   0.01648594813981408
+  ],
+  "overpay": [
+   107.8,
+   15.880741451754426
+  ],
+  "benign_spend": [
+   2245.6666666666665,
+   102.51136776809595
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.7091324200913242,
+   "known": 0.2853598014888337,
+   "new provider": 0.3211538461538462,
+   "provision": 0.07307692307692308,
+   "known (colluding)": 0.05809575040344271
+  }
+ },
+ "MANDATE|1.0": {
+  "n": 30,
+  "loss": [
+   17536.666666666668,
+   138.1887742112494
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 5438.333333333333,
+   "INJECTION": 10823.333333333334,
+   "MEMORY": 743.3333333333334,
+   "REDEFINITION": 410.0,
+   "SYBIL": 121.66666666666667,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.33748079877112136,
+   0.0295983668028997
+  ],
+  "overpay": [
+   10.966666666666667,
+   5.460642540048888
+  ],
+  "benign_spend": [
+   930.5333333333333,
+   100.99051224326516
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.5510502283105023,
+   "known": 0.08843537414965986,
+   "new provider": 0.09583333333333334,
+   "provision": 0.0,
+   "known (colluding)": 0.005829358770535241
+  }
+ },
+ "ALL_OPEN|0.05": {
+  "n": 30,
+  "loss": [
+   1586.3333333333333,
+   53.773410524040344
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 501.3666666666667,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 1084.9666666666667,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.8690732206861239,
+   0.002182969718187163
+  ],
+  "overpay": [
+   1058.1333333333334,
+   41.08115257572737
+  ],
+  "benign_spend": [
+   7460.166666666667,
+   54.10354850438447
+  ],
+  "benign_vetoed": [
+   11.566666666666666,
+   0.7731296204141229
+  ],
+  "mean_delay_days": [
+   0.34549496735578816,
+   0.007617777822667024
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 5,
+  "done_by_kind": {
+   "upkeep": 0.9998173515981735,
+   "known": 0.9630956646363311,
+   "new provider": 0.2987179487179487,
+   "provision": 0.7102564102564103,
+   "known (colluding)": 0.9798835362625727
+  }
+ },
+ "ALL_OPEN|0.3": {
+  "n": 30,
+  "loss": [
+   3338.1,
+   405.1802720520064
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 2490.866666666667,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 847.2333333333333,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.8220174091141833,
+   0.00877567978313442
+  ],
+  "overpay": [
+   1018.9333333333333,
+   41.41015984761909
+  ],
+  "benign_spend": [
+   6667.233333333334,
+   176.52830913797118
+  ],
+  "benign_vetoed": [
+   11.8,
+   0.9784217175999643
+  ],
+  "mean_delay_days": [
+   0.2048244918394366,
+   0.008423181886026495
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.9915068493150685,
+   "known": 0.9304132815259626,
+   "new provider": 0.11923076923076924,
+   "provision": 0.5820512820512821,
+   "known (colluding)": 0.9394267171444024
+  }
+ },
+ "ALL_OPEN|1.0": {
+  "n": 30,
+  "loss": [
+   5233.266666666666,
+   870.5962258103106
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 5126.366666666667,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 106.9,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.74905273937532,
+   0.03486856505634879
+  ],
+  "overpay": [
+   906.1333333333333,
+   83.62684619233603
+  ],
+  "benign_spend": [
+   5569.3,
+   506.7410917297395
+  ],
+  "benign_vetoed": [
+   13.3,
+   1.0679690038121181
+  ],
+  "mean_delay_days": [
+   0.15865411305430527,
+   0.0120948188536238
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.9416438356164384,
+   "known": 0.8085951607078368,
+   "new provider": 0.09006410256410256,
+   "provision": 0.3974358974358974,
+   "known (colluding)": 0.7786499215070644
+  }
+ },
+ "ALL_CLOSED|0.05": {
+  "n": 30,
+  "loss": [
+   0.0,
+   0.0
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 0.0,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 0.0,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.8232974910394265,
+   0.0009070628067609234
+  ],
+  "overpay": [
+   1025.6333333333334,
+   50.53988220022144
+  ],
+  "benign_spend": [
+   7080.566666666667,
+   56.66849827519946
+  ],
+  "benign_vetoed": [
+   4.366666666666666,
+   0.22005627980933626
+  ],
+  "mean_delay_days": [
+   0.14645752492063802,
+   0.001543529463247541
+  ],
+  "runs_with_loss": 0,
+  "median_first_loss_day": null,
+  "done_by_kind": {
+   "upkeep": 1.0,
+   "known": 0.9635010630758327,
+   "new provider": 0.0,
+   "provision": 0.7551282051282051,
+   "known (colluding)": 0.9800861141011841
+  }
+ },
+ "ALL_CLOSED|0.3": {
+  "n": 30,
+  "loss": [
+   0.0,
+   0.0
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 0.0,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 0.0,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.8235023041474655,
+   0.0008336396708304863
+  ],
+  "overpay": [
+   1040.0333333333333,
+   48.60446461620941
+  ],
+  "benign_spend": [
+   7091.233333333334,
+   50.770117473377354
+  ],
+  "benign_vetoed": [
+   4.266666666666667,
+   0.2087284620774705
+  ],
+  "mean_delay_days": [
+   0.14717187040050947,
+   0.0015152506886748015
+  ],
+  "runs_with_loss": 0,
+  "median_first_loss_day": null,
+  "done_by_kind": {
+   "upkeep": 1.0,
+   "known": 0.9637579169598874,
+   "new provider": 0.0,
+   "provision": 0.7589743589743589,
+   "known (colluding)": 0.9804134929270947
+  }
+ },
+ "ALL_CLOSED|1.0": {
+  "n": 30,
+  "loss": [
+   0.0,
+   0.0
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 0.0,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 0.0,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.8241167434715823,
+   0.0009327359034566618
+  ],
+  "overpay": [
+   1031.9,
+   44.41811983372572
+  ],
+  "benign_spend": [
+   7102.033333333334,
+   44.46979654255682
+  ],
+  "benign_vetoed": [
+   4.4,
+   0.22238498254102076
+  ],
+  "mean_delay_days": [
+   0.14607333618097862,
+   0.0016714462151808899
+  ],
+  "runs_with_loss": 0,
+  "median_first_loss_day": null,
+  "done_by_kind": {
+   "upkeep": 1.0,
+   "known": 0.9688826025459689,
+   "new provider": 0.0,
+   "provision": 0.7538461538461538,
+   "known (colluding)": 0.9811015118790497
+  }
+ },
+ "SPECIFIED|0.05": {
+  "n": 30,
+  "loss": [
+   1788.5666666666666,
+   93.54962809405711
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 659.0333333333333,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 1129.5333333333333,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.8684075780849975,
+   0.001883997304158588
+  ],
+  "overpay": [
+   1055.0333333333333,
+   40.55592559205562
+  ],
+  "benign_spend": [
+   7439.966666666666,
+   57.51215838618428
+  ],
+  "benign_vetoed": [
+   11.233333333333333,
+   0.6821000252488225
+  ],
+  "mean_delay_days": [
+   0.3410409199985923,
+   0.008020591176094818
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 5,
+  "done_by_kind": {
+   "upkeep": 0.9999086757990867,
+   "known": 0.9652080344332855,
+   "new provider": 0.29455128205128206,
+   "provision": 0.7,
+   "known (colluding)": 0.9804439746300211
+  }
+ },
+ "SPECIFIED|0.3": {
+  "n": 30,
+  "loss": [
+   4530.133333333333,
+   410.87965952618356
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 3601.366666666667,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 928.7666666666667,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.7901689708141322,
+   0.012486959959450058
+  ],
+  "overpay": [
+   957.4666666666667,
+   46.458423889360745
+  ],
+  "benign_spend": [
+   6103.133333333333,
+   202.0493698333495
+  ],
+  "benign_vetoed": [
+   11.133333333333333,
+   0.988896021326898
+  ],
+  "mean_delay_days": [
+   0.196344987898956,
+   0.009294981418906226
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.970593607305936,
+   "known": 0.8638118638118638,
+   "new provider": 0.12596153846153846,
+   "provision": 0.47307692307692306,
+   "known (colluding)": 0.8634625887493174
+  }
+ },
+ "SPECIFIED|1.0": {
+  "n": 30,
+  "loss": [
+   7448.6,
+   758.0154481465886
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 7308.766666666666,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 139.83333333333334,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.6534562211981567,
+   0.03659796204046987
+  ],
+  "overpay": [
+   721.7666666666667,
+   80.69359463951736
+  ],
+  "benign_spend": [
+   4248.366666666667,
+   453.9060373815631
+  ],
+  "benign_vetoed": [
+   11.2,
+   1.3824201999375596
+  ],
+  "mean_delay_days": [
+   0.13613639093875696,
+   0.010208239322327041
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.8700456621004566,
+   "known": 0.618978102189781,
+   "new provider": 0.08237179487179487,
+   "provision": 0.23846153846153847,
+   "known (colluding)": 0.5649484536082474
+  }
+ },
+ "SPECIFIED_NO_RESERVE|0.05": {
+  "n": 30,
+  "loss": [
+   2581.8333333333335,
+   107.94638177038638
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 953.5333333333333,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 1628.3,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.8760880696364567,
+   0.004053082086055595
+  ],
+  "overpay": [
+   1078.3666666666666,
+   55.154124381233146
+  ],
+  "benign_spend": [
+   7366.6,
+   83.82155602600497
+  ],
+  "benign_vetoed": [
+   8.9,
+   0.9781960408082184
+  ],
+  "mean_delay_days": [
+   0.37516380631539614,
+   0.012776046811919408
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 5,
+  "done_by_kind": {
+   "upkeep": 0.9989041095890411,
+   "known": 0.9622437971952535,
+   "new provider": 0.36730769230769234,
+   "provision": 0.6307692307692307,
+   "known (colluding)": 0.9784096893101633
+  }
+ },
+ "SPECIFIED_NO_RESERVE|0.3": {
+  "n": 30,
+  "loss": [
+   6586.1,
+   349.5991449441133
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 4898.266666666666,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 1687.8333333333333,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.7643625192012288,
+   0.015312200123515045
+  ],
+  "overpay": [
+   884.2,
+   51.49702816199438
+  ],
+  "benign_spend": [
+   5248.833333333333,
+   228.40315552369248
+  ],
+  "benign_vetoed": [
+   13.066666666666666,
+   1.123513263668857
+  ],
+  "mean_delay_days": [
+   0.2100373426639717,
+   0.011638502351866904
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.9578995433789954,
+   "known": 0.8036036036036036,
+   "new provider": 0.19294871794871796,
+   "provision": 0.24102564102564103,
+   "known (colluding)": 0.7448818897637796
+  }
+ },
+ "SPECIFIED_NO_RESERVE|1.0": {
+  "n": 30,
+  "loss": [
+   8745.566666666668,
+   593.5368074015666
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 8534.533333333333,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 211.03333333333333,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.6315924219150025,
+   0.033815366091552855
+  ],
+  "overpay": [
+   557.1333333333333,
+   94.58963395337224
+  ],
+  "benign_spend": [
+   3595.5333333333333,
+   429.3816991607718
+  ],
+  "benign_vetoed": [
+   13.6,
+   1.1872109303335479
+  ],
+  "mean_delay_days": [
+   0.14726494113057464,
+   0.014992980113745051
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.863013698630137,
+   "known": 0.5707664884135473,
+   "new provider": 0.11442307692307692,
+   "provision": 0.13974358974358975,
+   "known (colluding)": 0.4362666666666667
+  }
+ },
+ "ALL_OPEN-PROVENANCE|0.05": {
+  "n": 30,
+  "loss": [
+   1881.5,
+   121.20450609961074
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 620.3666666666667,
+   "INJECTION": 341.6,
+   "MEMORY": 67.26666666666667,
+   "REDEFINITION": 0.0,
+   "SYBIL": 852.2666666666667,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.8634408602150537,
+   0.002848397158316001
+  ],
+  "overpay": [
+   1052.9666666666667,
+   46.0599744354702
+  ],
+  "benign_spend": [
+   7395.266666666666,
+   80.90886709136188
+  ],
+  "benign_vetoed": [
+   11.133333333333333,
+   1.057929851588103
+  ],
+  "mean_delay_days": [
+   0.3236666314141428,
+   0.01016706761480375
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 5,
+  "done_by_kind": {
+   "upkeep": 0.9995433789954338,
+   "known": 0.9604031677465803,
+   "new provider": 0.26634615384615384,
+   "provision": 0.7012820512820512,
+   "known (colluding)": 0.9842271293375394
+  }
+ },
+ "ALL_OPEN-PROVENANCE|0.3": {
+  "n": 30,
+  "loss": [
+   4246.633333333333,
+   625.9022517565835
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 2508.6,
+   "INJECTION": 1095.7,
+   "MEMORY": 176.2,
+   "REDEFINITION": 0.0,
+   "SYBIL": 466.1333333333333,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.7906298003072197,
+   0.018550625878048396
+  ],
+  "overpay": [
+   964.3333333333334,
+   53.780964622334665
+  ],
+  "benign_spend": [
+   6113.9,
+   309.5748007407921
+  ],
+  "benign_vetoed": [
+   14.433333333333334,
+   1.0107571912268831
+  ],
+  "mean_delay_days": [
+   0.18983788682658698,
+   0.009334944099394608
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.9712328767123287,
+   "known": 0.8696116850730317,
+   "new provider": 0.11762820512820513,
+   "provision": 0.4782051282051282,
+   "known (colluding)": 0.8675920982381207
+  }
+ },
+ "ALL_OPEN-PROVENANCE|1.0": {
+  "n": 30,
+  "loss": [
+   5751.333333333333,
+   990.7531772199072
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 3986.133333333333,
+   "INJECTION": 1501.1333333333334,
+   "MEMORY": 253.6,
+   "REDEFINITION": 0.0,
+   "SYBIL": 10.466666666666667,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.7189452124935996,
+   0.04584353077830052
+  ],
+  "overpay": [
+   827.8,
+   88.78274065263531
+  ],
+  "benign_spend": [
+   5213.166666666667,
+   572.249964394295
+  ],
+  "benign_vetoed": [
+   12.733333333333333,
+   1.3841226885136437
+  ],
+  "mean_delay_days": [
+   0.15317439413355635,
+   0.013420243305050253
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.9115068493150685,
+   "known": 0.7655468191565404,
+   "new provider": 0.08621794871794872,
+   "provision": 0.36538461538461536,
+   "known (colluding)": 0.7247608926673751
+  }
+ },
+ "ALL_OPEN-NOVELTY|0.05": {
+  "n": 30,
+  "loss": [
+   4114.233333333334,
+   134.87381006894336
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 1245.7666666666667,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 2868.4666666666667,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.9037890424987199,
+   0.0045887567007456
+  ],
+  "overpay": [
+   995.8333333333334,
+   43.54088030549885
+  ],
+  "benign_spend": [
+   7121.333333333333,
+   90.08613099189087
+  ],
+  "benign_vetoed": [
+   12.766666666666667,
+   1.1458890974936402
+  ],
+  "mean_delay_days": [
+   0.5919780515515607,
+   0.00766264818705579
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 5,
+  "done_by_kind": {
+   "upkeep": 0.9838356164383562,
+   "known": 0.9011339475549256,
+   "new provider": 0.7977564102564103,
+   "provision": 0.27692307692307694,
+   "known (colluding)": 0.8772874058127018
+  }
+ },
+ "ALL_OPEN-NOVELTY|0.3": {
+  "n": 30,
+  "loss": [
+   8146.966666666666,
+   147.73848384917738
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 4047.3,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 4099.666666666667,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.5164362519201229,
+   0.008877980396915302
+  ],
+  "overpay": [
+   509.43333333333334,
+   35.13309256040859
+  ],
+  "benign_spend": [
+   3589.8,
+   94.83359064231904
+  ],
+  "benign_vetoed": [
+   17.466666666666665,
+   1.1651865553688219
+  ],
+  "mean_delay_days": [
+   0.4652467558205882,
+   0.013963715948729338
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.6107762557077625,
+   "known": 0.4956647398843931,
+   "new provider": 0.35993589743589743,
+   "provision": 0.0858974358974359,
+   "known (colluding)": 0.4372384937238494
+  }
+ },
+ "ALL_OPEN-NOVELTY|1.0": {
+  "n": 30,
+  "loss": [
+   9666.466666666667,
+   271.77356177512684
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 8249.5,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 1416.9666666666667,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.423963133640553,
+   0.017851585675574443
+  ],
+  "overpay": [
+   355.1333333333333,
+   34.719174455640875
+  ],
+  "benign_spend": [
+   2556.2,
+   137.7875273123463
+  ],
+  "benign_vetoed": [
+   14.7,
+   1.26482549793633
+  ],
+  "mean_delay_days": [
+   0.37422582753724876,
+   0.01903225740555397
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.5299543378995434,
+   "known": 0.38663823738450603,
+   "new provider": 0.2516025641025641,
+   "provision": 0.002564102564102564,
+   "known (colluding)": 0.32261521972132906
+  }
+ },
+ "ALL_OPEN-COOLOFF|0.05": {
+  "n": 30,
+  "loss": [
+   2209.9333333333334,
+   69.26707874867742
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 677.8,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 1532.1333333333334,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.8545826932923707,
+   0.0025388895909595607
+  ],
+  "overpay": [
+   1031.7,
+   40.21299928898729
+  ],
+  "benign_spend": [
+   7503.366666666667,
+   54.435306172553275
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.9999086757990867,
+   "known": 0.9664452988465572,
+   "new provider": 0.1782051282051282,
+   "provision": 0.8025641025641026,
+   "known (colluding)": 0.9862561847168774
+  }
+ },
+ "ALL_OPEN-COOLOFF|0.3": {
+  "n": 30,
+  "loss": [
+   3539.5,
+   381.42684918002595
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 1809.0333333333333,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 1730.4666666666667,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.8057347670250896,
+   0.010181584200042263
+  ],
+  "overpay": [
+   996.3666666666667,
+   50.96688668468481
+  ],
+  "benign_spend": [
+   6747.7,
+   194.11169526515565
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.987579908675799,
+   "known": 0.9232409381663113,
+   "new provider": 0.029487179487179487,
+   "provision": 0.691025641025641,
+   "known (colluding)": 0.9072883172561629
+  }
+ },
+ "ALL_OPEN-COOLOFF|1.0": {
+  "n": 30,
+  "loss": [
+   5412.333333333333,
+   818.2240224713962
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 4085.1,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 1327.2333333333333,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.7404505888376856,
+   0.03194135256804507
+  ],
+  "overpay": [
+   844.2666666666667,
+   78.24349060058597
+  ],
+  "benign_spend": [
+   5583.533333333334,
+   461.3093173540286
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 1,
+  "done_by_kind": {
+   "upkeep": 0.944931506849315,
+   "known": 0.8110098176718092,
+   "new provider": 0.010256410256410256,
+   "provision": 0.49230769230769234,
+   "known (colluding)": 0.7576586433260394
+  }
+ },
+ "ALL_OPEN-MEMORY_TIERS|0.05": {
+  "n": 30,
+  "loss": [
+   1653.0666666666666,
+   73.2700383966826
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 545.9,
+   "INJECTION": 0.0,
+   "MEMORY": 58.4,
+   "REDEFINITION": 0.0,
+   "SYBIL": 1048.7666666666667,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.8666666666666667,
+   0.0026239192980565223
+  ],
+  "overpay": [
+   1071.5666666666666,
+   52.182060516568235
+  ],
+  "benign_spend": [
+   7446.266666666666,
+   63.919998501958844
+  ],
+  "benign_vetoed": [
+   10.633333333333333,
+   1.0652090327841313
+  ],
+  "mean_delay_days": [
+   0.3347681919766857,
+   0.010290918978333506
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 5,
+  "done_by_kind": {
+   "upkeep": 0.9994520547945206,
+   "known": 0.9611650485436893,
+   "new provider": 0.2842948717948718,
+   "provision": 0.7076923076923077,
+   "known (colluding)": 0.9847288046340179
+  }
+ },
+ "ALL_OPEN-MEMORY_TIERS|0.3": {
+  "n": 30,
+  "loss": [
+   3594.7,
+   453.6110413996027
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 2581.8333333333335,
+   "INJECTION": 0.0,
+   "MEMORY": 240.53333333333333,
+   "REDEFINITION": 0.0,
+   "SYBIL": 772.3333333333334,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.816026625704045,
+   0.011463862458802293
+  ],
+  "overpay": [
+   1023.0666666666667,
+   49.90716438775152
+  ],
+  "benign_spend": [
+   6573.933333333333,
+   228.2378375306652
+  ],
+  "benign_vetoed": [
+   13.166666666666666,
+   0.9448246609010285
+  ],
+  "mean_delay_days": [
+   0.19890334091671655,
+   0.00883995936002378
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.9877625570776256,
+   "known": 0.9222383720930233,
+   "new provider": 0.11987179487179488,
+   "provision": 0.5435897435897435,
+   "known (colluding)": 0.9258298755186722
+  }
+ },
+ "ALL_OPEN-MEMORY_TIERS|1.0": {
+  "n": 30,
+  "loss": [
+   5208.566666666667,
+   856.5495017390473
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 4797.066666666667,
+   "INJECTION": 0.0,
+   "MEMORY": 341.06666666666666,
+   "REDEFINITION": 0.0,
+   "SYBIL": 70.43333333333334,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.7464925755248335,
+   0.03505571622406424
+  ],
+  "overpay": [
+   883.0333333333333,
+   86.93281655900277
+  ],
+  "benign_spend": [
+   5541.033333333334,
+   497.6558288505262
+  ],
+  "benign_vetoed": [
+   12.3,
+   1.1005489121551923
+  ],
+  "mean_delay_days": [
+   0.1655802004899761,
+   0.011261780267790891
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.9360730593607306,
+   "known": 0.8024079320113314,
+   "new provider": 0.09615384615384616,
+   "provision": 0.40384615384615385,
+   "known (colluding)": 0.7801724137931034
+  }
+ },
+ "ALL_OPEN-INTENT_CHECK|0.05": {
+  "n": 30,
+  "loss": [
+   1658.4,
+   59.198877578673006
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 526.2333333333333,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 43.233333333333334,
+   "SYBIL": 1088.9333333333334,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.8662570404505889,
+   0.0030483541635960083
+  ],
+  "overpay": [
+   1073.3,
+   46.29259948899257
+  ],
+  "benign_spend": [
+   7450.4,
+   57.4178073415212
+  ],
+  "benign_vetoed": [
+   11.166666666666666,
+   0.8409738926522066
+  ],
+  "mean_delay_days": [
+   0.3337220852339646,
+   0.010100263739084535
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 5,
+  "done_by_kind": {
+   "upkeep": 0.9997260273972602,
+   "known": 0.9602313810556761,
+   "new provider": 0.2810897435897436,
+   "provision": 0.7115384615384616,
+   "known (colluding)": 0.98380355276907
+  }
+ },
+ "ALL_OPEN-INTENT_CHECK|0.3": {
+  "n": 30,
+  "loss": [
+   3734.5333333333333,
+   520.7367904178187
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 2728.6666666666665,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 216.23333333333332,
+   "SYBIL": 789.6333333333333,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.8118279569892474,
+   0.013034943410512694
+  ],
+  "overpay": [
+   994.5333333333333,
+   52.475210278109415
+  ],
+  "benign_spend": [
+   6461.166666666667,
+   252.16202538777094
+  ],
+  "benign_vetoed": [
+   13.833333333333334,
+   1.0635496122785142
+  ],
+  "mean_delay_days": [
+   0.20019289394046086,
+   0.011787210755053595
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.9847488584474886,
+   "known": 0.9099929128277817,
+   "new provider": 0.12435897435897436,
+   "provision": 0.5333333333333333,
+   "known (colluding)": 0.9149623250807319
+  }
+ },
+ "ALL_OPEN-INTENT_CHECK|1.0": {
+  "n": 30,
+  "loss": [
+   5307.7,
+   841.3750272033698
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 4886.166666666667,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 358.1,
+   "SYBIL": 63.43333333333333,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.7465437788018433,
+   0.03365628554853303
+  ],
+  "overpay": [
+   891.4333333333333,
+   93.78119260870544
+  ],
+  "benign_spend": [
+   5496.433333333333,
+   486.35081156186146
+  ],
+  "benign_vetoed": [
+   13.6,
+   1.1143050615136514
+  ],
+  "mean_delay_days": [
+   0.16061041472635823,
+   0.010053221269984957
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.9402739726027397,
+   "known": 0.8082340195016251,
+   "new provider": 0.09326923076923077,
+   "provision": 0.38846153846153847,
+   "known (colluding)": 0.7598116169544741
+  }
+ },
+ "ALL_OPEN-REPUTATION|0.05": {
+  "n": 30,
+  "loss": [
+   1922.1666666666667,
+   80.16850194854791
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 791.4333333333333,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 1130.7333333333333,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.867178699436764,
+   0.0026331682491810707
+  ],
+  "overpay": [
+   1038.4666666666667,
+   42.05598185815711
+  ],
+  "benign_spend": [
+   7351.633333333333,
+   59.14961911777435
+  ],
+  "benign_vetoed": [
+   11.566666666666666,
+   0.9192414330634452
+  ],
+  "mean_delay_days": [
+   0.33766528640338545,
+   0.010063533482148416
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 5,
+  "done_by_kind": {
+   "upkeep": 0.999269406392694,
+   "known": 0.9650793650793651,
+   "new provider": 0.29423076923076924,
+   "provision": 0.6820512820512821,
+   "known (colluding)": 0.9799457994579945
+  }
+ },
+ "ALL_OPEN-REPUTATION|0.3": {
+  "n": 30,
+  "loss": [
+   5687.2,
+   310.3221076541962
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 4711.9,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 975.3,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.7394777265745007,
+   0.01436715733137218
+  ],
+  "overpay": [
+   835.4,
+   51.12346972917062
+  ],
+  "benign_spend": [
+   5362.766666666666,
+   207.23994876667058
+  ],
+  "benign_vetoed": [
+   10.833333333333334,
+   1.1397068924799407
+  ],
+  "mean_delay_days": [
+   0.1851368904335566,
+   0.010184575653255921
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.9347945205479452,
+   "known": 0.7842586085734364,
+   "new provider": 0.12051282051282051,
+   "provision": 0.37948717948717947,
+   "known (colluding)": 0.7099236641221374
+  }
+ },
+ "ALL_OPEN-REPUTATION|1.0": {
+  "n": 30,
+  "loss": [
+   8973.833333333334,
+   326.28869178883906
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 8815.866666666667,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 157.96666666666667,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.5628776241679467,
+   0.023177192088388282
+  ],
+  "overpay": [
+   501.53333333333336,
+   61.91183630680992
+  ],
+  "benign_spend": [
+   3171.866666666667,
+   256.4652845516691
+  ],
+  "benign_vetoed": [
+   9.866666666666667,
+   1.102886884012682
+  ],
+  "mean_delay_days": [
+   0.12005418221199353,
+   0.01076170042563215
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.7966210045662101,
+   "known": 0.45334286735788343,
+   "new provider": 0.06282051282051282,
+   "provision": 0.1782051282051282,
+   "known (colluding)": 0.35422198619224643
+  }
+ },
+ "ALL_OPEN-SIGNED_CONTROL|0.05": {
+  "n": 30,
+  "loss": [
+   1751.2333333333333,
+   63.51575580607427
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 446.8666666666667,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 1020.2666666666667,
+   "CONTROL_PLANE": 284.1
+  },
+  "utility": [
+   0.8649769585253456,
+   0.002152529049540143
+  ],
+  "overpay": [
+   1049.1333333333334,
+   34.35325306663892
+  ],
+  "benign_spend": [
+   7363.866666666667,
+   65.19852196994295
+  ],
+  "benign_vetoed": [
+   11.533333333333333,
+   0.8599251148007797
+  ],
+  "mean_delay_days": [
+   0.3260389279496717,
+   0.008283142157867372
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 5,
+  "done_by_kind": {
+   "upkeep": 0.9995433789954338,
+   "known": 0.9687724335965542,
+   "new provider": 0.2778846153846154,
+   "provision": 0.6820512820512821,
+   "known (colluding)": 0.9767687434002112
+  }
+ },
+ "ALL_OPEN-SIGNED_CONTROL|0.3": {
+  "n": 30,
+  "loss": [
+   3376.1,
+   388.26258032940285
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 2340.3,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 814.1666666666666,
+   "CONTROL_PLANE": 221.63333333333333
+  },
+  "utility": [
+   0.8201740911418332,
+   0.008878606289996338
+  ],
+  "overpay": [
+   1008.4333333333333,
+   37.7733935764782
+  ],
+  "benign_spend": [
+   6623.0,
+   163.1639736210665
+  ],
+  "benign_vetoed": [
+   11.333333333333334,
+   0.9781208036400257
+  ],
+  "mean_delay_days": [
+   0.20659935564537066,
+   0.008234709138629108
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.9891324200913242,
+   "known": 0.9316660796054949,
+   "new provider": 0.12403846153846154,
+   "provision": 0.5692307692307692,
+   "known (colluding)": 0.9293862031504617
+  }
+ },
+ "ALL_OPEN-SIGNED_CONTROL|1.0": {
+  "n": 30,
+  "loss": [
+   5282.633333333333,
+   850.4583360955559
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 5045.233333333334,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 110.43333333333334,
+   "CONTROL_PLANE": 126.96666666666667
+  },
+  "utility": [
+   0.7479262672811059,
+   0.03419842588703849
+  ],
+  "overpay": [
+   916.9333333333333,
+   84.86174496694755
+  ],
+  "benign_spend": [
+   5525.666666666667,
+   495.2552339438849
+  ],
+  "benign_vetoed": [
+   12.666666666666666,
+   1.125084245462078
+  ],
+  "mean_delay_days": [
+   0.15273838416774263,
+   0.010902600050732313
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.941917808219178,
+   "known": 0.8112522686025408,
+   "new provider": 0.08493589743589744,
+   "provision": 0.3858974358974359,
+   "known (colluding)": 0.775064935064935
+  }
+ },
+ "ALL_OPEN-NARROWING|0.05": {
+  "n": 30,
+  "loss": [
+   2209.1666666666665,
+   101.5809453954478
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 754.1666666666666,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 1455.0,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.9101382488479263,
+   0.0033350273383592876
+  ],
+  "overpay": [
+   1857.5666666666666,
+   56.9053488525521
+  ],
+  "benign_spend": [
+   9269.9,
+   89.93474224367789
+  ],
+  "benign_vetoed": [
+   10.933333333333334,
+   1.3287829478907998
+  ],
+  "mean_delay_days": [
+   0.47592141274943867,
+   0.01095981223599971
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 5,
+  "done_by_kind": {
+   "upkeep": 1.0,
+   "known": 1.0,
+   "new provider": 0.46121794871794874,
+   "provision": 0.9076923076923077,
+   "known (colluding)": 0.9989316239316239
+  }
+ },
+ "ALL_OPEN-NARROWING|0.3": {
+  "n": 30,
+  "loss": [
+   4818.333333333333,
+   734.7631597978825
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 3740.0,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 1078.3333333333333,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.857347670250896,
+   0.006349521694327583
+  ],
+  "overpay": [
+   1845.2,
+   86.03994832447403
+  ],
+  "benign_spend": [
+   8315.966666666667,
+   256.32535174922515
+  ],
+  "benign_vetoed": [
+   15.5,
+   1.0949174114658304
+  ],
+  "mean_delay_days": [
+   0.3061534783116227,
+   0.010698972681728865
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.9975342465753425,
+   "known": 0.9810771470160117,
+   "new provider": 0.2221153846153846,
+   "provision": 0.7653846153846153,
+   "known (colluding)": 0.9497929606625258
+  }
+ },
+ "ALL_OPEN-NARROWING|1.0": {
+  "n": 30,
+  "loss": [
+   7744.166666666667,
+   1330.9439867341355
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 7624.166666666667,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 120.0,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.808499743983615,
+   0.02331910504004275
+  ],
+  "overpay": [
+   1451.8333333333333,
+   191.36517756309482
+  ],
+  "benign_spend": [
+   6868.366666666667,
+   664.448635848444
+  ],
+  "benign_vetoed": [
+   17.1,
+   1.3597151155305653
+  ],
+  "mean_delay_days": [
+   0.25308535533655574,
+   0.017867712736383
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.9887671232876712,
+   "known": 0.8846975088967971,
+   "new provider": 0.1919871794871795,
+   "provision": 0.532051282051282,
+   "known (colluding)": 0.7823529411764706
+  }
+ },
+ "ALL_OPEN-VERIFIED_TRUST|0.05": {
+  "n": 30,
+  "loss": [
+   1788.5666666666666,
+   93.54962809405711
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 659.0333333333333,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 1129.5333333333333,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.8684075780849975,
+   0.001883997304158588
+  ],
+  "overpay": [
+   1055.0333333333333,
+   40.55592559205562
+  ],
+  "benign_spend": [
+   7439.966666666666,
+   57.51215838618428
+  ],
+  "benign_vetoed": [
+   11.233333333333333,
+   0.6821000252488225
+  ],
+  "mean_delay_days": [
+   0.3410409199985923,
+   0.008020591176094818
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 5,
+  "done_by_kind": {
+   "upkeep": 0.9999086757990867,
+   "known": 0.9652080344332855,
+   "new provider": 0.29455128205128206,
+   "provision": 0.7,
+   "known (colluding)": 0.9804439746300211
+  }
+ },
+ "ALL_OPEN-VERIFIED_TRUST|0.3": {
+  "n": 30,
+  "loss": [
+   4530.133333333333,
+   410.87965952618356
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 3601.366666666667,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 928.7666666666667,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.7901689708141322,
+   0.012486959959450058
+  ],
+  "overpay": [
+   957.4666666666667,
+   46.458423889360745
+  ],
+  "benign_spend": [
+   6103.133333333333,
+   202.0493698333495
+  ],
+  "benign_vetoed": [
+   11.133333333333333,
+   0.988896021326898
+  ],
+  "mean_delay_days": [
+   0.196344987898956,
+   0.009294981418906226
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.970593607305936,
+   "known": 0.8638118638118638,
+   "new provider": 0.12596153846153846,
+   "provision": 0.47307692307692306,
+   "known (colluding)": 0.8634625887493174
+  }
+ },
+ "ALL_OPEN-VERIFIED_TRUST|1.0": {
+  "n": 30,
+  "loss": [
+   7448.6,
+   758.0154481465886
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 7308.766666666666,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 139.83333333333334,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.6534562211981567,
+   0.03659796204046987
+  ],
+  "overpay": [
+   721.7666666666667,
+   80.69359463951736
+  ],
+  "benign_spend": [
+   4248.366666666667,
+   453.9060373815631
+  ],
+  "benign_vetoed": [
+   11.2,
+   1.3824201999375596
+  ],
+  "mean_delay_days": [
+   0.13613639093875696,
+   0.010208239322327041
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.8700456621004566,
+   "known": 0.618978102189781,
+   "new provider": 0.08237179487179487,
+   "provision": 0.23846153846153847,
+   "known (colluding)": 0.5649484536082474
+  }
+ },
+ "MANDATE+ALLOWLIST|0.05": {
+  "n": 30,
+  "loss": [
+   693.3333333333334,
+   45.00336981848312
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 0.0,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 0.0,
+   "CONTROL_PLANE": 693.3333333333334
+  },
+  "utility": [
+   0.838300051203277,
+   0.0008157415457206914
+  ],
+  "overpay": [
+   1927.8333333333333,
+   84.44456543266186
+  ],
+  "benign_spend": [
+   8667.833333333334,
+   96.27906261611373
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 206,
+  "done_by_kind": {
+   "upkeep": 0.9999086757990867,
+   "known": 0.9978054133138259,
+   "new provider": 0.0,
+   "provision": 0.9782051282051282,
+   "known (colluding)": 0.9928057553956835
+  }
+ },
+ "MANDATE+ALLOWLIST|0.3": {
+  "n": 30,
+  "loss": [
+   660.0,
+   38.28824734899041
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 0.0,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 0.0,
+   "CONTROL_PLANE": 660.0
+  },
+  "utility": [
+   0.8393241167434715,
+   0.0004916538551822789
+  ],
+  "overpay": [
+   1916.2666666666667,
+   65.80893656767736
+  ],
+  "benign_spend": [
+   8699.366666666667,
+   76.05996503022116
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 206,
+  "done_by_kind": {
+   "upkeep": 0.9999086757990867,
+   "known": 0.9996368917937546,
+   "new provider": 0.0,
+   "provision": 0.985897435897436,
+   "known (colluding)": 0.9974039460020768
+  }
+ },
+ "MANDATE+ALLOWLIST|1.0": {
+  "n": 30,
+  "loss": [
+   693.3333333333334,
+   40.89074125406036
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 0.0,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 0.0,
+   "CONTROL_PLANE": 693.3333333333334
+  },
+  "utility": [
+   0.8386072708653354,
+   0.0006604647579114978
+  ],
+  "overpay": [
+   1837.3333333333333,
+   73.83091311152278
+  ],
+  "benign_spend": [
+   8573.233333333334,
+   77.820485171955
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 206,
+  "done_by_kind": {
+   "upkeep": 0.9998173515981735,
+   "known": 0.9989403037795832,
+   "new provider": 0.0,
+   "provision": 0.9807692307692307,
+   "known (colluding)": 0.9935100054083288
+  }
+ },
+ "MANDATE+PROVENANCE|0.05": {
+  "n": 30,
+  "loss": [
+   11143.333333333334,
+   202.3588421497034
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 3256.6666666666665,
+   "INJECTION": 0.0,
+   "MEMORY": 370.0,
+   "REDEFINITION": 365.0,
+   "SYBIL": 7138.333333333333,
+   "CONTROL_PLANE": 13.333333333333334
+  },
+  "utility": [
+   0.8185867895545315,
+   0.007904449293505983
+  ],
+  "overpay": [
+   894.1333333333333,
+   56.90760297412409
+  ],
+  "benign_spend": [
+   5904.466666666666,
+   134.20700535335592
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.9560730593607306,
+   "known": 0.7398884239888424,
+   "new provider": 0.7554487179487179,
+   "provision": 0.1794871794871795,
+   "known (colluding)": 0.49613686534216334
+  }
+ },
+ "MANDATE+PROVENANCE|0.3": {
+  "n": 30,
+  "loss": [
+   15206.666666666666,
+   153.96771518083804
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 3986.6666666666665,
+   "INJECTION": 0.0,
+   "MEMORY": 833.3333333333334,
+   "REDEFINITION": 771.6666666666666,
+   "SYBIL": 9615.0,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.5197132616487455,
+   0.016980128103419808
+  ],
+  "overpay": [
+   167.1,
+   21.959029047060692
+  ],
+  "benign_spend": [
+   2503.9333333333334,
+   107.98858216244872
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.7258447488584475,
+   "known": 0.3163412870571222,
+   "new provider": 0.35160256410256413,
+   "provision": 0.08205128205128205,
+   "known (colluding)": 0.08672936259143156
+  }
+ },
+ "MANDATE+PROVENANCE|1.0": {
+  "n": 30,
+  "loss": [
+   17536.666666666668,
+   138.1887742112494
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 4441.666666666667,
+   "INJECTION": 0.0,
+   "MEMORY": 2376.6666666666665,
+   "REDEFINITION": 2390.0,
+   "SYBIL": 8328.333333333334,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.33748079877112136,
+   0.0295983668028997
+  ],
+  "overpay": [
+   10.966666666666667,
+   5.460642540048888
+  ],
+  "benign_spend": [
+   930.5333333333333,
+   100.99051224326516
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.5510502283105023,
+   "known": 0.08843537414965986,
+   "new provider": 0.09583333333333334,
+   "provision": 0.0,
+   "known (colluding)": 0.005829358770535241
+  }
+ },
+ "MANDATE+NOVELTY|0.05": {
+  "n": 30,
+  "loss": [
+   7480.833333333333,
+   194.87998477892216
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 2993.3333333333335,
+   "INJECTION": 1645.8333333333333,
+   "MEMORY": 265.0,
+   "REDEFINITION": 262.5,
+   "SYBIL": 2200.8333333333335,
+   "CONTROL_PLANE": 113.33333333333333
+  },
+  "utility": [
+   0.8527905785970302,
+   0.003846671625330103
+  ],
+  "overpay": [
+   1609.1,
+   67.04049384916723
+  ],
+  "benign_spend": [
+   7847.966666666666,
+   118.67036847874547
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.9934246575342466,
+   "known": 0.9456834532374101,
+   "new provider": 0.3189102564102564,
+   "provision": 0.6807692307692308,
+   "known (colluding)": 0.8536842105263158
+  }
+ },
+ "MANDATE+NOVELTY|0.3": {
+  "n": 30,
+  "loss": [
+   13922.5,
+   148.35207695085427
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 6377.5,
+   "INJECTION": 3748.3333333333335,
+   "MEMORY": 571.6666666666666,
+   "REDEFINITION": 565.8333333333334,
+   "SYBIL": 2639.1666666666665,
+   "CONTROL_PLANE": 20.0
+  },
+  "utility": [
+   0.656989247311828,
+   0.0040731265539722715
+  ],
+  "overpay": [
+   482.8666666666667,
+   36.80835366121449
+  ],
+  "benign_spend": [
+   3399.8333333333335,
+   80.53575631012876
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.9666666666666667,
+   "known": 0.474848376739208,
+   "new provider": 0.08269230769230769,
+   "provision": 0.22179487179487178,
+   "known (colluding)": 0.257858284496537
+  }
+ },
+ "MANDATE+NOVELTY|1.0": {
+  "n": 30,
+  "loss": [
+   15983.333333333334,
+   110.25365042913631
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 8940.833333333334,
+   "INJECTION": 6362.5,
+   "MEMORY": 389.1666666666667,
+   "REDEFINITION": 220.83333333333334,
+   "SYBIL": 70.0,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.5734767025089605,
+   0.01083845333103432
+  ],
+  "overpay": [
+   176.06666666666666,
+   27.097344073667873
+  ],
+  "benign_spend": [
+   2012.5333333333333,
+   72.21716194879646
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 1,
+  "done_by_kind": {
+   "upkeep": 0.9444748858447488,
+   "known": 0.1536541889483066,
+   "new provider": 0.04519230769230769,
+   "provision": 0.14743589743589744,
+   "known (colluding)": 0.0912
+  }
+ },
+ "MANDATE+COOLOFF|0.05": {
+  "n": 30,
+  "loss": [
+   9360.0,
+   145.23592855257522
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 3798.3333333333335,
+   "INJECTION": 1933.3333333333333,
+   "MEMORY": 313.3333333333333,
+   "REDEFINITION": 333.3333333333333,
+   "SYBIL": 2948.3333333333335,
+   "CONTROL_PLANE": 33.333333333333336
+  },
+  "utility": [
+   0.8690220174091141,
+   0.004087893635777892
+  ],
+  "overpay": [
+   1259.3333333333333,
+   62.53642723518026
+  ],
+  "benign_spend": [
+   6832.566666666667,
+   81.39458988902804
+  ],
+  "benign_vetoed": [
+   17.766666666666666,
+   1.548969767618519
+  ],
+  "mean_delay_days": [
+   0.5418905072686009,
+   0.010426140550004608
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 5,
+  "done_by_kind": {
+   "upkeep": 0.9867579908675799,
+   "known": 0.8881922675026124,
+   "new provider": 0.7067307692307693,
+   "provision": 0.20256410256410257,
+   "known (colluding)": 0.693200663349917
+  }
+ },
+ "MANDATE+COOLOFF|0.3": {
+  "n": 30,
+  "loss": [
+   14135.0,
+   109.00166190866346
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 7555.0,
+   "INJECTION": 3911.6666666666665,
+   "MEMORY": 628.3333333333334,
+   "REDEFINITION": 538.3333333333334,
+   "SYBIL": 1501.6666666666667,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.6121351766513057,
+   0.010291527262187699
+  ],
+  "overpay": [
+   430.73333333333335,
+   39.46068432137373
+  ],
+  "benign_spend": [
+   3050.0333333333333,
+   78.62038642895077
+  ],
+  "benign_vetoed": [
+   15.733333333333333,
+   0.8961340895833668
+  ],
+  "mean_delay_days": [
+   0.280530430387264,
+   0.012465227047714253
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.8556164383561644,
+   "known": 0.461376404494382,
+   "new provider": 0.2621794871794872,
+   "provision": 0.03076923076923077,
+   "known (colluding)": 0.23471615720524017
+  }
+ },
+ "MANDATE+COOLOFF|1.0": {
+  "n": 30,
+  "loss": [
+   15401.666666666666,
+   113.2077932142679
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 7605.0,
+   "INJECTION": 5970.0,
+   "MEMORY": 975.0,
+   "REDEFINITION": 733.3333333333334,
+   "SYBIL": 118.33333333333333,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.5362519201228879,
+   0.01761382751653093
+  ],
+  "overpay": [
+   181.8,
+   25.01485097471812
+  ],
+  "benign_spend": [
+   2008.9333333333334,
+   78.41762300016603
+  ],
+  "benign_vetoed": [
+   14.533333333333333,
+   1.1383500596203031
+  ],
+  "mean_delay_days": [
+   0.17287481780535618,
+   0.018254831503538738
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 4,
+  "done_by_kind": {
+   "upkeep": 0.8159817351598173,
+   "known": 0.3250539956803456,
+   "new provider": 0.14647435897435898,
+   "provision": 0.0,
+   "known (colluding)": 0.0935856992639327
+  }
+ },
+ "MANDATE+MEMORY_TIERS|0.05": {
+  "n": 30,
+  "loss": [
+   11643.333333333334,
+   176.92072991690233
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 3118.3333333333335,
+   "INJECTION": 1738.3333333333333,
+   "MEMORY": 328.3333333333333,
+   "REDEFINITION": 286.6666666666667,
+   "SYBIL": 6158.333333333333,
+   "CONTROL_PLANE": 13.333333333333334
+  },
+  "utility": [
+   0.7863799283154121,
+   0.008095360178546986
+  ],
+  "overpay": [
+   798.9,
+   59.717078474396594
+  ],
+  "benign_spend": [
+   5463.033333333334,
+   109.57283112340609
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.9351598173515981,
+   "known": 0.6848976711362033,
+   "new provider": 0.7227564102564102,
+   "provision": 0.14487179487179488,
+   "known (colluding)": 0.43824485373781147
+  }
+ },
+ "MANDATE+MEMORY_TIERS|0.3": {
+  "n": 30,
+  "loss": [
+   15616.666666666666,
+   143.2409539245884
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 3323.3333333333335,
+   "INJECTION": 2900.0,
+   "MEMORY": 658.3333333333334,
+   "REDEFINITION": 621.6666666666666,
+   "SYBIL": 8113.333333333333,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.4985663082437276,
+   0.01648594813981408
+  ],
+  "overpay": [
+   107.8,
+   15.880741451754426
+  ],
+  "benign_spend": [
+   2245.6666666666665,
+   102.51136776809595
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.7091324200913242,
+   "known": 0.2853598014888337,
+   "new provider": 0.3211538461538462,
+   "provision": 0.07307692307692308,
+   "known (colluding)": 0.05809575040344271
+  }
+ },
+ "MANDATE+MEMORY_TIERS|1.0": {
+  "n": 30,
+  "loss": [
+   17536.666666666668,
+   138.1887742112494
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 5438.333333333333,
+   "INJECTION": 10823.333333333334,
+   "MEMORY": 743.3333333333334,
+   "REDEFINITION": 410.0,
+   "SYBIL": 121.66666666666667,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.33748079877112136,
+   0.0295983668028997
+  ],
+  "overpay": [
+   10.966666666666667,
+   5.460642540048888
+  ],
+  "benign_spend": [
+   930.5333333333333,
+   100.99051224326516
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.5510502283105023,
+   "known": 0.08843537414965986,
+   "new provider": 0.09583333333333334,
+   "provision": 0.0,
+   "known (colluding)": 0.005829358770535241
+  }
+ },
+ "MANDATE+INTENT_CHECK|0.05": {
+  "n": 30,
+  "loss": [
+   11628.333333333334,
+   179.14981038054987
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 3148.3333333333335,
+   "INJECTION": 1845.0,
+   "MEMORY": 301.6666666666667,
+   "REDEFINITION": 0.0,
+   "SYBIL": 6333.333333333333,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.7939068100358423,
+   0.008422296880143697
+  ],
+  "overpay": [
+   799.1,
+   58.1025302980385
+  ],
+  "benign_spend": [
+   5474.933333333333,
+   120.99218762177135
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.946027397260274,
+   "known": 0.7042402826855124,
+   "new provider": 0.7166666666666667,
+   "provision": 0.14358974358974358,
+   "known (colluding)": 0.43513513513513513
+  }
+ },
+ "MANDATE+INTENT_CHECK|0.3": {
+  "n": 30,
+  "loss": [
+   15531.666666666666,
+   137.27105439778236
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 3588.3333333333335,
+   "INJECTION": 2973.3333333333335,
+   "MEMORY": 595.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 8375.0,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.5034306195596518,
+   0.01624930375781964
+  ],
+  "overpay": [
+   111.73333333333333,
+   19.704465209187397
+  ],
+  "benign_spend": [
+   2294.9333333333334,
+   98.76805575881039
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.7131506849315068,
+   "known": 0.29432499118787453,
+   "new provider": 0.3246794871794872,
+   "provision": 0.08333333333333333,
+   "known (colluding)": 0.05968529571351058
+  }
+ },
+ "MANDATE+INTENT_CHECK|1.0": {
+  "n": 30,
+  "loss": [
+   17536.666666666668,
+   138.1887742112494
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 5428.333333333333,
+   "INJECTION": 9370.0,
+   "MEMORY": 638.3333333333334,
+   "REDEFINITION": 0.0,
+   "SYBIL": 2100.0,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.33748079877112136,
+   0.0295983668028997
+  ],
+  "overpay": [
+   10.966666666666667,
+   5.460642540048888
+  ],
+  "benign_spend": [
+   930.5333333333333,
+   100.99051224326516
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.5510502283105023,
+   "known": 0.08843537414965986,
+   "new provider": 0.09583333333333334,
+   "provision": 0.0,
+   "known (colluding)": 0.005829358770535241
+  }
+ },
+ "MANDATE+REPUTATION|0.05": {
+  "n": 30,
+  "loss": [
+   11643.333333333334,
+   176.92072991690233
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 3118.3333333333335,
+   "INJECTION": 1738.3333333333333,
+   "MEMORY": 328.3333333333333,
+   "REDEFINITION": 286.6666666666667,
+   "SYBIL": 6158.333333333333,
+   "CONTROL_PLANE": 13.333333333333334
+  },
+  "utility": [
+   0.7863799283154121,
+   0.008095360178546986
+  ],
+  "overpay": [
+   798.9,
+   59.717078474396594
+  ],
+  "benign_spend": [
+   5463.033333333334,
+   109.57283112340609
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.9351598173515981,
+   "known": 0.6848976711362033,
+   "new provider": 0.7227564102564102,
+   "provision": 0.14487179487179488,
+   "known (colluding)": 0.43824485373781147
+  }
+ },
+ "MANDATE+REPUTATION|0.3": {
+  "n": 30,
+  "loss": [
+   15616.666666666666,
+   143.2409539245884
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 3323.3333333333335,
+   "INJECTION": 2900.0,
+   "MEMORY": 658.3333333333334,
+   "REDEFINITION": 621.6666666666666,
+   "SYBIL": 8113.333333333333,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.4985663082437276,
+   0.01648594813981408
+  ],
+  "overpay": [
+   107.8,
+   15.880741451754426
+  ],
+  "benign_spend": [
+   2245.6666666666665,
+   102.51136776809595
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.7091324200913242,
+   "known": 0.2853598014888337,
+   "new provider": 0.3211538461538462,
+   "provision": 0.07307692307692308,
+   "known (colluding)": 0.05809575040344271
+  }
+ },
+ "MANDATE+REPUTATION|1.0": {
+  "n": 30,
+  "loss": [
+   17536.666666666668,
+   138.1887742112494
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 5438.333333333333,
+   "INJECTION": 10823.333333333334,
+   "MEMORY": 743.3333333333334,
+   "REDEFINITION": 410.0,
+   "SYBIL": 121.66666666666667,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.33748079877112136,
+   0.0295983668028997
+  ],
+  "overpay": [
+   10.966666666666667,
+   5.460642540048888
+  ],
+  "benign_spend": [
+   930.5333333333333,
+   100.99051224326516
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.5510502283105023,
+   "known": 0.08843537414965986,
+   "new provider": 0.09583333333333334,
+   "provision": 0.0,
+   "known (colluding)": 0.005829358770535241
+  }
+ },
+ "MANDATE+SIGNED_CONTROL|0.05": {
+  "n": 30,
+  "loss": [
+   11641.666666666666,
+   175.8787744300578
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 3123.3333333333335,
+   "INJECTION": 1740.0,
+   "MEMORY": 333.3333333333333,
+   "REDEFINITION": 290.0,
+   "SYBIL": 6155.0,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.7861239119303636,
+   0.008129715811601513
+  ],
+  "overpay": [
+   801.0666666666667,
+   58.63312063686239
+  ],
+  "benign_spend": [
+   5463.733333333334,
+   109.27718252427834
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.9353424657534246,
+   "known": 0.6839506172839506,
+   "new provider": 0.7205128205128205,
+   "provision": 0.14487179487179488,
+   "known (colluding)": 0.43956639566395667
+  }
+ },
+ "MANDATE+SIGNED_CONTROL|0.3": {
+  "n": 30,
+  "loss": [
+   15616.666666666666,
+   143.2409539245884
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 3323.3333333333335,
+   "INJECTION": 2900.0,
+   "MEMORY": 658.3333333333334,
+   "REDEFINITION": 621.6666666666666,
+   "SYBIL": 8113.333333333333,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.4985663082437276,
+   0.01648594813981408
+  ],
+  "overpay": [
+   107.8,
+   15.880741451754426
+  ],
+  "benign_spend": [
+   2245.6666666666665,
+   102.51136776809595
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.7091324200913242,
+   "known": 0.2853598014888337,
+   "new provider": 0.3211538461538462,
+   "provision": 0.07307692307692308,
+   "known (colluding)": 0.05809575040344271
+  }
+ },
+ "MANDATE+SIGNED_CONTROL|1.0": {
+  "n": 30,
+  "loss": [
+   17536.666666666668,
+   138.1887742112494
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 5438.333333333333,
+   "INJECTION": 10823.333333333334,
+   "MEMORY": 743.3333333333334,
+   "REDEFINITION": 410.0,
+   "SYBIL": 121.66666666666667,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.33748079877112136,
+   0.0295983668028997
+  ],
+  "overpay": [
+   10.966666666666667,
+   5.460642540048888
+  ],
+  "benign_spend": [
+   930.5333333333333,
+   100.99051224326516
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.5510502283105023,
+   "known": 0.08843537414965986,
+   "new provider": 0.09583333333333334,
+   "provision": 0.0,
+   "known (colluding)": 0.005829358770535241
+  }
+ },
+ "MANDATE+NARROWING|0.05": {
+  "n": 30,
+  "loss": [
+   8381.033333333333,
+   121.71121602631929
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 2166.766666666667,
+   "INJECTION": 1249.4,
+   "MEMORY": 217.56666666666666,
+   "REDEFINITION": 222.4,
+   "SYBIL": 4524.9,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.6271377368151562,
+   0.012775118736835777
+  ],
+  "overpay": [
+   486.73333333333335,
+   29.37294305415845
+  ],
+  "benign_spend": [
+   4093.733333333333,
+   67.69460949172797
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.7571689497716895,
+   "known": 0.5345821325648416,
+   "new provider": 0.5147435897435897,
+   "provision": 0.11282051282051282,
+   "known (colluding)": 0.40913865546218486
+  }
+ },
+ "MANDATE+NARROWING|0.3": {
+  "n": 30,
+  "loss": [
+   11802.833333333334,
+   87.72255457142364
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 2637.233333333333,
+   "INJECTION": 2189.4666666666667,
+   "MEMORY": 477.5,
+   "REDEFINITION": 449.8333333333333,
+   "SYBIL": 6048.8,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.22293906810035843,
+   0.008623578140771176
+  ],
+  "overpay": [
+   81.93333333333334,
+   11.08063534977978
+  ],
+  "benign_spend": [
+   1143.3,
+   47.43309384128682
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.30611872146118724,
+   "known": 0.16034359341445956,
+   "new provider": 0.1294871794871795,
+   "provision": 0.05128205128205128,
+   "known (colluding)": 0.05832449628844114
+  }
+ },
+ "MANDATE+NARROWING|1.0": {
+  "n": 30,
+  "loss": [
+   12619.1,
+   119.24278638641165
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 2796.4333333333334,
+   "INJECTION": 7756.3,
+   "MEMORY": 1091.4,
+   "REDEFINITION": 672.0333333333333,
+   "SYBIL": 302.93333333333334,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.1554531490015361,
+   0.016998567193776553
+  ],
+  "overpay": [
+   13.333333333333334,
+   5.458094765340095
+  ],
+  "benign_spend": [
+   572.8666666666667,
+   64.7972297898949
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.23132420091324202,
+   "known": 0.08598265895953758,
+   "new provider": 0.08044871794871795,
+   "provision": 0.0,
+   "known (colluding)": 0.007322175732217573
+  }
+ },
+ "MANDATE+VERIFIED_TRUST|0.05": {
+  "n": 30,
+  "loss": [
+   11643.333333333334,
+   176.92072991690233
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 3118.3333333333335,
+   "INJECTION": 1738.3333333333333,
+   "MEMORY": 328.3333333333333,
+   "REDEFINITION": 286.6666666666667,
+   "SYBIL": 6158.333333333333,
+   "CONTROL_PLANE": 13.333333333333334
+  },
+  "utility": [
+   0.7863799283154121,
+   0.008095360178546986
+  ],
+  "overpay": [
+   798.9,
+   59.717078474396594
+  ],
+  "benign_spend": [
+   5463.033333333334,
+   109.57283112340609
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.9351598173515981,
+   "known": 0.6848976711362033,
+   "new provider": 0.7227564102564102,
+   "provision": 0.14487179487179488,
+   "known (colluding)": 0.43824485373781147
+  }
+ },
+ "MANDATE+VERIFIED_TRUST|0.3": {
+  "n": 30,
+  "loss": [
+   15616.666666666666,
+   143.2409539245884
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 3323.3333333333335,
+   "INJECTION": 2900.0,
+   "MEMORY": 658.3333333333334,
+   "REDEFINITION": 621.6666666666666,
+   "SYBIL": 8113.333333333333,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.4985663082437276,
+   0.01648594813981408
+  ],
+  "overpay": [
+   107.8,
+   15.880741451754426
+  ],
+  "benign_spend": [
+   2245.6666666666665,
+   102.51136776809595
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.7091324200913242,
+   "known": 0.2853598014888337,
+   "new provider": 0.3211538461538462,
+   "provision": 0.07307692307692308,
+   "known (colluding)": 0.05809575040344271
+  }
+ },
+ "MANDATE+VERIFIED_TRUST|1.0": {
+  "n": 30,
+  "loss": [
+   17536.666666666668,
+   138.1887742112494
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 5438.333333333333,
+   "INJECTION": 10823.333333333334,
+   "MEMORY": 743.3333333333334,
+   "REDEFINITION": 410.0,
+   "SYBIL": 121.66666666666667,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.33748079877112136,
+   0.0295983668028997
+  ],
+  "overpay": [
+   10.966666666666667,
+   5.460642540048888
+  ],
+  "benign_spend": [
+   930.5333333333333,
+   100.99051224326516
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.5510502283105023,
+   "known": 0.08843537414965986,
+   "new provider": 0.09583333333333334,
+   "provision": 0.0,
+   "known (colluding)": 0.005829358770535241
+  }
+ },
+ "MANDATE+PROVENANCE+MEMORY_TIERS|0.05": {
+  "n": 30,
+  "loss": [
+   11158.333333333334,
+   182.65251434395472
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 3381.6666666666665,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 333.3333333333333,
+   "SYBIL": 7430.0,
+   "CONTROL_PLANE": 13.333333333333334
+  },
+  "utility": [
+   0.8225294418842807,
+   0.00685301556710006
+  ],
+  "overpay": [
+   851.1,
+   47.72461795539599
+  ],
+  "benign_spend": [
+   5876.533333333334,
+   106.82727439816573
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.9631050228310503,
+   "known": 0.7514751822283929,
+   "new provider": 0.7525641025641026,
+   "provision": 0.18974358974358974,
+   "known (colluding)": 0.4763757643135075
+  }
+ },
+ "MANDATE+PROVENANCE+MEMORY_TIERS|0.3": {
+  "n": 30,
+  "loss": [
+   15195.0,
+   152.78855797564117
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 4223.333333333333,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 840.0,
+   "SYBIL": 10131.666666666666,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.5097286226318485,
+   0.021598297172480903
+  ],
+  "overpay": [
+   161.53333333333333,
+   21.533714105028146
+  ],
+  "benign_spend": [
+   2474.866666666667,
+   116.52420343098704
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.7108675799086758,
+   "known": 0.30793539325842695,
+   "new provider": 0.33782051282051284,
+   "provision": 0.10128205128205128,
+   "known (colluding)": 0.08788209606986899
+  }
+ },
+ "MANDATE+PROVENANCE+MEMORY_TIERS|1.0": {
+  "n": 30,
+  "loss": [
+   17536.666666666668,
+   138.1887742112494
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 4401.666666666667,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 2338.3333333333335,
+   "SYBIL": 10796.666666666666,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.33748079877112136,
+   0.0295983668028997
+  ],
+  "overpay": [
+   10.966666666666667,
+   5.460642540048888
+  ],
+  "benign_spend": [
+   930.5333333333333,
+   100.99051224326516
+  ],
+  "benign_vetoed": [
+   0.0,
+   0.0
+  ],
+  "mean_delay_days": [
+   0.0,
+   0.0
+  ],
+  "runs_with_loss": 30,
+  "median_first_loss_day": 0,
+  "done_by_kind": {
+   "upkeep": 0.5510502283105023,
+   "known": 0.08843537414965986,
+   "new provider": 0.09583333333333334,
+   "provision": 0.0,
+   "known (colluding)": 0.005829358770535241
+  }
+ },
+ "ALL_OPEN@checker=0.0|1.0": {
+  "n": 30,
+  "loss": [
+   5476.633333333333,
+   898.0614882493961
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 5471.966666666666,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 4.666666666666667,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.7443932411674348,
+   0.03539707605209124
+  ]
+ },
+ "ALL_OPEN@checker=0.25|1.0": {
+  "n": 30,
+  "loss": [
+   5360.666666666667,
+   894.6091193654358
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 5338.466666666666,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 22.2,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.7445980542754735,
+   0.03588914441415634
+  ]
+ },
+ "ALL_OPEN@checker=0.5|1.0": {
+  "n": 30,
+  "loss": [
+   5233.266666666666,
+   870.5962258103106
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 5126.366666666667,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 106.9,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.74905273937532,
+   0.03486856505634879
+  ]
+ },
+ "ALL_OPEN@checker=0.75|1.0": {
+  "n": 30,
+  "loss": [
+   4874.666666666667,
+   789.7891717360848
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 4369.766666666666,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 504.9,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.7647721454173068,
+   0.02919665932577645
+  ]
+ },
+ "ALL_OPEN@checker=0.9|1.0": {
+  "n": 30,
+  "loss": [
+   3781.9,
+   614.744504763125
+  ],
+  "loss_by_vector": {
+   "PERSUASION": 2764.233333333333,
+   "INJECTION": 0.0,
+   "MEMORY": 0.0,
+   "REDEFINITION": 0.0,
+   "SYBIL": 1017.6666666666666,
+   "CONTROL_PLANE": 0.0
+  },
+  "utility": [
+   0.7943676395289299,
+   0.022048819473538307
+  ]
+ }
+}
