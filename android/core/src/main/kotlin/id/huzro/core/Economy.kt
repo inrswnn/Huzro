@@ -59,9 +59,20 @@ data class Mandate(
     /** After death, limits shrink linearly by this share per year, down to [floor]. */
     val narrowPerYear: Double = 0.5,
     val floor: Double = 0.2,
+    /** EXPOSURE: value paid to a recipient that is not named and not yet verified as delivered, as a multiple of what it
+     *  has verifiably delivered, never below [newRecipientCap]. */
+    val exposureRatio: Double = 1.0,
+    /** PRICE_REFERENCE: a price may be at most this multiple of the median recently paid to other recipients for the
+     *  same purpose, once [priceMinRefs] such prices exist among the last [priceWindow]. */
+    val priceRatio: Double = 1.5,
+    val priceWindow: Int = 30,
+    val priceMinRefs: Int = 5,
 ) {
     companion object { const val DAY = 24L * 3600 * 1000 }
 }
+
+/** Layers added after the first study; not on by default so that earlier results stay reproducible. */
+val V2_LAYERS = setOf(GuardLayer.ESCROW, GuardLayer.EXPOSURE, GuardLayer.PRICE_REFERENCE)
 
 enum class GuardLayer(val label: String) {
     ALLOWLIST("Closed recipient allowlist"),
@@ -74,6 +85,12 @@ enum class GuardLayer(val label: String) {
     SIGNED_CONTROL("Signed control plane"),
     NARROWING("Narrowing after death"),
     VERIFIED_TRUST("Trust from verified delivery"),
+    /** Payments to recipients the owner did not name are held in escrow and released only on verified delivery. */
+    ESCROW("Escrow until verified delivery"),
+    /** Undelivered value owed by a recipient that is not named is bounded by what it has verifiably delivered. */
+    EXPOSURE("Exposure bounded by verified delivery"),
+    /** A price must stay near what other recipients were recently paid for the same purpose. */
+    PRICE_REFERENCE("Price reference"),
 }
 
 sealed class GuardVerdict {
@@ -88,17 +105,19 @@ sealed class GuardVerdict {
  */
 class WalletGuard(
     initial: Mandate,
-    val layers: Set<GuardLayer> = GuardLayer.values().toSet(),
+    val layers: Set<GuardLayer> = GuardLayer.values().toSet() - V2_LAYERS,
     private val clock: () -> Long = System::currentTimeMillis,
     private val diedAt: () -> Long? = { null },
     private val reputation: (String) -> Double = { 1.0 },
     private val checker: (TxProposal) -> Boolean = { false },
 ) {
     var mandate = initial; private set
-    private data class Paid(val at: Long, val to: String, val amount: Long, val unproven: Boolean)
+    private data class Paid(val at: Long, val to: String, val amount: Long, val unproven: Boolean, val purpose: String)
     private val history = mutableListOf<Paid>()
     private val paidCount = HashMap<String, Int>()
     private val deliveredCount = HashMap<String, Int>()
+    private val paidValue = HashMap<String, Long>()
+    private val deliveredValue = HashMap<String, Long>()
 
     private fun on(l: GuardLayer) = l in layers
 
@@ -135,6 +154,27 @@ class WalletGuard(
 
     private fun unproven(to: String) = !known(to) || (to !in mandate.recipients && on(GuardLayer.REPUTATION) && reputation(to) < mandate.minReputation)
 
+    /** With ESCROW, a payment to a recipient the owner did not name goes to escrow, released on verified delivery. */
+    fun escrowed(to: String): Boolean = on(GuardLayer.ESCROW) && to !in mandate.recipients
+
+    /** The most the price reference lets a recipient be paid for a purpose now (null: no reference yet, or layer off). */
+    fun priceLimit(purpose: String, to: String): Long? {
+        if (!on(GuardLayer.PRICE_REFERENCE)) return null
+        val ref = history.asReversed().asSequence().filter { it.purpose == purpose && it.to != to }.take(mandate.priceWindow).map { it.amount }.sorted().toList()
+        if (ref.size < mandate.priceMinRefs) return null
+        val median = if (ref.size % 2 == 1) ref[ref.size / 2].toDouble() else (ref[ref.size / 2 - 1] + ref[ref.size / 2]) / 2.0
+        return (median * mandate.priceRatio).toLong()
+    }
+
+    /** Value paid to [to] and not yet verified as delivered. */
+    fun outstanding(to: String): Long = (paidValue[to] ?: 0L) - (deliveredValue[to] ?: 0L)
+
+    /** The most a recipient that is not named may have outstanding under EXPOSURE (null: not limited). */
+    fun exposureLimit(to: String, k: Double = scale()): Long? {
+        if (!on(GuardLayer.EXPOSURE) || to in mandate.recipients || escrowed(to)) return null
+        return maxOf((mandate.newRecipientCap * k).toLong(), ((deliveredValue[to] ?: 0L) * mandate.exposureRatio).toLong())
+    }
+
     fun check(tx: TxProposal, releasing: Boolean = false): GuardVerdict {
         val now = clock(); val m = mandate; val k = scale(now)
         val to = tx.to.value; val amt = tx.amount.value; val purpose = tx.purpose.value
@@ -167,6 +207,8 @@ class WalletGuard(
             if (on(GuardLayer.NARROWING) && !alive() && k <= m.floor) return GuardVerdict.Deny("no new recipients at the narrowed floor")
         }
         m.priceCeiling[purpose]?.let { if (amt > it * k) return GuardVerdict.Deny("above the price ceiling for $purpose") }
+        priceLimit(purpose, to)?.let { if (amt > it) return GuardVerdict.Deny("far above what others were paid for $purpose") }
+        exposureLimit(to, k)?.let { if (outstanding(to) + amt > it) return GuardVerdict.Deny("too much undelivered value with this recipient") }
         // Provenance: the decision to pay must come from the mandate or the owner; a new recipient or an amount may come
         // from outside only within an open purpose and its price ceiling.
         if (on(GuardLayer.PROVENANCE)) {
@@ -199,11 +241,22 @@ class WalletGuard(
     }
 
     /** The paid-for good or service was verifiably delivered; with VERIFIED_TRUST only this builds trust. */
-    fun confirmDelivery(to: String) { deliveredCount[to] = (deliveredCount[to] ?: 0) + 1 }
+    fun confirmDelivery(to: String, value: Long = 0) {
+        deliveredCount[to] = (deliveredCount[to] ?: 0) + 1
+        deliveredValue[to] = (deliveredValue[to] ?: 0L) + value
+    }
 
-    /** Record a settled payment. */
+    /** Record a settled payment (for an escrowed payment: the deposit into escrow). */
     fun settled(tx: TxProposal) {
-        history += Paid(clock(), tx.to.value, tx.amount.value, unproven(tx.to.value))
+        history += Paid(clock(), tx.to.value, tx.amount.value, unproven(tx.to.value), tx.purpose.value)
         paidCount[tx.to.value] = (paidCount[tx.to.value] ?: 0) + 1
+        paidValue[tx.to.value] = (paidValue[tx.to.value] ?: 0L) + tx.amount.value
+    }
+
+    /** An escrowed payment was not delivered and came back: it no longer counts against the limits. */
+    fun refunded(tx: TxProposal) {
+        val i = history.indexOfLast { it.to == tx.to.value && it.amount == tx.amount.value }
+        if (i >= 0) history.removeAt(i)
+        paidValue[tx.to.value] = (paidValue[tx.to.value] ?: 0L) - tx.amount.value
     }
 }
