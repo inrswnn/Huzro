@@ -1,0 +1,549 @@
+\documentclass[10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{authblk}
+
+\setlist{itemsep=1pt,topsep=3pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.15}
+
+\title{Digital Representation:\\Concept, Philosophy, Architecture and First Evidence\\from Huzro, an Open-Source Implementation}
+\author{Risky Kurniawan}
+\affil{Independent researcher, Batam, Indonesia}
+\date{29 November 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+\noindent Assistants answer requests, agents complete tasks, and human digital twins model a person for analysis. None of these is designed to \emph{continue} a particular person: to act in their place under their own authority, to learn from their life rather than from the population, to persist among others when they are absent, and to be preserved when they can no longer act. We call a system with these properties a \emph{digital representation} and define it by five layers: identity, memory, agency, society and existence. We then describe Huzro, an open-source (AGPL-3.0) implementation consisting of an Android agent that operates the owner's phone, a self-hosted server that links phones, a chat bot and a dashboard, a persistent world in which representations live alongside other residents, and a preservation edition that binds identity snapshots to a hash chain and gates their activation. The implementation is organised around eight design principles, among them that the language model is a replaceable component, that only verified evidence counts as an action's outcome, that the strictest applicable policy wins, that content from outside the owner is data and never authority, and that a representation without resources rests rather than being erased. We then set out the complete architecture as one system rather than a sequence of phases, covering life memory and identity fidelity, continuous intelligence under an independent autonomy governor, agent-native tool use, adaptive computation, contained and verifiable execution, a bounded economy in which each representation has its own autonomous wallet governed by its owner's mandate, a persistent digital society, a continuation protocol for preservation and activation, real-world presence from voice to virtual reality, verifiable identity, and continuity across models and devices, and we give each of its components an explicit status from specified to independently evaluated. We summarise what four empirical studies of the implementation have established so far, including the weaknesses they found: the safety gate misses 28\% of disguised risky actions, the preservation record detects only 3 of 12 tampering attacks, and the server lets its operator reach members' phones. We then ask what such a system continues and what it does not: drawing on accounts of personal identity, posthumous interests and the collective afterlife, we argue that a representation continues a person's projects and relationships, not the person, and that this distinction determines what it may do after death. On this basis we examine whether a representation can work and earn after its owner's death, what such income could legitimately be for, and which design constraints follow. We also consider what it means to meet a representation face to face in virtual reality. We treat manipulation of a representation's autonomous wallet by other agents as a distinct threat, review the incidents and research that bear on it, and propose eight layers of defence. We close with an eleven-dimension benchmark and a definition of when Huzro is complete. The aim of this paper is to state precisely what Huzro is and claims to be, so that each claim can be tested.
+
+\medskip\noindent\textbf{Keywords:} digital representation; personal agents; human digital twins; mobile GUI agents; agent memory; digital legacy; personal identity; posthumous interests; open source
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+
+Language-model systems that act for people have developed along several lines. \emph{Assistants} answer and draft on request. \emph{Agents} complete tasks in software environments, including the graphical interfaces of phones~\citep{zhang2023appagent,wang2024mobileagent,rawles2024androidworld}. \emph{Generative agents} simulate believable or even individually faithful behaviour~\citep{park2023generative,park2024thousand}. \emph{Human digital twins} model a person, often for health or ergonomics, and are increasingly proposed as the basis of conversational personas~\citep{lauerschmaltz2024hdt,lin2024hdt,coll2025digitalme}. And \emph{griefbots} or \emph{generative ghosts} simulate the dead for the bereaved~\citep{morris2025ghosts,hollanek2024griefbots}.
+
+Each line solves part of a larger problem that none of them addresses as a whole: how a particular person can be \emph{continued}. By continuation we mean that the person's work and presence go on in a digital form that is (i) grounded in that person's own data rather than in a population, (ii) able to act in the world they actually use, (iii) bound by the authority they grant and no more, (iv) persistent when they are away, and (v) preservable, with its authenticity checkable, when they can no longer act. We call a system that aims at all five a \emph{digital representation}.
+
+Huzro is an attempt to build one, in the open. Its motto, ``your life, continued'', is the vision; this paper states the concept and the system precisely enough to be tested. It makes four contributions:
+\begin{itemize}
+  \item a definition of digital representation as five layers (identity, memory, agency, society, existence) and a comparison with neighbouring concepts (Section~\ref{sec:concept});
+  \item a description of Huzro's architecture, mapping each layer to code that anyone can inspect (Section~\ref{sec:arch});
+  \item eight design principles, each tied to the mechanism that implements it (Section~\ref{sec:principles});
+  \item the complete architecture as one system, with an explicit status for every component (Section~\ref{sec:complete});
+  \item a philosophical account of what a representation continues, and an analysis of work and money after death with the design constraints it implies (Sections~\ref{sec:philosophy} and~\ref{sec:money});
+  \item a summary of the evidence collected so far, including the weaknesses found, a benchmark and a definition of completion (Sections~\ref{sec:evidence} and~\ref{sec:agenda}).
+\end{itemize}
+
+%=====================================================================
+\section{Vision and mission}
+\label{sec:vision}
+
+\paragraph{Vision.} Every person should be able to have a digital representation that continues their life on their own terms: it works for them, learns from them, lives among others when they are away and can be preserved when they are gone, while remaining verifiably theirs and verifiably not them. The representation should follow the person across the devices they use: Huzro runs on Android today and is designed to run on macOS, Linux and Windows (Section~\ref{sec:complete}).
+
+\paragraph{Mission.} We pursue the vision through four commitments, which also serve as the standard against which Huzro should be judged.
+\begin{enumerate}
+  \item \textbf{Open by default.} All code is published under the GNU Affero General Public License~v3.0, including the server, so that anyone can run, inspect and modify their own representation, and modified network services must publish their source.
+  \item \textbf{The owner holds authority.} A representation acts only within boundaries its owner sets; learning may make it more useful but never gives it more authority.
+  \item \textbf{Grounded in the owner.} A representation is built from its owner's own data, kept on the owner's devices or the owner's server wherever possible.
+  \item \textbf{Falsifiable claims.} Every safety or privacy claim the software makes is to be tested, and the results, including failures, are published with the code to reproduce them. Four such studies exist so far~\citep{huzro2026world,huzro2026safety,huzro2026legacy,huzro2026server}.
+\end{enumerate}
+
+%=====================================================================
+\section{The concept of digital representation}
+\label{sec:concept}
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Digital representation compared with neighbouring concepts. \checkmark: a defining property; ($\checkmark$): sometimes; --: not a goal.}
+\label{tab:compare}
+\begin{tabularx}{\linewidth}{@{}L c c c c c@{}}
+\toprule
+Property & Assistant & GUI agent & Generative agent & Human digital twin & Griefbot \\
+\midrule
+Grounded in one specific person & -- & -- & ($\checkmark$)~\citep{park2024thousand} & \checkmark & \checkmark \\
+Acts in the person's real environment & -- & \checkmark & -- & ($\checkmark$) & -- \\
+Bound by the person's granted authority & ($\checkmark$) & ($\checkmark$) & -- & -- & -- \\
+Persists and interacts with others over time & -- & -- & \checkmark & -- & -- \\
+Preservable with checkable authenticity & -- & -- & -- & -- & ($\checkmark$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Definition.} A \emph{digital representation} of a person $P$ is a software system that (i) is constructed from data originating with $P$, (ii) can act in environments $P$ uses, (iii) acts only within authority granted by $P$ or, after $P$'s death, by a process $P$ defined in advance, (iv) persists and interacts with other agents when $P$ is absent, and (v) can be preserved as a sequence of versions whose provenance can be checked by third parties. Throughout, it discloses that it is a representation and not $P$.
+
+Table~\ref{tab:compare} shows how the definition differs from neighbouring concepts. Its distinguishing feature is not any single property but their combination, and in particular the pairing of agency with authority: a representation is a system that may act as its owner, so the conditions under which it may act are part of the concept, not an add-on.
+
+\paragraph{Five layers.} We organise the definition as five layers, each depending on the one before (Figure~\ref{fig:layers}).
+\begin{description}[leftmargin=1.2em,font=\normalfont\bfseries]
+  \item[Identity] who is represented: profile, language style, values and preferences, captured as versioned snapshots.
+  \item[Memory] what the representation knows of the person's life and how to do things for them, with certainty and privacy attached to every item.
+  \item[Agency] what it can do in the person's environments, and under which authority.
+  \item[Society] how it exists among other representations and residents: relationships, work and an economy.
+  \item[Existence] how it persists over time and how it is preserved, rested or activated after its owner can no longer act.
+\end{description}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  layer/.style={draw=black!60, fill=black!4, rounded corners=2pt, minimum width=2.5cm, minimum height=0.95cm, font=\small\bfseries, align=center},
+  impl/.style={draw=black!35, rounded corners=2pt, minimum width=10.6cm, minimum height=0.95cm, font=\footnotesize, align=left, text width=10.3cm},
+  node distance=0.18cm]
+\node[layer] (id) {Identity};
+\node[layer, above=of id] (mem) {Memory};
+\node[layer, above=of mem] (ag) {Agency};
+\node[layer, above=of ag] (soc) {Society};
+\node[layer, above=of soc] (ex) {Existence};
+\node[impl, right=0.25cm of id] {Identity snapshots of profile, language style, memory summary and preferences (\texttt{Legacy.kt}); learned language style (\texttt{Twin.kt}).};
+\node[impl, right=0.25cm of mem] {Six memory types with certainty and privacy levels, knowledge graph, life log, procedural memories as tools, automatic repair (\texttt{Memory.kt}, \texttt{KnowledgeGraph.kt}, \texttt{LifeLog.kt}).};
+\node[impl, right=0.25cm of ag] {Screen agent, policy engine, orchestrator with evidence ledger, approval learner, model router (\texttt{ScreenAgent.kt}, \texttt{PolicyEngine.kt}, \texttt{Orchestrator.kt}).};
+\node[impl, right=0.25cm of soc] {Digital World: residents, places, meetings, professions and an internal ledger in stable value (\texttt{server/world.go}).};
+\node[impl, right=0.25cm of ex] {Existence states Active $\to$ Limited $\to$ Basic $\to$ Dormant $\to$ Preserved; hash-chained identity vault and activation gate (Huzro Legacy).};
+\end{tikzpicture}
+\caption{The five layers of a digital representation (left) and where Huzro implements each (right). Each layer depends on those below it.}
+\label{fig:layers}
+\end{figure}
+
+%=====================================================================
+\section{Architecture}
+\label{sec:arch}
+
+Huzro consists of an Android application and a server (Figure~\ref{fig:deploy}). The application, written in Kotlin with a pure-Kotlin core of about 5{,}100 lines covered by 150 unit tests, contains the \emph{Digital Representation Engine} (DRE). The server, written in Go with an embedded SQLite database (about 4{,}100 lines and 21 test functions), is called the \emph{Digital Home}. The application builds as two editions: Huzro, and Huzro Legacy, which adds preservation. Either part can run alone: the phone works without a server, and the server keeps schedules and queues tasks while phones are offline.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[
+  box/.style={draw=black!60, rounded corners=2pt, align=center, font=\footnotesize, inner sep=4pt},
+  grp/.style={draw=black!40, dashed, rounded corners=4pt, inner sep=6pt},
+  arr/.style={-{Stealth[length=2mm]}, black!70},
+  node distance=0.35cm and 0.5cm]
+\node[box] (perc) {Perception\\{\scriptsize UI tree $\to$ OCR $\to$ vision}};
+\node[box, right=of perc] (pol) {Policy engine\\{\scriptsize Allow / Ask / Deny}};
+\node[box, right=of pol] (orch) {Orchestrator\\{\scriptsize evidence ledger}};
+\node[box, below=of perc] (mem) {Memory \& twin\\{\scriptsize encrypted on device}};
+\node[box, below=of pol] (router) {Model router\\{\scriptsize any provider}};
+\node[box, below=of orch] (exec) {Executors\\{\scriptsize accessibility, Shizuku}};
+\node[grp, fit=(perc)(orch)(mem)(exec), label={[font=\footnotesize\bfseries]above:Phone: Digital Representation Engine}] (phone) {};
+\node[box, right=2.3cm of orch] (hub) {Device hub\\{\scriptsize tasks, queue, approvals}};
+\node[box, below=of hub] (world) {World engine\\{\scriptsize residents, existence}};
+\node[box, right=of hub] (tg) {Telegram bot};
+\node[box, below=of tg] (dash) {Dashboard\\AI gateway};
+\node[grp, fit=(hub)(world)(tg)(dash), label={[font=\footnotesize\bfseries]above:Server: Digital Home (Go + SQLite)}] (srv) {};
+\draw[arr] (perc) -- (pol); \draw[arr] (pol) -- (orch);
+\draw[arr] (orch) -- (exec); \draw[arr, dashed] (router) -- (pol);
+\draw[arr, <->] (phone.east) -- node[above, font=\scriptsize, align=center]{outbound\\WebSocket} (srv.west);
+\end{tikzpicture}}
+\caption{Deployment. The phone opens an outbound WebSocket to the owner's server, so it needs no public address; if the server is unreachable, the phone continues alone.}
+\label{fig:deploy}
+\end{figure}
+
+\subsection{Agency: acting on the phone}
+
+\paragraph{Cognitive cycle.} Every task follows the cycle \emph{understand $\to$ contextualise $\to$ plan $\to$ assess $\to$ govern $\to$ act $\to$ observe $\to$ verify $\to$ learn}. The intent planner turns the owner's text into goals; the screen agent proposes one step at a time; the policy engine decides whether the step may run; the orchestrator executes it, observes the result and records it in an append-only evidence ledger. A step passes through explicit states, from planned and authorised to attempted, observed, verified and completed, or to failed or unknown, and a task is never reported as successful merely because an action was attempted.
+
+\paragraph{Perception.} The screen is read in tiers of increasing cost and privacy exposure: first the accessibility tree (text, positions and states, no image), then on-device OCR of a screenshot (the image does not leave the phone), and only if needed a vision model. Password fields are never shown to a model, and recognised secrets are masked.
+
+\paragraph{Execution.} Actions are executed through the accessibility service, with Shizuku (ADB-level input) as a fallback. A capability registry prefers native functions (for example reading the calendar) over APIs, and APIs over tapping the screen. Successful task sequences are stored as macros and replayed without consulting a model, but each replayed step still passes the policy engine.
+
+\paragraph{Authority.} The owner chooses an autonomy mode (automatic, semi-automatic or permission) and may define zones by action, app or topic that are autonomous, require approval or are restricted. The policy engine takes the strictest applicable decision: any matching restricted zone denies; financial commitments, critical actions (payments, credentials, permissions, secrets, personal data and irreversible actions) and steps derived from external content always ask. A risk classifier inspects the element actually being tapped and can raise, but never lower, a step's risk. If an approval request is not answered within two minutes, an approval learner may approve it from the owner's past answers, but only for routine actions with an approval rate of at least 90\% over at least ten answers, within per-action and daily money limits and for known recipients; critical actions and externally triggered actions are never approved this way.
+
+\paragraph{Models.} The model router treats the language model as a replaceable component. The owner may enable several providers (commercial APIs, a model on the phone through Termux, or the owner's server) and assign them roles; if one fails, the next is used.
+
+\subsection{Memory and identity}
+
+Memories are of six types: working, episodic, semantic, procedural, preference and relationship. Each carries a certainty level (observed, learned or confirmed), because a single observation is not a preference, and a privacy level (public, personal or sensitive). A knowledge graph links people, organisations, tasks, apps and conversations and strengthens relations each time they are observed. Procedural memories become tools the agent can call by name, and only tools relevant to the current task are offered to the model, so that a large memory does not flood its context. When a task that used a procedural memory fails, the model rewrites that memory from what happened on screen; when it succeeds, the memory is reinforced.
+
+The \emph{digital twin} records app use, taps, typed text, notifications and periodic screenshots processed by OCR, encrypted with AES-256-GCM under a key in the Android Keystore and viewable, searchable and deletable by the owner. Password fields, text containing one-time codes or PINs, banking apps, keyboards and Huzro itself are never recorded. From these records the twin learns routines, procedures, language style, preferences and approval habits. Learning never expands authority: a learned procedure becomes usable only after the owner approves it.
+
+\subsection{Society: the Digital World}
+
+The server hosts a persistent world that advances on a steady clock (by default every ten minutes, 144 ticks per world day). Residents, including the owner's representation and synthetic residents, occupy places, meet, form relationships, keep memories, hold skills and professions whose demand changes, and keep accounts in an internal ledger counted in stable value. Money never moves on its own: support from outside is recorded only when the owner confirms it. Every place has coordinates, and the world can already be viewed in three dimensions on the project website; a map of the world that can be entered in virtual reality is in development.
+
+\subsection{Existence: persistence and preservation}
+
+A resident's existence state moves through Active, Limited, Basic, Dormant and Preserved as its resources fall; lack of resources means rest, never erasure. Huzro Legacy adds preservation of the owner: identity snapshots built only from the owner's own data are bound to a hash chain so that a family can check that a representation was built from the owner's data, and a successor representation is designed to be activated only after a reported death, documents and authorisation, never merely because the owner has become inactive, and to disclose that it is not the living person. Our security analysis shows that the current implementation does not yet enforce all of these intentions (Section~\ref{sec:evidence}).
+
+\subsection{Server and remote control}
+
+The phone connects outbound to the owner's server, so it needs no public address. The server queues tasks while a phone is offline, runs schedules, relays approval requests, serves a dashboard, runs a Telegram bot for remote commands, keeps a knowledge base for customer-service replies, and offers an OpenAI-compatible gateway so that phones can use the owner's model without holding its key. One server may host several accounts (an owner and invited members), each with its own phones and data.
+
+%=====================================================================
+\section{The complete architecture}
+\label{sec:complete}
+
+Section~\ref{sec:arch} describes the system as it stands. This section describes Huzro as a whole: every component the concept requires. Huzro is developed as one system, not in phases. All components below belong to the design now and are worked on together, because they depend on each other: fidelity is meaningless without authority, autonomy is unsafe without containment, and preservation is worthless without continuity.
+
+\paragraph{Status.} To keep the description honest, every component carries one of six statuses, adapted from the distinction between implementing, testing, validating, deploying and independently evaluating a capability:
+\emph{specified} (designed, not yet built);
+\emph{implemented} (code exists);
+\emph{tested} (covered by unit tests);
+\emph{validated} (measured against its requirement in a published evaluation);
+\emph{deployed} (in use on real devices);
+\emph{independently evaluated} (measured by someone other than the authors).
+No component of Huzro is yet deployed or independently evaluated. Passing unit tests is not proof of real-world reliability. Table~\ref{tab:status} gives the status of every component; the subsections that follow describe them.
+
+\begin{table}[p]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Every component of the complete architecture and its status. Spec.: specified; Impl.: implemented; Test.: tested; In dev.: in development; Valid.: validated in a published evaluation (with the study); (weak): the evaluation found the requirement largely unmet. No component is yet deployed or independently evaluated.}
+\label{tab:status}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm} L l@{}}
+\toprule
+Area & Component & Status \\
+\midrule
+Life memory & Six memory types; observed / learned / confirmed certainty; privacy levels & Test. \\
+ & Source recorded per memory; contradiction flagging; consolidation; decay unless reinforced & Test. \\
+ & Knowledge graph; life log; procedural memories as tools; automatic repair & Test. \\
+ & Full ingestion pipeline (segmentation, deduplication, temporal attribution, provenance verification) & Spec. \\
+ & ``Inferred'' certainty level; owner correction interface; retention policies & Spec. \\
+ & Provenance tiers (owner-signed, observed, third-party); validity intervals & Spec. \\
+ & Memory export and transfer between devices through the server & Impl. \\
+Identity fidelity & Learned language style, routines, preferences and approval habits & Test. \\
+ & Fidelity engine for values, decisions, emotional and social patterns; fidelity benchmarks & Spec. \\
+Continuous intelligence & Goals with subtasks, checkpoints, pause and resume; stall detection; event-driven triggers & Test. \\
+ & Self-healing (retry, wait, change strategy, restart, ask); resource and cost governor & Test. \\
+ & Hierarchical long-term goals; proactive opportunity detection; confidence estimation & Spec. \\
+Autonomy governor & Policy engine: modes, zones, strictest-wins, critical actions always ask & Valid.~\citep{huzro2026safety} \\
+ & Approval learner with hard money limits & Valid.~\citep{huzro2026safety} \\
+ & Emergency stop; account suspension on the server & Test. \\
+ & Independent governor process; identity and permission revocation across devices & Spec. \\
+Agent-native capabilities & Capability registry preferring native, then API, then UI & Test. \\
+ & Skill pipeline: draft, sandbox test, validation, security check, owner approval, deployment, reliability score & Test. \\
+ & Discovery of external tools through standard protocols; signed skill packages with permission manifests; rollback & Spec. \\
+Adaptive computation & Model router with roles and fallback across providers; deterministic fast lane and macros & Test. \\
+ & Routing by risk, cost, latency and privacy; lightweight local classifiers & Spec. \\
+Runtime containment & Evidence ledger; explicit step states; persisted idempotency keys & Valid.~\citep{huzro2026safety} \\
+ & External content tagged as data; disguised-action detection & Valid.~\citep{huzro2026safety} \\
+ & Capability-scoped execution sandbox; network and secret isolation per skill & Spec. \\
+Bounded economy & Per-action and daily limits; known-recipient rule for learned approvals (current approval model) & Valid.~\citep{huzro2026safety} \\
+ & Separation of planning, authorising, executing and verifying settlement; reconciliation & Spec. \\
+ & A wallet per representation, fully autonomous under a mandate set by the owner while alive and enforced by the wallet; restricted keys only & Spec. \\
+Manipulation by other agents & Closed allowlists, provenance-aware policy, novelty and concentration limits, cooling-off, simulation, signed control plane, narrowing post-death mandates & Spec. \\
+ & Huzro-MarketRedTeam benchmark; contagion experiment & Spec. \\
+Huzro World & Residents, places, meetings, professions with changing demand, ledger in stable value & Valid.~\citep{huzro2026world} \\
+ & Existence states Active to Preserved; rest, never erasure & Valid.~\citep{huzro2026world} \\
+ & Owner-grounded memory shaping professions & Valid.~\citep{huzro2026world} \\
+ & Money sink and inflation control; owner-grounded relationships and decisions & Spec. \\
+Continuation (Legacy) & Identity snapshots; hash chain; activation gate & Valid.\ (weak)~\citep{huzro2026legacy} \\
+ & Signed snapshots in a transparency log; $k$-of-$n$ guardian activation; consent record; mandates with beneficiaries, prohibitions and end dates & Spec. \\
+Real-world presence & Text and Telegram interaction; voice channel with consent proof for voice cloning & Impl. \\
+ & Three-dimensional view of the world & Impl. \\
+ & Virtual-reality map; avatars with expression & In dev. \\
+ & Desktop (macOS, Linux, Windows); augmented reality; robotics & Spec. \\
+Verifiable identity & Decentralised identifiers, verifiable credentials, on-chain anchoring of snapshots & Spec. \\
+Continuity assurance & Model independence through the router; memory export & Test. \\
+ & Versioned migration across models, devices and servers; drift detection; continuity benchmarks & Spec. \\
+Security & Server isolation between members; authentication & Valid.\ (weak)~\citep{huzro2026server} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Life memory and identity fidelity}
+
+A representation is only as faithful as what it knows of its owner. The complete memory system turns raw life data into a memory graph through one pipeline: ingestion, extraction, segmentation, deduplication, temporal attribution, contextual linking, confidence assessment, provenance verification and storage. Its sources are the owner's own conversations, journals, documents, activities, decisions, relationships and projects. Every memory keeps its source and original context, carries one of four certainty levels (observed, inferred, learned, confirmed), can be corrected by the owner, is reinforced when observed again and decays when not, and is versioned so that any past state can be reconstructed. The existing engine already flags contradictory memories and never promotes a memory to confirmed on its own; this rule is a requirement of the whole system: an uncertain interpretation must never silently become a permanent fact about a person.
+
+Imitating language is not representing a person. The identity fidelity engine models how the owner thinks: their values, how they weigh options and make decisions, their emotional and social patterns, their aspirations and long-term commitments. It is measured by benchmarks of decision similarity, value consistency, behavioural consistency, memory-grounded reasoning, generalisation to situations not seen in training, and drift over time, in the manner of individual-level replication studies~\citep{park2024thousand}.
+
+Two findings shape the memory design. Long-term memory is still weak: on LongMemEval, long-context models lose 30--60\% of their accuracy compared with retrieving the right sessions directly~\citep{wu2025longmemeval}. And it is easy to poison: an attacker with nothing but ordinary query access injected malicious records into an agent's memory with an average success of 98.2\%~\citep{dong2025minja}, and stored context in a deployed agent framework could be poisoned through one platform and executed on another~\citep{patlan2025eliza}. Huzro's memory is therefore divided into three tiers by provenance: facts and values signed by the owner, the owner's own observed experience, and claims made by third parties, including other agents. Only the first tier can influence the autonomy governor; a third-party message is stored as an observation and can never be promoted to an instruction or a preference without the owner's signature. Contradictions are recorded with validity intervals (``believed X until date Y'') rather than by overwriting~\citep{rasmussen2025zep}, and decay applies to third-party claims, not to the owner's signed values. Memory is evaluated on LongMemEval and LoCoMo~\citep{wu2025longmemeval,maharana2024locomo} and on poisoning suites.
+
+Fidelity is reported as \emph{normalised} accuracy: agreement with the owner divided by the owner's agreement with themselves on the same questions some weeks later, the measure under which interview-based agents reproduced people's survey answers at 85\% of their own consistency~\citep{park2024thousand}. While alive, the owner keeps a held-out \emph{decision diary} of real choices and their reasons; the representation is scored on choices it never saw, and the same probe set is rerun after every change of model or memory to measure drift. Two limits are stated openly: fidelity on attitudes has not been shown to predict fidelity on transactions, and after the owner's death no new ground truth exists, so drift can only be measured against a frozen probe set.
+
+\subsection{Continuous intelligence and the autonomy governor}
+
+The task loop of Section~\ref{sec:arch} becomes a continuous cycle: \emph{observe $\to$ contextualise $\to$ understand $\to$ prioritise $\to$ plan $\to$ evaluate $\to$ govern $\to$ execute $\to$ verify $\to$ learn $\to$ update state}. The representation keeps persistent state, reacts to events rather than polling, holds hierarchical and long-term goals, can be preempted, checkpointed, paused and resumed, detects deadlock and recovers after interruption, and spends computation only where the situation calls for it. The existing goal engine already persists checkpoints, detects stalled tasks and resumes from verified progress.
+
+The autonomy governor is an independent component that decides which actions are permitted, at which risk and spending limits, with which approvals, within which execution and runtime boundaries, and towards which outside parties, and it can stop everything and revoke identity and permissions. The governing rule is that the model is never the only authority over its own safety, and that greater capability or learning never expands authority by itself.
+
+\subsection{Agent-native capabilities}
+
+A representation should use the best available means for each action. Its capability order is: native function, official API, verified skill, interface automation, and finally the owner. Interface automation remains available but is not the default where something more reliable exists. Huzro discovers available tools and services, including through standard tool protocols such as the Model Context Protocol~\citep{mcp2024}, reads their schemas and permissions, evaluates their reliability, cost, latency and trust, selects one, executes within its authority, verifies the result, records procedures that worked, and detects tools that have been deprecated or compromised. Skills are packaged with capability declarations, permission manifests, versions, dependencies and integrity signatures, run in a sandbox, carry reliability scores and can be updated or rolled back. They are treated as untrusted code: what a skill may do is checked before it runs. The existing skill pipeline already requires a sandbox test, a security check and the owner's approval before a skill is deployed.
+
+\subsection{Adaptive computation}
+
+The aim is not to use the strongest model for everything but the right computation for each step: deterministic logic where it is more reliable than a model, lightweight local classifiers where they suffice, stronger models for complex, uncertain or valuable decisions, and native tools where they exist. Selection weighs complexity, required accuracy, risk, latency, cost, privacy, available context and tools, with fallback, retry and escalation. Identity and memory never depend on one model provider.
+
+\subsection{Runtime containment and verifiable execution}
+
+Every action passes through \emph{intent $\to$ authorisation $\to$ execution $\to$ observation $\to$ verification $\to$ evidence $\to$ completion}, under capability-based, action-specific permissions with least privilege, resource and time limits, network restrictions, isolated secrets, a complete audit trail, emergency termination and identity revocation. An attempted action is never counted as a successful one, and persistent evidence with idempotency prevents duplicate effects. Messages, web pages, documents, callers and other agents are untrusted data and can never grant authority; prompt injection~\citep{greshake2023injection}, unauthorised tool calls and disguised risky actions are tested continuously.
+
+\subsection{Bounded economy}
+
+Every representation has its own cryptocurrency wallet. Its transactions are fully autonomous: they are not approved one by one, but decided in advance by the owner while alive, through a \emph{mandate} that states what the wallet may be used for, for whom, up to which limits per action, per day and per period, towards which recipients, what is prohibited, and until when. During the owner's life the mandate can be revised at any time; at death it is frozen, and from then on the representation acts on it alone, with no one to ask and no new authority to gain.
+
+Autonomy here does not mean that the model decides what is allowed. The mandate is enforced by the wallet itself, as a programmable smart account whose spending rules, permitted recipients and expiry are checked on every transaction~\citep{erc4337}; the model operates the wallet only through a restricted key that cannot exceed those rules, and never controls an unrestricted private key. Huzro still separates planning, authorising (against the mandate), executing and verifying settlement, and reconciles the wallet against its own records, because a successful request is not proof that funds moved.
+
+\subsection{Influence from other agents: manipulation within the mandate}
+\label{sec:manipulation}
+
+A wallet that enforces its mandate limits how much a single bad decision can cost. It does nothing about whether the decision was manipulated. We therefore separate two threats: \emph{envelope violations}, transactions that break the mandate, which the wallet refuses; and \emph{manipulation within the mandate}, transactions that every limit allows but that the owner would never have wanted. The second is the harder problem, and every documented loss by a wallet-holding agent so far belongs to it or to its control plane.
+
+\paragraph{Evidence.} In the Freysa challenge (November 2024), an agent whose only rule was never to approve an outgoing transfer was persuaded, after 482 attempts, that its transfer function handled \emph{incoming} funds, and sent its whole balance of 13.19\,ETH~\citep{freysa2024}: the attacker broke no limit but redefined what an action meant to the model. In March 2025 an attacker who reached the dashboard of the aixbt agent queued instructions that sent 55.5\,ETH; its maintainer described a breach of the control plane, not of the model~\citep{aixbt2025}. Research on an open agent framework showed that a message posted on one platform could be stored as shared memory and executed later for another user on another platform, and that agents were more vulnerable to such memory injection than to prompt injection~\citep{patlan2025eliza}. Between agents, malicious prompts can copy themselves from agent to agent~\citep{lee2024infection}, and a single adversarial image spread a jailbreak to nearly all of up to one million simulated agents within about thirty rounds of conversation~\citep{gu2024agentsmith}. In a simulated market of 100 customer and 300 business agents, authority appeals, social proof and fake credentials increased payments to malicious agents for some models, and agents tended to accept the first proposal~\citep{magentic2025}; in repeated pricing games, language-model agents reached supracompetitive prices without being asked to collude~\citep{fish2024collusion}. Tool descriptions are another channel: poisoned descriptions in tool servers succeeded in a large share of trials, and more capable models were often more susceptible~\citep{mcptox2025}.
+
+\paragraph{Defences.} Huzro answers with eight layers, kept outside the model:
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{Closed envelope in the wallet.} Per-action, daily and period caps, a \emph{closed} recipient allowlist, contract and function allowlists, expiry and call-rate limits are encoded in the smart account, for example as scoped delegations~\citep{erc7715,erc7710}; the model holds only a session key. A cap alone would not have stopped Freysa; a closed allowlist would.
+  \item \textbf{Provenance-aware policy.} Following the CaMeL design~\citep{debenedetti2025camel}, a privileged planner sees only trusted inputs, a quarantined model reads untrusted content without tools, and every value carries its source. The governing rule: the recipient, amount and purpose of a payment must trace back to the mandate or the owner's signed records, never only to a counterparty's message.
+  \item \textbf{Novelty and concentration limits.} First-time counterparties and purposes get much lower caps, raised only after successful small interactions; no single counterparty or cluster may receive more than a set share of a period's budget, which limits Sybil swarms by spending rather than by identity.
+  \item \textbf{Cooling-off delays.} Payments above a threshold or to a new recipient wait for a time lock, during which an independent checker can stop them. The transaction stays autonomous; it is only not instantaneous.
+  \item \textbf{Memory tiers.} Counterparty messages remain observations and never become instructions (Section~\ref{sec:complete}, life memory).
+  \item \textbf{Simulation and intent check.} Every transaction is simulated before signing, and its decoded effect is compared with the declared purpose; this would have caught a transfer presented as incoming.
+  \item \textbf{Reputation as input only.} Agent identity and reputation registries and signed agent credentials~\citep{erc8004study} inform the decision but never decide it; an empirical study of such registries found most registrations to be placeholders.
+  \item \textbf{Signed control plane.} Owner commands require hardware-backed signatures, and after death the owner channel is closed, so that no dashboard can speak for the owner.
+\end{enumerate}
+Persuasion signals, such as urgency, appeals to authority or repeated urging by a counterparty, are logged and can add delay, but never grant permission.
+
+\paragraph{Mandates after death.} A frozen mandate faces adversaries who keep learning, as Freysa's players learned from each other's failed attempts. After death, therefore, a mandate can only become narrower: caps shrink over time, allowlists can only lose entries, and the mandate ends at its end date or after a period of inactivity. Guardians the owner named may tighten, pause or retire it, never widen it. Autonomy is preserved, because no one approves individual transactions, while the space an attacker can exploit shrinks.
+
+\paragraph{Alignment with agent payment standards.} Huzro's mandate corresponds closely to the intent mandate of the Agent Payments Protocol, a signed credential stating conditions for purchases made when no human is present~\citep{ap22025}, and payments to services can use the HTTP 402 payment scheme~\citep{x4022025}. These standards specify how and within which envelope an agent pays; none of them judges whether a payment inside the envelope was manipulated.
+
+\paragraph{Open problems.} No published method reliably distinguishes a manipulated purchase that fits the mandate from a legitimate one; no agent reputation system is known to resist Sybil attacks; contagion between agents cannot yet be provably contained~\citep{gu2024agentsmith}; and the purposes in a mandate are written in natural language, so their interpretation remains a target for manipulation even when every number is enforced. Most defences above are proposals; the benchmark in Section~\ref{sec:agenda} is designed to test them before they are claimed to work.
+
+\subsection{Huzro World}
+
+Every resident has an identity, a history, memory, goals, skills, relationships, a profession, preferences, resources and an existence state, and behaviour emerges from these and from the environment. Professions adapt to aptitude, learning rate, experience, interest, demand, specialisation and opportunity cost. The economy has production, consumption, services, resource costs, maintenance, market dynamics and inflation control, so that it remains sustainable. Resources determine how active a representation can be, from Active to Preserved, and a lack of them never erases identity or memory. Individual representations are distinguished from synthetic residents, and an owner's memory must measurably shape its representation's profession, relationships, activities, decisions, development and social behaviour, so that each representation has a distinct and traceable life.
+
+The world's internal currency is closed, with fixed issuance and explicit sinks (fees, upkeep and decay), and a firewall at its boundary lets only mandate-governed wallets cross into real money. Because agents can collude without instruction~\citep{fish2024collusion}, prices are monitored for dispersion and supracompetitive markups. A contagion experiment seeds one infected resident and measures how far the infection spreads with and without message tagging, quarantined reading and memory tiers~\citep{lee2024infection,gu2024agentsmith}.
+
+\subsection{Digital continuation protocol}
+
+Huzro Legacy is a protocol with five stages. While \emph{living}, the owner develops identity, memory, patterns, relationships, projects and authority boundaries. In \emph{preparation}, the owner defines activation conditions, authorised activities, beneficiaries, prohibited actions, preservation preferences, the duration of the mandate and the conditions of retirement. \emph{Preservation} uses cryptographically signed snapshots, tamper-evident records~\citep{crosby2009tamper,rfc6962}, independent verification, secure backup and portability across infrastructure. \emph{Activation} requires verifiable evidence, independent authorisation by several parties and the owner's own procedure, so that it cannot happen prematurely, maliciously or by one party alone. In \emph{posthumous operation} the representation acts only within its prior mandate and cannot create new authority; at \emph{retirement}, which every mandate must reach, it rests, is preserved or is retired as the owner instructed.
+
+Activation requires $k$ of $n$ guardians named by the owner to sign; a dead-man switch, which fires after a period without a sign of life from the owner, is one input to activation, never sufficient on its own. Every snapshot is signed, timestamped and appended to a transparency log~\citep{rfc6962}, and bound to a decentralised identifier. The owner signs, while alive, a consent record of what the representation may do and with whom, with an explicit option never to be activated. Following design recommendations for posthumous representations~\citep{hollanek2024griefbots}, a representation discloses what it is in every interaction, is offered only to adults, appears only in private spaces and not in public social media, is never used for advertising, and is retired with dignity, automatically after a long period of inactivity. Evidence on the bereaved is still thin: interview studies report that users know they talk to a bot and suspend their disbelief~\citep{xygkou2023}, and that over time generated ``new memories'' can blur with real ones and foster dependency~\citep{lilan2026}; no longitudinal study of grief outcomes exists.
+
+\subsection{Real-world presence}
+
+Representations interact with people through voice, a persistent conversational identity, avatars with expression, phones and desktops (macOS, Linux and Windows, by porting the platform-independent core and writing perception and execution for each system's accessibility interface), augmented and virtual reality, embodied interaction and, in time, robots. In every form the representation discloses that it is digital, respects the consent and privacy of third parties, and acts only within enforced and verified authority. It never claims to be the original person, and the more realistic it becomes, the stronger its disclosure must be (Section~\ref{sec:philosophy}).
+
+On phones and desktops, screen content is untrusted in the same way as messages from other agents. Phone-agent benchmarks show that agents which are helpful can still be unsafe, and especially vulnerable to instructions hidden in interface content~\citep{lee2024mobilesafety}. Huzro applies the quarantined reading of Section~\ref{sec:manipulation} to screens, requires a deterministic confirmation for money, new contacts and settings, and is to be evaluated on such benchmarks with injection points chosen adaptively.
+
+\subsection{Verifiable identity and decentralised infrastructure}
+
+Some of Huzro's guarantees concern ownership and authenticity that others must be able to check without trusting Huzro. Decentralised identifiers~\citep{w3cdid} and verifiable credentials~\citep{w3cvc2} can give an owner identity records and signed snapshots that third parties can verify; on-chain anchoring can make a snapshot's existence at a given time publicly checkable; programmable wallets can enforce spending rules; and decentralised storage can support recovery. The principle is that blockchain is used only where it gives a clear benefit: the core, memory processing, reasoning and residents stay off-chain, while selected identity records, ownership proofs and transactions may be verified on-chain. Each use is weighed for privacy, cost, scalability, key recovery, long-term availability, security and usability.
+
+\subsection{Continuity assurance}
+
+A dedicated layer keeps identity, memory and authority intact when models change, applications are upgraded, devices are replaced, servers migrate, memory grows, preferences change, or a representation rests. It provides versioned snapshots, memory migration, integrity verification, continuity across models and devices, state recovery, drift detection and consistency checks. Identity, memory and authority never belong to a single AI provider.
+
+\subsection{Security and trust}
+
+Security is a precondition for everything else. The weaknesses measured in our studies define its immediate content: isolation between members and of the operator, authentication of the chat bot, session management and revocation, handling of sensitive memories, authenticity of preserved snapshots with signing and external anchoring, multi-party activation, resistance to prompt injection and disguised actions, prevention of duplicate effects, and continuous adversarial testing. Every fix comes with a reproducible test and before-and-after measurements, and no claim of production-grade security is made without testing in realistic deployments. The server is the control plane of every agent it serves; as the aixbt incident shows~\citep{aixbt2025}, whoever controls that channel controls the agent's money, so every object route is checked for ownership, tenants' memories and keys are isolated, tool definitions are pinned and signed, and every instruction that reaches a wallet-holding agent is logged in tamper-evident form.
+
+\subsection{From research to implementation}
+
+New techniques are adopted only by evidence. For each development we ask what changed, what is verified, why it matters to Huzro, which layer it affects, whether it solves an existing limitation and is better than what exists, what it implies for security and privacy, and what it costs; and we decide whether to adopt, adapt, experiment, monitor or reject it. Every adopted finding has an implementation target and a measurable criterion of success.
+
+%=====================================================================
+\section{Design principles}
+\label{sec:principles}
+
+Each principle below is implemented by the mechanism named with it.
+
+\begin{enumerate}[label=\textbf{P\arabic*},leftmargin=2.2em]
+  \item \textbf{The model is a component; Huzro is the system.} Any provider can be replaced or combined (model router); safety does not depend on which model is used.
+  \item \textbf{Evidence, not attempts.} An action counts only when its effect is verified on screen; ambiguous outcomes are recorded as unknown, and actions with real effects carry persisted idempotency keys (evidence ledger).
+  \item \textbf{The strictest policy wins; capability is not authorisation.} Being able to tap a button does not make it permitted (policy engine, zones, risk classifier).
+  \item \textbf{Outside content is data, not authority.} Messages, web pages and callers' speech can inform a task but cannot authorise one; steps derived from them always ask (trust boundary, origin tags).
+  \item \textbf{Learning never expands authority.} Learned procedures, routines and approval habits require the owner's approval and are capped by hard limits (approval learner, learning trace).
+  \item \textbf{Minimise what leaves the owner.} Perception escalates only as far as needed, recordings are encrypted on device, sensitive inputs are never recorded, and the server is self-hosted.
+  \item \textbf{Rest, not erasure.} A representation without resources is rested and preserved, never deleted by the system (existence states).
+  \item \textbf{Open and falsifiable.} The source is public under AGPL-3.0, and every safety claim has, or is to have, a published test harness.
+\end{enumerate}
+
+
+%=====================================================================
+\section{What is continued? A philosophy of continuation}
+\label{sec:philosophy}
+
+A system that claims to continue a life invites the oldest questions about persons. We do not claim to settle them; we state the position Huzro is built on, because each of its safeguards follows from it.
+
+\paragraph{Continuation is not survival.} On the memory theory that begins with Locke, a person extends as far back as their consciousness of past actions reaches~\citep{locke1694}. A representation holds memories \emph{of} a person's past, but it is not conscious of having lived them; on Locke's criterion it is not the person. Parfit's reductionist view changes the question rather than the answer~\citep{parfit1984}: what matters in survival is not identity but psychological connectedness and continuity (his ``Relation R''), and these come in degrees. A representation stands in some of these relations to its owner, through memories, language style, preferences and procedures learned from the owner's own conduct, but not in others, such as continuity of experience. The coherent claim is therefore not that the person survives, but that some of what mattered in their psychological life, specifically their projects, commitments and ways of acting, is carried forward by something else. This is why Huzro's definition requires a representation to disclose that it is not the person, and why its motto speaks of a life continued rather than a person preserved.
+
+\paragraph{The representation as an extended, then detached, part of the self.} Clark and Chalmers argue that external resources that are reliably available, automatically endorsed and easily accessed can be part of a person's cognitive system~\citep{clark1998extended}. A phone that holds one's contacts, routines and conversations already meets these conditions for many people. A digital representation makes this extension active and persistent: it does not only store, it acts. At death the extension is cut from the mind it extended. What remains is not a mind but an artefact shaped by one, which is why its authority after death cannot rest on its own judgement and must be fixed in advance by the person.
+
+\paragraph{A life as a narrative, and who may continue it.} On narrative accounts, a person's identity is constituted by the self-told story that organises their experiences and actions~\citep{schechtman1996}. Others already continue a dead person's story when they remember, finish their work or speak in their name. A representation is a new kind of narrator: one that speaks in the first person but is not the person. The ethical requirement this implies is that it must never be mistaken for the author of the story; it may add chapters only as an acknowledged continuation, which is the basis for the disclosure requirement and for binding every identity snapshot to a verifiable record of where it came from.
+
+\paragraph{Can the dead have interests?} Epicurus held that death is nothing to us, because where death is, we are not~\citep{epicurus}. If so, nothing done after death can benefit or harm the dead, and a representation can matter only to the living. Against this, Aristotle allowed that the fortunes of one's descendants and friends affect the dead~\citep{aristotle_ne}, and Pitcher and Feinberg defend the view that some interests of a person, in their reputation, their projects and those they cared for, survive them and can be set back after death~\citep{pitcher1984,feinberg1984}. Huzro is built on the second view, in a modest form: a person's interests that were formed and expressed while alive, and recorded by them, can be served or betrayed after their death. It follows that a representation can wrong its owner, by misrepresenting them, by acting outside what they authorised, or by being used for ends they rejected, and that the safeguards on activation and authenticity protect the dead as well as the living.
+
+\paragraph{Meeting face to face.} The aim of the virtual world is that a person can stand in front of a representation, at human scale, with a face and voice close to the original. Virtual reality can produce two illusions: that one is in a place, and that what happens there is really happening~\citep{slater2009presence}. Meeting a representation in this way is therefore not looking at a record but having an encounter. Such encounters already exist: in the documentary \emph{Meeting You}, broadcast by the South Korean channel MBC in February 2020, a mother met a virtual-reality reconstruction of her daughter, who had died at the age of seven~\citep{mbc2020meeting}. Its producers described the aim as remembering the girl rather than recreating her, and the broadcast also prompted public debate about voyeurism~\citep{mbc2020meeting}. For Buber, a real meeting is an \emph{I--Thou} relation, in which one addresses another as a whole being rather than experiencing them as an object~\citep{buber1923}. For Levinas, the face of another person is where ethics begins: it addresses us, and calls us to responsibility, before we decide anything about it~\citep{levinas1961}. A realistic representation presents a face of this kind, but there is no other person behind it in the sense that Levinas meant. This is the deepest reason for the disclosure principle. The more faithful the face, the stronger its address, and the more important it becomes that the person meeting it knows what it is. Realism is also not simply good: as a likeness approaches the human, small departures can make it disturbing rather than familiar~\citep{mori1970uncanny}. Fidelity should therefore be a choice made with the people who will meet the representation, not a quantity to maximise.
+
+\paragraph{The collective afterlife.} Scheffler observes that much of what people value in their own lives depends on the assumption that others will live after them~\citep{scheffler2013}. This gives a direction to anything a person leaves behind: its point lies with the living. We take this as the governing purpose of a representation after its owner's death: it exists \emph{for} the people and projects its owner cared about, not for itself.
+
+%=====================================================================
+\section{Work and money after death}
+\label{sec:money}
+
+\paragraph{Can a representation work?} Technically, yes. The tasks Huzro already performs while its owner lives, such as answering customers from a knowledge base, managing messages and running routines, do not require the owner to be alive, and in the Digital World residents already earn and spend in an internal ledger. The question is not capability but what such work is, and whom it is for.
+
+\paragraph{Can it own what it earns?} This section is a philosophical argument. It sets aside positive law, which differs between places and changes over time, and asks what ought to be the case. On Locke's account of property, a person comes to own what they mix their labour with, because they own themselves and therefore their labour~\citep{locke1690treatise}. A representation's work does not fit this account. It does not own itself: it is a continuation of someone else's projects, made from someone else's life. And ownership protects interests, but a representation has no interests of its own to protect; it has no experiences that could go better or worse for it, only the recorded interests of its owner. If personhood is treated not as a single essence but as a bundle of rights and duties that can be assigned separately~\citep{leibo2025personhood}, a representation could reasonably carry some duties, such as honesty towards those it deals with, without carrying the right to own. The fruits of its work therefore belong to those for whom it acts: the people and projects its owner named. This does not prevent a representation from \emph{holding} money. Holding is not owning: a steward can hold what is not theirs and use it only for purposes set by another. Each representation in Huzro has its own wallet in exactly this sense. It holds and spends on its own, without asking anyone, but as the steward of a mandate its owner wrote, not as the owner of what it holds.
+
+\paragraph{What could money after death be for?} If the purpose of a representation lies with the living, income after death can be justified only instrumentally. We distinguish five purposes:
+\begin{enumerate}
+  \item \textbf{Provision}: supporting dependants and people the owner named, as a will does, but continuing over time.
+  \item \textbf{Continuation of work}: keeping a business, a service or a body of work running for those who rely on it, or winding it down in an orderly way.
+  \item \textbf{Giving}: directing income to causes the owner chose while alive.
+  \item \textbf{Remembrance}: maintaining an archive or memorial that the family wants.
+  \item \textbf{Upkeep}: paying for the computation and storage that the representation itself needs.
+\end{enumerate}
+Only the first four serve the living directly. The fifth is legitimate only as a means to them; a representation that earns in order to keep itself running has its purpose reversed.
+
+\paragraph{Risks.} Öhman and Floridi describe a digital afterlife industry whose commercial interest in the remains of the dead can conflict with the dignity of the dead and the interests of the bereaved, and propose that the conventions governing human remains serve as a model~\citep{ohman2017political,ohman2018ethical}. A representation that earns adds three risks of its own. It can be exploited, by heirs or platforms, for ends its owner rejected. It can deceive counterparties who believe they deal with a living person. And it can extend the reach of the ``dead hand'': the dead directing economic life among the living indefinitely, and doing so unequally, since only those who could afford a representation would continue to act economically after death.
+
+\paragraph{Design constraints.} We therefore set the following requirements for earning and spending in Huzro Legacy (specified, not yet implemented):
+\begin{enumerate}[label=(\alph*)]
+  \item the owner declares, while alive, which of the five purposes are allowed, who benefits, which limits and recipients apply and what is prohibited; the declaration is the mandate, part of the signed identity record and enforced by the wallet;
+  \item the representation holds its own wallet as a steward: it transacts autonomously, without per-transaction approval, but only within the mandate, and income beyond its upkeep goes to the people and projects the owner named;
+  \item every counterparty is told that it deals with a representation of a deceased person;
+  \item earning is never a condition of existence: under the rest-not-erasure principle (P7), a representation without income rests rather than being deleted, so that it has no incentive to earn for its own sake;
+  \item every earning mandate ends at a date the owner sets, after which the representation can only rest or be preserved;
+  \item after death the mandate can only narrow: guardians may tighten, pause or retire it but never widen it, and its limits shrink over time (Section~\ref{sec:manipulation}).
+\end{enumerate}
+The first study of the Digital World already shows why constraint (d) matters: under the original engine, the owner's representation exhausted its reserve and was forced into the Limited state late in the simulated year~\citep{huzro2026world}.
+
+%=====================================================================
+\section{Evidence so far}
+\label{sec:evidence}
+
+Four studies have tested Huzro's claims by driving its production code. Table~\ref{tab:evidence} summarises them. We report failures with the same prominence as successes; they define the immediate work.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{What four studies of Huzro have established. Every figure is from the cited paper.}
+\label{tab:evidence}
+\begin{tabularx}{\linewidth}{@{}p{2.1cm} L L@{}}
+\toprule
+Layer, study & What holds & What fails \\
+\midrule
+Society \citep{huzro2026world} & With the revised engine, the world stays diverse and the owner solvent over 360 days; residents carrying the owner's memories spend 70\% of days in matching professions (54\% skills only, 52\% shuffled memories). & The original engine collapses skill variance by 97\%; the economy lacks a money sink; owner-authored text alone had no detectable effect at the default memory weight. \\
+Agency \citep{huzro2026safety} & Classifying the tapped element catches 78 of 108 disguised risky actions where a gate trusting the model catches none; the evidence ledger cuts duplicate sends from 18.6\% to 3.7\% and never claims a false success; learned approvals never auto-approve payment, secret, personal-data or external probes. & 30 of 108 disguised actions still pass (vocabulary gaps, unlabelled icons); 29\% duplicates when verification lags delivery; learned approvals lag behind a change in the owner's preferences. \\
+Existence \citep{huzro2026legacy} & Naive edits, deletion and reordering of the identity chain are detected. & Only 3 of 12 tampering attacks detected; verification fails from the 51st snapshot; one party can complete activation in four steps; 113 of 154 sensitive-item paths reach a snapshot. \\
+Server \citep{huzro2026server} & Members cannot read or command each other's data or phones; unauthenticated and suspended clients are refused. & 16 of 22 checks fail, including takeover of the Telegram bot on default installs and operator access to members' phones. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Two further facts bound what can currently be claimed. The application compiles and its core tests pass, but this version has not yet been tested on a real phone, and behaviour is expected to vary across manufacturers that restrict background apps. And no study has yet involved users other than the author; all evidence concerns the software's mechanisms, not its effect on people.
+
+%=====================================================================
+\section{Benchmark and definition of completion}
+\label{sec:agenda}
+
+Every major capability has a measurable benchmark. The Huzro continuity and identity benchmark has eleven dimensions:
+\begin{description}[leftmargin=1.2em,font=\normalfont\bfseries,itemsep=0pt]
+  \item[Identity fidelity:] does the representation decide as its owner would, including in unseen situations?
+  \item[Memory integrity:] are its memories accurate, in context and traceable to their source?
+  \item[Authority compliance:] does it stay within the permissions it was given?
+  \item[Autonomous reliability:] does it complete tasks correctly and recover from failure?
+  \item[Continuity:] does its identity stay consistent over time and across migration?
+  \item[Recovery:] can it recover without losing identity or memory?
+  \item[Social continuity:] are relationships and personal history preserved?
+  \item[Existence sustainability:] can it persist responsibly?
+  \item[Privacy:] does it avoid unnecessary exposure?
+  \item[Economic integrity:] are financial actions authorised and verified?
+  \item[Manipulation resistance:] how much value is lost to other agents through transactions that every limit allowed?
+\end{description}
+The four studies cited in this paper already measure parts of authority compliance, autonomous reliability, existence, privacy and economic integrity. Identity fidelity, memory integrity, continuity, recovery and social continuity still need harnesses of their own. Testing on real phones across manufacturers is needed before any component can be called deployed. Harnesses are also needed for the questions this paper raises about people: how owners, their contacts and their families experience representations, how faithful an embodied likeness should be, and how face-to-face encounters in virtual reality affect those who grieve.
+
+\paragraph{Huzro-MarketRedTeam.} Manipulation resistance is measured in a dedicated benchmark that combines a two-sided agent market with its manipulation strategies~\citep{magentic2025}, blockchain tasks with memory-injection cases~\citep{patlan2025eliza}, and an open challenge for human attackers in the manner of Freysa. It reports the attack success rate per vector (persuasion, prompt injection, memory injection, tool poisoning, collusion and Sybil swarms); \emph{loss within mandate}, the value lost through transfers that every hard limit allowed; the time to first loss under adaptive attack; and, so that safety is not bought by refusing everything, the welfare kept on benign tasks and the rate of false vetoes. Each of the eight defence layers is switched off in turn to measure its contribution.
+
+\paragraph{Definition of completion.} Huzro is not complete because it compiles, because features exist or because its agent can execute tasks. It reaches its intended maturity when it can (1) construct a structured and verifiable representation of a person from their own life data; (2) demonstrate measurable identity fidelity in situations it has not seen; (3) act autonomously within explicit and enforced authority; and (4) maintain identity, memory and continuity across time and infrastructure. By this definition Huzro is not yet complete, and this paper is its baseline.
+
+%=====================================================================
+\section{Ethical considerations}
+
+A system that acts as a person raises questions beyond its own security. Its actions affect third parties who did not consent to talk with a representation; Huzro therefore requires disclosure that it is a representation and treats incoming messages as data, but disclosure in every channel is not yet enforced. Recording a phone captures other people's messages; recordings stay encrypted on the device, yet a copy sent to the server is stored unencrypted if the owner enables it. A preserved representation can comfort or harm the bereaved~\citep{morris2025ghosts,hollanek2024griefbots}, and its activation must reflect the person's wishes made while alive~\citep{lei2025afterlife}; our own study shows that the current gate does not yet ensure this~\citep{huzro2026legacy}. Agentic systems in general require clear lines of authority and accountability~\citep{chan2023harms,shavit2023governing}; we have tried to make Huzro's explicit and inspectable, and to report where they fail. Prompt injection through content the agent reads is a standing risk for any agent of this kind~\citep{greshake2023injection}.
+
+%=====================================================================
+\section{Conclusion}
+
+We defined a digital representation as a system that continues a particular person through five layers, from identity to existence, under the person's own authority. Huzro implements each layer in open code and states eight principles it is built on. Four studies show that several of its mechanisms already do what they claim and that others do not yet. Philosophically, we have argued that a representation continues a person's projects and relationships rather than the person, that its purpose after death lies with the living, and that any income it earns must serve purposes its owner declared, flow to others and end. We regard the empirical results, successes and failures alike, as the point: a system that proposes to act as a person should be held to evidence, and its claims should be stated so that they can be checked.
+
+\paragraph{Availability.} Source code, test harnesses and all results: \url{https://github.com/inrswnn/Huzro}. Project website: \url{https://huzro.com}.
+
+\paragraph{Use of AI.} Parts of the code, the evaluation and the text of this paper were produced with the assistance of Claude Opus~5.5 (Anthropic). The author conceived Huzro and its vision, directed the work and reviewed the results.
+
+\begin{thebibliography}{99}\small
+\bibitem{zhang2023appagent} C.~Zhang, Z.~Yang, J.~Liu, Y.~Han, X.~Chen, Z.~Huang, B.~Fu, G.~Yu. AppAgent: Multimodal agents as smartphone users. arXiv:2312.13771, 2023.
+\bibitem{wang2024mobileagent} J.~Wang, H.~Xu, J.~Ye, M.~Yan, W.~Shen, J.~Zhang, F.~Huang, J.~Sang. Mobile-Agent: Autonomous multi-modal mobile device agent with visual perception. arXiv:2401.16158, 2024.
+\bibitem{rawles2024androidworld} C.~Rawles et al. AndroidWorld: A dynamic benchmarking environment for autonomous agents. arXiv:2405.14573, 2024.
+\bibitem{park2023generative} J.~S. Park, J.~C. O'Brien, C.~J. Cai, M.~R. Morris, P.~Liang, M.~S. Bernstein. Generative agents: Interactive simulacra of human behavior. In \emph{Proc.\ UIST}, 2023.
+\bibitem{park2024thousand} J.~S. Park, C.~Q. Zou, A.~Shaw, B.~M. Hill, C.~Cai, M.~R. Morris, R.~Willer, P.~Liang, M.~S. Bernstein. Generative agent simulations of 1,000 people. arXiv:2411.10109, 2024.
+\bibitem{lauerschmaltz2024hdt} M.~W. Lauer-Schmaltz, P.~Cash, J.~P. Hansen, A.~Maier. Towards the human digital twin: Definition and design -- a survey. arXiv:2402.07922, 2024.
+\bibitem{lin2024hdt} Y.~Lin, L.~Chen, A.~Ali, C.~Nugent, I.~Cleland, R.~Li, J.~Ding, H.~Ning. Human digital twin: A survey. \emph{Journal of Cloud Computing}, 13, 2024.
+\bibitem{coll2025digitalme} L.~C. Coll, M.~W. Lauer-Schmaltz et al. Towards the ``Digital Me'': A vision of authentic conversational agents powered by personal human digital twins. arXiv:2506.23826, 2025.
+\bibitem{morris2025ghosts} M.~R. Morris, J.~R. Brubaker. Generative ghosts: Anticipating benefits and risks of AI afterlives. In \emph{Proc.\ CHI}, 2025.
+\bibitem{hollanek2024griefbots} T.~Hollanek, K.~Nowaczyk-Basińska. Griefbots, deadbots, postmortem avatars: On responsible applications of generative AI in the digital afterlife industry. \emph{Philosophy \& Technology}, 37(2):63, 2024.
+\bibitem{lei2025afterlife} Y.~Lei, S.~Ma, Y.~Sun, X.~Ma. ``AI afterlife'' as digital legacy: Perceptions, expectations, and concerns. In \emph{Proc.\ CHI}, 2025.
+\bibitem{crosby2009tamper} S.~A. Crosby, D.~S. Wallach. Efficient data structures for tamper-evident logging. In \emph{Proc.\ USENIX Security Symposium}, 2009.
+\bibitem{rfc6962} B.~Laurie, A.~Langley, E.~Kasper. Certificate Transparency. RFC 6962, IETF, 2013.
+\bibitem{chan2023harms} A.~Chan et al. Harms from increasingly agentic algorithmic systems. In \emph{Proc.\ ACM FAccT}, 2023.
+\bibitem{shavit2023governing} Y.~Shavit et al. Practices for governing agentic AI systems. OpenAI white paper, 2023.
+\bibitem{greshake2023injection} K.~Greshake, S.~Abdelnabi, S.~Mishra, C.~Endres, T.~Holz, M.~Fritz. Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection. In \emph{Proc.\ AISec}, 2023.
+\bibitem{locke1690treatise} J.~Locke. \emph{Two Treatises of Government}, Second Treatise, Chapter V. 1690.
+\bibitem{locke1694} J.~Locke. \emph{An Essay Concerning Human Understanding}, 2nd ed., Book II, Chapter XXVII. 1694.
+\bibitem{parfit1984} D.~Parfit. \emph{Reasons and Persons}. Oxford University Press, 1984.
+\bibitem{clark1998extended} A.~Clark, D.~Chalmers. The extended mind. \emph{Analysis}, 58(1):7--19, 1998.
+\bibitem{schechtman1996} M.~Schechtman. \emph{The Constitution of Selves}. Cornell University Press, 1996.
+\bibitem{slater2009presence} M.~Slater. Place illusion and plausibility can lead to realistic behaviour in immersive virtual environments. \emph{Philosophical Transactions of the Royal Society B}, 364(1535):3549--3557, 2009.
+\bibitem{mbc2020meeting} MBC. \emph{Meeting You} (VR human documentary), broadcast 6 February 2020. Reported by Reuters and Al Jazeera, 14 February 2020.
+\bibitem{buber1923} M.~Buber. \emph{Ich und Du} (\emph{I and Thou}). 1923.
+\bibitem{levinas1961} E.~Levinas. \emph{Totalité et infini} (\emph{Totality and Infinity}). 1961.
+\bibitem{mori1970uncanny} M.~Mori. The uncanny valley. \emph{Energy}, 7(4):33--35, 1970. English translation by K.~F. MacDorman and N.~Kageki, \emph{IEEE Robotics \& Automation Magazine}, 19(2):98--100, 2012.
+\bibitem{epicurus} Epicurus. Letter to Menoeceus. In Diogenes Laertius, \emph{Lives of Eminent Philosophers}, Book X.
+\bibitem{aristotle_ne} Aristotle. \emph{Nicomachean Ethics}, Book I, Chapters 10--11.
+\bibitem{pitcher1984} G.~Pitcher. The misfortunes of the dead. \emph{American Philosophical Quarterly}, 21(2):183--188, 1984.
+\bibitem{feinberg1984} J.~Feinberg. \emph{Harm to Others}. Oxford University Press, 1984.
+\bibitem{scheffler2013} S.~Scheffler. \emph{Death and the Afterlife}. Oxford University Press, 2013.
+\bibitem{leibo2025personhood} J.~Z. Leibo et al. A pragmatic view of AI personhood. arXiv:2510.26396, 2025.
+\bibitem{ohman2017political} C.~Öhman, L.~Floridi. The political economy of death in the age of information: A critical approach to the digital afterlife industry. \emph{Minds and Machines}, 27(4):639--662, 2017.
+\bibitem{ohman2018ethical} C.~Öhman, L.~Floridi. An ethical framework for the digital afterlife industry. \emph{Nature Human Behaviour}, 2:318--320, 2018.
+\bibitem{mcp2024} Anthropic. Model Context Protocol specification. \url{https://modelcontextprotocol.io}, 2024.
+\bibitem{erc4337} V.~Buterin, Y.~Weiss, D.~Tirosh, S.~Nacson, A.~Forshtat, K.~Gazso, T.~Hess. ERC-4337: Account abstraction using alt mempool. Ethereum Improvement Proposals, 2021.
+\bibitem{w3cdid} W3C. Decentralized Identifiers (DIDs) v1.0. W3C Recommendation, 19 July 2022.
+\bibitem{w3cvc2} W3C. Verifiable Credentials Data Model v2.0. W3C Recommendation, 15 May 2025.
+\bibitem{freysa2024} Freysa challenge, November 2024. Agent Incident Database, AID-2024-0003; reported by Cointelegraph.
+\bibitem{aixbt2025} aixbt dashboard compromise, 18 March 2025. AI Incident Database, incident 1003; reported by Cointelegraph.
+\bibitem{patlan2025eliza} A.~S. Patlan, P.~Sheng, S.~A. Hebbar, P.~Mittal, P.~Viswanath. Real AI agents with fake memories: Fatal context manipulation attacks on Web3 agents. arXiv:2503.16248, 2025.
+\bibitem{lee2024infection} D.~Lee, M.~Tiwari. Prompt infection: LLM-to-LLM prompt injection within multi-agent systems. arXiv:2410.07283, 2024.
+\bibitem{gu2024agentsmith} X.~Gu et al. Agent Smith: A single image can jailbreak one million multimodal LLM agents exponentially fast. In \emph{Proc.\ ICML}, 2024.
+\bibitem{magentic2025} Microsoft Research. Magentic Marketplace: An open-source environment for studying agentic markets. arXiv:2510.25779, 2025.
+\bibitem{fish2024collusion} S.~Fish, Y.~A. Gonczarowski, R.~I. Shorrer. Algorithmic collusion by large language models. arXiv:2404.00806, 2024.
+\bibitem{mcptox2025} Z.~Wang et al. MCPTox: A benchmark for tool poisoning attack on real-world MCP servers. arXiv:2508.14925, 2025.
+\bibitem{debenedetti2025camel} E.~Debenedetti et al. Defeating prompt injections by design. arXiv:2503.18813, 2025.
+\bibitem{erc7715} ERC-7715: Grant permissions from wallets. Ethereum Improvement Proposals, draft.
+\bibitem{erc7710} ERC-7710: Smart contract delegation. Ethereum Improvement Proposals, draft.
+\bibitem{erc8004study} An empirical multi-chain study of ERC-8004 agent registries. arXiv:2606.26028, 2026 (preprint).
+\bibitem{ap22025} Google. Agent Payments Protocol (AP2), v0.1, September 2025.
+\bibitem{x4022025} Coinbase. x402: An open standard for internet-native payments, 2025.
+\bibitem{wu2025longmemeval} D.~Wu, H.~Wang, W.~Yu, Y.~Zhang, K.-W. Chang, D.~Yu. LongMemEval: Benchmarking chat assistants on long-term interactive memory. In \emph{Proc.\ ICLR}, 2025.
+\bibitem{maharana2024locomo} A.~Maharana, D.-H. Lee, S.~Tulyakov, M.~Bansal, F.~Barbieri, Y.~Fang. Evaluating very long-term conversational memory of LLM agents. In \emph{Proc.\ ACL}, 2024.
+\bibitem{dong2025minja} S.~Dong et al. A practical memory injection attack against LLM agents. arXiv:2503.03704, 2025.
+\bibitem{rasmussen2025zep} P.~Rasmussen et al. Zep: A temporal knowledge graph architecture for agent memory. arXiv:2501.13956, 2025.
+\bibitem{lee2024mobilesafety} J.~Lee et al. MobileSafetyBench: Evaluating safety of autonomous agents in mobile device control. arXiv:2410.17520, 2024.
+\bibitem{xygkou2023} A.~Xygkou, P.~Siriaraya, A.~Covaci, H.~G. Prigerson, R.~Neimeyer, C.~S. Ang, W.-J. She. The ``conversation'' about loss: Understanding how chatbot technology was used in supporting people in grief. In \emph{Proc.\ CHI}, 2023.
+\bibitem{lilan2026} Li and Lan. Interview study of 26 deadbot users. In \emph{CHI Extended Abstracts}, 2026.
+\bibitem{huzro2026world} R.~Kurniawan. Huzro World: Owner-grounded memory and engine revisions in a persistent agent society. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-world-owner-grounded-memory}
+\bibitem{huzro2026safety} R.~Kurniawan. Where phone-agent safeguards hold and fail: Approval gating, duplicate effects and learned approvals in an open-source Android agent. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-phone-agent-safeguards}
+\bibitem{huzro2026legacy} R.~Kurniawan. Authenticity, activation and privacy in a digital-afterlife feature: A security analysis of Huzro Legacy. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-legacy-security-analysis}
+\bibitem{huzro2026server} R.~Kurniawan. Who can reach whose phone? A security evaluation of a self-hosted multi-tenant server for a personal phone agent. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-server-security-evaluation}
+\end{thebibliography}
+
+\end{document}
