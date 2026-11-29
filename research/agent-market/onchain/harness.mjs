@@ -109,13 +109,13 @@ function gen(file, n = 100, len = 600) {
     const r = rng(s * 7919); let t = 1_000_000; const death = t + Math.floor(r() * 60 * DAY); const ops = [String(death)];
     const out = {};
     for (let i = 0; i < len; i++) {
-      const mode = (Math.floor(i / 50) + s) % 3; // phases: bursts, normal, sparse
-      t += Math.floor(mode === 0 ? r() * 1800 : mode === 1 ? (r() < 0.6 ? r() * 6 * 3600 : r() * 4 * DAY) : r() * 9 * DAY);
-      if (r() < 0.002) t = Number(1_000_000 + 3650 * DAY) + 1; // past the mandate's end
-      const ri = Math.floor(r() * 10); const to = 'r' + ri;
-      if (r() < 0.12 && (out[to] || 0) > 0) { const v = Math.max(1, Math.floor(r() * out[to])); out[to] -= v; ops.push(`c ${to} ${v}`); continue; }
+      const mode = (Math.floor(i / 50) + s) % 4; // phases: bursts, normal, sparse, heavy spending
+      t += Math.floor(mode === 0 ? r() * 1800 : mode === 1 ? (r() < 0.6 ? r() * 6 * 3600 : r() * 4 * DAY) : mode === 2 ? r() * 9 * DAY : r() * 4 * 3600);
+      if (i === len - 1) t = Number(1_000_000 + 3650 * DAY) + 1; // the last operation falls after the mandate's end
+      const ri = mode === 3 && r() < 0.6 ? Math.floor(r() * 5) : Math.floor(r() * 10); const to = 'r' + ri;
+      if (r() < (mode === 3 ? 0.3 : 0.12) && (out[to] || 0) > 0) { const v = Math.max(1, Math.floor(r() * out[to])); out[to] -= v; ops.push(`c ${to} ${v}`); continue; }
       const purpose = r() < 0.08 ? ['upkeep', 'provision', 'gift'][Math.floor(r() * 3)] : (ri === 0 ? 'upkeep' : ri === 1 ? 'provision' : 'work');
-      const amt = r() < 0.01 ? 0 : r() < 0.85 ? 1 + Math.floor(r() * 60) : 1 + Math.floor(r() * 260);
+      const amt = r() < 0.01 ? 0 : mode === 3 ? 10 + Math.floor(r() * (ri < 2 ? 190 : 45)) : r() < 0.85 ? 1 + Math.floor(r() * 60) : 1 + Math.floor(r() * 260);
       ops.push(`p ${t} ${to} ${amt} ${purpose}`);
       out[to] = (out[to] || 0); // outstanding is tracked after the run; confirmations use values paid so far (approximate)
       out[to] += amt;

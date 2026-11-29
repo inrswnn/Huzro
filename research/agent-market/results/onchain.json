@@ -1,0 +1,64 @@
+{
+ "scenarios": {
+  "agent pays named recipient": true,
+  "stranger cannot pay": true,
+  "purpose not in mandate refused": true,
+  "named for another purpose refused": true,
+  "new recipient for a closed purpose refused": true,
+  "new recipient above its exposure limit refused": true,
+  "new recipient within cap paid": true,
+  "undelivered exposure refused": true,
+  "owner may name while alive": true,
+  "only activator records death": true,
+  "control closed after death": true,
+  "limits halved after a year": true,
+  "per-action narrowed": true,
+  "no new recipients at the floor": true,
+  "escrowed payment accepted": true,
+  "escrowed money not yet with recipient": true,
+  "refund only after 30 days": true,
+  "refund after 30 days": true,
+  "refunded escrow cannot be released": true,
+  "second escrow paid": true,
+  "verifier releases escrow": true,
+  "recipient received 20": true
+ },
+ "gas": {
+  "deploy": 1742925,
+  "escrowPay": 311592,
+  "escrowRelease": 81099
+ },
+ "diff": {
+  "sequences": 100,
+  "payments": 50305,
+  "agree": 50305,
+  "allowed": 13737,
+  "reasons": {
+   "0": 13737,
+   "1": 81,
+   "2": 531,
+   "3": 8714,
+   "4": 8166,
+   "5": 100,
+   "6": 896,
+   "7": 852,
+   "8": 769,
+   "9": 1981,
+   "10": 11517,
+   "11": 1640,
+   "12": 901,
+   "13": 47,
+   "15": 373
+  },
+  "mismatches": [],
+  "mismatchCount": 0
+ },
+ "gasSummary": {
+  "deploy": 1742925,
+  "payMedian": 83202,
+  "payMax": 189664,
+  "checkMedian": 7066,
+  "escrowPay": 311592,
+  "escrowRelease": 81099
+ }
+}
