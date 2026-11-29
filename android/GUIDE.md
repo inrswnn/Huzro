@@ -5,17 +5,16 @@ Target: Android 13+ phone, no root. The phone that acts as the always-on "brain"
 
 Contents:
 - PHASE 1 ⭐ Install the APK
-- PHASE 2 ⭐ First-run flow (language, permissions, name, licence)
-- PHASE 3 ⭐ Activate the licence
-- PHASE 4 ⭐ Anti-kill accessibility + Shizuku
-- PHASE 5 ⭐ AI brain (choose a provider)
-- PHASE 6 ⭐ Always on (battery & autostart)
-- PHASE 7 (optional) Voice & wake word
-- PHASE 8 (optional) Digital twin: record & learn
-- PHASE 9 (optional) Device tools, approval rate, schedules
-- PHASE 10 (optional) Telegram
-- PHASE 11 (optional) VPS server + dashboard + knowledge base
-- PHASE 12 ⭐ First test
+- PHASE 2 ⭐ First-run flow (language, permissions, name, terms)
+- PHASE 3 ⭐ Anti-kill accessibility + Shizuku
+- PHASE 4 ⭐ AI brain (choose a provider)
+- PHASE 5 ⭐ Always on (battery & autostart)
+- PHASE 6 (optional) Voice & wake word
+- PHASE 7 (optional) Digital twin: record & learn
+- PHASE 8 (optional) Device tools, approval rate, schedules
+- PHASE 9 (optional) Telegram
+- PHASE 10 (optional) VPS server + dashboard + knowledge base
+- PHASE 11 ⭐ First test
 - Quick Settings tile & overlay
 - Common problems
 
@@ -59,30 +58,14 @@ The first time you open it, 4 steps appear. The bar at the top shows progress.
 **Step C: Name**
 1. Enter what you want to be called → **Next**.
 
-**Step D: Terms & Licence**
-1. Read the short terms (licence, no spying/illegal use, no decompiling).
-2. Continue to **PHASE 3** to activate the licence, then come back here.
-3. Tick **"I have read and agree…"**.
-4. Tap **Agree & continue**. (The button only becomes active once the licence is active + the box is ticked.)
+**Step D: Terms**
+1. Read the short terms (open-source AGPL-3.0 licence and your rights, lawful use, consent & privacy, no warranty).
+2. Tick **"I have read and agree…"**.
+3. Tap **Agree & continue**. No licence key is needed.
 
 ---
 
-## PHASE 3 ⭐ Activate the licence
-
-Licence keys are signed with the creator's private key; the APK contains only the matching public key (`CREATOR_PUBLIC_KEY` in
-`app/src/main/kotlin/id/huzro/app/License.kt`). If you build your own APK, replace that public key with your own and sign keys with
-your own private key.
-
-Still in Step D (the Licence screen):
-1. Note the **Device ID** (format `XXXX-XXXX-XXXX`). Tap **Copy**.
-2. Generate a key for that device ID with the licence generator that belongs to the private key.
-3. Go back to Huzro → paste it into the **Licence key** field → tap **Activate**. **Licence active** appears.
-
-> A key is bound to one phone (it cannot be copied to another). Keep the private key safe and never share it. To license another phone, repeat with that phone's device ID.
-
----
-
-## PHASE 4 ⭐ Anti-kill accessibility + Shizuku
+## PHASE 3 ⭐ Anti-kill accessibility + Shizuku
 
 Without this, the phone (especially itel) often kills the accessibility service, and the agent stops. Shizuku (ADB rights without root, without a PC) lets Huzro turn it back on by itself, and acts as a fallback executor.
 
@@ -99,7 +82,7 @@ Open **Settings → Control → Shizuku / wireless ADB**. The detailed guide is 
 
 ---
 
-## PHASE 5 ⭐ AI brain (choose at least one)
+## PHASE 4 ⭐ AI brain (choose at least one)
 
 Open the **Agents** tab → scroll to **AI brain**. Choose one path (more than one is fine; the ★ Primary is tried first, the rest are backups).
 
@@ -111,13 +94,13 @@ Open the **Agents** tab → scroll to **AI brain**. Choose one path (more than o
 
 **Free path on the phone (Ollama/Termux)**: see `SETUP_OLLAMA.md`. In short: install Termux → `pkg install ollama` → `OLLAMA_CONTEXT_LENGTH=8192 ollama serve &` → `ollama pull qwen2.5:3b` → in the app add **Ollama on the phone** (`http://127.0.0.1:11434/v1`, model `qwen2.5:3b`) → **Test**.
 
-**VPS path**: see PHASE 11.
+**VPS path**: see PHASE 10.
 
 > To read the screen from images (not just structure/text), turn on the **vision** switch on an AI brain that supports images.
 
 ---
 
-## PHASE 6 ⭐ Always on (so it runs 24/7)
+## PHASE 5 ⭐ Always on (so it runs 24/7)
 
 Settings → **Control**:
 1. Turn on **Always-on service**.
@@ -131,14 +114,14 @@ On the phone (important for itel/Infinix/Tecno):
 
 ---
 
-## PHASE 7 (optional) Voice & wake word
+## PHASE 6 (optional) Voice & wake word
 
 1. Quick voice commands: on **Home** or in the **overlay** (floating orb), tap the **microphone** icon, then speak.
 2. Voice model settings (STT/TTS) and voice cloning are in Settings → **Voice** (requires your own Voice Server; see `voice-server/README.md`). This part is the most experimental.
 
 ---
 
-## PHASE 8 (optional) Digital twin: record & learn
+## PHASE 7 (optional) Digital twin: record & learn
 
 **Memory** tab:
 1. Turn on **Record** to start logging habits (apps opened, taps, text, notifications, periodic screenshots). Passwords/OTPs/banking apps are **never** recorded.
@@ -148,7 +131,7 @@ On the phone (important for itel/Infinix/Tecno):
 
 ---
 
-## PHASE 9 (optional) Device tools, approval rate, schedules
+## PHASE 8 (optional) Device tools, approval rate, schedules
 
 **Device tools**: **Agents → Device tools** tab: turn off the tools you do not want (phone, SMS, contacts, calendar, location, web, files, settings, shell, etc.). Tools marked ⚠ need a permission/Shizuku/notification access first.
 
@@ -164,7 +147,7 @@ On the phone (important for itel/Infinix/Tecno):
 
 ---
 
-## PHASE 10 (optional) Telegram
+## PHASE 9 (optional) Telegram
 
 Settings → **Control → Telegram**:
 1. Create a bot with @BotFather → copy the token.
@@ -177,7 +160,7 @@ Settings → **Control → Telegram**:
 
 ---
 
-## PHASE 11 (optional) VPS server + dashboard + knowledge base
+## PHASE 10 (optional) VPS server + dashboard + knowledge base
 
 The current server is the Go server in `../server` (see the root `README.md` and `server/deploy/install.sh`). `SETUP_VPS.md` covers
 the earlier Python server. In short:
@@ -188,7 +171,7 @@ the earlier Python server. In short:
 
 ---
 
-## PHASE 12 ⭐ First test
+## PHASE 11 ⭐ First test
 
 1. **Home** tab → type a simple command: **"open WhatsApp"** → **Run**. WhatsApp should open.
 2. Try a tool: **"where am I right now?"** (uses location) or **"what was the last SMS?"**.
@@ -204,10 +187,9 @@ the earlier Python server. In short:
 ## Common problems
 | Symptom | Fix |
 |---|---|
-| "Agree & continue" button disabled at the start | The licence is not active yet or the terms box is not ticked (PHASE 3) |
-| "Invalid licence key" | The device ID in the generator differs from the one in the app; copy it again exactly |
-| Accessibility turns itself off | Install anti-kill (PHASE 4); make sure Shizuku is running |
-| Agent stops when the screen is off / the phone is idle | PHASE 6 (unrestricted battery + autostart + Phone Master) |
+| "Agree & continue" does nothing | Tick the terms box first |
+| Accessibility turns itself off | Install anti-kill (PHASE 3); make sure Shizuku is running |
+| Agent stops when the screen is off / the phone is idle | PHASE 5 (unrestricted battery + autostart + Phone Master) |
 | "AI brain unreachable" | Wrong API key / quota used up, or Ollama/VPS not running |
 | Agent is slow | Use a cloud AI brain as the ★ Primary; phone models are inherently slow |
 | A ⚠ tool does not work | Grant the related permission / start Shizuku / enable notification access |

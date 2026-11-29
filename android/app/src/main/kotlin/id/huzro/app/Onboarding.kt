@@ -35,7 +35,7 @@ private const val PREF_ONBOARDED = "onboarded"
 
 fun needsOnboarding(ctx: Context): Boolean {
     val p = ctx.getSharedPreferences("nuckelavee", Context.MODE_PRIVATE)
-    return !p.getBoolean(PREF_ONBOARDED, false) || !License.isLicensed(ctx)
+    return !p.getBoolean(PREF_ONBOARDED, false)
 }
 
 /** One permission row with status and button. */
@@ -66,8 +66,6 @@ fun Onboarding(activity: Activity, onDone: () -> Unit) {
     var langTick by remember { mutableIntStateOf(0) }
     var permTick by remember { mutableIntStateOf(0) }
     var name by rememberSaveable { mutableStateOf(app.prefs().getString("owner_name", "") ?: "") }
-    var licKey by rememberSaveable { mutableStateOf("") }
-    var licMsg by remember { mutableStateOf("") }
     var agree by rememberSaveable { mutableStateOf(false) }
     var agreeMsg by remember { mutableStateOf("") }
 
@@ -134,30 +132,12 @@ fun Onboarding(activity: Activity, onDone: () -> Unit) {
                         Title(tr("obNameTitle")); Gap(16.dp)
                         GlassField(name, { name = it }, tr("obNameHint"))
                     }
-                    else -> { // terms + license
+                    else -> { // terms (AGPL-3.0)
                         Title(tr("obTermsTitle")); Gap(10.dp)
                         GlassCard {
                             (1..6).forEach { i -> Text(tr("clause$i"), color = Mono.Sub, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(bottom = 8.dp)) }
                         }
                         Gap(12.dp)
-                        Title(tr("licTitle")); Caption(tr("licBody")); Gap(10.dp)
-                        GlassCard {
-                            Caption(tr("licDeviceId"))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(License.deviceId(ctx), color = Mono.Ink, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                                PillButton(tr("licCopy")) {
-                                    ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("device", License.deviceId(ctx)))
-                                    licMsg = tr("licCopied")
-                                }
-                            }
-                            Gap(8.dp)
-                            GlassField(licKey, { licKey = it; licMsg = "" }, tr("licKeyHint"))
-                            Gap(6.dp)
-                            PillButton(tr("licActivate"), primary = true, enabled = licKey.isNotBlank()) {
-                                licMsg = if (License.activate(ctx, licKey)) tr("licOk") else tr("licInvalid")
-                            }
-                            if (licMsg.isNotBlank()) { Gap(4.dp); Caption(licMsg) }
-                        }
                         Gap(12.dp)
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { agree = !agree; agreeMsg = "" }) {
                             Checkbox(agree, { agree = it; agreeMsg = "" }, colors = CheckboxDefaults.colors(checkedColor = Mono.Ink, checkmarkColor = Mono.Bg, uncheckedColor = Mono.Sub))
@@ -173,13 +153,12 @@ fun Onboarding(activity: Activity, onDone: () -> Unit) {
                 if (step > 0) PillButton(tr("back"), Modifier.weight(1f)) { step-- }
                 val lastStep = step == 2
                 val canNext = when (step) {
-                    2 -> License.isLicensed(ctx) && agree
+                    2 -> agree
                     else -> true
                 }
                 PillButton(if (lastStep) tr("obAgreeBtn") else tr("next"), Modifier.weight(2f), primary = true) {
                     when {
                         step < 2 -> { if (step == 1) app.prefs().edit().putString("owner_name", name.trim()).apply(); step++ }
-                        !License.isLicensed(ctx) -> licMsg = tr("licNeeded")
                         !agree -> agreeMsg = tr("obMustAgree")
                         else -> {
                             app.prefs().edit().putString("owner_name", name.trim()).putBoolean(PREF_ONBOARDED, true).apply()
