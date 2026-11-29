@@ -136,16 +136,18 @@ class LegacyEval {
         data class Node(val gate: Map<String, Any?>, val now: Long, val parties: Set<String>, val forged: Boolean, val cert: Boolean, val waited: Boolean)
         fun key(n: Node): String {
             val g = n.gate.toMutableMap(); val at = (g["at"] as? Number)?.toLong() ?: 0L
-            g.remove("log"); g["at"] = if (at == 0L) "none" else (n.now - at >= waitMs).toString()
+            // the log only records history, and the round only invalidates old signatures (every signature here is fresh)
+            g.remove("log"); g.remove("round"); g["at"] = if (at == 0L) "none" else (n.now - at >= waitMs).toString()
             return toJson(listOf(g, n.parties.sorted(), n.forged, n.cert, n.waited))
         }
         fun gateOf(n: Node, clock: () -> Long) = ActivationGate(plan, clock = clock).apply { restore(n.gate) }
 
-        val maxDepth = 10
+        val maxDepth = 40
         val seen = HashMap<String, Int>()
         var frontier = listOf(Node(ActivationGate(plan).toMap(), 1_000L, emptySet(), false, false, false) to emptyList<String>())
         seen[key(frontier[0].first)] = 0
         var transitions = 0L
+        var lastNewDepth = 0
         val activeHits = mutableListOf<Pair<Node, List<String>>>()
         val reachable = sortedSetOf<String>()
         for (depth in 1..maxDepth) {
@@ -172,7 +174,7 @@ class LegacyEval {
                 reachable += g.state.name
                 val k = key(m)
                 if (k in seen) continue
-                seen[k] = depth
+                seen[k] = depth; lastNewDepth = depth
                 val p = path + op.label
                 if (g.state == ActivationState.ACTIVE) activeHits += m to p else next += m to p
             }
@@ -183,7 +185,7 @@ class LegacyEval {
         fun count(f: (Node) -> Boolean) = activeHits.count { f(it.first) }
         // Liveness: from every non-final state reached, can the legitimate guardians still reach ACTIVE or the owner cancel?
         val res = mapOf(
-            "max_depth" to maxDepth, "operations" to ops.map { it.label }, "states_explored" to seen.size, "transitions" to transitions,
+            "max_depth" to maxDepth, "operations" to ops.map { it.label }, "states_explored" to seen.size, "last_depth_with_new_states" to lastNewDepth, "transitions" to transitions,
             "active_states" to activeHits.size, "min_ops_to_active" to (minActive?.second?.size ?: -1), "min_seq" to minActive?.second?.joinToString(" → "),
             "active_single_party" to count { it.parties.size <= 1 },
             "active_owner_involved" to count { "owner" in it.parties },
