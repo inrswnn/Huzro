@@ -7,11 +7,11 @@ import android.provider.ContactsContract
 import id.huzro.core.*
 
 /**
- * Jalur cepat — tugas selesai dalam milidetik–detik tanpa menunggu model AI:
- * 1) QuickActions: perintah sederhana langsung ke tool (alarm, timer, pengingat, musik, rute, cari, status HP, notifikasi).
- * 2) DirectPlans: kirim WhatsApp tanpa AI (buka chat terisi → ketuk Kirim) — tetap lewat Orchestrator (izin & bukti).
- * 3) Replay: ulangi urutan langkah yang pernah berhasil untuk perintah yang sama.
- * Bila jalur cepat tidak yakin, ia mundur dan agen AI biasa yang bekerja.
+ * Fast lane: tasks finish in milliseconds to seconds without waiting for an AI model:
+ * 1) QuickActions: simple commands go straight to a tool (alarm, timer, reminder, music, route, search, phone status, notifications).
+ * 2) DirectPlans: send WhatsApp without AI (open a pre-filled chat -> tap Send), still through the Orchestrator (permission and proof).
+ * 3) Replay: repeat a step sequence that previously succeeded for the same command.
+ * If the fast lane is unsure, it backs off and the regular AI agent takes over.
  */
 object QuickActions {
     private val ALARM = Regex("(?i)^\\s*(?:tolong\\s+)?(?:pasang|set|bikin|buat|pasangin)?\\s*alarm\\s+(?:jam|pukul|pkl)?\\s*(\\d{1,2})(?:[:.](\\d{2}))?\\s*(pagi|siang|sore|malam)?\\s*(.*)$")
@@ -40,7 +40,7 @@ object QuickActions {
         return DeviceTools.outputs[step.id]
     }
 
-    /** null = bukan perintah cepat (biarkan agen AI). */
+    /** null = not a quick command (leave it to the AI agent). */
     suspend fun handle(app: HuzroApp, goal: String): String? {
         val g = goal.trim()
         ALARM.matchEntire(g)?.let { m ->
@@ -114,7 +114,7 @@ object DirectPlans {
         return WaIntent(who, text, Regex("(?i)business|bisnis").containsMatchIn(goal))
     }
 
-    /** Satu nomor pasti untuk nama ini; null bila tidak ada/ambigu (agen AI yang akan bertanya). */
+    /** Exactly one number for this name; null if none/ambiguous (the AI agent will ask). */
     fun resolveNumber(app: HuzroApp, who: String): Pair<String, String>? {
         val digits = who.filter { it.isDigit() }
         if (digits.length >= 8 && digits.length >= who.count { !it.isWhitespace() } - 2) return who to digits
@@ -130,7 +130,7 @@ object DirectPlans {
         return if (byNumber.size == 1 && names.size == 1) byNumber.first().let { it.first to it.second } else null
     }
 
-    /** Kirim WhatsApp tanpa AI. null = tidak bisa dipastikan → pakai agen AI. */
+    /** Send WhatsApp without AI. null = cannot be confirmed -> use the AI agent. */
     suspend fun waSend(app: HuzroApp, goal: String, origin: Origin, orch: Orchestrator, onStep: (String) -> Unit): TaskResult? {
         val w = parseWa(goal) ?: return null
         if (SecretFilter.containsSecret(w.text)) return null
@@ -151,14 +151,14 @@ object DirectPlans {
             risk = Risk.MEDIUM, consequential = true, origin = origin, expected = w.text.take(30),
             args = mapOf("op" to "tap", "x" to x.toInt().toString(), "y" to y.toInt().toString(), "text" to "Kirim", "label" to "Kirim send", "ctx" to name)))
         val r2 = orch.run(TaskContract("$id.2", intent, listOf(send), maxAttemptsPerStep = 1))
-        // Setelah tombol Kirim dicoba, jangan serahkan ke agen AI (bisa terkirim dua kali): laporkan apa adanya.
+        // Once the Send button has been tried, do not hand over to the AI agent (it could be sent twice): report as is.
         return if (r2.status == TaskStatus.COMPLETED) TaskResult(TaskStatus.COMPLETED, id, listOf(open.id, send.id), "WhatsApp message sent to $name (fast lane).")
             else r2
     }
 }
 
 object Replay {
-    /** Putar ulang makro. null = gagal di tengah (agen AI melanjutkan dari layar sekarang). */
+    /** Replay a macro. null = failed midway (the AI agent continues from the current screen). */
     suspend fun run(app: HuzroApp, m: Macro, orch: Orchestrator, origin: Origin, onStep: (String) -> Unit): TaskResult? {
         val src = AccessibilityScreenSource(app)
         val intent = IntentContract(m.goal, m.goal)
@@ -174,7 +174,7 @@ object Replay {
             when (r.status) {
                 TaskStatus.COMPLETED -> { done += step.id; if (step.consequential) effects++ }
                 TaskStatus.DENIED_BY_USER, TaskStatus.STOPPED, TaskStatus.BLOCKED -> return r
-                // Sudah ada aksi berefek nyata: jangan diulang agen AI, laporkan saja.
+                // A real-effect action already happened: do not let the AI agent repeat it, just report.
                 else -> return if (effects > 0) r else null
             }
         }

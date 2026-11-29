@@ -11,7 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
-/** Di mana otak AI berjalan. PHONE & VPS = infrastruktur milik pengguna sendiri. */
+/** Where the AI brain runs. PHONE & VPS = the user's own infrastructure. */
 enum class Place { CLOUD, PHONE, VPS }
 
 enum class ApiKind { ANTHROPIC, OPENAI }
@@ -41,7 +41,7 @@ data class ProviderConfig(
     val primary: Boolean,
     val place: Place,
     val kind: ApiKind,
-    /** Peran yang dikerjakan model ini (kosong = semua). Nama: FAST, REASONING, VISION, GENERAL, CODING. */
+    /** Roles this model handles (empty = all). Names: FAST, REASONING, VISION, GENERAL, CODING. */
     val roles: Set<String> = emptySet(),
 ) {
     val usable get() = enabled && model.isNotBlank() && baseUrl.isNotBlank() && (place != Place.CLOUD || key.isNotBlank())
@@ -65,8 +65,8 @@ data class ProviderConfig(
 }
 
 /**
- * Katalog penyedia otak AI. Pengguna bebas memilih & menggabungkan: router mencoba yang "Utama" dulu,
- * lalu jatuh ke cadangan bila gagal (internet putus, kuota habis, server mati).
+ * Catalogue of AI brain providers. Users are free to choose and combine: the router tries the "Primary" first,
+ * then falls back to the backup on failure (internet down, quota exhausted, server down).
  */
 object ProviderCatalog {
     val presets = listOf(
@@ -116,7 +116,7 @@ object ProviderCatalog {
         app.prefs().edit().putString(KEY, toJson(list.map { it.toMap() })).apply()
     }
 
-    /** Pindahkan pengaturan versi lama (anthropic_key, oa_url, local_url) ke katalog baru. */
+    /** Migrate old settings (anthropic_key, oa_url, local_url) to the new catalogue. */
     private fun migrate(app: HuzroApp): List<ProviderConfig> {
         val p = app.prefs()
         val out = mutableListOf<ProviderConfig>()
@@ -146,7 +146,7 @@ object ProviderCatalog {
         )
     }
 
-    /** Peran model: label untuk UI. */
+    /** Model roles: labels for the UI. */
     val ROLES = listOf(
         "FAST" to "Screen (fast)", "REASONING" to "Rencana & analisa", "VISION" to "Read images",
         "GENERAL" to "Text & replies", "CODING" to "Code",
@@ -167,11 +167,11 @@ object ProviderCatalog {
         )
     }
 
-    /** Performa penyedia dibagi antar-tugas (agar router belajar mana yang cepat & andal). */
+    /** Provider performance shared across tasks (so the router learns which is fast and reliable). */
     val perf: MutableMap<String, ProviderPerf> = java.util.concurrent.ConcurrentHashMap()
     private val daily: MutableMap<String, Int> = java.util.concurrent.ConcurrentHashMap()
 
-    /** Router dari semua penyedia aktif (bisa disaring, mis. hanya VPS untuk belajar). */
+    /** Router over all active providers (can be filtered, e.g. VPS only for learning). */
     fun router(app: HuzroApp, filter: (ProviderConfig) -> Boolean = { true }): ModelRouter {
         val p = app.prefs()
         return ModelRouter(
@@ -197,7 +197,7 @@ object ProviderCatalog {
         data.mapNotNull { (it["id"] ?: it["name"])?.toString()?.removePrefix("models/") }.distinct().sorted()
     }
 
-    /** Uji singkat: kirim permintaan kecil, kembalikan (detik, jawaban). */
+    /** Quick test: send a small request, return (seconds, answer). */
     suspend fun test(c: ProviderConfig): Pair<Long, String> {
         val t0 = System.currentTimeMillis()
         val out = provider(c).complete("Reply with JSON only.", "Kembalikan {\"ok\": true}")

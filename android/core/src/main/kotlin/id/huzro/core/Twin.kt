@@ -3,15 +3,15 @@ package id.huzro.core
 import java.util.Calendar
 
 // =====================================================================================
-// DIGITAL TWIN — log aktivitas, pembelajaran pola, dan approval rate.
-// Semua di sini Kotlin murni (bisa dites di JVM).
+// DIGITAL TWIN: activity logs, pattern learning and approval rate.
+// Everything here is pure Kotlin (testable on the JVM).
 // =====================================================================================
 
 enum class EventSource { USER, AGENT, SYSTEM }
 
 enum class EventKind { APP_OPEN, TAP, LONG_PRESS, TYPE, SCROLL, NOTIFICATION, SCREEN, TASK, STEP, APPROVAL, NOTE }
 
-/** Satu kejadian di HP. meta: ctx (lawan bicara/judul layar), shot (id tangkapan layar), dll. */
+/** One event on the phone. meta: ctx (counterpart/screen title), shot (screenshot id), etc. */
 data class ActivityEvent(
     val id: String,
     val at: Long,
@@ -44,7 +44,7 @@ data class ActivityEvent(
     }
 }
 
-/** Penjaga privasi perekaman: aplikasi bank tidak direkam, teks berisi rahasia/OTP dibuang. */
+/** Recording privacy guard: banking apps are not recorded, text containing secrets/OTPs is discarded. */
 object PrivacyGuard {
     private val bankSegments = setOf(
         "bca", "mybca", "klikbca", "brimo", "bri", "bni", "mandiri", "livin", "bmri", "jenius", "btpn", "seabank", "jago",
@@ -60,7 +60,7 @@ object PrivacyGuard {
         return segs.any { it in bankSegments || it.contains("bank") } || bankWord.containsMatchIn(label)
     }
 
-    /** null = teks harus dibuang seluruhnya (berisi rahasia / kode OTP). */
+    /** null = the text must be discarded entirely (contains secrets / an OTP code). */
     fun scrub(text: String): String? {
         if (text.isBlank()) return text
         if (SecretFilter.containsSecret(text)) return null
@@ -83,7 +83,7 @@ data class ApprovalStat(
     val lastAt: Long = 0,
     val title: String = "",
 ) {
-    /** Hanya jawaban nyata pemilik yang dihitung (timeout & auto tidak memengaruhi rate). */
+    /** Only the owner's real answers count (timeouts and auto-approvals do not affect the rate). */
     val decided get() = approved + denied
     val rate get() = if (decided == 0) 0.0 else approved.toDouble() / decided
 }
@@ -94,7 +94,7 @@ data class AutoApproveSettings(
     val threshold: Double = 0.90,
     /** Rupiah per aksi. */
     val maxFinancial: Long = 500_000,
-    /** Rupiah per hari (semua aksi uang yang disetujui, manual maupun otomatis). */
+    /** Rupiah per day (all approved money actions, manual or automatic). */
     val dailyFinancial: Long = 2_000_000,
     val allowNewCounterparty: Boolean = false,
 )
@@ -102,8 +102,8 @@ data class AutoApproveSettings(
 data class AutoDecision(val approve: Boolean, val reason: String)
 
 /**
- * Mempelajari kebiasaan persetujuan pemilik per JENIS aksi yang mirip (signature), bukan rata-rata global.
- * Dipakai saat permintaan izin tidak dijawab: bila rate jenis aksi itu tinggi dan semua pengaman lolos -> otomatis setuju.
+ * Learns the owner's approval habits per KIND of similar action (signature), not a global average.
+ * Used when a permission request goes unanswered: if the rate for that action kind is high and every safeguard passes -> approved automatically.
  */
 class ApprovalLearner(private val clock: () -> Long = System::currentTimeMillis) {
     private val stats = LinkedHashMap<String, ApprovalStat>()
@@ -129,7 +129,7 @@ class ApprovalLearner(private val clock: () -> Long = System::currentTimeMillis)
 
         fun isMoney(step: Step) = step.action == ActionKind.PURCHASE || (step.financial ?: 0L) > 0L
 
-        /** Jenis aksi: aksi + aplikasi + konteks layar (lawan bicara/toko) + label tombol + rentang nominal. */
+        /** Action kind: action + app + screen context (counterpart/shop) + button label + amount range. */
         fun signature(step: Step): String = listOf(
             step.action.name, step.environment, norm(step.args["ctx"].orEmpty()), norm(step.args["text"].orEmpty()),
             if (isMoney(step)) amountBand(step.financial) else "",
@@ -171,7 +171,7 @@ class ApprovalLearner(private val clock: () -> Long = System::currentTimeMillis)
     fun decideOnTimeout(step: Step, s: AutoApproveSettings): AutoDecision {
         fun no(r: String) = AutoDecision(false, r)
         if (!s.enabled) return no("Auto-approve disabled")
-        // Bagian 16: keuangan, data sensitif, kredensial, izin, dan aksi tak terbatalkan TIDAK PERNAH disetujui diam-diam.
+        // Section 16: finance, sensitive data, credentials, permissions and irreversible actions are NEVER approved silently.
         RiskClassifier.criticalReason(step)?.let { return no("${it.label} always needs your direct approval (never automatic)") }
         if (step.risk == Risk.CRITICAL) return no("Critical-risk actions always need your direct approval")
         val money = isMoney(step)
@@ -232,7 +232,7 @@ data class TwinInsight(
     val status: InsightStatus = InsightStatus.PENDING,
     /** ROUTINE: jalankan otomatis sesuai jadwal. */
     val autoRun: Boolean = false,
-    /** Berapa kali pola ini ditemukan ulang. */
+    /** How many times this pattern was found again. */
     val evidence: Int = 1,
     val confidence: Double = 0.7,
 ) {
@@ -276,7 +276,7 @@ Rules:
 
     private val hhmm = java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.US)
 
-    /** Ubah kejadian menjadi baris ringkas untuk model. */
+    /** Turn an event into a compact line for the model. */
     fun formatEvents(events: List<ActivityEvent>, appName: (String) -> String = { it }): List<String> = events.map { e ->
         val src = when (e.source) { EventSource.USER -> "U"; EventSource.AGENT -> "A"; EventSource.SYSTEM -> "S" }
         val ctx = e.meta["ctx"]?.takeIf { it.isNotBlank() }?.let { " [${it.take(40)}]" }.orEmpty()
@@ -352,8 +352,8 @@ Rules:
     }
 
     /**
-     * Gabungkan hasil baru ke yang lama: pola yang mirip menambah 'evidence' (bukan duplikat).
-     * STYLE hanya satu: ringkasan terbaru menggantikan, contoh kalimat digabung.
+     * Merge new results into the old ones: similar patterns add 'evidence' (not duplicates).
+     * There is only one STYLE: the newest summary replaces it, example sentences are merged.
      */
     fun merge(existing: List<TwinInsight>, incoming: List<TwinInsight>): List<TwinInsight> {
         val out = existing.toMutableList()

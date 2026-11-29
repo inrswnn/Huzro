@@ -4,7 +4,7 @@ import kotlinx.coroutines.delay
 
 /**
  * NUCKELAVEE Core: Authorize -> Act -> Observe -> Verify -> Learn/Replan/Stop (bagian 43).
- * Tidak pernah menyatakan sukses hanya karena aksi dicoba.
+ * Never reports success merely because an action was attempted.
  */
 class Orchestrator(
     private val policy: PolicyEngine,
@@ -23,11 +23,11 @@ class Orchestrator(
     private val onProgress: (index: Int, total: Int, title: String) -> Unit = { _, _, _ -> },
     /** Activity timeline / audit (bagian 17). */
     private val audit: AuditLog? = null,
-    /** Kunci idempotensi lintas tugas & restart (bagian 18). */
+    /** Idempotency key across tasks and restarts (section 18). */
     private val idempotency: IdempotencyGuard? = null,
-    /** Goal yang sedang dijalankan (untuk audit). */
+    /** Goal currently running (for audit). */
     private val goalId: () -> String = { "" },
-    /** Dipanggil setelah aksi berefek nyata dicoba — goal menandai subtugas "mungkin sudah berefek". */
+    /** Called after a real-effect action was attempted: the goal marks the subtask "may already have had an effect". */
     private val onEffect: (Step) -> Unit = {},
 ) {
     private fun significant(s: Step) = s.action != ActionKind.READ && s.action != ActionKind.VERIFY
@@ -35,7 +35,7 @@ class Orchestrator(
         if (audit != null && (significant(step) || ap != ApprovalStatus.NOT_NEEDED))
             audit.record(task.id, goalId(), step.title, reason, result, ap, step.risk, step.environment, ok)
     }
-    /** Menangani interupsi; mengembalikan hasil akhir bila tugas harus berhenti/replan. */
+    /** Handles interruptions; returns the final result when the task must stop/replan. */
     private suspend fun handleInterruptions(task: TaskContract, step: Step, index: Int): Pair<TaskStatus, String>? {
         val bus = interruptions ?: return null
         for (i in bus.drain()) {
@@ -49,7 +49,7 @@ class Orchestrator(
                     checkpoints?.save(Checkpoint(task.id, index, clock(), "${i.type}"))
                     while (control.paused && !control.stopRequested && !control.takeoverRequested) delay(100)
                     if (control.stopRequested) return TaskStatus.STOPPED to "Stopped by the user"
-                    // Setelah pengguna selesai: amati ulang realitas, jangan lanjut membabi buta.
+                    // After the user finishes: re-observe reality, do not continue blindly.
                     ledger.record("${task.id}/_events", StepState.OBSERVED, "resume: ${observer.observe(step).snapshot.take(200)}")
                 }
                 InterruptionResponse.REPLAN -> return TaskStatus.NEEDS_REPLAN to "Environment changed (${i.type}); a new plan is needed"
@@ -67,7 +67,7 @@ class Orchestrator(
 
         for ((index, step) in task.steps.withIndex()) {
             val actionId = "${task.id}/${step.id}"
-            // Pemulihan: langkah yang sudah COMPLETED di ledger tidak diulang.
+            // Recovery: steps already COMPLETED in the ledger are not repeated.
             if (ledger.stateOf(actionId) == StepState.COMPLETED) { verified += step.id; continue }
 
             if (control.stopRequested) return result(TaskStatus.STOPPED, "Stopped by the user")
@@ -86,7 +86,7 @@ class Orchestrator(
                 return result(TaskStatus.BLOCKED, "Step '${step.title}' is outside the contract scope")
             }
 
-            // Anti-dobel lintas tugas/restart: aksi berefek yang sama baru saja berhasil → tanya dulu.
+            // Anti-duplicate across tasks/restarts: the same real-effect action just succeeded -> ask first.
             idempotency?.check(step)?.let { dup ->
                 if (!approver.approve(step, "Possible DUPLICATE: $dup. Run it again anyway?")) {
                     ledger.record(actionId, StepState.COMPLETED, "Skipped: duplicate")
@@ -124,7 +124,7 @@ class Orchestrator(
             while (!done) {
                 if (control.stopRequested) return result(TaskStatus.STOPPED, "Stopped by the user")
 
-                // Perlindungan duplikasi: jangan ulangi aksi yang mungkin sudah berhasil.
+                // Duplicate protection: do not repeat an action that may already have succeeded.
                 if (ledger.mayHaveSucceeded(actionId)) {
                     val obs = observer.observe(step)
                     val v = verifier.verify(step, obs)
@@ -162,12 +162,12 @@ class Orchestrator(
                 } catch (e: Exception) {
                     if (e is kotlinx.coroutines.CancellationException) throw e
                     ledger.record(actionId, StepState.UNKNOWN, "Exception: ${e.message}")
-                    continue // loop berikutnya memverifikasi realitas lebih dulu
+                    continue // the next loop verifies reality first
                 }
                 if (step.consequential) onEffect(step)
                 if (!res.attempted) {
                     idempotency?.complete(step, false)
-                    // Pasti belum ada efek: aman turun ke metode berikutnya (degradasi anggun).
+                    // Definitely no effect yet: safe to fall back to the next method (graceful degradation).
                     ledger.record(actionId, StepState.FAILED, "Not attempted via ${cap.id}: ${res.detail.orEmpty()}")
                     if (capIdx + 1 < caps.size) capIdx++ else return result(TaskStatus.FAILED, "No method can run '${step.title}'")
                     continue
@@ -182,7 +182,7 @@ class Orchestrator(
                     auditRec(task, step, pr.reason, v.evidence, approval, true)
                     done = true
                 } else {
-                    // Bukti tidak konklusif pada aksi berefek nyata (mis. SMS): JANGAN diulang; serahkan ke pengguna.
+                    // Inconclusive evidence on a real-effect action (e.g. SMS): DO NOT repeat; hand over to the user.
                     if (!v.conclusive && step.consequential) {
                         idempotency?.complete(step, null)
                         auditRec(task, step, pr.reason, "Uncertain result: ${v.evidence}", approval, null)

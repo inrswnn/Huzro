@@ -7,7 +7,7 @@ enum class TaskState { PENDING, PLANNING, WAITING, RUNNING, PAUSED, COMPLETED, F
 
 enum class Priority { LOW, NORMAL, HIGH, URGENT }
 
-/** Satu subtugas dari sebuah goal. */
+/** One subtask of a goal. */
 data class SubTask(
     val id: String,
     val goalId: String,
@@ -16,7 +16,7 @@ data class SubTask(
     val dependsOn: List<String> = emptyList(),
     val priority: Priority = Priority.NORMAL,
     val state: TaskState = TaskState.PENDING,
-    /** Jenis aksi yang diperkirakan dibutuhkan (izin yang diperlukan). */
+    /** Kinds of action expected to be needed (permissions required). */
     val permissions: Set<ActionKind> = emptySet(),
     val risk: Risk = Risk.LOW,
     val retries: Int = 0,
@@ -24,11 +24,11 @@ data class SubTask(
     val expected: String = "",
     val actual: String = "",
     val history: List<String> = emptyList(),
-    /** Ringkasan kemajuan terverifikasi terakhir — dipakai melanjutkan setelah terputus. */
+    /** Summary of the last verified progress, used to resume after an interruption. */
     val checkpoint: String = "",
-    /** Pernah menjalankan aksi berefek nyata (kirim/bayar/hapus) → setelah terputus jangan diulang membabi-buta. */
+    /** A real-effect action (send/pay/delete) has run -> after an interruption, do not blindly repeat it. */
     val mayHaveEffect: Boolean = false,
-    /** Masukan untuk percobaan berikutnya (strategi baru, jawaban pemilik). */
+    /** Input for the next attempt (new strategy, the owner's answer). */
     val feedback: String = "",
     val updatedAt: Long = 0,
 ) {
@@ -81,7 +81,7 @@ data class Handoff(
     }
 }
 
-/** Goal (bagian 14): tujuan utama yang dipegang sepanjang eksekusi. */
+/** Goal (section 14): the main objective held throughout execution. */
 data class Goal(
     val id: String,
     val objective: String,
@@ -97,7 +97,7 @@ data class Goal(
     val updatedAt: Long = 0,
     val handoff: Handoff? = null,
     val result: String = "",
-    /** Pertanyaan yang sedang menunggu jawaban pemilik. */
+    /** Question currently waiting for the owner's answer. */
     val question: String = "",
 ) {
     val progress: Double get() = if (tasks.isEmpty()) 0.0 else tasks.count { it.state == TaskState.COMPLETED }.toDouble() / tasks.size
@@ -128,12 +128,12 @@ data class Goal(
     }
 }
 
-/** Hasil eksekusi satu subtugas oleh agen (layar/tool). */
+/** Result of the agent executing one subtask (screen/tool). */
 data class SubOutcome(val kind: Kind, val message: String, val verified: List<String> = emptyList(), val hadEffects: Boolean = false) {
     enum class Kind { DONE, FAILED, NEEDS_USER, NEEDS_APPROVAL, PAUSED, CANCELLED }
 }
 
-/** Penyimpanan goal yang tahan restart (bagian 2). I/O disuntikkan supaya bisa dites. */
+/** Restart-safe goal storage (section 2). I/O is injected so it can be tested. */
 class GoalStore(private val read: () -> String?, private val write: (String) -> Unit, private val keep: Int = 150) {
     private val goals = LinkedHashMap<String, Goal>()
     private var counter = 0L
@@ -152,7 +152,7 @@ class GoalStore(private val read: () -> String?, private val write: (String) -> 
 
     @Synchronized
     fun save() {
-        // Simpan yang belum selesai + riwayat terbaru (yang selesai dipangkas paling tua dulu).
+        // Keep unfinished goals + recent history (finished ones are pruned oldest first).
         val active = goals.values.filter { !it.state.terminal }
         val done = goals.values.filter { it.state.terminal }.sortedByDescending { it.updatedAt }.take(keep)
         val keepIds = (active + done).map { it.id }.toSet()
@@ -167,11 +167,11 @@ class GoalStore(private val read: () -> String?, private val write: (String) -> 
     @Synchronized fun remove(id: String) { goals.remove(id); save() }
 }
 
-/** Perencana: memecah goal kompleks jadi subtugas + dependensi (bagian 1). */
+/** Planner: breaks a complex goal into subtasks + dependencies (section 1). */
 class GoalPlanner(private val router: ModelRouter?) {
     companion object {
         private val multiStep = Regex("(?i)\\b(lalu|kemudian|setelah itu|setelahnya|terus|habis itu|abis itu|selanjutnya|and then|then|after that)\\b|;|\\n\\s*\\d+[.)]")
-        /** Hanya goal yang jelas bertahap yang dipecah — hemat panggilan AI (kuota gratis). */
+        /** Only clearly multi-stage goals are broken down, saving AI calls (free quota). */
         fun shouldDecompose(objective: String) = objective.length > 160 || multiStep.findAll(objective).count() >= 1
 
         const val SYSTEM = """You are a task planner for an agent that operates an Android phone.
@@ -215,7 +215,7 @@ Rules: depends_on only contains ids of earlier subtasks. Don't add steps that we
         return sanitize(tasks) to (m["success_criteria"]?.toString().orEmpty().ifBlank { goal.successCriteria })
     }
 
-    /** Buang dependensi ke id tak dikenal / ke subtugas sesudahnya → graf pasti tanpa siklus. */
+    /** Drop dependencies on unknown ids / later subtasks, so the graph is guaranteed acyclic. */
     fun sanitize(tasks: List<SubTask>): List<SubTask> {
         val order = tasks.mapIndexed { i, t -> t.id to i }.toMap()
         return tasks.mapIndexed { i, t -> t.copy(dependsOn = t.dependsOn.filter { d -> (order[d] ?: Int.MAX_VALUE) < i }.distinct()) }
@@ -227,9 +227,9 @@ enum class RecoveryAction { RESUME, WAIT_APPROVAL, RETRY_LATER, CANCEL, NONE }
 data class RecoveryDecision(val goalId: String, val action: RecoveryAction, val reason: String)
 
 /**
- * Autonomous Execution Engine (bagian 1): menjalankan goal dari awal sampai akhir — rencana, urutan dependensi,
- * verifikasi tiap subtugas, retry + ganti strategi, deteksi macet, jeda saat butuh manusia, dan lanjut dari checkpoint.
- * Satu HP = satu layar, jadi subtugas dijalankan berurutan menurut dependensi & prioritas.
+ * Autonomous Execution Engine (section 1): runs a goal from start to finish: plan, dependency order,
+ * verification of every subtask, retry + change of strategy, stall detection, pause when a human is needed, and resume from a checkpoint.
+ * One phone = one screen, so subtasks run sequentially by dependency and priority.
  */
 class GoalEngine(
     val store: GoalStore,
@@ -252,7 +252,7 @@ class GoalEngine(
 
     private fun log(t: SubTask, msg: String) = t.copy(history = (t.history + "${clock()}|$msg").takeLast(20), updatedAt = clock())
 
-    /** Subtugas yang siap jalan: semua dependensinya selesai. */
+    /** Subtasks ready to run: all their dependencies are done. */
     fun ready(g: Goal): List<SubTask> = g.tasks.filter { t ->
         (t.state == TaskState.PENDING || t.state == TaskState.PAUSED || t.state == TaskState.WAITING && t.feedback.isNotBlank()) &&
             t.dependsOn.all { d -> g.task(d)?.state == TaskState.COMPLETED }
@@ -270,7 +270,7 @@ class GoalEngine(
         while (true) {
             g = store.get(goalId) ?: return g
             if (g.state == TaskState.CANCELLED) return g
-            // Dependensi gagal → subtugas turunannya tidak bisa jalan.
+            // A dependency failed -> its downstream subtasks cannot run.
             val failedIds = g.tasks.filter { it.state == TaskState.FAILED || it.state == TaskState.CANCELLED }.map { it.id }.toSet()
             g.tasks.filter { !it.state.terminal && it.dependsOn.any { d -> d in failedIds } }.forEach { b ->
                 g = g.withTask(log(b.copy(state = TaskState.CANCELLED, actual = "Cancelled: a required subtask failed"), "blocked"))
@@ -295,10 +295,10 @@ class GoalEngine(
                 SubOutcome.Kind.DONE -> g = save(g.withTask(log(t.copy(state = TaskState.COMPLETED, actual = out.message, feedback = ""), "done")))
                 SubOutcome.Kind.FAILED -> {
                     val prevFails = t.history.filter { it.substringAfter('|').startsWith("fail:") }.map { it.substringAfter("fail:") }
-                    val stuck = prevFails.count { it == out.message.take(120) } >= 1 // gagal dengan sebab sama = strategi tidak berubah
+                    val stuck = prevFails.count { it == out.message.take(120) } >= 1 // failing for the same reason = the strategy has not changed
                     t = log(t, "fail:" + out.message.take(120))
                     if (Regex("(?i)tidak pasti|uncertain|unknown").containsMatchIn(out.message) && t.mayHaveEffect) {
-                        // Efek nyata mungkin sudah terjadi: jangan diulang otomatis (bagian 18), tanya pemilik.
+                        // A real effect may already have happened: do not retry automatically (section 18), ask the owner.
                         g = save(g.copy(state = TaskState.REQUIRES_APPROVAL).withTask(t.copy(state = TaskState.REQUIRES_APPROVAL, actual = out.message)))
                         return save(g.copy(handoff = handoff(g, "Action \"${t.title}\" may have happened but isn't verified yet.",
                             "Check whether that action already succeeded", "Check the screen/app, then approve continuing (without repeating) or cancel.")))
@@ -348,7 +348,7 @@ class GoalEngine(
         g.tasks.filter { it.state == TaskState.FAILED }.map { "${it.title}: ${it.actual.take(100)}" }, needed, action,
     )
 
-    /** Jawaban pemilik → subtugas yang menunggu lanjut dari state yang ada (tidak mengulang dari awal). */
+    /** The owner's answer -> the waiting subtask resumes from the existing state (does not restart from scratch). */
     fun answer(goalId: String, text: String): Goal? {
         val g = store.get(goalId) ?: return null
         val t = g.tasks.firstOrNull { it.state == TaskState.WAITING } ?: return null
@@ -378,8 +378,8 @@ class GoalEngine(
     }
 
     /**
-     * Setelah app/HP restart (bagian 2): putuskan nasib tiap goal yang belum selesai.
-     * Aksi yang mungkin sudah berefek nyata TIDAK diulang otomatis — menunggu persetujuan.
+     * After an app/phone restart (section 2): decide the fate of every unfinished goal.
+     * Actions that may already have had a real effect are NOT retried automatically; they wait for approval.
      */
     fun recover(online: Boolean = true): List<RecoveryDecision> {
         val now = clock()

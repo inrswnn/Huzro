@@ -12,7 +12,7 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import java.util.concurrent.ConcurrentHashMap
 
-/** Satu notifikasi yang bisa dibaca/dibalas oleh agen (diadaptasi dari CellClaw & Mika). */
+/** One notification the agent can read/reply to (adapted from CellClaw & Mika). */
 data class NotifItem(
     val key: String,
     val pkg: String,
@@ -25,9 +25,9 @@ data class NotifItem(
 )
 
 /**
- * NotificationListenerService: membaca notifikasi aktif, membalas langsung lewat RemoteInput
- * (tanpa membuka aplikasi), menekan aksi notifikasi, membuka, dan menutup notifikasi.
- * Aplikasi bank & paket terlarang tidak pernah dibaca (PrivacyGuard / blocked_packages).
+ * NotificationListenerService: reads active notifications, replies directly via RemoteInput
+ * (without opening the app), presses notification actions, opens and dismisses notifications.
+ * Banking apps and blocked packages are never read (PrivacyGuard / blocked_packages).
  */
 class HuzroNotificationListener : NotificationListenerService() {
 
@@ -89,7 +89,7 @@ class HuzroNotificationListener : NotificationListenerService() {
         private fun replyAction(n: Notification): Notification.Action? =
             n.actions?.firstOrNull { a -> a.remoteInputs?.any { it.allowFreeFormInput } == true }
 
-        /** Balas langsung lewat notifikasi (seperti tombol "Balas" di notifikasi WhatsApp). */
+        /** Reply directly from the notification (like the "Reply" button on WhatsApp notifications). */
         fun reply(ctx: Context, key: String, text: String): String {
             val sbn = raw[key] ?: return "Notification not found (it may be gone)"
             val action = replyAction(sbn.notification) ?: return "This notification has no reply button"

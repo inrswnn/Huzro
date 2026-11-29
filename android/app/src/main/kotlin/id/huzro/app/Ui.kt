@@ -212,7 +212,7 @@ fun HomeScreen(activity: Activity, app: HuzroApp, tick: Int, onNavigate: (Int) -
             }
         }
 
-        // ---------- aktivitas langsung (hanya yang relevan)
+        // ---------- live activity (relevant items only)
         if (current != null || approval != null || question != null || note.isNotBlank()) {
             GlassCard(highlight = true) {
                 approval?.let { ap ->
@@ -615,7 +615,7 @@ private fun EventRow(app: HuzroApp, e: ActivityEvent, onShot: (String) -> Unit, 
 @Composable
 fun ModelScreen(app: HuzroApp) { ScreenColumn { ProvidersBlock(app) } }
 
-/** Pengelolaan otak AI (provider) — dipakai di tab Agen. */
+/** AI brain (provider) management, used in the Agent tab. */
 @Composable
 fun ColumnScope.ProvidersBlock(app: HuzroApp) {
     var list by remember { mutableStateOf(ProviderCatalog.load(app)) }
@@ -670,7 +670,7 @@ fun ColumnScope.ProvidersBlock(app: HuzroApp) {
     }
 }
 
-/** Tab AGEN (master prompt): mode otonomi, situasi, tool perangkat on/off, dan otak AI. */
+/** AGENT tab (master prompt): autonomy mode, situation, device tools on/off, and the AI brain. */
 @Composable
 fun AgentsScreen(app: HuzroApp, tick: Int) {
     var mode by remember { mutableStateOf(app.autonomy) }
@@ -792,7 +792,7 @@ private fun ProviderCard(c: ProviderConfig, onChange: (ProviderConfig) -> Unit, 
 @Composable
 fun SettingsScreen(activity: Activity, app: HuzroApp, tick: Int, onNavigate: (Int) -> Unit = {}) {
     var sub by rememberSaveable { mutableIntStateOf(0) }
-    // Mode sederhana: hanya Umum + Ingatan. Mode lengkap: tambah Batasan & Suara.
+    // Simple mode: General + Memory only. Full mode: adds Limits & Voice.
     val tabs = (if (app.simpleMode()) listOf(tr("tabGeneral") to 0, tr("tabMemory") to 2)
         else listOf(tr("tabGeneral") to 0, tr("tabLimits") to 1, tr("tabMemory") to 2, tr("tabVoice") to 3)) +
         (if (BuildConfig.LEGACY) listOf("Legacy" to 4) else emptyList())

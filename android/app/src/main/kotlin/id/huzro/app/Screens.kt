@@ -30,8 +30,8 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 /**
- * Halaman Setelan bergaya kaca. Warna teks DIPAKSA terang (LocalContentColor + gaya teks), karena komponen Material
- * bawaan di halaman ini sebelumnya mewarisi warna gelap → teks hitam di atas latar hitam.
+ * Glass-style Settings page. Text colour is FORCED light (LocalContentColor + text style), because the stock Material
+ * components on this page previously inherited a dark colour, giving black text on a black background.
  */
 @Composable
 private fun Page(content: @Composable ColumnScope.() -> Unit) {
@@ -160,7 +160,7 @@ fun LimitsTab(activity: Activity, app: HuzroApp) {
             PrefText(app, "max_agent_steps", "Max steps per task", default = "30", number = true)
         }
 
-        // ---------- 4. Cara melihat layar
+        // ---------- 4. How the screen is read
         GlassCard {
             var pmode by remember { mutableStateOf(app.prefs().getString("perception_mode", "AUTO")!!) }
             var vpol by remember { mutableStateOf(app.prefs().getString("vision_policy", "ANY")!!) }
@@ -418,7 +418,7 @@ fun MemoryTab(app: HuzroApp) {
         }
         Gap()
 
-        // ---------- 5. Zona hapus (dilipat)
+        // ---------- 5. Delete zone (collapsed)
         GlassCard(onClick = { danger = !danger }) {
             Title(if (danger) "Bulk delete ▲" else "Bulk delete ▼")
             if (danger) {

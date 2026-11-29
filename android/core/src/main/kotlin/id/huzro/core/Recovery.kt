@@ -1,6 +1,6 @@
 package id.huzro.core
 
-/** Komponen yang diawasi watchdog. */
+/** Components monitored by the watchdog. */
 enum class Component(val label: String) {
     ACCESSIBILITY("Accessibility service"), NETWORK("Internet"), MODEL("AI brain"), SHIZUKU("Shizuku"),
     TELEGRAM("Bot Telegram"), VPS("Koneksi VPS"), UI("App display"), TASK("Task execution"),
@@ -14,8 +14,8 @@ enum class Remedy(val label: String) {
 data class Health(val component: Component, val ok: Boolean, val failures: Int, val lastError: String, val since: Long, val restarts: Int)
 
 /**
- * Self-Healing (bagian 12): mendeteksi kegagalan berulang, loop, putus jaringan/API, UI tak valid,
- * lalu memilih pemulihan bertingkat: coba lagi → tunggu → ganti strategi → mulai ulang → pulihkan → minta bantuan.
+ * Self-Healing (section 12): detects repeated failures, loops, network/API drops and invalid UI,
+ * then chooses tiered recovery: retry -> wait -> change strategy -> restart -> restore -> ask for help.
  */
 class RecoverySystem(private val clock: () -> Long = System::currentTimeMillis) {
     private val state = LinkedHashMap<Component, Health>()
@@ -24,7 +24,7 @@ class RecoverySystem(private val clock: () -> Long = System::currentTimeMillis) 
     @Synchronized
     fun ok(c: Component) { val h = state[c]; state[c] = Health(c, true, 0, "", clock(), h?.restarts ?: 0) }
 
-    /** Catat kegagalan & dapatkan pemulihan yang disarankan. */
+    /** Record a failure and get the suggested recovery. */
     @Synchronized
     fun fail(c: Component, error: String): Remedy {
         val h = state[c]
@@ -46,7 +46,7 @@ class RecoverySystem(private val clock: () -> Long = System::currentTimeMillis) 
     }
 
     /**
-     * Deteksi loop tanpa akhir: tanda tangan aksi+layar yang berulang ≥ [repeat] kali dalam jendela terakhir.
+     * Infinite-loop detection: an action+screen signature repeating >= [repeat] times within the recent window.
      */
     @Synchronized
     fun loopDetected(signature: String, window: Int = 8, repeat: Int = 3): Boolean {
@@ -65,8 +65,8 @@ data class Suggestion(val id: String, val title: String, val detail: String, val
 enum class ProactiveAct { DO_IT, SUGGEST, ASK, HOLD }
 
 /**
- * Proactive Intelligence (bagian 13): menemukan situasi berguna — goal penting yang terbengkalai, tenggat mendekat,
- * acara kalender segera, kebiasaan berulang — lalu bertindak SESUAI mode otonomi. Pemilik selalu memegang kendali.
+ * Proactive Intelligence (section 13): finds useful situations (important neglected goals, approaching deadlines,
+ * imminent calendar events, recurring habits) and acts ACCORDING TO the autonomy mode. The owner always stays in control.
  */
 object ProactiveEngine {
     fun scan(goals: List<Goal>, now: Long, calendarSoon: List<Pair<String, Long>> = emptyList(), routines: List<TwinInsight> = emptyList()): List<Suggestion> {
@@ -92,7 +92,7 @@ object ProactiveEngine {
         return out.distinctBy { it.id }.sortedByDescending { it.priority }
     }
 
-    /** Hormati mode otonomi: Auto hanya mengerjakan sendiri yang aman (baca saja); sisanya saran/tanya. */
+    /** Respect the autonomy mode: Auto only does safe things on its own (read only); the rest are suggestions/questions. */
     fun act(s: Suggestion, autonomy: Autonomy, ctx: ContextSnapshot): ProactiveAct = when {
         !ContextAwareness.mayInterrupt(s.priority, ctx) -> ProactiveAct.HOLD
         s.task.isBlank() -> ProactiveAct.SUGGEST
@@ -103,7 +103,7 @@ object ProactiveEngine {
 }
 
 // ===================================================================== jadwal bersyarat
-/** Syarat jadwal (bagian 19): "lanjutkan saat internet kembali", "saat mengisi daya", "beri tahu saat tugas X selesai". */
+/** Schedule conditions (section 19): "resume when the internet is back", "while charging", "notify when task X is done". */
 enum class ConditionKind(val label: String) {
     NONE("No condition"), ONLINE("When internet is available"), CHARGING("While charging"), BATTERY_ABOVE("When battery is above"),
     IDLE("When the phone is idle"), AFTER_GOAL("After another task finishes"),
@@ -132,7 +132,7 @@ data class Condition(val kind: ConditionKind = ConditionKind.NONE, val value: St
         private val idle = Regex("(?i)(saat|ketika|kalau)\\s*(hp )?(nganggur|tidak dipakai|idle|menganggur)|\\b(when|while) (the )?(phone is )?(idle|not in use)|\\bphone idle\\b")
         private val battery = Regex("(?i)(?:baterai|battery)\\s*(di ?atas|>|lebih dari|above|over|more than)\\s*(\\d{1,3})")
 
-        /** Kenali syarat dari kalimat pemilik. */
+        /** Recognise conditions from the owner's sentence. */
         fun parse(text: String): Condition = when {
             online.containsMatchIn(text) -> Condition(ConditionKind.ONLINE)
             charging.containsMatchIn(text) -> Condition(ConditionKind.CHARGING)

@@ -3,7 +3,7 @@ package id.huzro.app
 import android.content.Context
 import android.content.Intent
 
-/** Daftar aplikasi terpasang + pencarian nama ("wa", "shopee", "Instagram") ke paket. */
+/** Installed apps + name lookup ("wa", "shopee", "Instagram") to package. */
 object AppResolver {
     data class AppInfo(val label: String, val pkg: String)
 
@@ -45,7 +45,7 @@ object AppResolver {
             ?: apps.firstOrNull { it.pkg.contains(q.lowercase().replace(" ", ""), true) }
     }
 
-    /** Buka aplikasi. Dibuka dari konteks layanan aksesibilitas bila ada (lolos batasan buka-dari-latar-belakang). */
+    /** Open an app. Opened from the accessibility service context when available (bypasses the background-launch restriction). */
     fun launch(ctx: Context, query: String): AppInfo? {
         val info = resolve(ctx, query) ?: return null
         val starter: Context = HuzroAccessibilityService.instance ?: ctx
@@ -56,7 +56,7 @@ object AppResolver {
     }
 }
 
-/** Perintah sederhana yang dikerjakan langsung tanpa AI: "buka wa", "home", "kembali". */
+/** Simple commands handled directly without AI: "buka wa" (open WhatsApp), "home", "kembali" (back). */
 object FastPath {
     private val OPEN = Regex(
         "(?i)^\\s*(?:tolong\\s+|coba\\s+)?(?:buka|bukain|open|jalankan|launch)\\s+(?:aplikasi\\s+|app\\s+|apk\\s+)?(.+?)(?:\\s+(?:aja|saja|dong|ya|yah|sekarang))*\\s*[.!]*\\s*$",
@@ -65,7 +65,7 @@ object FastPath {
     private val BACK = Regex("(?i)^\\s*(?:back|kembali|balik)(?:\\s+aja)?\\s*$")
     private val MULTI = Regex("(?i)\\b(lalu|terus|kemudian|habis itu|setelah itu|sesudah itu|dan|trus|abis itu)\\b|[,;\\n]")
 
-    /** Return pesan hasil bila tertangani, null bila perlu agen AI. */
+    /** Returns a result message if handled, null if the AI agent is needed. */
     fun handle(ctx: Context, text: String): String? {
         val svc = HuzroAccessibilityService.instance
         if (HOME.matches(text)) return if (svc?.home() == true) "Back to home screen" else null
@@ -75,6 +75,6 @@ object FastPath {
         return AppResolver.launch(ctx, m.groupValues[1])?.let { "Opening ${it.label}" }
     }
 
-    /** Tugas satu langkah (tanpa kata sambung) tidak perlu dianalisis Intent Engine dulu. */
+    /** Single-step tasks (no conjunctions) do not need Intent Engine analysis first. */
     fun isSimple(text: String) = text.length <= 80 && !MULTI.containsMatchIn(text)
 }

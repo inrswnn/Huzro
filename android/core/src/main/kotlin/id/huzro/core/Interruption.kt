@@ -6,14 +6,14 @@ enum class InterruptionType { INCOMING_CALL, NOTIFICATION, PERMISSION_DIALOG, AP
 enum class InterruptionResponse { IGNORE, WAIT, PAUSE, REPLAN, STOP }
 data class Interruption(val type: InterruptionType, val detail: String = "")
 
-/** Interupsi = perubahan lingkungan (bukan deadlock). Pengguna selalu punya prioritas. */
+/** Interruption = a change in the environment (not a deadlock). The user always has priority. */
 object InterruptionClassifier {
     fun classify(i: Interruption, step: Step?): InterruptionResponse = when (i.type) {
         InterruptionType.NOTIFICATION -> InterruptionResponse.IGNORE
         InterruptionType.NETWORK_LOSS ->
             if (step?.environment == "local") InterruptionResponse.IGNORE else InterruptionResponse.WAIT
         InterruptionType.USER_TOUCH, InterruptionType.INCOMING_CALL -> InterruptionResponse.PAUSE
-        // NUCKELAVEE tidak menyetujui dialog izin sendiri dan tidak menembus kunci perangkat.
+        // Huzro does not approve permission dialogs by itself and does not bypass the device lock.
         InterruptionType.PERMISSION_DIALOG, InterruptionType.DEVICE_LOCKED -> InterruptionResponse.PAUSE
         InterruptionType.APP_CRASH, InterruptionType.UNEXPECTED_UI -> InterruptionResponse.REPLAN
     }

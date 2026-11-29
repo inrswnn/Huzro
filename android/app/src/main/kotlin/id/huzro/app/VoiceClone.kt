@@ -15,7 +15,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
 
-/** Klien ke Huzro Voice Server milik pengguna (self-hosted). */
+/** Client for the user's own Huzro Voice Server (self-hosted). */
 class VoiceCloneClient(private val baseUrl: String, private val token: String) : CloneEngine {
 
     override suspend fun enroll(profileId: String, sample: ByteArray, challenge: ByteArray, phrase: String): EnrollProof =
@@ -79,10 +79,10 @@ class VoiceCloneClient(private val baseUrl: String, private val token: String) :
     }
 }
 
-/** Sumber audio PCM s16le mono 24 kHz untuk saluran suara. */
+/** PCM s16le mono 24 kHz audio source for the voice channel. */
 interface PcmSynth { suspend fun synthesize(text: String): ByteArray }
 
-/** Suara klon, selalu melewati VoiceCloneService (izin, verifikasi pemilik, pengungkapan AI, audit). */
+/** Cloned voice, always through VoiceCloneService (permission, owner verification, AI disclosure, audit). */
 class ClonedSynth(
     private val service: VoiceCloneService, private val profileId: String,
     private val use: VoiceUse, private val sessionId: String = UUID.randomUUID().toString(),
@@ -90,7 +90,7 @@ class ClonedSynth(
     override suspend fun synthesize(text: String): ByteArray = service.synthesize(profileId, text, use, sessionId)
 }
 
-/** Perekam WAV 16 kHz mono untuk sampel suara dan frasa tantangan (butuh izin RECORD_AUDIO). */
+/** 16 kHz mono WAV recorder for voice samples and challenge phrases (requires RECORD_AUDIO). */
 class WavRecorder {
     private var rec: AudioRecord? = null
     private var thread: Thread? = null

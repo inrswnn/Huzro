@@ -59,7 +59,7 @@ class AnthropicProvider(private val key: String, private val model: String, over
     }
 }
 
-/** Endpoint kompatibel OpenAI (OpenAI, OpenRouter, Gemini-compat, server lokal). baseUrl tanpa /chat/completions. */
+/** OpenAI-compatible endpoint (OpenAI, OpenRouter, Gemini-compat, local server). baseUrl without /chat/completions. */
 class OpenAiCompatProvider(
     override val id: String, private val baseUrl: String, private val key: String, private val model: String,
     private val readTimeoutMs: Int = 120_000,

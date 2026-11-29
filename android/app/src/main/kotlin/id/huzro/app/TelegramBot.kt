@@ -27,9 +27,9 @@ import java.io.ByteArrayOutputStream
 import java.util.concurrent.TimeUnit
 
 /**
- * Bot Telegram langsung dari HP (long polling, tanpa server). Mode:
- *  PHONE  = bot di HP; VPS = bot di server VPS (HP hanya lapor ke VPS); HYBRID = VPS dulu, HP ambil alih bila VPS putus.
- * Hanya melayani satu pemilik (chat ID). Pesan biasa = tugas baru, atau jawaban bila agen sedang bertanya.
+ * Telegram bot straight from the phone (long polling, no server). Modes:
+ *  PHONE = bot on the phone; VPS = bot on the VPS (the phone only reports to the VPS); HYBRID = VPS first, the phone takes over if the VPS drops.
+ * Serves a single owner (chat ID) only. A regular message = a new task, or an answer when the agent is asking.
  */
 object TelegramBot : ApprovalSink {
     private lateinit var app: HuzroApp
@@ -45,7 +45,7 @@ object TelegramBot : ApprovalSink {
     fun mode(): String = app.prefs().getString("tg_mode", "PHONE") ?: "PHONE"
     private fun api(m: String) = "https://api.telegram.org/bot$token/$m"
 
-    /** Kirim langsung dari HP? (VPS mode: server yang mengirim; HYBRID: HP hanya bila VPS putus.) */
+    /** Send directly from the phone? (VPS mode: the server sends; HYBRID: the phone only when the VPS is down.) */
     private fun direct(): Boolean = when (mode()) {
         "VPS" -> false
         "HYBRID" -> !VpsLink.connected.value
@@ -216,7 +216,7 @@ object TelegramBot : ApprovalSink {
     }
 
     // ------------------------------------------------------------ kirim
-    /** Return message_id pesan terakhir (untuk diedit). */
+    /** Returns the message_id of the last message (for editing). */
     suspend fun send(text: String, markup: JSONObject? = null): Long? {
         if (token.isBlank() || chatId.isBlank()) return null
         var last: Long? = null

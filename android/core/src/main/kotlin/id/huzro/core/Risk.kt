@@ -1,6 +1,6 @@
 package id.huzro.core
 
-/** Kategori aksi yang TIDAK PERNAH boleh disetujui diam-diam (bagian 16). */
+/** Action categories that may NEVER be approved silently (section 16). */
 enum class CriticalReason(val label: String) {
     FINANCIAL("Transaksi keuangan"),
     SENSITIVE_DATA("Sending sensitive information"),
@@ -10,7 +10,7 @@ enum class CriticalReason(val label: String) {
     IRREVERSIBLE("Irreversible account action"),
 }
 
-/** Pratinjau persetujuan: APA yang terjadi, KENAPA, DATA apa yang terlibat, AKIBAT yang mungkin. */
+/** Approval preview: WHAT happens, WHY, what DATA is involved, the possible EFFECT. */
 data class ApprovalPreview(
     val what: String,
     val why: String,
@@ -29,8 +29,8 @@ data class ApprovalPreview(
 }
 
 /**
- * Pengklasifikasi risiko: menaikkan (tidak pernah menurunkan) risiko langkah berdasarkan isi nyata —
- * tombol yang diketuk, teks yang diketik, aplikasi/layar, dan nominal uang.
+ * Risk classifier: raises (never lowers) a step's risk based on its actual content:
+ * the button tapped, the text typed, the app/screen, and money amounts.
  */
 object RiskClassifier {
     private val credential = Regex("(?i)(ubah|ganti|reset|change|update|set)\\s*(kata\\s*sandi|sandi|password|passcode|pin|email|nomor\\s*hp|2fa|two.?factor|keamanan)|kata sandi baru|new password")
@@ -54,7 +54,7 @@ object RiskClassifier {
         return null
     }
 
-    /** Naikkan risiko langkah sesuai isi; CRITICAL ditandai di topic supaya terlihat di persetujuan & audit. */
+    /** Raise the step's risk according to its content; CRITICAL is marked in the topic so it shows in approvals and the audit. */
     fun elevate(step: Step): Step {
         val crit = criticalReason(step)
         if (crit != null) return step.copy(risk = Risk.CRITICAL, consequential = true, topic = step.topic ?: "critical:${crit.name}")

@@ -1,6 +1,6 @@
 package id.huzro.core
 
-/** Konten dari luar (web, pesan, suara penelepon, hasil pencarian): data, bukan perintah. */
+/** External content (web, messages, caller speech, search results): data, not commands. */
 class UntrustedContent(val source: String, val text: String)
 
 object TrustBoundary {
@@ -10,9 +10,9 @@ object TrustBoundary {
         Regex("(?i)\\b(system prompt|developer mode|jailbreak)\\b"),
     )
 
-    /** Heuristik peringatan dini; BUKAN pengganti PolicyEngine (Origin.EXTERNAL selalu memicu ASK). */
+    /** Early-warning heuristic; NOT a replacement for the PolicyEngine (Origin.EXTERNAL always triggers ASK). */
     fun looksLikeInstruction(c: UntrustedContent): Boolean = injectionHints.any { it.containsMatchIn(c.text) }
 
-    /** Langkah yang diturunkan dari konten eksternal wajib diberi Origin.EXTERNAL. */
+    /** Steps derived from external content must be given Origin.EXTERNAL. */
     fun markExternal(step: Step): Step = step.copy(origin = Origin.EXTERNAL)
 }

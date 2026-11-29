@@ -18,8 +18,8 @@ import android.os.IBinder
 import android.os.Looper
 
 /**
- * Cadangan tangkapan layar via MediaProjection (untuk Android 10 atau bila takeScreenshot gagal).
- * Memerlukan persetujuan pengguna (dialog sistem) dan menampilkan indikator rekam layar.
+ * Screenshot fallback via MediaProjection (for Android 10 or when takeScreenshot fails).
+ * Requires user consent (system dialog) and shows the screen-recording indicator.
  */
 class ProjectionService : Service() {
     private var projection: MediaProjection? = null
@@ -57,7 +57,7 @@ class ProjectionService : Service() {
         @Volatile private var last: Bitmap? = null
         fun active() = reader != null
 
-        /** Bingkai terbaru; bila belum ada bingkai baru, memakai bingkai terakhir. */
+        /** Latest frame; if there is no new frame yet, uses the last one. */
         fun grab(): Bitmap? {
             val r = reader ?: return null
             val img = runCatching { r.acquireLatestImage() }.getOrNull() ?: return last

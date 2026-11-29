@@ -1,14 +1,14 @@
-# Nuckelavee — aturan R8 (perkecil + obfuscate). Larangan dekompilasi tercantum di S&K.
+# Huzro: R8 rules (shrink + obfuscate). The ban on decompiling is stated in the Terms.
 
-# Shizuku dipanggil lewat refleksi (newProcess) → jangan diubah/dibuang.
+# Shizuku is called via reflection (newProcess): do not rename or remove.
 -keep class rikka.shizuku.** { *; }
 -keep interface rikka.shizuku.** { *; }
 -dontwarn rikka.shizuku.**
 
-# Komponen yang dirujuk manifest sudah otomatis di-keep oleh R8; ini pengaman tambahan.
+# Components referenced by the manifest are kept by R8 automatically; this is an extra safeguard.
 -keep class id.huzro.app.HuzroApp { *; }
 
-# OkHttp / Okio (dependensi opsional saat kompilasi)
+# OkHttp / Okio (optional compile-time dependencies)
 -dontwarn okhttp3.**
 -dontwarn okio.**
 -dontwarn org.conscrypt.**
@@ -27,25 +27,25 @@
 -dontwarn kotlinx.**
 -keepclassmembers class kotlin.Metadata { *; }
 
-# Pertahankan nama enum (dipakai valueOf dari prefs/JSON: ActionKind, Zone, Autonomy, dll).
+# Keep enum names (used by valueOf from prefs/JSON: ActionKind, Zone, Autonomy, etc.).
 -keepclassmembers enum * {
     public static **[] values();
     public static ** valueOf(java.lang.String);
 }
 
-# Baris nomor untuk laporan galat yang masih bisa dibaca pemilik.
+# Line numbers so error reports stay readable for the owner.
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
 
-# snakeyaml (parser call-config.yaml) merujuk java.beans.* yang tidak ada di Android
+# snakeyaml (call-config.yaml parser) references java.beans.*, which does not exist on Android
 -dontwarn java.beans.**
 -dontwarn org.yaml.snakeyaml.**
 -keep class org.yaml.snakeyaml.** { *; }
 
-# Enum core dipakai valueOf(nama) saat baca log twin/approval dari disk → nama konstanta harus utuh.
+# Core enums are read with valueOf(name) when loading twin/approval logs from disk, so constant names must stay intact.
 -keep class id.huzro.core.** extends java.lang.Enum { *; }
 
-# Health Connect (records diakses lewat KClass/refleksi)
+# Health Connect (records are accessed via KClass/reflection)
 -keep class androidx.health.connect.client.records.** { *; }
 -keep class androidx.health.connect.client.permission.** { *; }
 -dontwarn androidx.health.connect.client.**

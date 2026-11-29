@@ -4,11 +4,11 @@ data class Capability(
     val id: String,
     val method: Method,
     val actions: Set<ActionKind>,
-    /** Kosong = semua environment. */
+    /** Empty = every environment. */
     val environments: Set<String> = emptySet(),
     val available: Boolean = true,
     val reliability: Double = 1.0,
-    /** Kosong = semua op; bila diisi, hanya langkah dengan args["op"] di himpunan ini. */
+    /** Empty = every op; if set, only steps whose args["op"] is in this set. */
     val ops: Set<String> = emptySet(),
 )
 
@@ -16,7 +16,7 @@ data class Capability(
 class CapabilityRegistry(private val caps: List<Capability>) {
     fun pick(step: Step): Capability? = candidates(step).firstOrNull()
 
-    /** Urutan fallback: Native -> API -> UI, lalu keandalan (Graceful Degradation). */
+    /** Fallback order: Native -> API -> UI, then reliability (graceful degradation). */
     fun candidates(step: Step): List<Capability> =
         caps.filter {
             it.available && step.action in it.actions &&

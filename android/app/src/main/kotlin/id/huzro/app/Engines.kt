@@ -8,15 +8,15 @@ import java.io.File
 import java.util.UUID
 
 /**
- * Menyambungkan mesin inti NEXT GEN ke aplikasi:
+ * Connects the NEXT GEN core engines to the app:
  * Event Bus + Pemicu, Goal Engine (+ pemulihan setelah restart), Knowledge Graph, Self-Healing, Proaktif, Skill Registry.
  */
 object Engines {
     val bus = EventBus()
     val recovery = RecoverySystem()
-    /** Saran yang menunggu ketukan pemilik (dari pemicu Semi/Izin & mesin proaktif). */
+    /** Suggestions waiting for the owner's tap (from Semi/Permission triggers and the proactive engine). */
     val suggestions = MutableStateFlow<List<Suggestion>>(emptyList())
-    /** Keputusan event terbaru (untuk timeline). */
+    /** Latest event decisions (for the timeline). */
     val outcomes = MutableStateFlow<List<EventOutcome>>(emptyList())
     val changes = MutableStateFlow(0)
 
@@ -137,7 +137,7 @@ object Engines {
         bus.publish(type, System.currentTimeMillis(), "system", title, text)
     }
 
-    // ------------------------------------------------------------------ self-healing (dipanggil watchdog)
+    // ------------------------------------------------------------------ self-healing (called by the watchdog)
     fun healthTick(online: Boolean, a11y: Boolean) {
         if (online) recovery.ok(Component.NETWORK) else recovery.fail(Component.NETWORK, "offline")
         if (a11y) recovery.ok(Component.ACCESSIBILITY) else {
@@ -162,7 +162,7 @@ object Engines {
         changes.value++
     }
 
-    /** Mesin proaktif: dipanggil berkala; menghormati mode otonomi. */
+    /** Proactive engine: called periodically; respects the autonomy mode. */
     fun proactiveTick() {
         if (!::app.isInitialized) return
         val ctx = context()
@@ -207,7 +207,7 @@ object Engines {
         }
     }
 
-    /** Jalankan goal multi-langkah sampai selesai / butuh pemilik. Kembalikan (berhasil, ringkasan). */
+    /** Run a multi-step goal until done or the owner is needed. Returns (success, summary). */
     suspend fun runGoal(objective: String, source: String, origin: Origin, existingId: String? = null): Pair<Boolean, String> {
         val e = goalEngine()
         var g = existingId?.let { goalStore.get(it) } ?: e.create(objective, source, origin = origin)
@@ -253,7 +253,7 @@ object Engines {
 
     private fun saveMetas(m: Map<String, SkillMeta>) { runCatching { f("skills_meta.json").writeText(toJson(m.values.map { it.toMap() })) }; changes.value++ }
 
-    /** Registry lengkap: setiap skill di skills.json + metadatanya (versi, izin, reliabilitas). */
+    /** Full registry: every skill in skills.json + its metadata (version, permissions, reliability). */
     fun registry(): List<SkillMeta> {
         val metas = skillMetas()
         val installed = Skills.all(app).map { o ->
@@ -273,7 +273,7 @@ object Engines {
         m[name] = cur.ran(ok, System.currentTimeMillis(), note); saveMetas(m)
     }
 
-    /** Agen mengusulkan skill dari tugas yang terbukti berhasil → sandbox → validasi → keamanan → MENUNGGU PERSETUJUANMU. */
+    /** The agent proposes skills from tasks that proved successful -> sandbox -> validation -> safety -> AWAITING YOUR APPROVAL. */
     fun proposeSkill(goal: String, steps: List<Step>) = runCatching {
         if (!app.prefs().getBoolean("skill_propose", true)) return@runCatching
         val skill = SkillForge.fromProcedure(goal, steps) ?: return@runCatching

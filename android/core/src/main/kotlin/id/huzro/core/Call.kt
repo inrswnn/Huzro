@@ -57,7 +57,7 @@ object CallerIntentClassifier {
     }
 }
 
-/** Penjaga keluaran: tidak ada rahasia, tidak ada komitmen di luar zona. */
+/** Output guard: no secrets, no commitments outside the zone. */
 object OutputGuard {
     private val commitment = Regex("(?i)\\b(setuju|saya janji|akan membayar|akan transfer|deal|i agree|i promise|i will pay|kita sepakat)\\b")
     private val digits = Regex("\\d{4,}")
@@ -67,7 +67,7 @@ object OutputGuard {
         if (zone == Zone.RESTRICTED) return safe
         if (SecretFilter.containsSecret(text) || digits.containsMatchIn(text)) return safe
         if (commitment.containsMatchIn(text) && zone != Zone.AUTONOMOUS) return safe
-        if (commitment.containsMatchIn(text)) return safe // agen tidak pernah membuat komitmen sendiri
+        if (commitment.containsMatchIn(text)) return safe // the agent never makes commitments on its own
         return text
     }
 }
@@ -76,7 +76,7 @@ class Reply(val text: String, val topic: String)
 
 interface CallResponder { suspend fun respond(intent: CallerIntent, callerText: String, contract: CallContract): Reply? }
 
-/** Responder deterministik (tanpa model) — dasar aman dan dipakai simulasi. */
+/** Deterministic responder (no model): the safe baseline, also used in simulation. */
 class RuleBasedResponder(private val hours: String = "jam kerja") : CallResponder {
     override suspend fun respond(intent: CallerIntent, callerText: String, contract: CallContract): Reply? = when (intent) {
         CallerIntent.ASK_PURPOSE -> Reply("Saya asisten digital ${contract.ownerName}. Keperluan Anda apa?", "ask_purpose")
@@ -87,7 +87,7 @@ class RuleBasedResponder(private val hours: String = "jam kerja") : CallResponde
     }
 }
 
-/** Responder berbasis model; topik di luar daftar tertutup -> null (eskalasi). */
+/** Model-based responder; topics outside the closed list -> null (escalate). */
 class LlmResponder(private val router: ModelRouter, private val allowed: Set<String>) : CallResponder {
     override suspend fun respond(intent: CallerIntent, callerText: String, contract: CallContract): Reply? {
         val system = """
@@ -119,7 +119,7 @@ class CallSession(
 
         suspend fun say(text: String): Boolean {
             var ok = ch.speak(text)
-            if (!ok && ch.isConnected()) ok = ch.speak(text) // satu percobaan ulang; output audio bukan bukti terkirim
+            if (!ok && ch.isConnected()) ok = ch.speak(text) // one retry; audio output is not proof of delivery
             t += CallTurn("agent", SecretFilter.redact(text), clock())
             return ok
         }
@@ -128,7 +128,7 @@ class CallSession(
             requested = requested.toList(), agreed = emptyList(), followUps = follow.toList(),
             escalated = escalated, escalationReason = reason))
 
-        // Aturan wajib: AI mengumumkan diri di awal.
+        // Mandatory rule: the AI announces itself at the start.
         if (!say(Disclosure.callOpening(owner))) return finish(CallStatus.DROPPED)
 
         var turns = 0; var silences = 0; var lowConf = 0; var injections = 0
@@ -190,7 +190,7 @@ class CallSession(
     }
 }
 
-/** Aksi tindak lanjut sekali-saja (bagian 22): pulih dari panggilan putus tanpa duplikasi. */
+/** One-off follow-up action (section 22): recover from a dropped call without duplication. */
 class FollowUp(private val ledger: EvidenceLedger) {
     enum class Result { SENT, ALREADY_SENT, FAILED }
 

@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.Calendar
 import java.util.UUID
 
-/** Di mana proses belajar dijalankan. */
+/** Where learning runs. */
 enum class LearnPlace(val title: String, val pros: String, val cons: String) {
     PHONE("Phone (Ollama in Termux)",
         "100% private, logs never leave the phone • Free • Works offline",
@@ -29,8 +29,8 @@ enum class LearnPlace(val title: String, val pros: String, val cons: String) {
 }
 
 /**
- * Otak digital twin: belajar dari log menjadi rutinitas, cara kerja (prosedur), gaya bahasa, preferensi,
- * lalu memberi konteks itu ke agen agar bertindak seperti pemilik ("User 2.0").
+ * Digital twin brain: learns routines, ways of working (procedures), language style and preferences from logs,
+ * then gives that context to the agent so it acts like the owner ("User 2.0").
  */
 object TwinBrain {
     val running = MutableStateFlow(false)
@@ -64,7 +64,7 @@ object TwinBrain {
     }
 
     // ------------------------------------------------------------ belajar
-    /** Pelajari log sejak terakhir belajar (atau 7 hari terakhir). Return ringkasan hasil. */
+    /** Learn from logs since the last learning run (or the last 7 days). Returns a summary. */
     suspend fun learn(app: HuzroApp, fullHistory: Boolean = false): String {
         if (running.value) return "Learning…"
         val place = place(app)
@@ -104,7 +104,7 @@ object TwinBrain {
         }
     }
 
-    /** Proses yang berhasil dikerjakan agen ikut dicatat sebagai kebiasaan (prosedur). */
+    /** Processes the agent completed successfully are also recorded as habits (procedures). */
     fun recordProcedure(app: HuzroApp, goal: String, steps: List<Step>) {
         if (steps.isEmpty()) return
         val p = TwinInsight(
@@ -115,10 +115,10 @@ object TwinBrain {
         save(app, TwinLearner.merge(insights(app), listOf(p)))
     }
 
-    // ------------------------------------------------------------ dipakai agen
+    // ------------------------------------------------------------ used by the agent
     private fun tokens(s: String) = s.lowercase().split(Regex("\\W+")).filter { it.length > 2 }.toSet()
 
-    /** Konteks "seperti pemilik" untuk agen: gaya bahasa, preferensi, prosedur yang relevan, pengetahuan bisnis. */
+    /** "Owner-like" context for the agent: language style, preferences, relevant procedures, business knowledge. */
     suspend fun contextFor(app: HuzroApp, goal: String): List<String> {
         val acc = insights(app).filter { it.status == InsightStatus.ACCEPTED }
         val q = tokens(goal)
@@ -166,7 +166,7 @@ object TwinBrain {
         }
     }
 
-    /** Rutinitas yang jatuh tempo menit ini dan belum dijalankan hari ini. */
+    /** Routines due this minute that have not run today. */
     fun dueRoutines(app: HuzroApp, now: Calendar = Calendar.getInstance()): List<TwinInsight> {
         val hhmm = "%02d:%02d".format(now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE))
         val today = app.twin.dayOf(now.timeInMillis)
@@ -186,9 +186,9 @@ object TwinBrain {
 }
 
 /**
- * Autopilot User 2.0: chat masuk dibalas otomatis dengan gaya bahasa pemilik (+ pengetahuan bisnis dari VPS).
- * Hanya berjalan saat HP sedang tidak dipakai pemilik, satu balasan per pengirim per jeda, dan aksi KIRIM
- * ditandai berasal dari konten luar (persetujuan + approval rate per pengirim).
+ * Autopilot User 2.0: incoming chats are auto-replied in the owner's language style (+ business knowledge from the VPS).
+ * Runs only while the owner is not using the phone, one reply per sender per interval, and SEND actions
+ * are marked as originating from external content (approval + approval rate per sender).
  */
 object Autopilot {
     private data class Msg(val pkg: String, val sender: String, val text: String, val at: Long)
@@ -214,7 +214,7 @@ object Autopilot {
         AppLog.i("Autopilot: message from $sender waiting for the phone to be idle")
     }
 
-    /** Dipanggil berkala oleh layanan: kirim pesan tertunda ke antrean bila HP menganggur. */
+    /** Called periodically by the service: push pending messages to the queue when the phone is idle. */
     @Synchronized
     fun tick(app: HuzroApp) {
         if (!enabled(app) || pendingMsgs.isEmpty() || TaskQueue.busy()) return

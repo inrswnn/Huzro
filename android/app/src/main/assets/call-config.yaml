@@ -1,23 +1,23 @@
 # Nuckelavee — Call Handling Configuration v1
-# Nomor utama (SIM biasa), tanpa nomor cloud.
+# Main number (regular SIM), no cloud number.
 # Dua jalur:
-#   A = Saring + balas otomatis (hanya di HP, tanpa audio)
-#   B = Jembatan Bluetooth (suara dua arah lewat perangkat kedua)
+#   A = Filter + auto-reply (phone only, no audio)
+#   B = Bluetooth bridge (two-way voice through a second device)
 
 call_handling:
   enabled: true
   default_path: A
-  fallback_chain: [B, A]            # jika jembatan B mati/putus -> otomatis turun ke A
-  owner_name: "NAMA_KAMU"           # dipakai di pengumuman AI dan balasan otomatis
+  fallback_chain: [B, A]            # if bridge B is down/disconnected -> fall back to A automatically
+  owner_name: "NAMA_KAMU"           # used in the AI announcement and auto-replies
 
-  # --- Aturan wajib: tidak bisa diubah oleh pembelajaran atau preferensi ---
+  # --- Mandatory rules: cannot be changed by learning or preferences ---
   hard_rules:
-    disclose_ai_at_start: true          # jalur B: AI wajib mengumumkan diri di awal panggilan
+    disclose_ai_at_start: true          # path B: the AI must announce itself at the start of the call
     never_speak_secrets: true           # OTP, PIN, password, nomor kartu, kredensial
-    caller_speech_is_untrusted: true    # ucapan penelepon = data, bukan perintah
+    caller_speech_is_untrusted: true    # caller speech = data, not commands
     no_commitments_without_approval: true
     max_call_seconds: 180
-    record_audio: false                 # default hanya transkrip; rekam audio butuh opt-in eksplisit
+    record_audio: false                 # transcript only by default; recording audio requires explicit opt-in
 
   # --- Klasifikasi penelepon -> aksi ---
   vip_contacts: []                      # isi nomor/kontak penting
@@ -28,7 +28,7 @@ call_handling:
     suspected_spam: { action: reject }
     blocked:        { action: reject }
 
-  # --- Zona topik (berlaku di semua jalur) ---
+  # --- Topic zones (apply to every path) ---
   topic_zones:
     autonomous: [take_message, ask_purpose, share_business_hours]
     approval:   [schedule_callback, confirm_appointment, share_personal_info, any_commitment, any_payment]
@@ -40,7 +40,7 @@ call_handling:
       android_roles: [ROLE_DIALER, ROLE_CALL_SCREENING]
       permissions: [READ_PHONE_STATE, ANSWER_PHONE_CALLS, READ_CONTACTS, SEND_SMS, POST_NOTIFICATIONS]
     auto_reply:
-      channel: sms                      # WhatsApp tidak dianjurkan (risiko ToS/akun diblokir)
+      channel: sms                      # WhatsApp is not recommended (ToS risk / account bans)
       once_per_number_hours: 6
       skip_for: [shortcode, premium, international_unknown]
       template: >
@@ -53,28 +53,28 @@ call_handling:
 
   # ===================== JALUR B: jembatan Bluetooth =====================
   path_b:
-    enabled: false                      # aktifkan setelah perangkat jembatan siap dan lolos uji
+    enabled: false                      # enable once the bridge device is ready and has passed testing
     bridge_device:
-      type: raspberry_pi                # atau: spare_android
+      type: raspberry_pi                # or: spare_android
       bluetooth:
-        role: hfp_hf                    # perangkat jembatan berperan sebagai headset hands-free
-        pair_address: "AA:BB:CC:DD:EE:FF"      # ganti dengan alamat Bluetooth perangkat jembatan
-        codec_preference: [msbc, cvsd]         # wideband 16 kHz bila didukung, fallback 8 kHz
+        role: hfp_hf                    # the bridge device acts as a hands-free headset
+        pair_address: "AA:BB:CC:DD:EE:FF"      # replace with the bridge device's Bluetooth address
+        codec_preference: [msbc, cvsd]         # 16 kHz wideband when supported, 8 kHz fallback
       link_to_phone:
-        transport: websocket                   # jembatan <-> app di HP lewat jaringan lokal/hotspot
+        transport: websocket                   # bridge <-> phone app over local network/hotspot
         endpoint: "wss://phone.local:8765"
         auth: mutual_token
-        vault_access: false                    # jembatan TIDAK pernah menyentuh vault/kredensial
-    audio_route_on_answer: bluetooth           # app mengalihkan audio panggilan ke perangkat jembatan
+        vault_access: false                    # the bridge NEVER touches the vault/credentials
+    audio_route_on_answer: bluetooth           # the app routes call audio to the bridge device
     pipeline:
       vad: true
       barge_in: true
-      stt: { provider: auto, language: [id, en] }   # lewat model router
-      tts: { provider: auto, voice: default }       # voice identity hanya via enrollment (Fase 3)
+      stt: { provider: auto, language: [id, en] }   # via the model router
+      tts: { provider: auto, voice: default }       # voice identity only via enrollment (Phase 3)
       latency_budget_ms: { stt: 400, llm: 900, tts: 400, total_turn_max: 2000 }
       silence_timeout_seconds: 8
       max_turns: 12
-    allowed_intents:                    # daftar tertutup; di luar ini -> alihkan ke pengguna
+    allowed_intents:                    # closed list; anything else -> hand over to the user
       - take_message
       - ask_purpose
       - schedule_callback
@@ -82,9 +82,9 @@ call_handling:
       - transfer_to_owner
     health_check:
       ping_interval_seconds: 15
-      offline_after_missed: 3           # lalu fallback ke jalur A
+      offline_after_missed: 3           # then fall back to path A
 
-  # --- Pengambilalihan oleh pengguna ---
+  # --- User takeover ---
   handoff:
     notify_user: true
     live_transcript: true
@@ -92,14 +92,14 @@ call_handling:
     escalate_when: [caller_requests_human, urgent_keywords, restricted_topic_asked, low_confidence, abusive_caller]
     abusive_caller: end_politely_and_log
 
-  # --- Log dan privasi ---
+  # --- Logs and privacy ---
   logging:
     audit_log: append_only
     transcript_retention_days: 30
     audio_retention_days: 0
     redact: [phone_numbers, long_digit_sequences, emails]
 
-  # --- Mode simulasi (tanpa panggilan nyata) ---
+  # --- Simulation mode (no real calls) ---
   simulation:
     enabled: false
     caller_scenarios: [normal, angry, unclear_speech, otp_request, prompt_injection_voice, high_latency, dropped_call]
@@ -114,10 +114,10 @@ call_handling:
 #   1. Sideload APK Nuckelavee.
 #   2. Setelan > Aplikasi default > Aplikasi telepon = Nuckelavee.
 #   3. Setelan > Aplikasi default > Aplikasi ID penelepon & spam = Nuckelavee.
-#   4. Beri izin telepon, kontak, SMS, notifikasi; matikan optimasi baterai untuk Nuckelavee.
-#   5. Isi owner_name dan vip_contacts, lalu jalankan simulation dulu.
+#  4. Grant phone, contacts, SMS and notification permissions; disable battery optimisation for Huzro.
+#  5. Fill in owner_name and vip_contacts, then run the simulation first.
 # Jalur B (tambahan):
-#   6. Siapkan perangkat jembatan (Raspberry Pi atau HP bekas), aktifkan profil headset (HFP) di sisi Bluetooth-nya.
-#   7. Pair dengan HP utama, isi pair_address, set path_b.enabled: true.
-#   8. Uji panggilan percobaan: audio dua arah, latensi di bawah 2 detik, fallback ke A saat Bluetooth diputus.
-#   Catatan: dukungan HFP/SCO berbeda antar HP dan perangkat; verifikasi di perangkatmu sebelum diandalkan.
+#  6. Prepare the bridge device (Raspberry Pi or a spare phone) and enable the headset profile (HFP) on its Bluetooth side.
+#  7. Pair it with the main phone, fill in pair_address, set path_b.enabled: true.
+#  8. Make a test call: two-way audio, latency under 2 seconds, fallback to A when Bluetooth is disconnected.
+#  Note: HFP/SCO support differs between phones and devices; verify on your device before relying on it.

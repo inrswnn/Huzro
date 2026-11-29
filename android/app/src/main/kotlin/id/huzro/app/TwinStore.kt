@@ -17,8 +17,8 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * Log digital twin: satu berkas per hari, setiap baris dienkripsi AES-256-GCM dengan kunci di Android Keystore
- * (kunci tidak bisa diambil keluar dari HP). Disimpan selamanya sampai dihapus pemilik.
+ * Digital twin log: one file per day, every line encrypted with AES-256-GCM using a key in the Android Keystore
+ * (the key cannot be extracted from the phone). Kept forever until the owner deletes it.
  */
 class TwinStore(ctx: Context) {
     private val root = File(ctx.filesDir, "twin").apply { mkdirs() }
@@ -62,7 +62,7 @@ class TwinStore(ctx: Context) {
         io.execute { runCatching { file(dayOf(e.at)).appendText(encLine(e.toJsonLine()) + "\n") } }
     }
 
-    /** Daftar hari yang punya log, terbaru dulu. */
+    /** Days that have logs, newest first. */
     fun days(): List<String> = eventsDir.listFiles()?.map { it.name.removeSuffix(".log") }?.sortedDescending().orEmpty()
 
     fun read(day: String): List<ActivityEvent> {
@@ -96,12 +96,12 @@ class TwinStore(ctx: Context) {
         io.execute { eventsDir.listFiles()?.forEach { it.delete() }; shotsDir.listFiles()?.forEach { it.delete() } }
     }
 
-    /** Tunggu semua tulisan tertunda selesai (dipakai sebelum membaca untuk belajar/ekspor). */
+    /** Wait for all pending writes to finish (used before reading for learning/export). */
     fun flush() { runCatching { io.submit {}.get() } }
 
     fun sizeBytes(): Long = root.walkTopDown().filter { it.isFile }.sumOf { it.length() }
 
-    // ------------------------------------------------------------ tangkapan layar
+    // ------------------------------------------------------------ screenshots
     fun saveShot(jpeg: ByteArray): String {
         val id = "s" + System.currentTimeMillis().toString(36)
         io.execute { runCatching { File(shotsDir, "$id.bin").writeBytes(encrypt(jpeg)) } }
@@ -111,7 +111,7 @@ class TwinStore(ctx: Context) {
     fun loadShot(id: String): ByteArray? = runCatching { decrypt(File(shotsDir, "$id.bin").readBytes()) }.getOrNull()
 
     // ------------------------------------------------------------ ekspor
-    /** Ekspor (terdekripsi) ke berkas JSONL di cache untuk dibagikan pemilik. */
+    /** Export (decrypted) to a JSONL file in the cache for the owner to share. */
     fun exportJsonl(days: List<String>): File {
         flush()
         val out = File(cacheDir, "huzro-log-${System.currentTimeMillis()}.jsonl")

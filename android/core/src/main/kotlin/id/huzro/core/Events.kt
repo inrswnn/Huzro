@@ -2,7 +2,7 @@ package id.huzro.core
 
 import java.util.concurrent.CopyOnWriteArrayList
 
-/** Jenis kejadian yang bisa ditanggapi tanpa perintah langsung (bagian 3). */
+/** Kinds of events that can be acted on without a direct command (section 3). */
 enum class EventType(val label: String) {
     MESSAGE("New message"), NOTIFICATION("Notification"), VOICE_MESSAGE("Voice message"), INCOMING_CALL("Incoming call"),
     TASK_COMPLETED("Task done"), TASK_FAILED("Task failed"), APP_CRASH("App crash"), NETWORK_CHANGE("Network changed"),
@@ -14,14 +14,14 @@ data class AgentEvent(
     val id: String,
     val type: EventType,
     val at: Long,
-    /** Paket aplikasi asal, bila ada. */
+    /** Source app package, if any. */
     val source: String = "",
     val title: String = "",
     val text: String = "",
     val data: Map<String, String> = emptyMap(),
 )
 
-/** Ringkasan konteks saat ini (bagian 8). */
+/** Summary of the current context (section 8). */
 data class ContextSnapshot(
     val now: Long,
     val foregroundApp: String = "",
@@ -29,15 +29,15 @@ data class ContextSnapshot(
     val online: Boolean = true,
     val batteryPct: Int? = null,
     val charging: Boolean? = null,
-    /** Goal yang sedang dikerjakan + prioritasnya. */
+    /** Goal currently in progress + its priority. */
     val runningGoal: String = "",
     val runningPriority: Priority? = null,
     val runningRisk: Risk = Risk.LOW,
-    /** Pengguna sedang memakai HP (sentuhan dalam beberapa detik terakhir). */
+    /** The user is using the phone (touch within the last few seconds). */
     val userActive: Boolean = false,
-    /** Acara kalender dalam 60 menit ke depan. */
+    /** Calendar events in the next 60 minutes. */
     val upcoming: List<String> = emptyList(),
-    /** Lawan bicara yang sedang ditangani goal aktif (untuk mengenali kelanjutan percakapan). */
+    /** Counterpart currently handled by the active goal (to recognise a continuing conversation). */
     val activeConversations: List<String> = emptyList(),
     val quietHours: Boolean = false,
 )
@@ -45,8 +45,8 @@ data class ContextSnapshot(
 enum class EventDecision { IGNORE, LOG, NOTIFY, SUGGEST, RUN_TASK, ASK_APPROVAL, ATTACH_TO_GOAL }
 
 /**
- * Pemicu buatan pengguna: "KALAU <kejadian> [dari app] [berisi teks] [dari orang] MAKA <tugas>".
- * {from}, {text}, {app}, {title} di tugas diganti isi kejadian.
+ * User-made triggers: "IF <event> [from app] [containing text] [from person] THEN <task>".
+ * {from}, {text}, {app}, {title} in the task are replaced with the event contents.
  */
 data class EventRule(
     val id: String,
@@ -58,11 +58,11 @@ data class EventRule(
     val task: String = "",
     val priority: Priority = Priority.NORMAL,
     val enabled: Boolean = true,
-    /** Aksi yang diizinkan tugas pemicu ini; kosong = baca/navigasi saja (aman). */
+    /** Actions this trigger's task is allowed; empty = read/navigate only (safe). */
     val allowed: Set<ActionKind> = emptySet(),
     val fired: Int = 0,
     val lastFiredAt: Long = 0,
-    /** Jeda minimal antar-pemicu (menit) supaya tidak membanjiri. */
+    /** Minimum interval between triggers (minutes) so they do not flood. */
     val cooldownMin: Int = 5,
 ) {
     fun matches(e: AgentEvent): Boolean {
@@ -91,7 +91,7 @@ data class EventRule(
     }
 }
 
-/** Hasil pipeline: jejak tiap tahap supaya pemilik bisa melihat kenapa sebuah keputusan diambil. */
+/** Pipeline result: a trace of each stage so the owner can see why a decision was made. */
 data class EventOutcome(
     val event: AgentEvent,
     val category: String,
@@ -107,8 +107,8 @@ data class EventOutcome(
 )
 
 /**
- * Priority Engine (bagian 4): skor 0..100 dari urgensi, kepentingan, tenggat, preferensi, risiko, dependensi,
- * konteks, dan akibat bila ditunda.
+ * Priority Engine (section 4): score 0..100 from urgency, importance, deadline, preference, risk, dependencies,
+ * context and the consequence of postponing.
  */
 object PriorityEngine {
     data class Factors(
@@ -126,7 +126,7 @@ object PriorityEngine {
         f.deadlineInMin?.let { d -> s += when { d <= 15 -> 25; d <= 60 -> 15; d <= 24 * 60 -> 6; else -> 0 } }
         if (f.userPreferred) s += 8
         if (f.blocksOthers) s += 6
-        // Risiko tinggi tidak membuat sesuatu lebih mendesak, tapi menuntut perhatian manusia → sedikit naik.
+        // High risk does not make something more urgent, but it demands human attention -> raised slightly.
         s += when (f.risk) { Risk.CRITICAL -> 6; Risk.HIGH -> 3; else -> 0 }
         if (ctx != null && (ctx.situation == Situation.SLEEP || ctx.situation == Situation.DRIVING) && f.urgency < 3) s -= 10
         return s.coerceIn(0, 100)
@@ -134,22 +134,22 @@ object PriorityEngine {
 
     fun level(score: Int) = when { score >= 75 -> Priority.URGENT; score >= 50 -> Priority.HIGH; score >= 25 -> Priority.NORMAL; else -> Priority.LOW }
 
-    /** Boleh menjeda tugas berjalan? Hanya untuk yang jelas lebih penting & bukan saat aksi kritis sedang berjalan. */
+    /** May it pause the running task? Only for clearly more important items, and not while a critical action is running. */
     fun shouldPreempt(incoming: Priority, running: Priority?, runningRisk: Risk = Risk.LOW): Boolean {
         if (running == null) return false
-        if (runningRisk >= Risk.HIGH) return false // jangan memotong di tengah aksi berisiko (mis. pembayaran)
+        if (runningRisk >= Risk.HIGH) return false // do not interrupt a risky action midway (e.g. a payment)
         return incoming == Priority.URGENT && running < Priority.URGENT || incoming.ordinal - running.ordinal >= 2
     }
 }
 
-/** Context Awareness Engine (bagian 8): kapan boleh mengganggu, dan apakah kejadian bagian dari percakapan yang sedang ditangani. */
+/** Context Awareness Engine (section 8): when interrupting is allowed, and whether an event belongs to a conversation already being handled. */
 object ContextAwareness {
     fun mayInterrupt(p: Priority, ctx: ContextSnapshot): Boolean = when {
         p == Priority.URGENT -> true
         ctx.situation == Situation.SLEEP || ctx.situation == Situation.DRIVING || ctx.situation == Situation.MEETING -> false
         ctx.quietHours -> p >= Priority.HIGH
         ctx.userActive && ctx.situation == Situation.FOCUS -> p >= Priority.HIGH
-        ctx.runningPriority != null && ctx.runningRisk >= Risk.HIGH -> false // jangan lakukan hal lain di tengah tugas kritis
+        ctx.runningPriority != null && ctx.runningRisk >= Risk.HIGH -> false // do nothing else in the middle of a critical task
         else -> true
     }
 
@@ -204,7 +204,7 @@ class EventProcessor(private val rules: () -> List<EventRule>, private val auton
             else out(EventDecision.LOG, "Logged only")
         }
         val task = rule.render(e)
-        // Konten luar (chat orang lain) = informasi, bukan perintah → tugasnya ber-asal EXTERNAL (lebih ketat).
+        // External content (other people's chats) = information, not commands -> the task has EXTERNAL origin (stricter).
         val effectful = rule.allowed.any { it in setOf(ActionKind.SEND, ActionKind.PUBLISH, ActionKind.PURCHASE, ActionKind.DELETE, ActionKind.CONFIGURE) }
         if (!ContextAwareness.mayInterrupt(pri, ctx)) return out(EventDecision.SUGGEST, "Deferred: situation ${ctx.situation.name.lowercase()}", task)
         val preempt = PriorityEngine.shouldPreempt(pri, ctx.runningPriority, ctx.runningRisk)
@@ -217,7 +217,7 @@ class EventProcessor(private val rules: () -> List<EventRule>, private val auton
     }
 }
 
-/** Event Bus terpusat: publikasi + langganan + riwayat (untuk timeline). */
+/** Central Event Bus: publish + subscribe + history (for the timeline). */
 class EventBus(private val historySize: Int = 200) {
     private val subs = CopyOnWriteArrayList<(AgentEvent) -> Unit>()
     private val history = ArrayDeque<AgentEvent>()

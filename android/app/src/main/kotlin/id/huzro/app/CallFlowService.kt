@@ -15,8 +15,8 @@ import id.huzro.core.*
 import kotlinx.coroutines.*
 
 /**
- * Menjalankan alur panggilan setelah layar penyaring: tunggu dering, pastikan masih berdering (pengguna tidak
- * menjawab), lalu Jalur B (jawab + sesi suara via jembatan) atau Jalur A (SMS). Jembatan gagal -> turun ke A.
+ * Runs the call flow after the screening step: wait for ringing, make sure it is still ringing (the user has not
+ * answered), then path B (answer + voice session via the bridge) or path A (SMS). Bridge fails -> fall back to A.
  */
 class CallFlowService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -43,7 +43,7 @@ class CallFlowService : Service() {
         val app = HuzroApp.instance
         val policy = app.callPolicy()
         delay(delaySec * 1000L)
-        if (!ringing()) return // dijawab/ditolak pengguna: jangan campur tangan
+        if (!ringing()) return // answered/declined by the user: do not interfere
         if (path == "B" && runBridgeCall(app, policy, number)) return
         SmsReplier.maybeAutoReply(this, policy, number, known) // fallback chain B -> A
     }
@@ -64,7 +64,7 @@ class CallFlowService : Service() {
         app.control.reset()
         val outcome = CallSession(contract, policy, responder, app.control).run(channel)
         @Suppress("DEPRECATION") run { audio.stopBluetoothSco(); audio.isBluetoothScoOn = false; audio.mode = AudioManager.MODE_NORMAL }
-        if (outcome.status != CallStatus.TAKEN_OVER) runCatching { telecom.endCall() } // pengguna mengambil alih -> biarkan panggilan
+        if (outcome.status != CallStatus.TAKEN_OVER) runCatching { telecom.endCall() } // user took over -> leave the call
         app.addCallRecord("B", number, outcome)
         val s = outcome.summary
         Notify.post(this, "Call ${SecretFilter.redact(number)} • ${outcome.status}",

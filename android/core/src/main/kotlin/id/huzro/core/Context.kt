@@ -11,7 +11,7 @@ data class DeviceContext(
     val situation: Situation = Situation.NORMAL,
 )
 
-/** Context Engine (bagian 9): hanya konteks relevan; minimalkan data; redaksi rahasia. */
+/** Context Engine (section 9): relevant context only; data minimisation; secret redaction. */
 object ContextEngine {
     fun relevantFor(intent: IntentContract, ctx: DeviceContext, maxScreenChars: Int = 1500): String {
         val needsScreen = intent.allowedActions.isEmpty() ||
@@ -27,7 +27,7 @@ object ContextEngine {
     }
 }
 
-/** Situasi mengetatkan penyaringan panggilan (tidak pernah melonggarkan). */
+/** The situation tightens call screening (never loosens it). */
 fun CallPolicy.actionFor(c: CallerClass, situation: Situation): CallAction {
     val base = actionFor(c)
     if (c == CallerClass.BLOCKED || c == CallerClass.SUSPECTED_SPAM) return base

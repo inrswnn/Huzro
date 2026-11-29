@@ -19,8 +19,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Skill = otomasi RPA yang pasti jalannya (tanpa AI), disimpan sebagai JSON dan bisa diedit di app.
- * Langkah "agent" menyerahkan bagian yang butuh berpikir ke agen layar → hybrid RPA + AI.
+ * Skill = deterministic RPA automation (no AI), stored as JSON and editable in the app.
+ * "agent" steps hand the parts that need thinking to the screen agent -> hybrid RPA + AI.
  * Tipe langkah: open_app, open_url, tap_text, type, key, scroll, wait, http, notify, agent.
  * Variabel: {{input}}, {{input.0}}, {{input.1}} (input dipisah |), {{last}} (hasil langkah sebelumnya).
  */
@@ -60,7 +60,7 @@ object Skills {
 
     fun raw(app: HuzroApp): String = file(app).takeIf { it.exists() }?.readText() ?: DEFAULT
 
-    /** Simpan; melempar exception bila format salah. */
+    /** Save; throws an exception if the format is invalid. */
     fun save(app: HuzroApp, json: String) {
         val arr = JSONArray(json)
         for (i in 0 until arr.length()) {
@@ -124,7 +124,7 @@ class SkillRunner(private val app: HuzroApp) {
         return last.ifBlank { "Skill '$name' done" }
     }
 
-    /** Langkah layar tetap lewat PolicyEngine: tombol "Kirim/Bayar/Hapus" otomatis minta izin. */
+    /** Screen steps still go through the PolicyEngine: "Send/Pay/Delete" buttons automatically ask for permission. */
     private suspend fun ui(label: String, op: String, args: Map<String, String>) {
         val svc = HuzroAccessibilityService.instance
         val pkg = svc?.currentPackage().orEmpty()

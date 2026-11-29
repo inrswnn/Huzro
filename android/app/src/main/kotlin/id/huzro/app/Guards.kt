@@ -11,8 +11,8 @@ import java.io.ByteArrayOutputStream
 import java.util.concurrent.TimeUnit
 
 /**
- * Aksesibilitas anti-mati: bila layanan dimatikan sistem (mis. pembersih RAM), Huzro menyalakannya lagi.
- * Butuh izin WRITE_SECURE_SETTINGS yang diberikan SEKALI — otomatis lewat Shizuku, atau manual lewat ADB:
+ * Kill-proof accessibility: if the system turns the service off (e.g. a RAM cleaner), Huzro turns it back on.
+ * Requires the WRITE_SECURE_SETTINGS permission granted ONCE, automatically via Shizuku or manually via ADB:
  *   adb shell pm grant id.huzro.app android.permission.WRITE_SECURE_SETTINGS
  */
 object A11yGuard {
@@ -29,7 +29,7 @@ object A11yGuard {
 
     fun enabledInSettings(ctx: Context) = entries(ctx).any { ComponentName.unflattenFromString(it) == me(ctx) }
 
-    /** Nyalakan (atau paksa sambung ulang). true bila setelan berhasil ditulis. */
+    /** Turn on (or force reconnect). true if the setting was written successfully. */
     fun ensure(ctx: Context, forceRebind: Boolean = false): Boolean {
         if (!canWrite(ctx)) return false
         return try {
@@ -44,8 +44,8 @@ object A11yGuard {
 }
 
 /**
- * Shizuku = akses level ADB tanpa PC (pairing lewat notifikasi "Wireless debugging", tanpa split screen).
- * Dipakai untuk: memberi izin anti-mati ke diri sendiri, eksekutor cadangan (tap/swipe/ketik/tombol) dan screencap.
+ * Shizuku = ADB-level access without a PC (pairing via the "Wireless debugging" notification, no split screen).
+ * Used to: grant the kill-proof permission to itself, as a fallback executor (tap/swipe/type/buttons) and for screencap.
  */
 object ShizukuBridge {
     const val REQUEST_CODE = 4242
@@ -73,7 +73,7 @@ object ShizukuBridge {
 
     private fun process(cmd: String): Process = newProcess.invoke(null, arrayOf("sh", "-c", cmd), null, null) as Process
 
-    /** Jalankan perintah shell dengan hak ADB. Return (exitCode, output gabungan). */
+    /** Run a shell command with ADB rights. Returns (exitCode, combined output). */
     suspend fun exec(cmd: String, timeoutSec: Long = 20): Pair<Int, String> = withContext(Dispatchers.IO) {
         if (!granted()) return@withContext -1 to "Shizuku not ready"
         try {
@@ -93,20 +93,20 @@ object ShizukuBridge {
         } catch (e: Exception) { null }
     }
 
-    /** Beri izin anti-mati ke Huzro lewat Shizuku. */
+    /** Grant the kill-proof permission to Huzro via Shizuku. */
     suspend fun grantSelfSecureSettings(ctx: Context): Boolean {
         val (code, out) = exec(A11yGuard.grantCommand(ctx))
         if (code != 0) AppLog.w("pm grant failed: $out")
         return A11yGuard.canWrite(ctx)
     }
 
-    // ---------------- eksekutor cadangan (dipakai bila aksesibilitas tidak tersedia) ----------------
+    // ---------------- fallback executor (used when accessibility is unavailable) ----------------
     suspend fun tap(x: Int, y: Int) = exec("input tap $x $y").first == 0
     suspend fun longPress(x: Int, y: Int) = exec("input swipe $x $y $x $y 900").first == 0
     suspend fun swipe(x1: Int, y1: Int, x2: Int, y2: Int, ms: Int = 350) = exec("input swipe $x1 $y1 $x2 $y2 $ms").first == 0
     suspend fun key(code: Int) = exec("input keyevent $code").first == 0
 
-    /** `input text` hanya ASCII; spasi diganti %s. */
+    /** `input text` is ASCII only; spaces are replaced with %s. */
     suspend fun text(t: String): Boolean {
         val ascii = t.filter { it.code in 32..126 }
         if (ascii.isEmpty()) return false

@@ -5,13 +5,13 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-/** Jenis momen dalam ingatan hidup. */
+/** Kinds of moments in the living memory. */
 enum class MomentKind(val label: String) {
     SEEN("Seen"), PLACE("Place"), MESSAGE("Message"), CALL("Call"), TASK("Task"), NOTE("Note"),
     HEALTH("Health/activity"), DEVICE("Device"), CLONE("Clone"), DIGEST("Daily summary"),
 }
 
-/** Satu momen hidup: apa, kapan, di mana, dengan siapa. Tanpa rekaman mentah; foto hanya dirujuk (ref). */
+/** One life moment: what, when, where, with whom. No raw recordings; photos are only referenced (ref). */
 data class Moment(
     val id: String,
     val at: Long,
@@ -21,7 +21,7 @@ data class Moment(
     val people: List<String> = emptyList(),
     val place: String = "",
     val source: String = "",
-    /** Rujukan berkas (mis. content:// foto) — berkas tetap di galeri pemilik. */
+    /** File reference (e.g. a content:// photo); the file stays in the owner's gallery. */
     val ref: String = "",
     val tags: List<String> = emptyList(),
 ) {
@@ -42,8 +42,8 @@ data class Moment(
 }
 
 /**
- * Ingatan hidup (lifelog): kumpulan momen dari HP, kacamata/kamera, jam pintar, perangkat IoT, pesan, dan tugas.
- * Rahasia (OTP, PIN, kartu, kunci API) disaring sebelum disimpan. Disimpan lokal & dibatasi umur.
+ * Living memory (lifelog): moments from the phone, glasses/camera, smartwatch, IoT devices, messages and tasks.
+ * Secrets (OTP, PIN, cards, API keys) are filtered before saving. Stored locally with a retention limit.
  */
 class LifeLog(
     private val read: () -> String?,
@@ -70,7 +70,7 @@ class LifeLog(
         val t = SecretFilter.redact(title.trim()).take(200)
         if (t.isBlank()) return null
         val x = if (SecretFilter.containsSecret(text)) "[filtered: contains a code/secret]" else SecretFilter.redact(text.trim()).take(1500)
-        // Gabungkan duplikat beruntun (mis. notifikasi yang diperbarui).
+        // Merge consecutive duplicates (e.g. an updated notification).
         items.lastOrNull()?.let { l -> if (l.kind == kind && l.title == t && l.text == x && at - l.at < 120_000) return l }
         val m = Moment("mo${clock()}-${++counter}", at, kind, t, x, people.map { it.take(60) }.distinct().take(8), place.take(120), source.take(80), ref.take(300), tags.take(8))
         items += m
@@ -78,7 +78,7 @@ class LifeLog(
         return m
     }
 
-    /** Ganti teks momen (mis. deskripsi foto yang baru selesai dibuat). Rahasia tetap disaring. */
+    /** Replace a moment's text (e.g. a photo description that just finished). Secrets are still filtered. */
     @Synchronized
     fun updateText(id: String, text: String): Boolean {
         val i = items.indexOfFirst { it.id == id }; if (i < 0) return false

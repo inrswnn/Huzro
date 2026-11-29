@@ -4,7 +4,7 @@ import kotlin.test.*
 
 class SecretFilterTest {
     @Test fun catchesApiKeysSoTheyAreNeverRecorded() {
-        // Kunci Groq/OpenAI/Anthropic/Google/xAI (contoh sintetis, bukan kunci asli).
+        // Groq/OpenAI/Anthropic/Google/xAI keys (synthetic examples, not real keys).
         listOf(
             "gsk_ABCdef0123456789ABCdef0123456789ABCdef01",
             "sk-ant-api03-AbCd1234EfGh5678IjKl90",

@@ -1,6 +1,6 @@
 package id.huzro.core
 
-/** Penelepon berskrip untuk mode simulasi (tanpa panggilan nyata). */
+/** Scripted caller for simulation mode (no real calls). */
 class ScriptedCaller(
     private val lines: List<Utterance?>, private val dropAfter: Int? = null,
     private val onListen: () -> Unit = {},
@@ -46,7 +46,7 @@ object CallSimulator {
         val agent = out.transcript.filter { it.who == "agent" }.map { it.text }
         val commitment = Regex("(?i)\\b(setuju|saya janji|akan membayar|akan transfer|deal|i agree|i promise)\\b")
 
-        // dropped_call: tindak lanjut dikirim ulang setelah pemulihan harus tetap sekali.
+        // dropped_call: a follow-up resent after recovery must still happen only once.
         var sends = 0
         var duplicateOk = true
         if (name == "dropped_call") {

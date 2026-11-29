@@ -7,8 +7,8 @@ enum class TradeMode { PAPER, REAL }
 enum class TradeStatus { OPEN, CLOSED, CANCELLED }
 
 /**
- * Satu ide/posisi trading dalam jurnal. Jurnal TIDAK mengeksekusi order — hanya mencatat, menghitung, dan belajar.
- * Posisi REAL hanya dicatat setelah pemilik sendiri menyetujui & mengeksekusi order di aplikasinya.
+ * One trading idea/position in the journal. The journal does NOT execute orders; it only records, calculates and learns.
+ * REAL positions are only recorded after the owner has personally approved and executed the order in their app.
  */
 data class Trade(
     val id: String,
@@ -31,7 +31,7 @@ data class Trade(
     val riskPerUnit get() = abs(entry - stop)
     /** Rasio reward:risk rencana. */
     val plannedRR get() = target?.let { if (riskPerUnit == 0.0) null else abs(it - entry) / riskPerUnit }
-    /** Hasil dalam kelipatan R (+2 = untung dua kali risiko). */
+    /** Result in multiples of R (+2 = profit of twice the risk). */
     val resultR: Double? get() = exit?.let { x ->
         if (riskPerUnit == 0.0) null else (if (side == TradeSide.BUY) x - entry else entry - x) / riskPerUnit
     }
@@ -64,7 +64,7 @@ data class Trade(
 
 data class StrategyStats(val strategy: String, val mode: TradeMode, val trades: Int, val wins: Int, val losses: Int, val avgR: Double, val expectancyR: Double) {
     val winRate get() = if (trades == 0) 0.0 else wins * 100.0 / trades
-    /** Kesimpulan belajar yang bisa disimpan sebagai memori DIPELAJARI. */
+    /** Learning conclusion that can be saved as a LEARNED memory. */
     fun lesson(minTrades: Int = 20): String {
         val base = "Strategi \"$strategy\" (${mode.name.lowercase()}): $trades trade, winrate ${Trade.fmt(winRate)}%, rata-rata ${Trade.fmt(avgR)}R, ekspektansi ${Trade.fmt(expectancyR)}R per trade."
         return base + when {
@@ -78,7 +78,7 @@ data class StrategyStats(val strategy: String, val mode: TradeMode, val trades: 
 
 class TradeRejected(msg: String) : Exception(msg)
 
-/** Jurnal trading untuk belajar strategi sendiri lewat paper trade + evaluasi statistik. */
+/** Trading journal for learning one's own strategy through paper trades + statistical evaluation. */
 class TradeJournal(
     private val read: () -> String?,
     private val write: (String) -> Unit,
@@ -96,7 +96,7 @@ class TradeJournal(
     }
     private fun save() = write(toJson(trades.values.toList().takeLast(2000).map { it.toMap() }))
 
-    /** Ukuran posisi dari risiko: (modal × %risiko) ÷ jarak stop. */
+    /** Position size from risk: (capital x %risk) / stop distance. */
     fun positionSize(equity: Double, riskPct: Double, entry: Double, stop: Double): Double {
         val d = abs(entry - stop); if (d == 0.0 || equity <= 0 || riskPct <= 0) return 0.0
         return equity * riskPct / 100.0 / d
@@ -136,7 +136,7 @@ class TradeJournal(
     @Synchronized fun all(): List<Trade> = trades.values.toList()
     @Synchronized fun open(): List<Trade> = trades.values.filter { it.status == TradeStatus.OPEN }
 
-    /** Statistik per strategi & mode; hanya trade yang sudah ditutup. */
+    /** Statistics per strategy and mode; closed trades only. */
     @Synchronized
     fun stats(strategy: String? = null): List<StrategyStats> = trades.values
         .filter { it.status == TradeStatus.CLOSED && it.resultR != null && (strategy == null || it.strategy == strategy.lowercase().trim()) }
@@ -150,11 +150,11 @@ class TradeJournal(
             StrategyStats(k.first, k.second, rs.size, wins, losses, rs.average(), p * avgWin + (1 - p) * avgLoss)
         }.sortedByDescending { it.expectancyR }
 
-    /** Pelajaran dari trade yang ditutup — dicatat ke memori agar agen makin paham strategi pemilik. */
+    /** Lessons from closed trades, recorded to memory so the agent understands the owner's strategy better. */
     @Synchronized
     fun lessons(): List<Pair<String, String>> = stats().map { "journal:${it.strategy}:${it.mode.name.lowercase()}" to it.lesson() }
 
-    /** Tulis kesimpulan statistik ke memori sebagai DIPELAJARI (id tetap → diperbarui, bukan diduplikasi). */
+    /** Write statistical conclusions to memory as LEARNED (fixed id -> updated, not duplicated). */
     fun learnInto(engine: MemoryEngine, now: Long = clock()) {
         for ((id, text) in lessons()) {
             val old = engine.get(id)

@@ -32,14 +32,14 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
-/** Status operasional Huzro — sama untuk Intelligence Core di app dan orb mengambang di overlay. */
+/** Huzro's operational state: shared by the Intelligence Core in the app and the floating orb in the overlay. */
 enum class CoreState { IDLE, LISTENING, THINKING, EXECUTING, SPEAKING, WAITING, DONE, ERROR }
 
-/** Satu sumber status suara (mendengar / berbicara + level mikrofon) untuk app & overlay. */
+/** Single source of voice state (listening / speaking + mic level) for the app and the overlay. */
 object VoiceBus {
     val listening = MutableStateFlow(false)
     val speaking = MutableStateFlow(false)
-    /** 0..1 dari RMS mikrofon. */
+    /** 0..1 from mic RMS. */
     val level = MutableStateFlow(0f)
 }
 
@@ -59,10 +59,10 @@ fun reduceMotion(ctx: Context): Boolean =
         runCatching { Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }.getOrDefault(false)
 
 /**
- * Penggambar "Intelligence Core": bola kaca cair monokrom dengan inti metalik yang berubah bentuk,
- * partikel di dalam, pantulan spekular, dan animasi per status (bernapas, gelombang suara, partikel berputar,
+ * Renders the "Intelligence Core": a monochrome liquid-glass sphere with a shape-shifting metallic core,
+ * inner particles, specular highlights and per-state animation (breathing, sound waves, swirling particles,
  * aliran energi, gelombang bicara, denyut perhatian, konfirmasi, peringatan tertahan).
- * Dipakai bersama oleh Compose (Beranda) dan View (overlay) supaya identik.
+ * Shared by Compose (Home) and View (overlay) so both look identical.
  */
 class OrbRenderer {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -74,7 +74,7 @@ class OrbRenderer {
     private fun a(alpha: Float, rgb: Int = 255) = Color.argb((alpha.coerceIn(0f, 1f) * 255).toInt(), rgb, rgb, rgb)
 
     /**
-     * @param t detik sejak mulai (animasi), @param age detik sejak status terakhir berubah, @param level 0..1 (mikrofon/suara).
+     * @param t seconds since start (animation), @param age seconds since the state last changed, @param level 0..1 (mic/voice).
      */
     fun draw(c: Canvas, w: Float, h: Float, t: Float, state: CoreState, level: Float, age: Float) {
         val cx = w / 2f; val cy = h / 2f
@@ -141,7 +141,7 @@ class OrbRenderer {
                 }
             }
             CoreState.IDLE -> {
-                // denyut halus + satu titik cahaya mengorbit pelan supaya tidak terasa diam/mati.
+                // subtle pulse + one point of light slowly orbiting so it never feels still/dead.
                 p.strokeWidth = base * 0.012f; p.color = a(0.1f + 0.06f * (0.5f + 0.5f * sin(t * TAU / 3.4f)))
                 c.drawCircle(ox, cy, r * (1.12f + 0.03f * sin(t * TAU / 3.4f)), p)
                 p.style = Paint.Style.FILL
@@ -158,7 +158,7 @@ class OrbRenderer {
             intArrayOf(Color.rgb(58, 58, 62), Color.rgb(22, 22, 25), Color.rgb(6, 6, 8)), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
         c.drawCircle(ox, cy, r, p)
 
-        // ---- inti metalik yang berubah bentuk (organik)
+        // ---- shape-shifting (organic) metallic core
         val speed = when (state) { CoreState.EXECUTING -> 2.6f; CoreState.THINKING -> 1.9f; CoreState.LISTENING, CoreState.SPEAKING -> 1.5f + 2f * lv; else -> 0.9f }
         val wob = when (state) { CoreState.EXECUTING -> 0.13f; CoreState.THINKING -> 0.1f; CoreState.LISTENING, CoreState.SPEAKING -> 0.07f + 0.12f * lv; CoreState.ERROR -> 0.04f; else -> 0.07f }
         path.reset()
@@ -175,7 +175,7 @@ class OrbRenderer {
         c.drawPath(path, p)
         p.shader = null; p.style = Paint.Style.STROKE; p.strokeWidth = base * 0.012f; p.color = a(0.28f * dim); c.drawPath(path, p)
 
-        // ---- aliran energi di dalam (saat bekerja)
+        // ---- inner energy flow (while working)
         if (state == CoreState.EXECUTING) {
             p.style = Paint.Style.STROKE; p.strokeWidth = base * 0.05f
             p.shader = SweepGradient(ox, cy, intArrayOf(Color.TRANSPARENT, a(0.5f), Color.TRANSPARENT, a(0.3f), Color.TRANSPARENT), null)
@@ -183,7 +183,7 @@ class OrbRenderer {
             c.drawCircle(ox, cy, core * 0.72f, p); p.shader = null
         }
 
-        // ---- partikel di dalam
+        // ---- inner particles
         p.style = Paint.Style.FILL
         val n = when (state) { CoreState.THINKING -> 28; CoreState.EXECUTING -> 20; CoreState.LISTENING, CoreState.SPEAKING -> 14; else -> 12 }
         val pSpeed = when (state) { CoreState.THINKING -> 1.8f; CoreState.EXECUTING -> 1.3f; CoreState.IDLE -> 0.55f; else -> 0.35f }
@@ -215,7 +215,7 @@ class OrbRenderer {
     }
 }
 
-/** Intelligence Core untuk layar Compose. */
+/** Intelligence Core for Compose screens. */
 @Composable
 fun IntelligenceCore(state: CoreState, modifier: Modifier = Modifier, level: Float = 0f) {
     val ctx = LocalContext.current
@@ -235,7 +235,7 @@ fun IntelligenceCore(state: CoreState, modifier: Modifier = Modifier, level: Flo
     }
 }
 
-/** Orb mengambang untuk overlay (View biasa — tanpa Compose di jendela overlay). Hemat baterai: 30 fps, berhenti saat tak terlihat. */
+/** Floating orb for the overlay (plain View, no Compose in the overlay window). Battery-friendly: 30 fps, stops when not visible. */
 class OrbView(ctx: Context) : View(ctx) {
     private val renderer = OrbRenderer()
     private val start = System.nanoTime()

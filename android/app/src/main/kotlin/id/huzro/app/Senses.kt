@@ -34,7 +34,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
-/** Memasang semua indra (data milik pemilik sendiri). */
+/** Installs all senses (the owner's own data). */
 object Senses {
     fun install(app: HuzroApp) {
         runCatching { BluetoothSense.register(app) }.onFailure { AppLog.e("Bluetooth sense failed", it) }
@@ -42,7 +42,7 @@ object Senses {
     }
 }
 
-/** Indra Bluetooth generik: perangkat apa pun yang tersambung/terputus jadi momen (jam, earbuds, mobil, speaker). */
+/** Generic Bluetooth sense: any device that connects/disconnects becomes a moment (watch, earbuds, car, speaker). */
 object BluetoothSense {
     private var receiver: BroadcastReceiver? = null
 
@@ -66,7 +66,7 @@ object BluetoothSense {
         })
     }
 
-    /** Perangkat yang sudah dipasangkan (bonded) untuk ditampilkan di UI. */
+    /** Paired (bonded) devices to show in the UI. */
     fun bonded(ctx: Context): List<String> = runCatching {
         if (ctx.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) != android.content.pm.PackageManager.PERMISSION_GRANTED) return emptyList()
         val mgr = ctx.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
@@ -74,7 +74,7 @@ object BluetoothSense {
     }.getOrDefault(emptyList())
 }
 
-/** Indra penglihatan: foto baru (kamera, kacamata yang sync ke galeri, screenshot) jadi momen. Tanpa pengenalan wajah. */
+/** Vision sense: new photos (camera, glasses that sync to the gallery, screenshots) become moments. No face recognition. */
 object MediaSense {
     private var observer: ContentObserver? = null
     @Volatile private var lastSeen = 0L
@@ -115,7 +115,7 @@ object MediaSense {
         }
     }
 
-    /** Deskripsi isi foto milik pemilik dengan model vision (opsional). Tidak mengenali identitas orang. */
+    /** Describes the owner's photos with a vision model (optional). Does not identify people. */
     private fun caption(app: HuzroApp, uri: Uri, momentId: String) {
         if (!ProviderCatalog.hasUsable(app) { it.vision }) return
         Thread {
@@ -142,7 +142,7 @@ object MediaSense {
     }.getOrNull()
 }
 
-/** Indra kesehatan universal via Health Connect: semua merek wearable yang sync ke Health Connect. */
+/** Universal health sense via Health Connect: every wearable brand that syncs to Health Connect. */
 object HealthSense {
     val PERMS = setOf(
         HealthPermission.getReadPermission(StepsRecord::class),
@@ -164,7 +164,7 @@ object HealthSense {
 
     private fun startOfDay(): Instant = ZonedDateTime.now(ZoneId.systemDefault()).toLocalDate().atStartOfDay(ZoneId.systemDefault()).toInstant()
 
-    /** Ringkasan kesehatan hari ini; null bila belum siap/diizinkan. */
+    /** Today's health summary; null if not ready/permitted. */
     suspend fun summaryToday(ctx: Context): String? {
         val c = client(ctx) ?: return null
         if (!granted(ctx)) return null
@@ -194,7 +194,7 @@ object HealthSense {
         return if (parts.isEmpty()) null else parts.joinToString(" • ")
     }
 
-    /** Poll harian: catat ringkasan kesehatan sebagai momen (sekali per jam, hemat). */
+    /** Daily poll: record the health summary as a moment (once an hour, frugal). */
     suspend fun poll(app: HuzroApp) {
         if (!app.prefs().getBoolean("sense_health", false) || !available(app)) return
         val last = app.prefs().getLong("health_poll", 0)

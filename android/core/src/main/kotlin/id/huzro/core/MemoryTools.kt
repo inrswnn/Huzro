@@ -1,9 +1,9 @@
 package id.huzro.core
 
 /**
- * Setiap memori "cara melakukan" (PROCEDURAL) otomatis menjadi tool bernama "cara.<kunci>".
- * Agen hanya diberi tool yang relevan dengan tugasnya (dicari dari memori), supaya ribuan memori
- * tidak membanjiri prompt. Menjalankan tool = membuka aplikasinya (bila diketahui) + memuat panduannya.
+ * Every "how-to" (PROCEDURAL) memory automatically becomes a tool named "cara.<key>".
+ * The agent is only given tools relevant to its task (looked up from memory), so thousands of memories
+ * do not flood the prompt. Running a tool = opening its app (if known) + loading its guide.
  */
 object MemoryTools {
     const val PREFIX = "cara."
@@ -21,12 +21,12 @@ object MemoryTools {
             if (app.isNotBlank()) app else "memory")
     }
 
-    /** Semua tool dari memori (untuk ditampilkan di UI). */
+    /** All tools from memory (for display in the UI). */
     fun all(engine: MemoryEngine): List<MemoryItem> = engine.all().filter { it.type == MemoryType.PROCEDURAL }
 
     fun isAlias(m: MemoryItem) = m.meta.containsKey("for")
 
-    /** Tool paling relevan untuk tugas ini. */
+    /** Most relevant tools for this task. */
     fun forGoal(engine: MemoryEngine, goal: String, limit: Int = 8): List<ToolSpec> =
         engine.retrieveResolved(goal, setOf(MemoryLayer.PROCEDURE), limit * 2).filter { it.type == MemoryType.PROCEDURAL }.take(limit).map { specOf(it) }
 
@@ -35,7 +35,7 @@ object MemoryTools {
         return all(engine).firstOrNull { nameOf(it) == name }
     }
 
-    /** Isi panduan yang dikembalikan ke agen setelah tool dijalankan. */
+    /** Guide content returned to the agent after the tool runs. */
     fun guidance(m: MemoryItem, opened: String?): String =
         (opened?.let { "$it\n" } ?: "") + "Follow this guide while reading the screen (buttons may differ slightly): ${m.text}"
 }

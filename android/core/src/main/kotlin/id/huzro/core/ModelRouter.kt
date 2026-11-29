@@ -2,27 +2,27 @@ package id.huzro.core
 
 import kotlinx.coroutines.launch
 
-/** Penyedia kecerdasan yang dapat diganti (bagian 18): model adalah komponen, NUCKELAVEE adalah sistemnya. */
+/** Replaceable intelligence provider (section 18): the model is a component, Huzro is the system. */
 interface ModelProvider {
     val id: String
     suspend fun complete(system: String, user: String): String
-    /** Penyedia dengan visi meng-override; default mengabaikan gambar. */
+    /** Vision-capable providers override this; by default images are ignored. */
     suspend fun completeVision(system: String, user: String, jpeg: ByteArray): String = complete(system, user)
 }
 
 data class ProviderProfile(
     val provider: ModelProvider,
-    val local: Boolean = false,      // data tidak keluar perangkat
+    val local: Boolean = false,      // data does not leave the device
     val costTier: Int = 2,           // 1 murah .. 3 mahal
     val quality: Int = 2,            // 1 cepat/ringan .. 3 penalaran terbaik
     val vision: Boolean = false,
     val speed: Int = 2,              // 1 lambat .. 3 sangat cepat
     val coding: Boolean = false,
-    /** Peran yang ditugaskan pemilik ke model ini (mis. hanya untuk layar/cepat). Kosong = semua peran. */
+    /** Roles the owner assigned to this model (e.g. screen/fast only). Empty = all roles. */
     val roles: Set<ModelTask> = emptySet(),
 )
 
-/** Jenis kebutuhan tugas untuk pemilihan model (bagian 9). */
+/** Kind of task need, for model selection (section 9). */
 enum class ModelTask { GENERAL, FAST, REASONING, VISION, CODING, LOCAL }
 
 data class ModelRequest(
@@ -30,41 +30,41 @@ data class ModelRequest(
     val user: String,
     val requireLocal: Boolean = false,
     val preferQuality: Boolean = false,
-    /** Tangkapan layar JPEG (opsional). Hanya dikirim ke penyedia dengan visi. */
+    /** JPEG screenshot (optional). Only sent to vision-capable providers. */
     val image: ByteArray? = null,
     val task: ModelTask = ModelTask.GENERAL,
 )
 
 class NoProviderException(msg: String) : Exception(msg)
 
-/** Performa per penyedia (bagian 9): sukses/gagal & latensi rata-rata. */
+/** Per-provider performance (section 9): success/failure and average latency. */
 data class ProviderPerf(val ok: Int = 0, val fail: Int = 0, val avgMs: Long = 0, val lastError: String = "") {
     val successRate: Double get() = (ok + 1.0) / (ok + fail + 2.0)
 }
 
 /**
- * Model Router: memilih penyedia sesuai jenis tugas, kualitas, kecepatan, biaya, dan privasi; fallback otomatis;
- * batas waktu per panggilan; batas panggilan harian (biaya); menjeda penyedia yang sakit; mencatat performa.
- * Kegagalan satu penyedia tidak menghentikan tugas selama masih ada penyedia lain.
+ * Model Router: chooses a provider by task kind, quality, speed, cost and privacy; automatic fallback;
+ * per-call timeout; daily call limit (cost); pauses unhealthy providers; records performance.
+ * One provider failing does not stop the task as long as another provider remains.
  */
 class ModelRouter(
     private val profiles: List<ProviderProfile>,
     private val failuresBeforeCooldown: Int = 2,
     private val cooldownMs: Long = 60_000,
     private val clock: () -> Long = System::currentTimeMillis,
-    /** Batas waktu per panggilan penyedia (ms). 0 = tanpa batas. */
+    /** Timeout per provider call (ms). 0 = no limit. */
     private val timeoutMs: Long = 0,
-    /** Batas panggilan per hari per penyedia cloud (biaya). 0 = tanpa batas. */
+    /** Calls per day per cloud provider (cost). 0 = no limit. */
     private val dailyCallLimit: Int = 0,
-    /** Penyimpanan performa & hitungan harian bersama (supaya bertahan antar-tugas). */
+    /** Shared performance and daily-count storage (so it persists across tasks). */
     private val perfStore: MutableMap<String, ProviderPerf> = mutableMapOf(),
     private val dailyStore: MutableMap<String, Int> = mutableMapOf(),
-    /** Untuk tugas CEPAT: kirim ke N model sekaligus, pakai jawaban tercepat (mengurangi lambat karena satu server). */
+    /** For FAST tasks: send to N models at once and use the fastest answer (reduces slowness from a single server). */
     private val hedge: Int = 1,
 ) {
     private val failures = mutableMapOf<String, Int>()
     private val coolUntil = mutableMapOf<String, Long>()
-    val stats = mutableMapOf<String, Pair<Int, Int>>() // id -> (sukses, gagal)
+    val stats = mutableMapOf<String, Pair<Int, Int>>() // id -> (successes, failures)
     val perf: Map<String, ProviderPerf> get() = perfStore
 
     private fun dayKey(id: String) = "$id|${clock() / 86_400_000L}"
@@ -94,10 +94,10 @@ class ModelRouter(
         )
         val affordable = eligible.filter { !overBudget(it) }
         if (affordable.isEmpty()) throw NoProviderException("Daily AI brain call limit reached ($dailyCallLimit/day per provider). Raise it in Settings → Limits, or add another provider.")
-        // Yang tidak sedang dijeda; bila SEMUA sedang dijeda, tetap coba lagi (jangan mengaku 'tidak ada penyedia').
+        // Those not currently paused; if ALL are paused, try again anyway (never claim 'no provider').
         val ready = affordable.filter { (coolUntil[it.provider.id] ?: 0L) <= now }
         val sorted = (ready.ifEmpty { coolUntil.clear(); affordable }).sortedWith(order(req))
-        // Model yang ditugaskan khusus untuk peran ini dicoba lebih dulu; model tanpa peran = umum; sisanya cadangan.
+        // Models assigned specifically to this role are tried first; models without a role = general; the rest are backups.
         val task = if (req.image != null) ModelTask.VISION else req.task
         val dedicated = sorted.filter { task in it.roles }
         val general = sorted.filter { it.roles.isEmpty() }
@@ -138,7 +138,7 @@ class ModelRouter(
         throw NoProviderException(humanError(last))
     }
 
-    /** Balapan: panggil beberapa model sekaligus, kembalikan jawaban sukses pertama (sisanya dibatalkan). */
+    /** Race: call several models at once, return the first successful answer (the rest are cancelled). */
     private suspend fun race(racers: List<ProviderProfile>, req: ModelRequest): String? = kotlinx.coroutines.coroutineScope {
         val results = kotlinx.coroutines.channels.Channel<Pair<ProviderProfile, Result<String>>>(racers.size)
         val jobs = racers.map { p ->
@@ -160,7 +160,7 @@ class ModelRouter(
         null
     }
 
-    /** Pesan jujur: ubah galat teknis jadi sebab yang bisa ditindak (limit kuota, kunci salah, dll). */
+    /** Honest message: turn technical errors into actionable causes (quota limit, wrong key, etc.). */
     private fun humanError(e: Exception?): String {
         val m = e?.message.orEmpty()
         return when {

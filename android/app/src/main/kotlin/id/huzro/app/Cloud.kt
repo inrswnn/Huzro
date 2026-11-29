@@ -14,7 +14,7 @@ import java.net.URL
 import java.util.Locale
 import java.util.UUID
 
-/** STT/TTS awan lewat endpoint kompatibel OpenAI (pengaturan: oa_url, oa_key). Audio dikirim ke penyedia yang Anda pilih. */
+/** Cloud STT/TTS via an OpenAI-compatible endpoint (settings: oa_url, oa_key). Audio is sent to the provider you choose. */
 object Cloud {
     fun stt(app: HuzroApp): CloudStt? {
         val p = app.prefs(); val url = p.getString("oa_url", "").orEmpty(); val key = p.getString("oa_key", "").orEmpty()

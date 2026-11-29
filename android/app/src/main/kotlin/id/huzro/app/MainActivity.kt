@@ -63,7 +63,7 @@ class MainActivity : ComponentActivity() {
         I18n.load(this)
         runCatching { Shizuku.addRequestPermissionResultListener(shizukuListener) }
         setContent {
-            @Suppress("UNUSED_EXPRESSION") I18n.version // amati: ganti bahasa → seluruh UI menyusun ulang
+            @Suppress("UNUSED_EXPRESSION") I18n.version // observe: changing the language recomposes the whole UI
             MaterialTheme(colorScheme = MonoColors) {
               CompositionLocalProvider(LocalContentColor provides MonoColors.onBackground) {
                 var onboarded by rememberSaveable { mutableStateOf(!needsOnboarding(this@MainActivity)) }

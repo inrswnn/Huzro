@@ -4,10 +4,10 @@ package id.huzro.core
 data class SeedResult(val added: Int, val updated: Int, val kept: Int, val skipped: Int, val version: Int)
 
 /**
- * Paket memori awal (seed): ratusan pengetahuan siap pakai (cara memakai aplikasi, aturan aman, kebiasaan default).
- * - Disimpan di HP sebagai memori biasa dengan id "seed:<kunci>", sumber "seed", kepastian DIPELAJARI (bukan fakta pemilik).
- * - Bisa di-upgrade: versi baru memperbarui teks item yang belum diubah pemilik.
- * - Item yang diubah pemilik (DIKONFIRMASI) tidak ditimpa; item yang dihapus pemilik tidak dipasang lagi.
+ * Starter memory pack (seed): hundreds of ready-to-use pieces of knowledge (how to use apps, safety rules, default habits).
+ * - Stored on the phone as regular memories with id "seed:<key>", source "seed", certainty LEARNED (not owner facts).
+ * - Upgradable: a new version updates the text of items the owner has not changed.
+ * - Items changed by the owner (CONFIRMED) are not overwritten; items deleted by the owner are not reinstalled.
  */
 object SeedMemory {
     const val SOURCE = "seed"
@@ -51,7 +51,7 @@ object SeedMemory {
     fun count(engine: MemoryEngine) = engine.all().count { it.source == SOURCE }
 }
 
-/** Pelajaran dari pemilik: "ajari: …", "ingat: …", "lupakan: …". */
+/** Lessons from the owner: "ajari: ..." (teach), "ingat: ..." (remember), "lupakan: ..." (forget). */
 sealed class Lesson {
     data class Teach(val type: MemoryType, val text: String) : Lesson()
     data class Forget(val query: String) : Lesson()
@@ -83,7 +83,7 @@ object Lessons {
         else -> MemoryType.SEMANTIC
     }
 
-    /** Terapkan pelajaran ke memori; hasil berupa kalimat untuk ditampilkan ke pemilik. */
+    /** Apply a lesson to memory; returns a sentence to show the owner. */
     fun apply(engine: MemoryEngine, lesson: Lesson, type: MemoryType? = null): String = when (lesson) {
         is Lesson.Teach -> {
             val t = type ?: lesson.type

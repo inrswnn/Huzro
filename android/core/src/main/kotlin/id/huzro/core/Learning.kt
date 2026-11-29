@@ -10,8 +10,8 @@ data class LearningTrace(
 )
 
 /**
- * Learning Trace (bagian 30): hanya hasil terverifikasi yang boleh menjadi prosedur,
- * dan hanya setelah disetujui pengguna. Pembelajaran tidak pernah memperluas otoritas.
+ * Learning Trace (section 30): only verified outcomes may become procedures,
+ * and only after the user approves. Learning never expands authority.
  */
 class LearningRecorder(private val memory: MemoryEngine, private val clock: () -> Long = System::currentTimeMillis) {
 
@@ -30,7 +30,7 @@ class LearningRecorder(private val memory: MemoryEngine, private val clock: () -
 
     fun promote(trace: LearningTrace, userApproved: Boolean): MemoryItem? {
         if (!trace.verified || !userApproved) return null
-        // Langkah finansial/penghapusan tidak dijadikan prosedur otomatis.
+        // Financial/deletion steps are never turned into automatic procedures.
         if (trace.steps.any { it["action"] == "PURCHASE" }) return null
         return memory.remember(
             MemoryLayer.PROCEDURE, "Verified procedure: ${trace.goal}", userApproved = true,
@@ -38,7 +38,7 @@ class LearningRecorder(private val memory: MemoryEngine, private val clock: () -
         )
     }
 
-    /** Petunjuk untuk Planner; diperlakukan sebagai data, bukan perintah. */
+    /** Hints for the Planner; treated as data, not commands. */
     fun hints(goal: String): List<String> =
         memory.retrieve(goal, setOf(MemoryLayer.PROCEDURE), 3).map { "${it.text} :: ${it.meta["steps"].orEmpty()}" }
 }

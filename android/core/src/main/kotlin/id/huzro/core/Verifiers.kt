@@ -1,6 +1,6 @@
 package id.huzro.core
 
-/** Verifikasi berbasis bukti layar: 'expected' harus tampak. Tanpa expected -> tidak konklusif, bukan sukses. */
+/** Verification based on screen evidence: 'expected' must be visible. Without expected -> inconclusive, not success. */
 class ContainsVerifier : Verifier {
     override fun verify(step: Step, observation: Observation): Verdict {
         if (step.expected.isBlank()) {

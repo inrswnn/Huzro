@@ -27,9 +27,9 @@ import java.io.ByteArrayOutputStream
 import java.util.concurrent.TimeUnit
 
 /**
- * Jembatan HP ↔ server VPS (mode hybrid). HP yang membuka koneksi keluar (tanpa port forwarding / IP publik di HP).
- * VPS bisa: mengirim tugas & jadwal, minta screenshot, menjawab persetujuan, menampilkan log di dashboard,
- * menjalankan bot Telegram, dan menyediakan knowledge base CS. Bila VPS mati, HP tetap bekerja mandiri (mode lokal).
+ * Phone <-> VPS bridge (hybrid mode). The phone opens the outbound connection (no port forwarding / public IP on the phone).
+ * The VPS can: send tasks and schedules, request screenshots, answer approvals, show logs on the dashboard,
+ * run the Telegram bot, and provide the customer-service knowledge base. If the VPS is down, the phone keeps working on its own (local mode).
  */
 object VpsLink : ApprovalSink {
     private lateinit var app: HuzroApp
@@ -84,7 +84,7 @@ object VpsLink : ApprovalSink {
                 done.await()
                 statusJob.cancel()
                 connected.value = false
-                // Koneksi yang sempat bertahan lama -> coba lagi cepat; gagal beruntun -> jeda makin panjang.
+                // A connection that lasted a while -> retry quickly; repeated failures -> increasingly long backoff.
                 backoff = if (System.currentTimeMillis() - startedAt > 60_000) 3000L else (backoff * 2).coerceAtMost(60_000L)
                 delay(backoff)
             }
@@ -116,7 +116,7 @@ object VpsLink : ApprovalSink {
 
     private fun sendJson(o: JSONObject) { if (connected.value) ws?.send(o.toString()) }
 
-    /** Pesan penting (status tugas) disimpan dulu bila VPS sedang terputus, lalu dikirim saat tersambung lagi. */
+    /** Important messages (task status) are queued while the VPS is disconnected, then sent once reconnected. */
     private val outbox = java.util.concurrent.ConcurrentLinkedQueue<String>()
     private fun sendReliable(o: JSONObject) {
         val s = o.toString()
@@ -155,7 +155,7 @@ object VpsLink : ApprovalSink {
             .put("log", JSONArray(AppLog.recent(40)))))
     }
 
-    /** Kirim log aktivitas baru ke VPS (bila diizinkan pemilik) untuk dashboard & cadangan. */
+    /** Send new activity logs to the VPS (if the owner allows) for the dashboard and backup. */
     private fun syncEvents() {
         if (!p().getBoolean("vps_sync_logs", false)) return
         val since = p().getLong("vps_synced_at", System.currentTimeMillis() - 86_400_000L)
@@ -187,7 +187,7 @@ object VpsLink : ApprovalSink {
     }
 
     // ------------------------------------------------------------ REST
-    /** Cari potongan knowledge base CS di VPS (dipakai agen saat membalas pelanggan). */
+    /** Search the customer-service knowledge base on the VPS (used by the agent when replying to customers). */
     suspend fun kbSearch(a: HuzroApp, q: String, k: Int = 3): List<String> = withContext(Dispatchers.IO) {
         app = a
         if (baseUrl().isBlank() || token().isBlank()) return@withContext emptyList()

@@ -6,17 +6,17 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-/** Jadwal lokal di HP (tanpa VPS): pengingat atau tugas agen pada waktu tertentu / berulang. */
+/** Local schedules on the phone (no VPS): reminders or agent tasks at a given time / recurring. */
 data class LocalSchedule(
     val id: Int,
     val task: String,
     val nextAt: Long,
-    /** 0 = sekali jalan. */
+    /** 0 = run once. */
     val everyMs: Long = 0,
-    /** true = hanya notifikasi pengingat, tidak menjalankan agen. */
+    /** true = reminder notification only, does not run the agent. */
     val notifyOnly: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
-    /** Syarat tambahan (mis. "saat charging", "saat online", "baterai > 50", "saat HP tidak dipakai"). */
+    /** Extra condition (e.g. "while charging", "while online", "battery > 50", "while the phone is idle"). */
     val cond: String = "",
 )
 
@@ -43,7 +43,7 @@ object LocalSchedules {
         app.prefs().edit().putString(PREF, arr.toString()).apply()
     }
 
-    /** Waktu: "+30m", "+2h", "+1d", "HH:mm" (berikutnya), atau "yyyy-MM-dd HH:mm". */
+    /** Time: "+30m", "+2h", "+1d", "HH:mm" (next occurrence), or "yyyy-MM-dd HH:mm". */
     fun parseAt(text: String, now: Long = System.currentTimeMillis()): Long? {
         val t = text.trim().lowercase(Locale.ROOT)
         Regex("^\\+?(\\d{1,4})\\s*(s|dtk|detik|m|mnt|menit|min|h|j|jam|hour|d|hari|day)$").find(t)?.let { m ->
@@ -92,13 +92,13 @@ object LocalSchedules {
         save(app, list.filterNot { it.id == id }); return true
     }
 
-    /** Dipanggil penjadwal KeepAliveService tiap 15 detik. */
+    /** Called by the KeepAliveService scheduler every 15 seconds. */
     fun tick(app: HuzroApp, now: Long = System.currentTimeMillis()) {
         val list = all(app)
         val due0 = list.filter { it.nextAt <= now }
         if (due0.isEmpty()) return
         val b = app.battery()
-        // Syarat belum terpenuhi → tunda 1 menit (cek lagi), bukan dibuang.
+        // Condition not met yet -> postpone 1 minute (check again), not discarded.
         val waiting = due0.filter { s -> s.cond.isNotBlank() && !id.huzro.core.Condition.parse(s.cond)
             .met(app.online(), b?.second == true, b?.first, idleMinutes(), { gid -> Engines.goalStore.get(gid)?.state }) }
         val due = due0 - waiting.toSet()
@@ -108,14 +108,14 @@ object LocalSchedules {
             else TaskQueue.submit(s.task, "jadwal-lokal")
             if (s.everyMs > 0) {
                 var next = s.nextAt
-                while (next <= now) next += s.everyMs // lewati yang terlewat saat HP mati, tanpa menumpuk
+                while (next <= now) next += s.everyMs // skip runs missed while the phone was off, without piling up
                 keep += s.copy(nextAt = next)
             }
         }
         save(app, keep)
     }
 
-    /** Menit sejak sentuhan terakhir pemilik (perkiraan dari aksesibilitas). */
+    /** Minutes since the owner's last touch (estimated from accessibility). */
     private fun idleMinutes(): Long {
         val last = HuzroAccessibilityService.instance?.lastEventAt ?: return 0
         return (android.os.SystemClock.uptimeMillis() - last) / 60_000

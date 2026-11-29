@@ -21,10 +21,10 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-    <!-- Diberikan sekali lewat Shizuku/ADB: aksesibilitas anti-mati -->
+    <!-- Granted once via Shizuku/ADB: accessibility that cannot be killed -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
 
-    <!-- Tool perangkat (semua unroot; diminta saat dibutuhkan) -->
+    <!-- Device tools (all unrooted; requested when needed) -->
     <uses-permission android:name="android.permission.READ_SMS" />
     <uses-permission android:name="android.permission.READ_CALL_LOG" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
@@ -40,7 +40,7 @@
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
-    <!-- Indra kesehatan universal (Health Connect) — data milik pemilik sendiri -->
+    <!-- Universal health senses (Health Connect): the owner's own data -->
     <uses-permission android:name="android.permission.health.READ_STEPS" />
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
@@ -105,7 +105,7 @@
                 android:value="Floating control overlay for a user-authorized autonomous agent" />
         </service>
 
-        <!-- UI Intelligence: membaca layar & aksi terbatas, hanya setelah pengguna mengaktifkan -->
+        <!-- UI Intelligence: reads the screen and takes limited actions, only after the user enables it -->
         <service
             android:name=".HuzroAccessibilityService"
             android:exported="true"
@@ -146,7 +146,7 @@
 
         <receiver android:name=".SmsSentReceiver" android:exported="false" />
 
-        <!-- Selalu aktif: Telegram, VPS, watchdog, jadwal, belajar malam, autopilot -->
+        <!-- Always on: Telegram, VPS, watchdog, schedules, night learning, autopilot -->
         <service
             android:name=".KeepAliveService"
             android:exported="false"
@@ -165,10 +165,10 @@
 
         <receiver android:name=".ApprovalReceiver" android:exported="false" />
 
-        <!-- Jawab pertanyaan agen langsung dari notifikasi (tombol Jawab / Ya / Tidak) -->
+        <!-- Answer agent questions straight from the notification (Reply / Yes / No buttons) -->
         <receiver android:name=".AnswerReceiver" android:exported="false" />
 
-        <!-- Baca & tindak notifikasi: tool notif.list/reply/open/action/dismiss + Autopilot -->
+        <!-- Read and act on notifications: notif.list/reply/open/action/dismiss tools + Autopilot -->
         <service
             android:name=".HuzroNotificationListener"
             android:exported="true"
@@ -179,7 +179,7 @@
             </intent-filter>
         </service>
 
-        <!-- Tile Quick Settings: tampilkan/sembunyikan orb, atau STOP darurat saat bekerja -->
+        <!-- Quick Settings tile: show/hide the orb, or emergency STOP while working -->
         <service
             android:name=".NuckTileService"
             android:exported="true"

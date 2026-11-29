@@ -37,7 +37,7 @@ object BridgeConfigLoader {
     private fun path(v: Any?) = if (v?.toString()?.uppercase() == "B") CallPath.B else CallPath.A
 }
 
-/** Jembatan mati -> otomatis turun ke Jalur A (fallback_chain). Mengemudi -> tanpa suara dua arah. */
+/** Bridge down -> automatically fall back to path A (fallback_chain). Driving -> no two-way voice. */
 class PathSelector(private val config: BridgeConfig, enabledOverride: Boolean? = null) {
     private val enabled = enabledOverride ?: config.enabled
     @Volatile private var missed = 0
@@ -49,12 +49,12 @@ class PathSelector(private val config: BridgeConfig, enabledOverride: Boolean? =
 }
 
 object BridgeAuth {
-    /** Perbandingan waktu-konstan untuk token bersama (mutual_token). */
+    /** Constant-time comparison for the shared token (mutual_token). */
     fun matches(expected: String, provided: String): Boolean =
         expected.isNotEmpty() && MessageDigest.isEqual(expected.toByteArray(), provided.toByteArray())
 }
 
-/** Protokol pesan jembatan <-> HP (JSON teks; audio sebagai base64 pada field "pcm"). Jembatan tidak menyentuh vault. */
+/** Bridge <-> phone message protocol (JSON text; audio as base64 in the "pcm" field). The bridge does not touch the vault. */
 object BridgeProtocol {
     const val HELLO = "hello"; const val PING = "ping"; const val PONG = "pong"
     const val AUDIO_IN = "audio_in"; const val AUDIO_OUT = "audio_out"; const val CALL_STATE = "call_state"

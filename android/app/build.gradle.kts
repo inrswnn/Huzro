@@ -16,11 +16,11 @@ android {
         targetSdk = 35
         versionCode = 15
         versionName = "0.11.0"
-        // HP Android nyata cuma butuh ARM; library x86 (emulator) dibuang supaya APK jauh lebih kecil.
+        // Real Android phones only need ARM; x86 (emulator) libraries are dropped so the APK is much smaller.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
-    // Dua produk dari satu kode: "app" (Huzro) dan "legacy" (+ Legacy & Digital World).
+    // Two products from one codebase: "app" (Huzro) and "legacy" (+ Legacy & Digital World).
     flavorDimensions += "edition"
     productFlavors {
         create("app") {
@@ -37,7 +37,7 @@ android {
         }
     }
 
-    // Kunci tanda tangan tetap: update APK bisa langsung menimpa versi lama tanpa uninstall.
+    // Fixed signing key: an APK update can replace the previous version without uninstalling.
     // Release signing is read from keystore.properties (not committed). Without it, release builds are unsigned.
     val ksFile = rootProject.file("keystore.properties")
     val ks = Properties().also { p -> if (ksFile.exists()) ksFile.inputStream().use { p.load(it) } }
@@ -54,7 +54,7 @@ android {
 
     buildTypes {
         release {
-            // R8: perkecil + obfuscate (menyulitkan dekompilasi, sesuai S&K) + buang kode tak terpakai.
+            // R8: shrink + obfuscate (makes decompiling harder, per the Terms) + strip unused code.
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -85,6 +85,6 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
-    // Indra wearable universal: satu API untuk semua merek (Samsung Health, Fitbit, Zepp/Amazfit, Mi, Google Fit, dll).
+    // Universal wearable senses: one API for every brand (Samsung Health, Fitbit, Zepp/Amazfit, Mi, Google Fit, etc.).
     implementation("androidx.health.connect:connect-client:1.1.0-alpha11")
 }

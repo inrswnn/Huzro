@@ -9,7 +9,7 @@ import android.os.CancellationSignal
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 
-/** Verifikasi sidik jari/wajah/PIN perangkat sebelum aksi sensitif (diadaptasi dari BiometricGate CellClaw). */
+/** Verify the device fingerprint/face/PIN before sensitive actions (adapted from CellClaw's BiometricGate). */
 object BioGate {
     private const val AUTH = BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL
 
@@ -30,8 +30,8 @@ object BioGate {
 }
 
 /**
- * Tile Quick Settings (dari CellClawTileService): ketuk = tampilkan/sembunyikan Huzro mengambang;
- * saat agen bekerja, ketuk = STOP darurat.
+ * Quick Settings tile (from CellClawTileService): tap = show/hide the floating Huzro;
+ * while the agent is working, tap = emergency STOP.
  */
 class NuckTileService : TileService() {
     override fun onStartListening() { refresh() }

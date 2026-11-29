@@ -7,7 +7,7 @@ enum class ApprovalStatus(val label: String) {
     AUTO_APPROVED("auto-approved (habit)"), TIMED_OUT("no answer"), POLICY_DENIED("blocked by policy"),
 }
 
-/** Satu catatan bukti aksi berarti (bagian 17): APA, KAPAN, KENAPA, HASIL, persetujuan, konteks. */
+/** One evidence record of a meaningful action (section 17): WHAT, WHEN, WHY, OUTCOME, approval, context. */
 data class AuditRecord(
     val id: Long,
     val at: Long,
@@ -62,9 +62,9 @@ class AuditLog(private val clock: () -> Long = System::currentTimeMillis, privat
 }
 
 /**
- * Transaction & Action Safety (bagian 18): kunci idempotensi untuk aksi berefek nyata.
- * Aksi yang sama (jenis + tujuan + isi) yang sudah SUKSES dalam jendela waktu tidak boleh terulang diam-diam
- * karena retry, putus jaringan, atau restart — harus dikonfirmasi pemilik.
+ * Transaction & Action Safety (section 18): idempotency keys for actions with real effects.
+ * The same action (kind + target + content) that already SUCCEEDED within the time window must not silently repeat
+ * because of a retry, a network drop or a restart; it must be confirmed by the owner.
  */
 class IdempotencyGuard(private val windowMs: Long = 15 * 60_000L, private val clock: () -> Long = System::currentTimeMillis) {
     enum class TxState { PENDING, DONE, UNKNOWN }
@@ -76,7 +76,7 @@ class IdempotencyGuard(private val windowMs: Long = 15 * 60_000L, private val cl
         fun keyOf(step: Step): String {
             val a = step.args
             val target = a["number"] ?: a["to"] ?: a["phone"] ?: a["ctx"] ?: a["x"]?.let { "${a["x"]},${a["y"]}" } ?: ""
-            // Ketukan "Kirim" tidak membawa teks; judul langkah memuat pesan yang diketik ("— pesan: …").
+            // Tapping "Send" carries no text; the step title holds the typed message ("- message: ...").
             val body = (a["text"] ?: a["tool"]?.let { _ -> a.filterKeys { it !in setOf("op", "ctx", "label") }.toSortedMap().toString() } ?: step.title)
                 .trim().lowercase().replace(Regex("\\s+"), " ")
             val raw = "${step.action}|${step.environment}|${target.lowercase()}|$body"
@@ -85,7 +85,7 @@ class IdempotencyGuard(private val windowMs: Long = 15 * 60_000L, private val cl
         fun applies(step: Step) = step.consequential || step.action in setOf(ActionKind.SEND, ActionKind.PUBLISH, ActionKind.PURCHASE, ActionKind.DELETE)
     }
 
-    /** null = aman dijalankan; selain itu alasan kenapa ini tampak duplikat. */
+    /** null = safe to run; otherwise the reason it looks like a duplicate. */
     @Synchronized
     fun check(step: Step): String? {
         if (!applies(step)) return null

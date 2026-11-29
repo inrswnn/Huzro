@@ -8,7 +8,7 @@ enum class SkillStage(val label: String) {
     AWAITING_APPROVAL("Waiting for your approval"), DEPLOYED("Aktif"), REJECTED("Rejected"), DISABLED("Disabled"),
 }
 
-/** Metadata skill/tool di registry (bagian 10). */
+/** Skill/tool metadata in the registry (section 10). */
 data class SkillMeta(
     val name: String,
     val description: String,
@@ -24,7 +24,7 @@ data class SkillMeta(
     val history: List<String> = emptyList(),
     val issues: List<String> = emptyList(),
 ) {
-    /** Skor reliabilitas (Laplace): 0..1, tanpa data = 0.5. */
+    /** Reliability score (Laplace): 0..1, 0.5 with no data. */
     val reliability: Double get() = (successes + 1.0) / (runs + 2.0)
 
     fun ran(ok: Boolean, at: Long, note: String = "") = copy(runs = runs + 1, successes = successes + if (ok) 1 else 0, lastRunAt = at,
@@ -49,9 +49,9 @@ data class SkillMeta(
 data class SandboxReport(val ok: Boolean, val rendered: List<String>, val problems: List<String>)
 
 /**
- * Self-expansion yang aman: kemampuan baru (dibuat pemilik atau diusulkan agen) WAJIB melewati
- * CREATE → SANDBOX TEST → VALIDATE → SECURITY CHECK → USER APPROVAL (bila perlu) → DEPLOY.
- * Kemampuan buatan agen tidak pernah langsung mendapat akses ke fungsi sensitif.
+ * Safe self-expansion: new capabilities (made by the owner or proposed by the agent) MUST pass
+ * CREATE -> SANDBOX TEST -> VALIDATE -> SECURITY CHECK -> USER APPROVAL (if needed) -> DEPLOY.
+ * Capabilities created by the agent never get direct access to sensitive functions.
  */
 object SkillForge {
     val allowedTypes = setOf("open_app", "open_url", "tap_text", "type", "key", "scroll", "wait", "http", "notify", "agent")
@@ -95,7 +95,7 @@ object SkillForge {
         return errs
     }
 
-    /** SECURITY CHECK: rahasia, URL tak aman, aksi uang, dan pembatasan khusus skill buatan agen. */
+    /** SECURITY CHECK: secrets, unsafe URLs, money actions, and special restrictions for agent-made skills. */
     @Suppress("UNCHECKED_CAST")
     fun security(skill: Map<String, Any?>, origin: SkillOrigin): List<String> {
         val issues = mutableListOf<String>()
@@ -113,10 +113,10 @@ object SkillForge {
         return issues
     }
 
-    /** Masalah keamanan yang memblokir total (vs. yang cukup butuh persetujuan pemilik). */
+    /** Security issues that block entirely (vs. those that only need the owner's approval). */
     fun blocking(issues: List<String>) = issues.filter { it.contains("forbidden") || it.contains("must not") || it.contains("dilarang") || it.contains("must not") }
 
-    /** SANDBOX TEST: jalankan "kering" — isi template, cek variabel, tanpa efek nyata apa pun. */
+    /** SANDBOX TEST: a "dry" run: fill the template, check variables, no real effects at all. */
     @Suppress("UNCHECKED_CAST")
     fun sandbox(skill: Map<String, Any?>, input: String, appInstalled: (String) -> Boolean = { true }): SandboxReport {
         val steps = skill["steps"] as? List<Map<String, Any?>> ?: return SandboxReport(false, emptyList(), listOf("No steps"))
@@ -148,8 +148,8 @@ object SkillForge {
     }
 
     /**
-     * Pipeline lengkap. Skill buatan AGEN atau yang memuat aksi uang/kirim selalu berhenti di AWAITING_APPROVAL;
-     * skill buatan pemilik yang aman langsung aktif.
+     * Full pipeline. Skills made by the AGENT or containing money/send actions always stop at AWAITING_APPROVAL;
+     * safe skills made by the owner go live immediately.
      */
     @Suppress("UNCHECKED_CAST")
     fun pipeline(skill: Map<String, Any?>, origin: SkillOrigin, sampleInput: String, now: Long, appInstalled: (String) -> Boolean = { true },
@@ -180,8 +180,8 @@ object SkillForge {
         history = (m.history + "$now|${if (ok) "DEPLOYED|disetujui pemilik" else "REJECTED|ditolak pemilik"}").takeLast(20))
 
     /**
-     * Agen mengusulkan otomasi baru dari prosedur yang sudah TERVERIFIKASI berhasil (bagian 11):
-     * langkah layar diubah jadi langkah RPA pasti; bagian yang butuh berpikir jadi langkah "agent".
+     * The agent proposes new automations from procedures already VERIFIED as successful (section 11):
+     * screen steps become deterministic RPA steps; the parts that need thinking become "agent" steps.
      */
     fun fromProcedure(goal: String, steps: List<Step>): Map<String, Any?>? {
         val out = mutableListOf<Map<String, Any?>>()

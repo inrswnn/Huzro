@@ -3,9 +3,9 @@ package id.huzro.app
 import id.huzro.core.*
 
 /**
- * Agen layar: memahami tujuan (Intent Engine), lalu berulang MELIHAT layar (struktur + tangkapan layar) -> memutuskan aksi
- * berikutnya -> melewati PolicyEngine/persetujuan -> bertindak -> memverifikasi, sampai selesai, perlu pengguna, atau berhenti.
- * Konteks digital twin (gaya bahasa, preferensi, prosedur, pengetahuan bisnis) ikut diberikan supaya bertindak seperti pemilik.
+ * Screen agent: understands the goal (Intent Engine), then repeatedly LOOKS at the screen (structure + screenshot) -> decides the next
+ * action -> passes the PolicyEngine/approval -> acts -> verifies, until done, the user is needed, or it stops.
+ * Digital-twin context (language style, preferences, procedures, business knowledge) is included so it acts like the owner.
  */
 class AgentRunner(private val app: HuzroApp) {
 
@@ -13,14 +13,14 @@ class AgentRunner(private val app: HuzroApp) {
 
     fun perceptionMode(): PerceptionMode = runCatching { PerceptionMode.valueOf(app.prefs().getString("perception_mode", "AUTO")!!) }.getOrDefault(PerceptionMode.AUTO)
 
-    /** LOCAL_ONLY tanpa model visi milik sendiri (HP/VPS) -> OFF (tidak ada gambar yang keluar). */
+    /** LOCAL_ONLY without an owned vision model (phone/VPS) -> OFF (no image leaves the device). */
     fun visionPolicy(): VisionPolicy {
         val p = runCatching { VisionPolicy.valueOf(app.prefs().getString("vision_policy", "ANY")!!) }.getOrDefault(VisionPolicy.ANY)
         val hasOwnVision = ProviderCatalog.hasUsable(app) { it.place != Place.CLOUD && it.vision }
         return if (p == VisionPolicy.LOCAL_ONLY && !hasOwnVision) VisionPolicy.OFF else p
     }
 
-    /** Memori belajar dari hasil: panduan yang dipakai dikuatkan / diperbaiki otomatis; cara baru yang berhasil disimpan jadi tool. */
+    /** Memory learns from outcomes: guides that were used are reinforced or corrected automatically; new methods that worked are saved as tools. */
     private suspend fun learnFromRun(router: ModelRouter, goal: String, result: TaskResult, steps: List<Step>) = runCatching {
         val p = app.prefs()
         val used = MemoryRepair.usedIn(app.memory, steps)
@@ -46,7 +46,7 @@ class AgentRunner(private val app: HuzroApp) {
     }
 
     private fun set(phase: String, detail: String = "") {
-        // Fase akhir diputuskan TaskQueue.finish (supaya ada satu sumber kebenaran & kembali siaga otomatis).
+        // The final phase is decided by TaskQueue.finish (one source of truth, and it returns to standby automatically).
         if (phase == "THINKING" || phase == "WORKING") TaskQueue.setPhase(phase, detail)
     }
 
@@ -66,7 +66,7 @@ class AgentRunner(private val app: HuzroApp) {
     suspend fun run(goal: String, origin: Origin = Origin.USER, simple: Boolean = false, onStatus: (String) -> Unit): Outcome {
         return try {
             val router = buildRouter()
-            // ---- Jalur cepat tanpa AI: kirim WA langsung, atau ulangi langkah yang pernah berhasil.
+            // ---- Fast lane without AI: send WhatsApp directly, or repeat steps that worked before.
             if (origin == Origin.USER && app.prefs().getBoolean("fast_lane", true)) {
                 app.bus.drain(); app.control.reset()
                 val orch = buildOrchestrator()
@@ -92,7 +92,7 @@ class AgentRunner(private val app: HuzroApp) {
                     is IntentResult.Ready -> r.contract
                 }
             }
-            // Aksi dasar selalu boleh; jenis berefek nyata (SEND/PURCHASE/DELETE/...) mengikuti kontrak niat.
+            // Basic actions are always allowed; kinds with real effects (SEND/PURCHASE/DELETE/...) follow the intent contract.
             val intent = if (intent0.allowedActions.isEmpty()) intent0
                 else intent0.copy(allowedActions = intent0.allowedActions + setOf(ActionKind.READ, ActionKind.NAVIGATE, ActionKind.FILL, ActionKind.VERIFY))
 

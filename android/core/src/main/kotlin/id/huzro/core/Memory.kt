@@ -1,6 +1,6 @@
 package id.huzro.core
 
-/** Lapisan lama (dipertahankan untuk kompatibilitas). */
+/** Legacy layer (kept for compatibility). */
 enum class MemoryLayer { TEMPORARY, TASK, LONG_TERM, PROCEDURE }
 
 /** Tipe memori (bagian 6). */
@@ -9,7 +9,7 @@ enum class MemoryType(val label: String) {
     PROCEDURAL("How-to"), PREFERENCE("Preferences & habits"), RELATIONSHIP("People & relationships"),
 }
 
-/** Tingkat kepastian (bagian 20): satu pengamatan bukan preferensi permanen. */
+/** Certainty level (section 20): a single observation is not a permanent preference. */
 enum class Certainty { OBSERVED, LEARNED, CONFIRMED }
 
 enum class Privacy { PUBLIC, PERSONAL, SENSITIVE }
@@ -46,22 +46,22 @@ data class MemoryItem(
     }
 }
 
-/** Rahasia tidak pernah disimpan atau dicatat. */
+/** Secrets are never stored or logged. */
 object SecretFilter {
     private val secretValue = Regex("(?i)\\b(otp|pin|password|kata sandi|sandi|cvv|kode verifikasi)\\b[^\\n]{0,25}\\d")
     private val card = Regex("\\b(?:\\d[ -]?){13,19}\\b")
     private val phone = Regex("\\+?\\d[\\d\\s-]{7,}\\d")
     private val email = Regex("[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+")
     private val longDigits = Regex("\\d{5,}")
-    // Kunci API / token akses: awalan umum (gsk_ Groq, sk-/sk-ant- OpenAI·Anthropic, sk-or- OpenRouter,
-    // xai-, AIza Google, ghp_/gho_ GitHub, hf_ HuggingFace, r8_ Replicate, nvapi-, pplx-), atau token acak panjang.
+    // API keys / access tokens: common prefixes (gsk_ Groq, sk-/sk-ant- OpenAI/Anthropic, sk-or- OpenRouter,
+    // xai-, AIza Google, ghp_/gho_ GitHub, hf_ HuggingFace, r8_ Replicate, nvapi-, pplx-), or long random tokens.
     private val apiKey = Regex("(?i)\\b(gsk_|sk-ant-|sk-or-|sk-|xai-|aiza[a-z0-9]|gh[posu]_|hf_|r8_|nvapi-|pplx-|bearer\\s+)[A-Za-z0-9_\\-]{12,}")
     private val longToken = Regex("(?=[A-Za-z0-9_\\-]*\\d)(?=[A-Za-z0-9_\\-]*[A-Za-z])[A-Za-z0-9_\\-]{32,}")
 
     fun containsSecret(t: String) = secretValue.containsMatchIn(t) || card.containsMatchIn(t) ||
         apiKey.containsMatchIn(t) || longToken.containsMatchIn(t)
 
-    /** Redaksi untuk log/transkrip: kunci API, nomor telepon, email, deretan digit panjang. */
+    /** Redaction for logs/transcripts: API keys, phone numbers, emails, long digit runs. */
     fun redact(t: String): String = t
         .replace(apiKey, "[key]").replace(longToken, "[token]")
         .replace(email, "[email]").replace(phone, "[number]").replace(longDigits, "[digit]")
@@ -72,14 +72,14 @@ data class ConsolidationReport(val merged: Int, val removed: Int, val promoted: 
 
 /**
  * Memory Engine berlapis (bagian 6): WORKING, EPISODIC, SEMANTIC, PROCEDURAL, PREFERENCE, RELATIONSHIP.
- * Prinsip: rahasia tidak pernah disimpan; info tak pasti tidak diperlakukan sebagai fakta permanen;
- * hanya yang DIKONFIRMASI pemilik yang permanen, sisanya meluruh bila tidak dikuatkan.
+ * Principle: secrets are never stored; uncertain information is not treated as permanent fact;
+ * only what the owner CONFIRMS is permanent, the rest decays unless reinforced.
  */
 class MemoryEngine(private val clock: () -> Long = System::currentTimeMillis) {
     private val items = LinkedHashMap<String, MemoryItem>()
     private var counter = 0L
 
-    /** API lama: LONG_TERM dan PROCEDURE wajib userApproved. Teks berisi rahasia ditolak (null). */
+    /** Old API: LONG_TERM and PROCEDURE require userApproved. Text containing secrets is rejected (null). */
     @Synchronized
     fun remember(
         layer: MemoryLayer, text: String, userApproved: Boolean = false,
@@ -92,8 +92,8 @@ class MemoryEngine(private val clock: () -> Long = System::currentTimeMillis) {
     }
 
     /**
-     * API baru bertipe. Tanpa persetujuan pemilik, memori jangka panjang hanya boleh OBSERVED/LEARNED (bukan fakta).
-     * Memori yang mirip dengan yang sudah ada akan MENGUATKAN yang lama, bukan menduplikasi.
+     * New typed API. Without the owner's approval, long-term memory may only be OBSERVED/LEARNED (not fact).
+     * Memories similar to an existing one REINFORCE the old one instead of duplicating it.
      */
     @Synchronized
     fun rememberTyped(
@@ -140,7 +140,7 @@ class MemoryEngine(private val clock: () -> Long = System::currentTimeMillis) {
             meta = it.meta + ("edited" to "1")) }?.also { items[id] = it }
     }
 
-    /** Benarkan banyak memori sekaligus (mode konfirmasi otomatis / tombol "Benarkan semua"). */
+    /** Confirm many memories at once (automatic confirmation mode / "Confirm all" button). */
     @Synchronized
     fun confirmAll(filter: (MemoryItem) -> Boolean = { true }): Int {
         var n = 0
@@ -163,8 +163,8 @@ class MemoryEngine(private val clock: () -> Long = System::currentTimeMillis) {
     }
 
     /**
-     * Seperti retrieve, tetapi memori "variasi perintah" (meta for) diganti dengan memori inti yang dirujuknya.
-     * Jadi kalimat santai seperti "chatin budi di wa" menemukan panduan WhatsApp yang benar.
+     * Like retrieve, but "command variant" memories (meta for) are replaced by the core memory they refer to.
+     * So casual phrasing like "chatin budi di wa" finds the right WhatsApp guide.
      */
     @Synchronized
     fun retrieveResolved(query: String, layers: Set<MemoryLayer> = setOf(MemoryLayer.LONG_TERM, MemoryLayer.PROCEDURE), limit: Int = 5): List<MemoryItem> {
@@ -182,8 +182,8 @@ class MemoryEngine(private val clock: () -> Long = System::currentTimeMillis) {
     fun byType(type: MemoryType): List<MemoryItem> { purgeExpired(); return items.values.filter { it.type == type }.sortedByDescending { it.importance } }
 
     /**
-     * Konsolidasi berkala (bagian 6): gabungkan duplikat, buang info sementara bernilai rendah, naikkan yang sering dikuatkan,
-     * dan tandai memori yang saling bertentangan. Tidak pernah menaikkan sesuatu menjadi CONFIRMED sendiri.
+     * Periodic consolidation (section 6): merge duplicates, drop low-value transient info, promote frequently reinforced items,
+     * and flag contradictory memories. Never promotes anything to CONFIRMED on its own.
      */
     @Synchronized
     fun consolidate(): ConsolidationReport {
@@ -219,7 +219,7 @@ class MemoryEngine(private val clock: () -> Long = System::currentTimeMillis) {
     }
 
     private val neg = Regex("(?i)\\b(tidak|tak|nggak|gak|ga|bukan|jangan|never|not|don't|dont|no)\\b")
-    /** Dua pernyataan hampir sama tetapi salah satunya negasi → bertentangan. */
+    /** Two nearly identical statements where one is a negation -> contradictory. */
     fun contradicts(a: String, b: String): Boolean {
         val na = neg.containsMatchIn(a); val nb = neg.containsMatchIn(b)
         if (na == nb) return false
@@ -280,7 +280,7 @@ class MemoryEngine(private val clock: () -> Long = System::currentTimeMillis) {
     }
 
     // ---------------------------------------------------------------- paket memori awal (seed)
-    /** Sisipkan/ganti item apa adanya (dipakai paket memori awal). */
+    /** Insert/replace items as-is (used by the starter memory pack). */
     @Synchronized
     fun upsert(item: MemoryItem): MemoryItem? {
         if (SecretFilter.containsSecret(item.text)) return null
@@ -289,12 +289,12 @@ class MemoryEngine(private val clock: () -> Long = System::currentTimeMillis) {
     @Synchronized fun get(id: String): MemoryItem? = items[id]
 
     private val tombstones = LinkedHashSet<String>()
-    /** Id memori awal yang dihapus pemilik — tidak dipasang lagi saat paket diperbarui. */
+    /** Ids of starter memories deleted by the owner; not reinstalled when the pack is updated. */
     @Synchronized fun tombstones(): Set<String> = tombstones.toSet()
     @Synchronized fun loadTombstones(ids: Collection<String>) { tombstones += ids }
 
     companion object {
-        /** Singkatan umum → kata lengkap agar "buka wa" cocok dengan memori "whatsapp". */
+        /** Common abbreviations -> full words so "buka wa" matches the "whatsapp" memory. */
         val ALIASES = mapOf(
             "wa" to "whatsapp", "wab" to "business", "ig" to "instagram", "tg" to "telegram", "yt" to "youtube",
             "fb" to "facebook", "tf" to "transfer", "trf" to "transfer", "gp" to "gopay", "tt" to "tiktok",

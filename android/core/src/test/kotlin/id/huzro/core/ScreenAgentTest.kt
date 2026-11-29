@@ -7,7 +7,7 @@ class ScreenAgentTest {
     private fun el(id: Int, label: String, l: Int, t: Int, r: Int, b: Int, idName: String = "", editable: Boolean = false, password: Boolean = false) =
         ScreenElement(id, label, "android.widget.View", idName, !editable, editable, false, password, l, t, r, b)
 
-    /** Penyedia model berskrip: tiap panggilan mengembalikan keputusan berikutnya. */
+    /** Scripted model provider: each call returns the next decision. */
     private class Script(val replies: List<String>) : ModelProvider {
         override val id = "script"; var i = 0; var visionCalls = 0; var plainCalls = 0
         override suspend fun complete(system: String, user: String): String { plainCalls++; return replies[minOf(i++, replies.size - 1)] }
@@ -51,7 +51,7 @@ class ScreenAgentTest {
     }
 
     @Test fun tapXyScalesScreenshotCoordinatesAndFindsLabel() {
-        val d = AgentDecision("", "tap_xy", mapOf("x" to "475", "y" to "1025"), "", null, false, "", null) // dalam ruang tangkapan 540x1200
+        val d = AgentDecision("", "tap_xy", mapOf("x" to "475", "y" to "1025"), "", null, false, "", null) // in the 540x1200 capture space
         val st = ActionMapper.toStep(d, msgSnap(), "a0", null)
         assertEquals("950", st.args["x"]); assertEquals("2050", st.args["y"]); assertEquals(ActionKind.SEND, st.action)
     }
@@ -149,7 +149,7 @@ class ScreenAgentTest {
 
     @Test fun ocrMergeAddsOnlyNewTextAndSkipsSecrets() {
         val m = msgSnap().mergeOcr(listOf(
-            OcrBlock("Kirim", 860, 2010, 1040, 2090),         // sudah ada di struktur UI
+            OcrBlock("Kirim", 860, 2010, 1040, 2090),         // already present in the UI structure
             OcrBlock("Diskon 50%", 100, 600, 400, 680),        // baru
             OcrBlock("kode OTP 123456", 100, 700, 400, 780),   // rahasia
             OcrBlock("x", 0, 0, 1, 1)))                        // terlalu pendek

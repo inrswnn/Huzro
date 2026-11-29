@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 
 class OrchestratorTest {
 
-    /** Dunia palsu: pesan "terkirim" hanya bila world.sent == true. */
+    /** Fake world: a message is "sent" only if world.sent == true. */
     private class World { var sent = 0; var snapshotCounter = 0 }
 
     private fun build(world: World, executor: Executor, approve: Boolean = true, observeStatic: Boolean = false) = Orchestrator(
@@ -62,7 +62,7 @@ class OrchestratorTest {
     @Test fun attemptedActionWithoutEvidenceIsNotSuccess() = runTest {
         val world = World()
         val o = build(world, object : Executor {
-            override suspend fun execute(step: Step, method: Method) = ExecResult(true) // "klik" tapi tak ada efek
+            override suspend fun execute(step: Step, method: Method) = ExecResult(true) // "click" but no effect
         })
         val r = o.run(task())
         assertTrue(r.status == TaskStatus.FAILED || r.status == TaskStatus.DEADLOCK)

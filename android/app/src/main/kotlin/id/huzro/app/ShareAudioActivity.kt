@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import id.huzro.core.*
 import kotlinx.coroutines.launch
 
-/** Terima pesan suara (Bagikan -> Huzro): transkrip, ringkas, draf balasan, keputusan REPLY/REVIEW/ASK. */
+/** Receive voice messages (Share -> Huzro): transcribe, summarise, draft a reply, decide REPLY/REVIEW/ASK. */
 class ShareAudioActivity : ComponentActivity() {
     private lateinit var tts: AndroidTts
 

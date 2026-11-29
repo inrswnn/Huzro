@@ -1,95 +1,94 @@
-# NUCKELAVEE — Android (v0.2.0)
+# Huzro — Android app
 
-Agen otonom yang mengoperasikan HP Android seperti manusia, plus **kembaran digital (User 2.0)** yang belajar dari cara kamu
-memakai HP. Bisa jalan **sepenuhnya di HP**, **sepenuhnya lewat server VPS**, atau **campuran (hybrid)**.
+An autonomous agent that operates an Android phone the way a person does, plus a **digital twin (User 2.0)** that learns from how
+you use your phone. It can run **entirely on the phone**, **entirely through a VPS server**, or **both (hybrid)**.
 
-Alur kerja: **Understand → Contextualize → Plan → Assess → Govern → Act → Observe → Verify → Learn**.
-Aksi yang dicoba ≠ aksi yang selesai; hanya bukti terverifikasi yang dihitung.
+Workflow: **Understand → Contextualize → Plan → Assess → Govern → Act → Observe → Verify → Learn**.
+An attempted action is not a completed action; only verified evidence counts.
 
-## Status jujur
-- APK v0.2.0 **ter-compile** (minimal Android 13), 95 tes inti (`core`) dan 18 tes server lulus.
-- **Belum dicoba di HP nyata untuk versi ini.** Harapkan penyesuaian per merek/ROM (terutama itel/Infinix/Tecno yang agresif mematikan aplikasi latar).
-- Server: dites dengan pytest dan dijalankan langsung (uvicorn) + dashboard dicek di browser. Image Docker-nya belum di-build di
-  lingkungan penyusun (Docker Hub terblokir di sana); `docker-compose.yml` sudah divalidasi.
+## Honest status
+- The APK **compiles** (minimum Android 13), and the `core` test suite passes.
+- **Not yet tested on a real phone for this version.** Expect per-brand/ROM adjustments (especially itel/Infinix/Tecno, which kill background apps aggressively).
+- The server now lives in [`../server`](../server) (Go + SQLite). `SETUP_VPS.md` and part of `SETUP_OLLAMA.md` still describe the
+  earlier Python/Docker server, which is not included in this repository.
 
-## Fitur
-**Agen layar**
-- Melihat layar bertingkat: struktur UI aksesibilitas → OCR di HP → model visi (hanya bila perlu).
-- Eksekutor: layanan aksesibilitas (gestur, ketik, screenshot), cadangan **Shizuku** (perintah `input`/`screencap` level ADB).
-- Setiap aksi lewat PolicyEngine: mode Auto / Semi-auto / Izin + zona Batasan. Tombol "Kirim/Bayar/Hapus" otomatis minta persetujuan.
-- Jalur cepat tanpa AI untuk perintah sederhana ("buka WA", home, back) dan **Skill** (urutan langkah pasti: `kirim_wa`, `cek_chat`, `cek_ip`).
+## Features
+**Screen agent**
+- Tiered screen perception: accessibility UI structure → on-phone OCR → vision model (only when needed).
+- Executors: accessibility service (gestures, typing, screenshots), with **Shizuku** as a fallback (ADB-level `input`/`screencap` commands).
+- Every action goes through the PolicyEngine: Auto / Semi-auto / Permission modes + Limit zones. "Send/Pay/Delete" buttons always ask for approval.
+- A fast lane without AI for simple commands ("open WA", home, back) and **Skills** (deterministic step sequences: `kirim_wa`, `cek_chat`, `cek_ip`).
 
-**Otak AI pilihan** (tab *Model AI*) — Claude, OpenAI, Gemini, Qwen, OpenRouter, Groq, DeepSeek, xAI, Mistral, Ollama di HP (Termux),
-**Server VPS-ku**, atau Custom (OpenAI-compatible). Beberapa bisa aktif sekaligus; bila satu gagal, otomatis pindah ke berikutnya.
+**Choice of AI brain** (*Agents* tab): Claude, OpenAI, Gemini, Qwen, OpenRouter, Groq, DeepSeek, xAI, Mistral, Ollama on the phone (Termux),
+**My VPS server**, or Custom (OpenAI-compatible). Several can be active at once; if one fails, the next one is used automatically.
 
-**Kembaran digital (tab *Twin*)**
-- **Rekam**: aplikasi yang dibuka, ketukan, teks yang diketik, notifikasi, screenshot berkala (OCR). Disimpan terenkripsi
-  AES-256-GCM (kunci di Android Keystore), retensi selamanya, bisa dilihat/cari/hapus/ekspor di tab *Log*.
-- **Tidak pernah direkam**: kolom sandi, teks berisi OTP/PIN, aplikasi bank, keyboard, dan Nuckelavee sendiri.
-- **Belajar** (pilih tempat: HP / VPS / API, masing-masing ada kelebihan & kekurangannya di app): rutinitas, prosedur, gaya bahasa,
-  preferensi, dan kebiasaan menyetujui. Tugas yang dikerjakan agen juga dicatat sebagai kebiasaan.
-- **Approval rate**: setiap jawaban Setuju/Tolak dipelajari per jenis aksi. Bila aksi uang tidak dijawab dalam **2 menit** dan
-  approval rate-nya **≥ 90%**, agen menyetujui sendiri. Pengaman bawaan (bisa diubah di Setelan): minimal 10 data, maks Rp500.000
-  per aksi, Rp2.000.000 per hari, penerima harus sudah dikenal. Perintah yang berasal dari isi luar (mis. chat masuk) **tidak pernah**
-  disetujui otomatis untuk uang.
-- **Rutinitas** yang terdeteksi bisa dijalankan otomatis; **Autopilot** (opsional) membalas chat dengan gaya bahasamu saat HP menganggur.
+**Digital twin (*Memory* tab)**
+- **Records**: apps opened, taps, typed text, notifications, periodic screenshots (OCR). Stored encrypted with
+  AES-256-GCM (key in the Android Keystore), kept until you delete it, and viewable/searchable/deletable/exportable in the *Activity* tab.
+- **Never recorded**: password fields, text containing OTPs/PINs, banking apps, keyboards, and Huzro itself.
+- **Learns** (choose where: phone / VPS / API; the app shows the pros and cons of each): routines, procedures, language style,
+  preferences and approval habits. Tasks done by the agent are also recorded as habits.
+- **Approval rate**: every Approve/Reject answer is learned per action kind. If a routine action is not answered within **2 minutes** and
+  its approval rate is **≥ 90%**, the agent approves it by itself. Built-in safeguards (adjustable in Settings): at least 10 data points,
+  a maximum of Rp500,000 per action and Rp2,000,000 per day, and the recipient must already be known. Commands that come from external
+  content (e.g. an incoming chat) are **never** auto-approved for money. Financial actions are classed as CRITICAL and are never auto-approved.
+- Detected **routines** can run automatically; **Autopilot** (optional) replies to chats in your language style while the phone is idle.
 
-**Selalu menyala** — layanan latar depan + wake lock + WiFi lock, watchdog, mulai saat boot, dan aksesibilitas yang menyala lagi sendiri
-(lewat Shizuku, lihat `SETUP_SHIZUKU.md`).
+**Always on**: foreground service + wake lock + Wi-Fi lock, watchdog, start on boot, and an accessibility service that turns itself
+back on (via Shizuku, see `SETUP_SHIZUKU.md`).
 
-**Kontrol jarak jauh** — bot Telegram (di HP, di VPS, atau Hybrid) dan dashboard web di VPS.
+**Remote control**: a Telegram bot (on the phone, on the VPS, or hybrid) and a web dashboard on the VPS.
 
-**Tampilan** — monokrom (hitam/abu/putih) dengan kaca *liquid glass*; maskot kuda wireframe di overlay dengan ekspresi
-(diam, berpikir, bekerja, menunggu izin, berhasil, gagal) dan panel kaca: Setuju/Tolak, Pause, Ambil alih, Stop, Rekam.
+**Look**: monochrome (black/grey/white) *liquid glass*, with a floating overlay orb that shows states
+(idle, thinking, working, waiting for permission, success, failure) and a glass panel: Approve/Reject, Pause, Take over, Stop, Record.
 
-## Arsitektur hybrid
-| Bagian | Di HP | Di VPS (opsional) |
+## Hybrid architecture
+| Part | On the phone | On the VPS (optional) |
 |---|---|---|
-| Otak AI | API cloud pilihanmu / Ollama di Termux | Ollama CPU atau GPU, atau diteruskan ke API (kunci cukup di server) |
-| Telegram + jadwal + antrean | Bot dari HP | Bot di server; jadwal tetap jalan; tugas mengantre saat HP offline |
-| Knowledge base CS | — | Unggah info produk/harga/FAQ (txt, md, csv, pdf); dipakai saat membalas pelanggan |
-| Dashboard & log | Tab Log di app | Dashboard web: status HP, screenshot, tugas, jadwal, log, izin, analitik |
+| AI brain | Your chosen cloud API / Ollama in Termux | Ollama on CPU or GPU, or forwarded to an API (the key stays on the server) |
+| Telegram + schedules + queue | Bot from the phone | Bot on the server; schedules keep running; tasks queue while the phone is offline |
+| Customer-service knowledge base | — | Upload product/price/FAQ info (txt, md, csv, pdf); used when replying to customers |
+| Dashboard & logs | Activity tab in the app | Web dashboard: phone status, screenshots, tasks, schedules, logs, approvals, analytics |
 
-HP yang membuka koneksi keluar ke VPS (WebSocket), jadi HP tidak butuh IP publik/port forwarding. **Bila VPS mati, HP tetap bekerja
-sendiri.** Setiap bagian bisa dipindah satu per satu.
+The phone opens an outbound connection to the VPS (WebSocket), so the phone needs no public IP or port forwarding. **If the VPS is down,
+the phone keeps working on its own.** Each part can be moved over one at a time.
 
-## Perintah Telegram
-Dari HP: `/task <perintah>` (atau kirim teks biasa) · `/status` · `/screenshot` · `/stop` · `/pause` · `/resume` · `/logs` · `/rekam on|off`
-· `/pelajari` · `/rutinitas` · `/approval` · `/autopilot on|off` · `/skills` · `/skill <nama> <input>` · `/antrean`
+## Telegram commands
+From the phone: `/task <command>` (or send plain text) · `/status` · `/screenshot` · `/stop` · `/pause` · `/resume` · `/logs` · `/rekam on|off` (record)
+· `/pelajari` (learn) · `/rutinitas` (routines) · `/approval` · `/autopilot on|off` · `/skills` · `/skill <name> <input>` · `/antrean` (queue)
 
-Dari VPS: `/task` · `/status` · `/stop` · `/pause` · `/resume` · `/screenshot` · `/rekam` · `/pelajari` · `/autopilot` · `/jadwal` · `/logs`
+From the VPS: `/task` · `/status` · `/stop` · `/pause` · `/resume` · `/screenshot` · `/rekam` · `/pelajari` · `/autopilot` · `/jadwal` (schedule) · `/logs`
 
-## Struktur
-- `core/` — Kotlin murni + 95 tes: Intent Engine, PolicyEngine, Orchestrator, Evidence Ledger, Model Router, ScreenAgentLoop,
-  kembaran digital (`Twin.kt`: PrivacyGuard, ApprovalLearner, TwinLearner).
-- `app/` — aplikasi Android (Compose): tab Beranda / Twin / Log / Model AI / Setelan, overlay maskot, layanan aksesibilitas,
-  layanan selalu-aktif, Telegram, jembatan VPS, Shizuku, perekam & pembelajar twin.
-- `server/` — server VPS (FastAPI + SQLite): hub HP, Telegram, jadwal & antrean, knowledge base, dashboard, gateway otak AI.
-- `bridge/`, `voice-server/` — kerangka jembatan suara & kloning suara dari versi awal (⚠ belum diuji).
+## Layout
+- `core/`: pure Kotlin + tests: Intent Engine, PolicyEngine, Orchestrator, Evidence Ledger, Model Router, ScreenAgentLoop,
+  digital twin (`Twin.kt`: PrivacyGuard, ApprovalLearner, TwinLearner).
+- `app/`: the Android app (Compose): Home / Activity / Agents / Memory / Settings, overlay orb, accessibility service,
+  always-on service, Telegram, VPS bridge, Shizuku, twin recorder and learner.
+- `bridge/`, `voice-server/`: skeletons for the voice bridge and voice cloning from the early version (⚠ untested).
 
-## Panduan
-- `SETUP_VPS.md` — pasang server VPS (CPU/GPU), dashboard, sambungkan HP.
-- `SETUP_SHIZUKU.md` — Shizuku lewat Wireless debugging (tanpa PC, tanpa split screen) + aksesibilitas anti-mati.
-- `SETUP_OLLAMA.md` — model lokal di HP (Termux) atau di VPS, pilihan model CPU vs GPU.
+## Guides
+- `GUIDE.md`: complete step-by-step configuration guide.
+- `SETUP_SHIZUKU.md`: Shizuku over Wireless debugging (no PC, no split screen) + an accessibility service that cannot be killed.
+- `SETUP_OLLAMA.md`: local models on the phone (Termux) or on a VPS, CPU vs GPU model choices.
+- `SETUP_VPS.md`: the earlier Python VPS server (see the note above).
 
 ## Build
 ```
-./gradlew :core:test                 # tes inti
-./gradlew :app:assembleRelease       # app/build/outputs/apk/release/app-release.apk
-cd server && pip install -r requirements-dev.txt && pytest
+./gradlew :core:test                 # core tests
+./gradlew assembleAppDebug           # app/build/outputs/apk/app/debug/
 ```
-JDK 17+ dan Android SDK 35. APK ditandatangani dengan `keystore/nuckelavee.jks` (kunci pribadi untuk sideload; versi baru bisa dipasang
-menimpa versi lama). Ganti keystore & kata sandinya bila repo ini dibagikan ke orang lain.
+JDK 17+ and Android SDK 35. Release signing reads an untracked `keystore.properties` (`storeFile`, `storePassword`, `keyAlias`,
+`keyPassword`); without it, release builds are unsigned. Use your own keystore.
 
-## Privasi & keamanan
-- Kunci API disimpan di penyimpanan privat aplikasi. Log twin di HP terenkripsi.
-- Bila "Kirim log aktivitas ke VPS" dinyalakan, salinan log disimpan **tanpa enkripsi** di database server.
-  Pakai HTTPS (profil `tls`) dan amankan akses VPS-mu.
-- Teks layar/screenshot yang dikirim untuk keputusan atau belajar pergi ke model yang kamu pilih (cloud bila itu yang dipakai).
-- Mode **Auto** bisa mengirim pesan tanpa bertanya; pakai Semi-auto/Izin atau zona Batasan bila ingin selalu ditanya.
+## Privacy & security
+- API keys are stored in the app's private storage. Twin logs on the phone are encrypted.
+- If "Send activity logs to the VPS" is on, a copy of the logs is stored **unencrypted** in the server database.
+  Use HTTPS and secure access to your VPS.
+- Screen text/screenshots sent for decisions or learning go to the model you choose (the cloud, if that is what you use).
+- **Auto** mode can send messages without asking; use Semi-auto/Permission or Limit zones if you always want to be asked.
 
-## Keterbatasan
-- Banyak aplikasi bank memblokir aksesibilitas — tidak akan terbaca/terkendali (dan memang dikecualikan dari rekaman).
-- Shizuku tanpa root perlu dinyalakan lagi setelah HP restart (izin anti-mati yang sudah diberikan tetap tersimpan).
-- Mengangkat panggilan & suara dua arah (Jalur B) sangat bergantung ROM; bila gagal, alur turun ke SMS (Jalur A).
-- Ditujukan untuk sideload pribadi, bukan Google Play.
+## Limitations
+- Many banking apps block accessibility; they cannot be read or controlled (and are excluded from recording anyway).
+- Shizuku without root must be started again after a phone restart (the anti-kill permission already granted stays).
+- Answering calls and two-way voice (path B) depend heavily on the ROM; if it fails, the flow falls back to SMS (path A).
+- Intended for personal sideloading, not Google Play.

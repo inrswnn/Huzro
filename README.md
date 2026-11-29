@@ -20,7 +20,9 @@ cd android
 ./gradlew assembleAppDebug          # or assembleLegacyDebug
 ```
 
-The debug APK appears in `android/app/build/outputs/apk/`. Setup guides: [`android/README.md`](android/README.md), [`android/PANDUAN-LENGKAP.md`](android/PANDUAN-LENGKAP.md) (Indonesian), [`android/SETUP_SHIZUKU.md`](android/SETUP_SHIZUKU.md), [`android/SETUP_OLLAMA.md`](android/SETUP_OLLAMA.md).
+The debug APK appears in `android/app/build/outputs/apk/`. Setup guides: [`android/README.md`](android/README.md), [`android/GUIDE.md`](android/GUIDE.md), [`android/SETUP_SHIZUKU.md`](android/SETUP_SHIZUKU.md), [`android/SETUP_OLLAMA.md`](android/SETUP_OLLAMA.md).
+
+> **Upgrading from an older build:** the package was renamed from `id.nuckelavee.app` to `id.huzro.app`, so the app installs as a new app. Re-enable the accessibility service and notification access for Huzro after installing.
 
 To sign release builds, create `android/keystore.properties` (never commit it):
 

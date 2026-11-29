@@ -19,9 +19,9 @@ import kotlinx.coroutines.launch
 import java.util.Calendar
 
 /**
- * Layanan yang selalu berjalan supaya Huzro tetap hidup & online 24 jam:
- * CPU dijaga (wake lock), WiFi tidak tidur, Telegram & VPS tersambung, watchdog (internet, baterai, charger, suhu,
- * aksesibilitas), penjadwal rutinitas, belajar otomatis tiap malam, autopilot, dan tangkapan layar berkala.
+ * Always-running service that keeps Huzro alive and online 24 hours:
+ * keeps the CPU awake (wake lock), WiFi awake, Telegram and VPS connected, watchdog (internet, battery, charger, temperature,
+ * accessibility), routine scheduler, automatic nightly learning, autopilot and periodic screenshots.
  */
 class KeepAliveService : Service() {
 
@@ -132,7 +132,7 @@ class KeepAliveService : Service() {
         }
     }
 
-    /** Aksesibilitas anti-mati: cek tiap 3 detik, nyalakan lagi bila punya izin WRITE_SECURE_SETTINGS. */
+    /** Kill-proof accessibility: checks every 3 seconds and turns it back on if WRITE_SECURE_SETTINGS is granted. */
     private suspend fun guard(app: HuzroApp) {
         var down = 0
         while (scope.isActive) {
@@ -151,7 +151,7 @@ class KeepAliveService : Service() {
         }
     }
 
-    /** Penjadwal: rutinitas otomatis, belajar tiap malam, autopilot, tangkapan layar berkala. */
+    /** Scheduler: automatic routines, nightly learning, autopilot, periodic screenshots. */
     private suspend fun scheduler(app: HuzroApp) {
         var lastMinute = -1
         while (scope.isActive) {
@@ -184,7 +184,7 @@ class KeepAliveService : Service() {
         }
     }
 
-    /** Muat model lokal (Ollama di HP) ke RAM lebih dulu supaya tugas pertama tidak lama. */
+    /** Preload the local model (Ollama on the phone) into RAM so the first task does not take long. */
     private suspend fun warmup(app: HuzroApp) {
         delay(5_000)
         while (scope.isActive) {

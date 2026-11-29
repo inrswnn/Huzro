@@ -4,16 +4,16 @@ import id.huzro.core.*
 import java.util.Calendar
 
 /**
- * Ingatan hidup di aplikasi: catat momen manual, tanya ingatan, dan ringkasan harian otomatis.
- * Semua dari data milikmu sendiri; rahasia (OTP/PIN/kartu/kunci) disaring oleh LifeLog.
+ * Living memory in the app: record moments manually, ask your memory, and automatic daily summaries.
+ * All from your own data; secrets (OTP/PIN/cards/keys) are filtered out by LifeLog.
  */
 object LifeSurface {
-    // "catat: ..." / "ingat momen ..." → momen manual. "tanya ingatan ..." / "aku ... kapan/siapa/dimana" → jawab dari lifelog.
+    // "catat: ..." / "ingat momen ..." -> manual moment. "tanya ingatan ..." / "aku ... kapan/siapa/dimana" -> answer from the lifelog.
     private val NOTE = Regex("(?i)^\\s*(?:catat|note|ingat momen|simpan momen)\\s*[:\\-]?\\s*(.+)$", RegexOption.DOT_MATCHES_ALL)
     private val ASK = Regex("(?i)^\\s*(?:ingatanku|tanya ingatan|ingatan)\\s*[:\\-]?\\s*(.+)$", RegexOption.DOT_MATCHES_ALL)
     private val ASK_IMPLICIT = Regex("(?i)\\b(kapan|siapa|di ?mana|dimana)\\b.*\\b(aku|saya|kemarin|tadi|minggu lalu|terakhir)\\b|\\b(aku|saya)\\b.*\\b(ketemu|janji|bilang|pergi|beli|lihat)\\b.*\\?")
 
-    /** null = bukan perintah ingatan hidup. */
+    /** null = not a living-memory command. */
     suspend fun handle(app: HuzroApp, goal: String): String? {
         val g = goal.trim()
         NOTE.matchEntire(g)?.let { m ->
@@ -22,8 +22,8 @@ object LifeSurface {
             app.markLifelog(); app.flushLifelog()
             return "Noted to memory: ${mm.title}"
         }
-        // Hanya tangkap yang jelas pertanyaan ingatan ("ingatanku ...") agar tidak merebut tugas biasa.
-        // Pertanyaan implisit ("aku kemarin ketemu siapa?") hanya bila berakhir tanda tanya dan tanpa kata perintah aksi.
+        // Only capture clear memory questions ("ingatanku ...") so ordinary tasks are not hijacked.
+        // Implicit questions ("aku kemarin ketemu siapa?") only when they end with a question mark and contain no action verb.
         val q = ASK.matchEntire(g)?.groupValues?.get(1)?.trim()
             ?: (if (g.endsWith("?") && ASK_IMPLICIT.containsMatchIn(g) && !Regex("(?i)\\b(buka|kirim|bayar|beli|posting|balas|cari)\\b").containsMatchIn(g)) g else return null)
         return answer(app, q)
@@ -41,7 +41,7 @@ object LifeSurface {
     }
 }
 
-/** Ringkasan hari otomatis sekali sehari (sekitar jam yang diatur), ditambahkan sebagai momen DIGEST + notifikasi. */
+/** Automatic daily summary once a day (around the configured hour), added as a DIGEST moment + notification. */
 object DailyDigest {
     fun tick(app: HuzroApp) {
         if (!app.prefs().getBoolean("daily_digest", true)) return

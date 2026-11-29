@@ -52,8 +52,8 @@ class CallTest {
     @Test fun followUpNotDuplicatedAfterUncertainFailure() = runTest {
         val ledger = EvidenceLedger(); val fu = FollowUp(ledger)
         var sends = 0
-        fu.sendOnce("c1", { sends++; false }, { true })             // kirim, tapi status tak diketahui
-        val r = fu.sendOnce("c1", { sends++; true }, { true })      // pulih: terverifikasi sudah terkirim
+        fu.sendOnce("c1", { sends++; false }, { true })             // sent, but status unknown
+        val r = fu.sendOnce("c1", { sends++; true }, { true })      // recovered: verified as already sent
         assertEquals(FollowUp.Result.ALREADY_SENT, r); assertEquals(1, sends)
     }
 

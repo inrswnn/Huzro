@@ -4,9 +4,9 @@ import id.huzro.core.*
 import java.io.File
 
 /**
- * Legacy edition: membangun snapshot identitas dari data pemilik sendiri, menyimpan vault + catatan keaslian,
- * dan mengelola gerbang aktivasi. Successor selalu transparan sebagai representasi (anti-penyamaran).
- * Hanya aktif di flavor "legacy" (BuildConfig.LEGACY).
+ * Legacy edition: builds an identity snapshot from the owner's own data, stores the vault + authenticity record,
+ * and manages the activation gate. The successor is always transparent that it is a representation (no impersonation).
+ * Only active in the "legacy" flavour (BuildConfig.LEGACY).
  */
 object LegacyManager {
     private lateinit var app: HuzroApp
@@ -27,7 +27,7 @@ object LegacyManager {
 
     fun init(a: HuzroApp) { app = a }
 
-    /** Susun snapshot dari profil, gaya bahasa (twin), ringkasan memori & lifelog. Hanya data pemilik. */
+    /** Assembles the snapshot from the profile, language style (twin), memory summary and lifelog. Owner data only. */
     fun capture(): IdentitySnapshot {
         val name = app.prefs().getString("owner_name", "")?.ifBlank { "Owner" } ?: "Owner"
         val insights = runCatching { TwinBrain.insights(app) }.getOrDefault(emptyList())
@@ -50,7 +50,7 @@ object LegacyManager {
         return snap
     }
 
-    /** Transparansi wajib: kalimat yang successor ucapkan di awal setiap interaksi. */
+    /** Mandatory transparency: the sentence the successor says at the start of every interaction. */
     fun disclosure(): String? = vault.representation()?.disclosure()
     fun representation(): RepresentationIdentity? = vault.representation()
     fun authentic(): Boolean = vault.verifyChain()

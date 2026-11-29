@@ -1,11 +1,11 @@
 package id.huzro.core
 
-// ============================ Snapshot layar ============================
+// ============================ Screen snapshot ============================
 data class ScreenElement(
     val id: Int, val label: String, val cls: String, val idName: String,
     val clickable: Boolean, val editable: Boolean, val scrollable: Boolean, val password: Boolean,
     val left: Int, val top: Int, val right: Int, val bottom: Int,
-    /** true bila elemen berasal dari OCR pada gambar (bukan dari struktur UI). */
+    /** true if the element comes from OCR on the image (not from the UI structure). */
     val fromOcr: Boolean = false,
 ) {
     val centerX get() = (left + right) / 2
@@ -25,7 +25,7 @@ data class ScreenSnapshot(
     fun elementAt(x: Int, y: Int): ScreenElement? =
         elements.filter { x in it.left..it.right && y in it.top..it.bottom }.minByOrNull { it.area }
 
-    /** Deskripsi teks untuk model. Rahasia disamarkan; kolom sandi tidak pernah menampilkan isinya. */
+    /** Text description for the model. Secrets are masked; password fields never show their content. */
     fun describe(maxElements: Int = 100): String = elements.take(maxElements).joinToString("\n") { e ->
         val flags = buildList { if (e.clickable) add("click"); if (e.editable) add("input"); if (e.scrollable) add("scroll"); if (e.password) add("PASSWORD"); if (e.fromOcr) add("ocr") }
         val label = if (e.password) "" else if (SecretFilter.containsSecret(e.label)) "[secret]" else e.label.take(80)
@@ -41,9 +41,9 @@ object ActionClassifier {
     private val sendWords = Regex("(?i)\\b(kirim|send|post|posting|publish|submit|unggah|upload|tweet|balas|reply|share|bagikan|forward|teruskan)\\b")
     private val deleteWords = Regex("(?i)\\b(hapus|delete|remove|reset|format|uninstall|clear)\\b")
 
-    /** Hanya MENAIKKAN keketatan: label tombol/id elemen & op menentukan jenis aksi minimum. */
+    /** Only RAISES strictness: the button label/element id and op determine the minimum action kind. */
     fun elevate(declared: ActionKind, op: String?, rawLabel: String): ActionKind {
-        // id seperti "btn_send"/"composerSend" dipecah menjadi kata agar terdeteksi.
+        // ids like "btn_send"/"composerSend" are split into words so they are detected.
         val label = rawLabel.replace(Regex("([a-z])([A-Z])"), "\$1 \$2").replace(Regex("[_\\-./:]"), " ")
         if (op == "send_sms" || op == "enter") return maxOf(declared, ActionKind.SEND, compareBy<ActionKind> { rank(it) })
         if (op == "click_text" || op == "long_press" || op == "tap") {
@@ -61,7 +61,7 @@ data class AgentDecision(
     val thought: String, val op: String?, val args: Map<String, String>, val expected: String,
     val effect: ActionKind?, val done: Boolean, val message: String, val needUser: String?,
     val needVision: Boolean = false,
-    /** Aksi lanjutan yang sudah pasti (dieksekusi tanpa bertanya ke model lagi) — mempercepat tugas. */
+    /** Follow-up actions already decided (executed without asking the model again), which speeds up tasks. */
     val next: List<AgentDecision> = emptyList(),
 )
 
@@ -128,7 +128,7 @@ Rules:
         )
     }
 
-    /** Aksi lanjutan: boleh berbentuk {"op":..,"args":..} atau {"action":{..}}. Tanpa id elemen (layar berubah). */
+    /** Follow-up actions: either {"op":..,"args":..} or {"action":{..}}. No element ids (the screen changes). */
     @Suppress("UNCHECKED_CAST")
     private fun sub(n: Map<String, Any?>): AgentDecision? {
         val act = (n["action"] as? Map<String, Any?>) ?: n
@@ -253,7 +253,7 @@ object ActionMapper {
 // ============================ Loop agen ============================
 /**
  * Amati -> Putuskan -> Atur -> Bertindak -> Verifikasi, berulang sampai selesai / berhenti.
- * Setiap aksi dijadikan satu Step dan dijalankan lewat Orchestrator (PolicyEngine, persetujuan, eksekusi, bukti, interupsi).
+ * Every action becomes one Step and runs through the Orchestrator (PolicyEngine, approval, execution, evidence, interruptions).
  */
 class ScreenAgentLoop(
     private val agent: ScreenAgent,
@@ -269,11 +269,11 @@ class ScreenAgentLoop(
     private val maxMillis: Long = 600_000,
     private val clock: () -> Long = System::currentTimeMillis,
     private val onStep: (Int, String) -> Unit = { _, _ -> },
-    /** EXTERNAL bila tugas dipicu konten luar (mis. chat masuk): semua aksinya lewat persetujuan & aturan lebih ketat. */
+    /** EXTERNAL if the task was triggered by external content (e.g. an incoming chat): all its actions go through approval and stricter rules. */
     private val origin: Origin = Origin.USER,
-    /** Tool perangkat yang tersedia untuk agen. */
+    /** Device tools available to the agent. */
     private val tools: () -> List<ToolSpec> = { emptyList() },
-    /** Keluaran tool untuk langkah tertentu (dibaca setelah dieksekusi) — dimasukkan ke riwayat sebagai HASIL. */
+    /** Tool output for a given step (read after execution), added to the history as RESULT. */
     private val toolOutput: (String) -> String? = { null },
 ) {
     val executed = mutableListOf<Step>()
@@ -297,7 +297,7 @@ class ScreenAgentLoop(
             if (n >= maxSteps) return res(TaskStatus.BUDGET_EXCEEDED, "Limit of $maxSteps steps reached")
             if (clock() - start > maxMillis) return res(TaskStatus.BUDGET_EXCEEDED, "Task time ran out")
 
-            // Persepsi bertingkat: struktur UI -> OCR di HP -> gambar ke model (hanya bila perlu & diizinkan).
+            // Tiered perception: UI structure -> on-phone OCR -> image to the model (only when needed and permitted).
             val mode = perceptionMode(); val policy = visionPolicy()
             val cap = if (policy == VisionPolicy.OFF) Perception.OCR else Perception.VISION
             var level = when (mode) {
@@ -315,7 +315,7 @@ class ScreenAgentLoop(
                 return res(TaskStatus.NEEDS_USER, "App '${snap.packageName}' is blocked from automation by you")
             }
             val fp = snap.fingerprint()
-            // Tool tidak harus mengubah layar: jangan dihitung sebagai "layar macet".
+            // Tools do not have to change the screen: do not count them as a "stuck screen".
             stagnant = if (fp == lastFp && !lastWasTool) stagnant + 1 else 0
             lastFp = fp
             if (stagnant >= 3) return res(TaskStatus.DEADLOCK, "Screen didn't change after several actions")
@@ -326,7 +326,7 @@ class ScreenAgentLoop(
                 history += "SYSTEM: the previous decision was invalid (${e.message}); retry with valid JSON"; continue
             }
             parseFailures = 0
-            // Model meminta persepsi lebih kaya: naik satu tingkat dan putuskan ulang (sekali per giliran).
+            // The model asks for richer perception: go up one level and decide again (once per turn).
             if (d.needVision && d.needUser == null && !d.done && mode != PerceptionMode.TREE_ONLY && level < cap) {
                 level = level.next()
                 snap = source.capture(level) ?: snap
@@ -339,7 +339,7 @@ class ScreenAgentLoop(
             d.needUser?.let { return res(TaskStatus.NEEDS_USER, it) }
             if (d.done) {
                 ledger.record("$taskId/selesai", StepState.OBSERVED, "claims done based on screen observation: ${d.message.take(120)}")
-                // Model kadang tak menulis jawaban: pakai hasil tool terakhir supaya pemilik tetap dapat isinya.
+                // The model sometimes writes no answer: use the last tool result so the owner still gets the content.
                 val lastTool = history.lastOrNull { it.startsWith("RESULT ") }?.substringAfter(": ")
                 val answer = d.message.ifBlank { lastTool.orEmpty() }.ifBlank { "task done" }
                 return res(TaskStatus.COMPLETED, answer)
@@ -352,7 +352,7 @@ class ScreenAgentLoop(
             }
             onStep(n + 1, step.title)
 
-            // Aksi berefek nyata yang sama tidak boleh diulang tanpa persetujuan (cegah kirim ganda), apa pun mode otonominya.
+            // The same real-effect action must not be repeated without approval (prevents double sending), whatever the autonomy mode.
             if (step.consequential) {
                 val sig = if (step.args["op"] == "tool") "tool|" + step.args.filterKeys { it != "ctx" }.toSortedMap().toString()
                     else "${step.action}|${step.environment}|${step.args["x"]},${step.args["y"]}|${step.args["number"]}|${step.args["text"]}"
@@ -374,7 +374,7 @@ class ScreenAgentLoop(
                     failures = 0; doneIds += step.id
                     history += if (isTool) "RESULT ${step.args["tool"]}: ${out ?: "(no output)"}" else "OK: ${step.title} [persepsi ${level.name}]"
                     if (step.args["op"] == "type_text") lastTyped = step.args["text"]
-                    // Aksi lanjutan yang sudah pasti: jalankan langsung tanpa memanggil model lagi.
+                    // Follow-up actions already decided: run them directly without calling the model again.
                     var qi = 0
                     for (q in d.next) {
                         if (ctl.stopRequested || n + 1 >= maxSteps) break
@@ -404,12 +404,12 @@ class ScreenAgentLoop(
 }
 
 
-/** Membaca konteks layar untuk pembelajaran persetujuan: lawan bicara/judul halaman dan nominal Rupiah. */
+/** Reads screen context for approval learning: the counterpart/page title and Rupiah amounts. */
 object ScreenContext {
     private val rp = Regex("(?i)rp\\.?\\s?([0-9][0-9.]{0,14})")
     private val timeLike = Regex("^[0-9:.\\s]+$")
 
-    /** Label teks pertama di bagian atas layar (mis. nama kontak di header chat, nama toko di halaman checkout). */
+    /** First text label at the top of the screen (e.g. the contact name in a chat header, the shop name on a checkout page). */
     fun header(s: ScreenSnapshot): String? {
         val limit = s.height * 0.2
         return s.elements.asSequence()
@@ -418,7 +418,7 @@ object ScreenContext {
             .firstOrNull { it.length in 2..40 && !timeLike.matches(it) && !SecretFilter.containsSecret(it) }
     }
 
-    /** Nominal Rupiah terbesar yang tampak (sengaja konservatif: lebih baik menaksir terlalu besar). */
+    /** Largest visible Rupiah amount (deliberately conservative: better to overestimate). */
     fun maxRupiah(s: ScreenSnapshot): Long? = s.elements.flatMap { e ->
         rp.findAll(e.label).mapNotNull { m -> m.groupValues[1].replace(".", "").toLongOrNull() }.toList()
     }.maxOrNull()

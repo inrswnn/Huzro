@@ -1,76 +1,76 @@
-# Shizuku / ADB nirkabel (tanpa PC, tanpa split screen)
+# Shizuku / wireless ADB (no PC, no split screen)
 
-**Gunanya untuk Nuckelavee:**
-1. **Aksesibilitas anti-mati** — sistem HP (terutama itel/Infinix/Tecno) sering mematikan layanan aksesibilitas. Dengan izin dari
-   Shizuku, Nuckelavee menyalakannya lagi sendiri dalam beberapa detik.
-2. **Eksekutor cadangan** — bila aksesibilitas sedang mati, agen tetap bisa mengetuk, menggeser, mengetik, membuka aplikasi,
-   dan mengambil screenshot lewat perintah level ADB.
+**What it does for Huzro:**
+1. **Accessibility that cannot be killed**: the phone's system (especially itel/Infinix/Tecno) often kills the accessibility service. With a
+   permission granted through Shizuku, Huzro turns it back on by itself within a few seconds.
+2. **Fallback executor**: while accessibility is off, the agent can still tap, swipe, type, open apps
+   and take screenshots through ADB-level commands.
 
-Butuh: Android 11+ (Nuckelavee sendiri minimal Android 13) dan **WiFi** (Wireless debugging hanya jalan di WiFi; boleh WiFi
-tanpa internet, mis. hotspot HP lain).
-
----
-
-## Langkah 1 — Pasang Shizuku
-App Nuckelavee → **Setelan → Kontrol → Shizuku / ADB nirkabel** → tekan **Pasang Shizuku** (membuka Play Store).
-Setelah terpasang, buka Shizuku sekali dan **izinkan notifikasi** (wajib untuk pairing).
-
-## Langkah 2 — Nyalakan Opsi pengembang
-**Setelan HP → Tentang ponsel** → ketuk **Nomor versi** (*Build number*) 7 kali sampai muncul "Anda sekarang pengembang".
-(Di itel bisa juga di *Setelan → Tentang ponsel → Versi*.)
-
-## Langkah 3 — Nyalakan Wireless debugging
-**Setelan → Sistem → Opsi pengembang** → nyalakan **Wireless debugging** (*Debugging nirkabel*) → **Izinkan** untuk jaringan WiFi ini.
-
-## Langkah 4 — Pairing lewat notifikasi
-1. Buka **Shizuku** → di bagian *Start via Wireless debugging* tekan **Pairing**. Shizuku memasang notifikasi "Pairing".
-2. Kembali ke **Opsi pengembang → Wireless debugging** → tekan **Pair device with pairing code**. Muncul **kode 6 angka**.
-3. **Tarik turun panel notifikasi** (biarkan kode tetap tampil) → di notifikasi Shizuku tekan **Enter pairing code** → ketik
-   6 angka tadi → kirim. Muncul "Pairing berhasil".
-
-Tidak perlu split screen: kode diketik langsung dari panel notifikasi.
-
-## Langkah 5 — Start
-Kembali ke Shizuku → tekan **Start** (di *Start via Wireless debugging*). Tunggu sampai tertulis **Shizuku is running**.
-
-## Langkah 6 — Izinkan Nuckelavee
-App Nuckelavee → **Setelan → Kontrol → Shizuku / ADB nirkabel**:
-1. Tekan **Minta izin** → **Izinkan selalu**.
-2. Tekan **Pasang aksesibilitas anti-mati** → harus muncul **Berhasil ✓**.
-
-Izin anti-mati ini **tersimpan permanen** (tetap ada setelah restart dan setelah update APK), dan hanya hilang bila app dicopot.
-Jadi walau Shizuku nanti mati, aksesibilitas tetap dinyalakan lagi otomatis.
-
-## Langkah 7 — Supaya Shizuku tidak dibunuh
-- **itel/Infinix/Tecno**: buka **Phone Master** → matikan pembersihan otomatis, lalu di *Auto-start* izinkan **Shizuku** dan **Nuckelavee**.
-- **Setelan → Aplikasi → Shizuku → Baterai** → *Tidak dibatasi*.
+Requires: Android 11+ (Huzro itself needs Android 13+) and **Wi-Fi** (Wireless debugging only works on Wi-Fi; Wi-Fi without
+internet is fine, e.g. another phone's hotspot).
 
 ---
 
-## Setelah HP restart
-Shizuku tanpa root berhenti setiap HP restart. Pilih salah satu:
-- Buka Shizuku → **Start** lagi (pairing tidak perlu diulang; WiFi + Wireless debugging harus nyala).
-- Atau di **Setelan Shizuku** nyalakan **Start on boot** bila ada (Shizuku 13.6+ di Android 13+): Shizuku menunggu WiFi lalu
-  start sendiri.
+## Step 1: Install Shizuku
+Huzro app → **Settings → Control → Shizuku / wireless ADB** → tap **Install Shizuku** (opens the Play Store).
+Once installed, open Shizuku once and **allow notifications** (required for pairing).
 
-Yang tetap jalan tanpa Shizuku: aksesibilitas anti-mati (izinnya permanen). Yang butuh Shizuku hidup: eksekutor cadangan.
+## Step 2: Turn on Developer options
+**Phone settings → About phone** → tap **Build number** 7 times until "You are now a developer" appears.
+(On itel it may also be under *Settings → About phone → Version*.)
 
-## Alternatif: dari PC (sekali saja)
-Bila tidak mau pakai Shizuku, sambungkan HP ke PC dengan USB debugging lalu jalankan:
+## Step 3: Turn on Wireless debugging
+**Settings → System → Developer options** → turn on **Wireless debugging** → **Allow** for this Wi-Fi network.
+
+## Step 4: Pair through the notification
+1. Open **Shizuku** → under *Start via Wireless debugging* tap **Pairing**. Shizuku posts a "Pairing" notification.
+2. Go back to **Developer options → Wireless debugging** → tap **Pair device with pairing code**. A **6-digit code** appears.
+3. **Pull down the notification shade** (keep the code visible) → in the Shizuku notification tap **Enter pairing code** → type
+   the 6 digits → send. "Pairing successful" appears.
+
+No split screen needed: the code is typed straight from the notification shade.
+
+## Step 5: Start
+Go back to Shizuku → tap **Start** (under *Start via Wireless debugging*). Wait until it says **Shizuku is running**.
+
+## Step 6: Allow Huzro
+Huzro app → **Settings → Control → Shizuku / wireless ADB**:
+1. Tap **Request permission** → **Allow all the time**.
+2. Tap **Install anti-kill accessibility** → it should show **Success ✓**.
+
+This anti-kill permission is **stored permanently** (it survives restarts and APK updates) and is only lost when the app is uninstalled.
+So even if Shizuku stops later, accessibility is still turned back on automatically.
+
+## Step 7: Keep Shizuku from being killed
+- **itel/Infinix/Tecno**: open **Phone Master** → turn off auto-clean, then under *Auto-start* allow **Shizuku** and **Huzro**.
+- **Settings → Apps → Shizuku → Battery** → *Unrestricted*.
+
+---
+
+## After a phone restart
+Shizuku without root stops on every restart. Pick one:
+- Open Shizuku → **Start** again (no need to pair again; Wi-Fi + Wireless debugging must be on).
+- Or in **Shizuku settings** turn on **Start on boot** if available (Shizuku 13.6+ on Android 13+): Shizuku waits for Wi-Fi and
+  starts by itself.
+
+Still works without Shizuku: the anti-kill accessibility (its permission is permanent). Needs Shizuku running: the fallback executor.
+
+## Alternative: from a PC (once)
+If you would rather not use Shizuku, connect the phone to a PC with USB debugging and run:
 ```
-adb shell pm grant id.nuckelavee.app android.permission.WRITE_SECURE_SETTINGS
+adb shell pm grant id.huzro.app android.permission.WRITE_SECURE_SETTINGS
 ```
-Ini memberi aksesibilitas anti-mati yang sama (tanpa eksekutor cadangan).
+This grants the same anti-kill accessibility (without the fallback executor).
 
-## Masalah umum
-| Gejala | Solusi |
+## Common problems
+| Symptom | Fix |
 |---|---|
-| Notifikasi pairing tidak muncul | Izinkan notifikasi untuk Shizuku (Setelan → Aplikasi → Shizuku → Notifikasi) |
-| "Pairing gagal" | Kode kedaluwarsa — tekan *Pair device with pairing code* lagi dan ketik kode baru dengan cepat |
-| Wireless debugging mati sendiri | Wajib tersambung WiFi; matikan lalu nyalakan lagi Wireless debugging |
-| Tombol **Minta izin** abu-abu | Shizuku belum *running* — ulangi Langkah 5 |
-| **Pasang aksesibilitas anti-mati** gagal | Pastikan izin Shizuku untuk Nuckelavee sudah *Izinkan selalu*, lalu coba lagi |
-| Aksesibilitas tetap mati | Buka Setelan → Aksesibilitas → Nuckelavee → nyalakan sekali manual; bila diblokir, buka Info aplikasi → ⋮ → *Izinkan setelan terbatas* |
+| Pairing notification does not appear | Allow notifications for Shizuku (Settings → Apps → Shizuku → Notifications) |
+| "Pairing failed" | The code expired; tap *Pair device with pairing code* again and type the new code quickly |
+| Wireless debugging turns itself off | It needs a Wi-Fi connection; turn Wireless debugging off and on again |
+| **Request permission** button is greyed out | Shizuku is not *running* yet; repeat Step 5 |
+| **Install anti-kill accessibility** fails | Make sure Huzro's Shizuku permission is *Allow all the time*, then try again |
+| Accessibility stays off | Open Settings → Accessibility → Huzro → turn it on once manually; if blocked, open App info → ⋮ → *Allow restricted settings* |
 
-Keamanan: Wireless debugging memberi akses tingkat ADB ke HP. Jangan memasangkan (pairing) perangkat yang tidak kamu kenal, dan
-hindari menyalakannya di WiFi publik.
+Security: Wireless debugging gives ADB-level access to the phone. Do not pair devices you do not recognise, and
+avoid turning it on over public Wi-Fi.

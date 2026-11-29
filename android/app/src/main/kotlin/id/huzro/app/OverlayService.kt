@@ -46,9 +46,9 @@ import kotlinx.coroutines.withContext
 import kotlin.math.abs
 
 /**
- * Overlay maskot Huzro: karakter kecil yang melayang di atas aplikasi lain.
- * Gerak & ekspresinya mengikuti status agen (santai, mikir, kerja, nunggu izin, beres, gagal) + lencana REC saat merekam.
- * Ketuk maskot → panel kaca (status, persetujuan, Pause/Ambil alih/Stop, Rekam). Seret untuk memindah, lepas → menempel ke tepi.
+ * Huzro mascot overlay: a small character floating above other apps.
+ * Its movement and expression follow the agent state (idle, thinking, working, awaiting permission, done, failed) + a REC badge while recording.
+ * Tap the mascot -> glass panel (status, approvals, Pause/Take over/Stop, Record). Drag to move, release -> snaps to the edge.
  */
 class OverlayService : Service() {
 
@@ -62,13 +62,13 @@ class OverlayService : Service() {
 
         fun stop(ctx: Context) { ctx.stopService(Intent(ctx, OverlayService::class.java)) }
 
-        /** Buat overlay tembus sentuhan sebentar (supaya tidak menghalangi ketukan agen). */
+        /** Make the overlay touch-transparent briefly (so it does not block the agent's taps). */
         suspend fun setPassThrough(on: Boolean) {
             val s = inst ?: return
             withContext(Dispatchers.Main) { s.applyTouchable(!on) }
         }
 
-        /** Sembunyikan maskot selama blok berjalan (mis. saat mengambil tangkapan layar). */
+        /** Hide the mascot while the block runs (e.g. while taking a screenshot). */
         suspend fun <T> hiddenWhile(block: suspend () -> T): T {
             val s = inst ?: return block()
             withContext(Dispatchers.Main) { s.setHidden(true) }
@@ -149,7 +149,7 @@ class OverlayService : Service() {
         say(tr("homeReady"), 3000)
     }
 
-    /** Muncul dengan pop lembut, lalu mengambang pelan terus-menerus supaya tidak terasa statis. */
+    /** Appears with a soft pop, then keeps floating gently so it never feels static. */
     private fun startEntrance() {
         avatar.scaleX = 0.4f; avatar.scaleY = 0.4f; avatar.alpha = 0f
         AnimatorSet().apply {
@@ -345,7 +345,7 @@ class OverlayService : Service() {
 
     private fun togglePanel(show: Boolean) {
         panel.visibility = if (show) View.VISIBLE else View.GONE
-        // Panel terbuka → jendela boleh fokus (supaya bisa mengetik); tertutup → tidak mencuri fokus/keyboard aplikasi lain.
+        // Panel open -> the window may take focus (so typing works); closed -> it does not steal focus/keyboard from other apps.
         lp.flags = if (show) lp.flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE.inv() else lp.flags or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
         if (!show) { hideKeyboard(); voice?.stop() }
         runCatching { wm.updateViewLayout(root, lp) }
@@ -468,7 +468,7 @@ class OverlayService : Service() {
 
     private fun setMood(m: Mood, detail: String) {
         if (m == mood && m != Mood.WORK) return
-        if (orbStyle) { // orb punya animasi sendiri; cukup kelola gelembung teks
+        if (orbStyle) { // the orb has its own animation; only manage the text bubble
             val prev = mood; mood = m
             when (m) {
                 Mood.WORK -> speechNow("working: " + detail.substringAfter(": ").take(60))

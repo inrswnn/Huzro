@@ -15,7 +15,7 @@ import id.huzro.core.*
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** UI Intelligence: membaca layar dan melakukan aksi terbatas atas perintah yang sudah lolos PolicyEngine. */
+/** UI Intelligence: reads the screen and performs limited actions for commands that have passed the PolicyEngine. */
 class HuzroAccessibilityService : AccessibilityService() {
 
     private var keepOnView: android.view.View? = null
@@ -54,10 +54,10 @@ class HuzroAccessibilityService : AccessibilityService() {
         }
     }
 
-    // ---------- menunggu layar tenang (pengganti jeda tetap: cepat bila UI cepat) ----------
+    // ---------- wait for the screen to settle (replaces fixed delays: fast when the UI is fast) ----------
     @Volatile var lastEventAt = 0L
 
-    /** Tunggu sampai tidak ada perubahan UI selama [quietMs], minimal [minMs], maksimal [maxMs]. */
+    /** Wait until the UI has not changed for [quietMs], at least [minMs], at most [maxMs]. */
     suspend fun awaitSettle(minMs: Long = 90, quietMs: Long = 160, maxMs: Long = 1500) {
         val start = android.os.SystemClock.uptimeMillis()
         kotlinx.coroutines.delay(minMs)
@@ -68,7 +68,7 @@ class HuzroAccessibilityService : AccessibilityService() {
         }
     }
 
-    /** Tunggu aplikasi tertentu tampil di depan (maks [maxMs]). */
+    /** Wait until a given app is in the foreground (max [maxMs]). */
     suspend fun awaitPackage(pkg: String, maxMs: Long = 4000): Boolean {
         val start = android.os.SystemClock.uptimeMillis()
         while (android.os.SystemClock.uptimeMillis() - start < maxMs) {
@@ -78,7 +78,7 @@ class HuzroAccessibilityService : AccessibilityService() {
         return false
     }
 
-    /** Tunggu elemen dengan view id muncul; kembalikan titik tengahnya. */
+    /** Wait for an element with a view id to appear; returns its centre point. */
     suspend fun awaitViewId(viewId: String, maxMs: Long = 4000): Pair<Float, Float>? {
         val start = android.os.SystemClock.uptimeMillis()
         while (android.os.SystemClock.uptimeMillis() - start < maxMs) {
@@ -116,7 +116,7 @@ class HuzroAccessibilityService : AccessibilityService() {
         return out
     }
 
-    // ---------- ketuk / tekan lama berdasarkan teks ----------
+    // ---------- tap / long-press by text ----------
     private fun nodeByText(text: String): AccessibilityNodeInfo? =
         rootInActiveWindow?.findAccessibilityNodeInfosByText(text)?.firstOrNull { it.isVisibleToUser }
 
@@ -139,7 +139,7 @@ class HuzroAccessibilityService : AccessibilityService() {
     // ---------- mengetik ----------
     enum class TypeResult { OK, NO_FIELD, PASSWORD_FIELD, FAILED }
 
-    /** Mengisi kolom input. Kolom sandi TIDAK PERNAH diisi. field = petunjuk (hint/label/id) opsional. */
+    /** Fills an input field. Password fields are NEVER filled. field = optional hint (hint/label/id). */
     fun typeText(text: String, field: String?, append: Boolean, bounds: String? = null): TypeResult {
         val editables = collect { it.isEditable && it.isVisibleToUser }
         val byBounds = bounds?.let { b ->
@@ -162,7 +162,7 @@ class HuzroAccessibilityService : AccessibilityService() {
     // ---------- scroll / swipe / tap ----------
     private fun screen() = resources.displayMetrics.let { it.widthPixels.toFloat() to it.heightPixels.toFloat() }
 
-    /** dir = arah KONTEN yang ingin dilihat (down = ke bawah). */
+    /** dir = direction of the CONTENT to reveal (down = further down). */
     suspend fun scroll(dir: String): Boolean {
         val node = collect { it.isScrollable && it.isVisibleToUser }.firstOrNull()
         if (node != null) {
@@ -201,7 +201,7 @@ class HuzroAccessibilityService : AccessibilityService() {
     private fun inScreen(x: Float, y: Float): Boolean { val (w, h) = screen(); return x in 0f..w && y in 0f..h }
 
     private suspend fun gesture(path: Path, durationMs: Long): Boolean {
-        // Overlay maskot dibuat tembus sentuhan sebentar supaya tidak menghalangi ketukan agen.
+        // The mascot overlay is made touch-transparent briefly so it does not block the agent's taps.
         OverlayService.setPassThrough(true)
         try { return gestureRaw(path, durationMs) } finally { OverlayService.setPassThrough(false) }
     }
@@ -217,7 +217,7 @@ class HuzroAccessibilityService : AccessibilityService() {
         return withTimeoutOrNull(durationMs + 3000) { d.await() } ?: false
     }
 
-    /** Cadangan bila gestur gagal: klik node klik-able terkecil yang memuat titik. */
+    /** Fallback when the gesture fails: click the smallest clickable node containing the point. */
     fun clickAtPoint(x: Int, y: Int): Boolean {
         val r = Rect()
         val node = collect { n -> n.isClickable && n.isVisibleToUser && run { n.getBoundsInScreen(r); r.contains(x, y) } }
@@ -225,15 +225,15 @@ class HuzroAccessibilityService : AccessibilityService() {
         return node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
     }
 
-    /** Tombol aksi IME (Enter/Kirim) pada kolom input yang fokus (API 30+). */
+    /** IME action button (Enter/Send) on the focused input field (API 30+). */
     fun enter(): Boolean {
         if (Build.VERSION.SDK_INT < 30) return false
         val f = rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.isEditable } ?: return false
         return f.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
     }
 
-    // ---------- melihat layar ----------
-    /** Bitmap layar penuh (ARGB_8888) via takeScreenshot (Android 11+). Null bila gagal. */
+    // ---------- reading the screen ----------
+    /** Full-screen bitmap (ARGB_8888) via takeScreenshot (Android 11+). Null on failure. */
     suspend fun captureBitmap(): Bitmap? {
         if (Build.VERSION.SDK_INT < 30) return null
         val d = CompletableDeferred<Bitmap?>()
@@ -251,7 +251,7 @@ class HuzroAccessibilityService : AccessibilityService() {
         return withTimeoutOrNull(5000) { d.await() }
     }
 
-    /** Struktur elemen layar (tingkat TREE). Isi kolom sandi tidak pernah dibaca. */
+    /** Structure of screen elements (TREE level). Password field contents are never read. */
     fun snapshotTree(): ScreenSnapshot? {
         val root = rootInActiveWindow ?: return null
         val pkg = root.packageName?.toString().orEmpty()
@@ -272,8 +272,8 @@ class HuzroAccessibilityService : AccessibilityService() {
         return ScreenSnapshot(pkg, w.toInt(), h.toInt(), els)
     }
 
-    // ---------- layar tetap nyala & bangun ----------
-    /** Overlay 1px dengan FLAG_KEEP_SCREEN_ON (tanpa izin tambahan, lewat jendela aksesibilitas). */
+    // ---------- keep the screen on and awake ----------
+    /** 1px overlay with FLAG_KEEP_SCREEN_ON (no extra permission, via the accessibility window). */
     fun setKeepScreenOn(on: Boolean) {
         android.os.Handler(mainLooper).post {
             val wm = getSystemService(WINDOW_SERVICE) as android.view.WindowManager
@@ -292,7 +292,7 @@ class HuzroAccessibilityService : AccessibilityService() {
         }
     }
 
-    /** Nyalakan layar & buka kunci geser. Return pesan galat, atau null bila siap. */
+    /** Turn the screen on and dismiss the swipe lock. Returns an error message, or null when ready. */
     @Suppress("DEPRECATION")
     suspend fun wakeAndUnlock(): String? {
         val pm = getSystemService(POWER_SERVICE) as android.os.PowerManager

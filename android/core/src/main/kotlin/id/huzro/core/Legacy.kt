@@ -7,15 +7,15 @@ private fun sha256(s: String): String =
     MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }
 
 /**
- * Snapshot identitas untuk preservasi (Identity Vault). Dibangun HANYA dari data pemilik sendiri
- * (profil, gaya bahasa, ringkasan memori, preferensi). Punya hash isi agar keasliannya bisa diverifikasi.
+ * Identity snapshot for preservation (Identity Vault). Built ONLY from the owner's own data
+ * (profile, language style, memory summary, preferences). Carries a content hash so its authenticity can be verified.
  */
 data class IdentitySnapshot(
     val version: Int,
     val createdAt: Long,
     val ownerName: String,
     val deviceId: String,
-    /** Dari mana data ini disusun — untuk provenance. */
+    /** Where this data was assembled from, for provenance. */
     val sources: List<String>,
     val profile: String,
     val writingStyle: String,
@@ -24,7 +24,7 @@ data class IdentitySnapshot(
     val momentCount: Int,
     val memoryCount: Int,
 ) {
-    /** Hash isi — sidik jari unik snapshot ini. */
+    /** Content hash: the unique fingerprint of this snapshot. */
     fun contentHash(): String = sha256(listOf(version, ownerName, deviceId, profile, writingStyle, memoryDigest, preferences,
         momentCount, memoryCount, sources.joinToString("|")).joinToString("\u0001"))
 
@@ -42,9 +42,9 @@ data class IdentitySnapshot(
 }
 
 /**
- * Catatan keaslian (provenance). Mengikat snapshot ke pemilik & waktu, dengan hash isi.
- * Keluarga memakai ini untuk memverifikasi bahwa representasi dibangun dari data asli pemilik —
- * dan untuk mendeteksi palsu/impersonator (hash tidak cocok = bukan representasi sah).
+ * Authenticity record (provenance). Binds the snapshot to the owner and a time, with a content hash.
+ * Family members use it to verify that the representation was built from the owner's genuine data,
+ * and to detect fakes/impersonators (hash mismatch = not a legitimate representation).
  */
 data class AuthenticityRecord(
     val snapshotHash: String,
@@ -52,7 +52,7 @@ data class AuthenticityRecord(
     val deviceId: String,
     val builtAt: Long,
     val sources: List<String>,
-    /** Rantai keaslian: hash catatan sebelumnya (snapshot berurutan tidak bisa diselipi palsu). */
+    /** Authenticity chain: hash of the previous record (sequential snapshots cannot have a fake inserted). */
     val previousHash: String = "",
 ) {
     fun recordHash(): String = sha256("$snapshotHash|$ownerName|$deviceId|$builtAt|$previousHash")
@@ -60,7 +60,7 @@ data class AuthenticityRecord(
     fun describe(): String = "Digital representation of $ownerName — built from their own data " +
         "(${sources.joinToString(", ")}); authenticity ${snapshotHash.take(12)}…"
 
-    /** true jika snapshot ini sah menurut catatan (hash cocok). */
+    /** true if this snapshot is valid according to the record (hash matches). */
     fun verify(snapshot: IdentitySnapshot): Boolean =
         snapshot.contentHash() == snapshotHash && snapshot.ownerName == ownerName && snapshot.deviceId == deviceId
 
@@ -79,8 +79,8 @@ data class AuthenticityRecord(
 }
 
 /**
- * Status aktivasi Legacy. Representasi TIDAK PERNAH aktif hanya karena pemilik tidak aktif/online.
- * Harus lewat verifikasi kematian + otorisasi.
+ * Legacy activation state. The representation is NEVER activated merely because the owner is inactive/offline.
+ * It must pass death verification + authorisation.
  */
 enum class ActivationState(val label: String) {
     ALIVE("Owner alive — preserving"),
@@ -95,10 +95,10 @@ enum class ActivationState(val label: String) {
 class LegacyException(msg: String) : Exception(msg)
 
 /**
- * Gerbang aktivasi: state machine dengan syarat yang tidak bisa dilewati.
+ * Activation gate: a state machine with conditions that cannot be skipped.
  * - Butuh dokumen kematian + perwakilan sah + persetujuan.
- * - Ketidakaktifan saja tidak pernah memicu aktivasi.
- * - Setiap langkah tercatat (audit).
+ * - Inactivity alone never triggers activation.
+ * - Every step is recorded (audit).
  */
 class ActivationGate(
     initial: ActivationState = ActivationState.ALIVE,
@@ -113,7 +113,7 @@ class ActivationGate(
 
     private fun to(next: ActivationState, note: String) { state = next; log += clock() to note; onChange(next, note) }
 
-    /** Laporan kematian — hanya memindahkan ke proses, bukan mengaktifkan. */
+    /** Death report: only moves the process forward, does not activate. */
     fun reportDeath(by: String) {
         if (state != ActivationState.ALIVE && state != ActivationState.SUSPENDED) throw LegacyException("Not in a state to report death: ${state.label}")
         to(ActivationState.DEATH_PENDING, "Death reported by $by")
@@ -126,7 +126,7 @@ class ActivationGate(
         to(ActivationState.VERIFYING, "Documents submitted by $representative")
     }
 
-    /** Otorisasi oleh pihak berwenang/kreator setelah verifikasi. */
+    /** Authorisation by the authorised party/creator after verification. */
     fun authorize(by: String) {
         if (state != ActivationState.VERIFYING) throw LegacyException("Nothing to authorize")
         if (!deathDoc) throw LegacyException("Death not verified")
@@ -134,7 +134,7 @@ class ActivationGate(
         to(ActivationState.AUTHORIZED, "Authorized by $by")
     }
 
-    /** Aktifkan successor — hanya setelah otorisasi, dan hanya dari snapshot yang asli. */
+    /** Activate the successor: only after authorisation, and only from a genuine snapshot. */
     fun activate(record: AuthenticityRecord, snapshot: IdentitySnapshot) {
         if (state != ActivationState.AUTHORIZED) throw LegacyException("Activation requires prior authorization")
         if (!record.verify(snapshot)) throw LegacyException("Authenticity check failed — snapshot does not match its record")
@@ -150,8 +150,8 @@ class ActivationGate(
 
 /**
  * Identitas publik successor. SELALU menyatakan dirinya representasi digital (transparan),
- * membawa catatan keaslian. Inilah jaminan anti-penyamaran: siapa pun bisa melihat ini representasi,
- * dan keluarga bisa memverifikasi keasliannya.
+ * carries the authenticity record. This is the anti-impersonation guarantee: anyone can see it is a representation,
+ * and the family can verify its authenticity.
  */
 data class RepresentationIdentity(
     val ownerName: String,
@@ -159,14 +159,14 @@ data class RepresentationIdentity(
 ) {
     val isRepresentation = true
     val displayName = "$ownerName (digital representation)"
-    /** Kalimat perkenalan wajib di awal interaksi. */
+    /** Mandatory introduction sentence at the start of an interaction. */
     fun disclosure(): String = "I am a digital representation of $ownerName, built from their own data. I am not $ownerName, and I am not a living person."
     fun authenticityLine(): String = record.describe()
 }
 
 /**
- * Vault identitas: menyimpan riwayat snapshot + catatan keaslian berantai.
- * Satu-satunya sumber successor. Transfer ke Legacy memakai snapshot ini.
+ * Identity vault: stores the snapshot history + chained authenticity records.
+ * The only source for the successor. Transfer to Legacy uses this snapshot.
  */
 class LegacyVault(private val read: () -> String?, private val write: (String) -> Unit, private val clock: () -> Long = System::currentTimeMillis) {
     private val snapshots = ArrayList<IdentitySnapshot>()
@@ -188,7 +188,7 @@ class LegacyVault(private val read: () -> String?, private val write: (String) -
     @Synchronized fun latest(): IdentitySnapshot? = snapshots.lastOrNull()
     @Synchronized fun latestRecord(): AuthenticityRecord? = records.lastOrNull()
 
-    /** Buat snapshot baru + catatan keaslian berantai. */
+    /** Create a new snapshot + chained authenticity record. */
     @Synchronized
     fun capture(ownerName: String, deviceId: String, profile: String, writingStyle: String, memoryDigest: String,
                 preferences: String, momentCount: Int, memoryCount: Int, sources: List<String>): IdentitySnapshot {
@@ -200,7 +200,7 @@ class LegacyVault(private val read: () -> String?, private val write: (String) -
         save(); return snap
     }
 
-    /** Verifikasi seluruh rantai: tiap snapshot cocok dengan catatannya, dan rantai tak terputus. */
+    /** Verify the whole chain: every snapshot matches its record, and the chain is unbroken. */
     @Synchronized
     fun verifyChain(): Boolean {
         if (snapshots.size != records.size) return false
@@ -214,7 +214,7 @@ class LegacyVault(private val read: () -> String?, private val write: (String) -
         return true
     }
 
-    /** Representasi dari snapshot terbaru (untuk successor). */
+    /** Representation from the latest snapshot (for the successor). */
     @Synchronized
     fun representation(): RepresentationIdentity? {
         val r = records.lastOrNull() ?: return null

@@ -9,7 +9,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 
-/** Kanal notifikasi + notifikasi persetujuan dengan tombol Setuju/Tolak. */
+/** Notification channel + approval notifications with Approve/Decline buttons. */
 object Notify {
     const val CH_SERVICE = "nuck_service"
     const val CH_ALERT = "nuck_alert"
@@ -63,7 +63,7 @@ object Notify {
         runCatching { ctx.getSystemService(NotificationManager::class.java).notify(ID_APPROVAL, n) }
     }
 
-    /** Pertanyaan agen: jawab langsung dari notifikasi (kolom balas), tanpa membuka app. */
+    /** Agent questions: answer straight from the notification (reply field), without opening the app. */
     fun question(ctx: Context, q: UserAsk.Question) {
         val pi = PendingIntent.getBroadcast(ctx, 20, Intent(ctx, AnswerReceiver::class.java).putExtra("id", q.id),
             PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -90,7 +90,7 @@ object Notify {
         runCatching { ctx.getSystemService(NotificationManager::class.java).cancel(ID_APPROVAL) }
     }
 
-    /** Ringkasan panggilan (dipakai alur panggilan). */
+    /** Call summary (used by the call flow). */
     fun post(ctx: Context, title: String, text: String) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel("calls", "Call summary", NotificationManager.IMPORTANCE_DEFAULT))

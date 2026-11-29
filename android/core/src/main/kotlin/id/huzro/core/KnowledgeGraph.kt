@@ -18,9 +18,9 @@ data class KEdge(
 )
 
 /**
- * Knowledge Graph (bagian 7): menghubungkan orang, organisasi, tugas, acara, aplikasi, dokumen, percakapan, dan preferensi,
- * sehingga agen memahami relasi ("Budi bekerja di Kypso", "Budi lebih suka balasan singkat", "tugas A bergantung pada B").
- * Relasi dikuatkan setiap kali teramati lagi; tak ada rahasia yang disimpan.
+ * Knowledge Graph (section 7): links people, organisations, tasks, events, apps, documents, conversations and preferences,
+ * so the agent understands relations ("Budi works at Kypso", "Budi prefers short replies", "task A depends on B").
+ * Relations are reinforced every time they are observed again; no secrets are stored.
  */
 class KnowledgeGraph(private val clock: () -> Long = System::currentTimeMillis, private val maxEdges: Int = 3000) {
     private val nodes = LinkedHashMap<String, KNode>()
@@ -51,7 +51,7 @@ class KnowledgeGraph(private val clock: () -> Long = System::currentTimeMillis, 
                 if (cur.weight + 1 >= 3 && cur.certainty == Certainty.OBSERVED) Certainty.LEARNED else cur.certainty), updatedAt = clock())
         edges[k] = e
         if (edges.size > maxEdges) {
-            // Buang relasi paling lemah & paling lama (bukan yang dikonfirmasi).
+            // Drop the weakest and oldest relations (not confirmed ones).
             edges.values.filter { it.certainty != Certainty.CONFIRMED }.sortedWith(compareBy<KEdge> { it.weight }.thenBy { it.updatedAt })
                 .take(edges.size - maxEdges).forEach { x -> edges.remove("${x.from}|${x.relation}|${x.to}") }
         }
@@ -76,7 +76,7 @@ class KnowledgeGraph(private val clock: () -> Long = System::currentTimeMillis, 
         return "$a — ${e.relation} → $b$tag"
     }
 
-    /** Fakta relasi untuk entitas yang disebut di teks (dipakai sebagai konteks agen). */
+    /** Relation facts for entities mentioned in the text (used as agent context). */
     @Synchronized
     fun contextFor(text: String, limit: Int = 8): List<String> {
         val low = text.lowercase()
@@ -87,8 +87,8 @@ class KnowledgeGraph(private val clock: () -> Long = System::currentTimeMillis, 
     @Synchronized fun forget(id: String) { nodes.remove(id); edges.values.removeAll { it.from == id || it.to == id } }
     @Synchronized fun confirm(from: String, relation: String, to: String) { val k = "$from|$relation|$to"; edges[k]?.let { edges[k] = it.copy(certainty = Certainty.CONFIRMED) } }
 
-    // --------------------------------------------------------------- penyerapan dari kejadian
-    /** Chat/notifikasi dari seseorang di sebuah aplikasi. */
+    // --------------------------------------------------------------- ingestion from events
+    /** A chat/notification from someone in an app. */
     fun observeMessage(person: String, app: String) {
         val p = node(NodeKind.PERSON, person) ?: return
         relate(p, "contacted via", node(NodeKind.APP, app))
@@ -102,7 +102,7 @@ class KnowledgeGraph(private val clock: () -> Long = System::currentTimeMillis, 
 
     fun dependency(task: String, dependsOn: String) = relate(node(NodeKind.TASK, task.take(70)), "depends on", node(NodeKind.TASK, dependsOn.take(70)))
 
-    /** Nama orang yang sudah dikenal graf dan muncul di teks. */
+    /** Names of people already known to the graph that appear in the text. */
     @Synchronized
     fun peopleIn(text: String): List<String> {
         val low = text.lowercase()

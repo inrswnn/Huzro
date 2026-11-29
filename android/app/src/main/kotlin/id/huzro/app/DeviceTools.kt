@@ -73,7 +73,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 
-/** Satu tool perangkat: spesifikasi untuk model + syarat (izin/Shizuku/akses notifikasi) + implementasi. */
+/** One device tool: spec for the model + requirements (permission/Shizuku/notification access) + implementation. */
 class DeviceTool(
     val spec: ToolSpec,
     val perms: List<String> = emptyList(),
@@ -83,11 +83,11 @@ class DeviceTool(
 )
 
 /**
- * Katalog tool perangkat Huzro — gabungan kapabilitas CellClaw (33 tool) dan Mika (web, shell, berkas),
- * disesuaikan untuk HP tanpa root: API Android resmi, aksesibilitas, akses notifikasi, dan Shizuku (hak ADB) bila ada.
+ * Huzro device tool catalogue: combines the capabilities of CellClaw (33 tools) and Mika (web, shell, files),
+ * adapted for unrooted phones: official Android APIs, accessibility, notification access, and Shizuku (ADB rights) when available.
  */
 object DeviceTools {
-    /** Keluaran per langkah (step.id) — dibaca loop agen untuk dimasukkan ke riwayat sebagai HASIL. */
+    /** Output per step (step.id), read by the agent loop and added to the history as RESULT. */
     val outputs = ConcurrentHashMap<String, ToolOutcome>()
     private const val PREF_OFF = "tools_off"
 
@@ -177,7 +177,7 @@ object DeviceTools {
             DeviceTool(ToolSpec("memory.learn", "Save something you learned yourself (how to use an app, a pattern, a strategy). Saved as LEARNED, not as an owner fact",
                 listOf(p("text", "short, specific lesson", true), p("type", "procedural | semantic | preference"), p("keys", "search keywords")),
                 ActionKind.FILL, "memory")) { _, a -> memoryLearn(a) },
-            // ---------- jurnal trading (tidak mengeksekusi order) ----------
+            // ---------- trading journal (does not execute orders) ----------
             DeviceTool(ToolSpec("trade.plan", "Log a trading idea/position in the journal (paper trade by default). Does NOT place a real order",
                 listOf(p("symbol", "mis. BBCA, XAUUSD, BTC/IDR", true), p("side", "buy | sell", true), p("entry", "entry price", true),
                     p("stop", "stop loss (wajib)", true), p("target", "take profit"), p("strategy", "nama strategi, mis. global macro / breakout", true),
@@ -219,14 +219,14 @@ object DeviceTools {
         )
     }
 
-    // ------------------------------------------------------------------ katalog untuk agen
+    // ------------------------------------------------------------------ catalogue for the agent
     fun disabled(app: HuzroApp): Set<String> = app.prefs().getStringSet(PREF_OFF, emptySet()).orEmpty()
     fun setEnabled(app: HuzroApp, name: String, on: Boolean) {
         val s = disabled(app).toMutableSet(); if (on) s.remove(name) else s.add(name)
         app.prefs().edit().putStringSet(PREF_OFF, s).apply()
     }
 
-    /** Alasan tool belum bisa dipakai (null = siap). */
+    /** Why the tool cannot be used yet (null = ready). */
     fun blocker(ctx: Context, t: DeviceTool): String? = when {
         t.perms.any { ctx.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED } -> "permission not granted"
         t.shizuku && !ShizukuBridge.granted() -> "needs Shizuku"
@@ -234,7 +234,7 @@ object DeviceTools {
         else -> null
     }
 
-    /** Hanya tool yang aktif & siap dipakai yang diperkenalkan ke model (prompt tetap ringkas). */
+    /** Only active, ready tools are introduced to the model (keeps the prompt short). */
     fun specs(app: HuzroApp, goal: String = ""): List<ToolSpec> {
         val off = disabled(app)
         val base = ALL.filter { it.spec.name !in off && blocker(app, it) == null }.map { it.spec }
@@ -242,7 +242,7 @@ object DeviceTools {
         return base + runCatching { MemoryTools.forGoal(app.memory, goal, 8) }.getOrDefault(emptyList())
     }
 
-    /** Jalankan tool hasil memori: buka aplikasinya bila ada, lalu kembalikan panduan ke agen. */
+    /** Run a tool learned from memory: open its app if any, then return the guide to the agent. */
     private fun runMemoryTool(ctx: Context, step: Step, name: String): ExecResult {
         val app = HuzroApp.instance
         val m = MemoryTools.find(app.memory, name)
@@ -256,7 +256,7 @@ object DeviceTools {
                     .fold({ "App $pkg opened." }, { "Failed to open $pkg: ${it.message}" })
             } else "App $pkg is not installed — find a similar app with app.open or tell the owner."
         }
-        app.memory.retrieve(m.text, setOf(id.huzro.core.MemoryLayer.PROCEDURE), 1) // tandai sering dipakai
+        app.memory.retrieve(m.text, setOf(id.huzro.core.MemoryLayer.PROCEDURE), 1) // mark as frequently used
         val out = ok(MemoryTools.guidance(m, opened))
         outputs[step.id] = out
         AppLog.i("tool $name (memori) → ${opened ?: "panduan"}")
@@ -277,7 +277,7 @@ object DeviceTools {
             fail("Rejected by the system: ${e.message}")
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
-            // Tool berefek nyata yang melempar: efeknya tidak pasti → jangan diulang otomatis.
+            // Tools with real effects that throw: the effect is uncertain, so do not retry automatically.
             ToolOutcome(if (t.spec.consequential) null else false, "Error: ${e.message ?: e.javaClass.simpleName}")
         }
         outputs[step.id] = out
@@ -290,7 +290,7 @@ object DeviceTools {
     // ------------------------------------------------------------------ util
     private fun launch(ctx: Context, i: Intent): Boolean = try {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        // Dari konteks aksesibilitas: lolos batasan "buka aktivitas dari latar".
+        // From the accessibility context: bypasses the "launch activity from background" restriction.
         (HuzroAccessibilityService.instance ?: ctx).startActivity(i); true
     } catch (e: ActivityNotFoundException) { false }
 
@@ -577,7 +577,7 @@ object DeviceTools {
         return if (launch(ctx, i)) ok("Timer $s s sent to the Clock app") else fail("Clock app doesn't support timers")
     }
 
-    // ---- notifikasi: id pendek N1.. supaya model tidak salah menyalin kunci panjang
+    // ---- notifications: short ids N1.. so the model does not mis-copy long keys
     private val notifAlias = ConcurrentHashMap<String, String>()
     private fun notifKey(id: String?): String? { val k = id?.trim().orEmpty(); return notifAlias[k.uppercase(Locale.ROOT)] ?: k.takeIf { it.contains('|') } }
     private fun notifGone() = fail("Notification not found; call notif.list first")
@@ -683,7 +683,7 @@ object DeviceTools {
         return if (launch(ctx, i)) ok("Camera opened; tap the shutter button on screen to take a ${if (mode == "video") "video" else "photo"}") else fail("No camera app")
     }
 
-    // ---- setelan perangkat (tanpa root: API resmi → izin tulis setelan → Shizuku)
+    // ---- device settings (no root: official API -> write-settings permission -> Shizuku)
     private fun onOff(v: String): Boolean? = when (v) { "on", "true", "1", "nyala", "aktif", "enable", "yes", "ya" -> true; "off", "false", "0", "mati", "nonaktif", "disable", "no", "tidak" -> false; else -> null }
 
     private suspend fun shizukuSet(cmd: String, okMsg: String, hint: String): ToolOutcome {
@@ -863,7 +863,7 @@ object DeviceTools {
         return ok("Scheduled: " + LocalSchedules.describe(s))
     }
 
-    // ---- shell (Shizuku, selalu lewat persetujuan; perintah perusak ditolak)
+    // ---- shell (Shizuku, always through approval; destructive commands are refused)
     private val destructive = Regex("(?i)(\\brm\\s+-[a-z]*r|\\bwipe\\b|\\bmkfs|\\bdd\\s+if=|\\breboot\\b|\\bpm\\s+(uninstall|clear)|\\bsettings\\s+delete|>\\s*/dev/|\\bformat\\b|\\bsetprop\\b|\\bsu\\b)")
     private suspend fun shell(command: String): ToolOutcome {
         if (command.isBlank()) return fail("empty command")

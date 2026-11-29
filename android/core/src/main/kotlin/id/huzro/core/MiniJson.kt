@@ -1,6 +1,6 @@
 package id.huzro.core
 
-/** Parser JSON kecil (tanpa dependensi) untuk keluaran model. Hasil: Map/List/String/Double/Boolean/null. */
+/** Small JSON parser (no dependencies) for model output. Result: Map/List/String/Double/Boolean/null. */
 object MiniJson {
     fun parse(raw: String): Any? {
         val s = raw.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()

@@ -164,7 +164,7 @@ private fun MacrosPane(app: HuzroApp, tick: Int) {
     }
 }
 
-// ============================================================== kartu untuk tab Agen
+// ============================================================== cards for the Agent tab
 @Composable
 fun RulesCard(app: HuzroApp) {
     val ch by Engines.changes.collectAsState()
@@ -279,7 +279,7 @@ fun GraphCard() {
     }
 }
 
-/** Ingatan hidup: tanya ingatan, catat momen, lihat & hapus momen per hari. */
+/** Living memory: ask your memory, record moments, view and delete moments per day. */
 @Composable
 fun LifeLogCard(app: HuzroApp) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -333,7 +333,7 @@ fun LifeLogCard(app: HuzroApp) {
     }
 }
 
-/** Perangkat & indra: Health Connect (semua merek wearable), Bluetooth, dan foto jadi ingatan. */
+/** Devices and senses: Health Connect (every wearable brand), Bluetooth, and photos turned into memories. */
 @Composable
 fun SensesCard(app: HuzroApp) {
     val activity = androidx.compose.ui.platform.LocalContext.current

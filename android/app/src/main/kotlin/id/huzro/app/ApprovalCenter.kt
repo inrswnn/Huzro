@@ -15,16 +15,16 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList
 
-/** Tempat lain yang ikut menampilkan permintaan izin (Telegram, dashboard VPS). */
+/** Other places that also show permission requests (Telegram, VPS dashboard). */
 interface ApprovalSink {
     fun onPending(p: ApprovalCenter.Pending)
     fun onClosed(p: ApprovalCenter.Pending, result: String)
 }
 
 /**
- * Persetujuan bisa dijawab dari app, overlay, notifikasi, Telegram, atau dashboard VPS.
- * Setiap jawaban dipelajari (approval rate per jenis aksi). Bila 2 menit tidak dijawab:
- * rate tinggi + semua pengaman lolos -> otomatis setuju; selain itu -> ditolak (aman).
+ * Approvals can be answered from the app, the overlay, a notification, Telegram or the VPS dashboard.
+ * Every answer is learned (approval rate per action kind). If unanswered for 2 minutes:
+ * high rate + all safeguards passed -> approved automatically; otherwise -> declined (safe).
  */
 object ApprovalCenter : Approver {
     const val TIMEOUT_MS = 120_000L
@@ -36,12 +36,12 @@ object ApprovalCenter : Approver {
         val reason: String,
         val createdAt: Long,
         val deferred: CompletableDeferred<Boolean>,
-        /** Perkiraan keputusan otomatis bila tidak dijawab. */
+        /** Estimated automatic decision if unanswered. */
         val preview: AutoDecision?,
-        /** Pratinjau lengkap: APA / KENAPA / DATA / AKIBAT / RISIKO. */
+        /** Full preview: WHAT / WHY / DATA / EFFECT / RISK. */
         val detail: ApprovalPreview = RiskClassifier.preview(step, reason),
     ) {
-        /** Apa yang terjadi bila tidak dijawab (aksi kritis & uang tidak pernah disetujui otomatis). */
+        /** What happens if unanswered (critical and money actions are never approved automatically). */
         fun timeoutLine(): String = if (preview?.approve == true) "No answer in 2 minutes: auto-approved (${preview.reason})"
             else "No answer in 2 minutes: REJECTED" + (preview?.reason?.let { " ($it)" } ?: "")
     }
@@ -98,7 +98,7 @@ object ApprovalCenter : Approver {
         }
     }
 
-    /** Bila "Wajib sidik jari untuk aksi uang" aktif: aksi uang hanya bisa disetujui dari app setelah verifikasi biometrik/PIN. */
+    /** When "Require fingerprint for money actions" is on: money actions can only be approved from the app after biometric/PIN verification. */
     fun needsBiometric(step: Step): Boolean =
         HuzroApp.instance.prefs().getBoolean("bio_money", false) && (step.action == ActionKind.PURCHASE || (step.financial ?: 0L) > 0L)
 
@@ -107,7 +107,7 @@ object ApprovalCenter : Approver {
         Notify.info(HuzroApp.instance, "Fingerprint / PIN required", "Open Huzro to approve: ${p.title}")
     }
 
-    /** verified=true hanya dari dialog app setelah BiometricPrompt berhasil. */
+    /** verified=true only from the app dialog after BiometricPrompt succeeds. */
     fun resolve(ok: Boolean, verified: Boolean = false) {
         val p = pending.value ?: return
         if (ok && !verified && needsBiometric(p.step)) { refuseUnverified(p); return }
@@ -122,7 +122,7 @@ object ApprovalCenter : Approver {
     }
 }
 
-/** Agen bertanya ke pemilik (klarifikasi, OTP yang harus diketik pemilik, info yang kurang). */
+/** The agent asks the owner (clarification, an OTP the owner must type, missing information). */
 object UserAsk {
     class Question(val id: String, val text: String, val answer: CompletableDeferred<String?>)
 

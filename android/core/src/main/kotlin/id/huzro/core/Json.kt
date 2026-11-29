@@ -9,7 +9,7 @@ private fun q(s: String) = buildString {
     append('"')
 }
 
-/** Serializer JSON kecil: null, String, Boolean, Number, Enum, Map, Iterable. */
+/** Small JSON serializer: null, String, Boolean, Number, Enum, Map, Iterable. */
 fun toJson(v: Any?): String = when (v) {
     null -> "null"
     is String -> q(v)

@@ -5,7 +5,7 @@ data class Transcript(val text: String, val confidence: Double = 1.0)
 
 interface SpeechToText { suspend fun transcribe(audio: ByteArray, mime: String, language: String? = null): Transcript }
 
-/** speak() = audio dihasilkan/diputar. BUKAN bukti pesan diterima lawan bicara (bagian 36). */
+/** speak() = audio was produced/played. NOT proof the message was received by the other party (section 36). */
 interface SpeechSynthesizer { suspend fun speak(text: String, voice: VoiceSettings = VoiceSettings()): Boolean }
 
 data class VoiceSettings(val profileId: String? = null, val rate: Float = 1.0f, val pitch: Float = 1.0f)
@@ -16,13 +16,13 @@ enum class VoiceUse { REPLY_TO_MESSAGES, CALL_ASSISTANCE, READ_ALOUD }
 data class VoiceProfile(
     val id: String, val label: String, val consentAt: Long, val allowedUses: Set<VoiceUse>,
     val samplePath: String?, val revokedAt: Long? = null,
-    /** true hanya bila mesin kloning membuktikan pemilik suara = orang yang merekam frasa tantangan. */
+    /** true only if the cloning engine proves the voice owner = the person who recorded the challenge phrase. */
     val ownerVerified: Boolean = false,
 )
 
 class ConsentRequiredException : Exception("The user's explicit consent is required for a voice profile")
 
-/** Sampel suara hanya dengan persetujuan; bisa dicabut dan dihapus; penggunaan dibatasi per kebutuhan. */
+/** Voice samples only with consent; can be revoked and deleted; use is limited to what is needed. */
 class VoiceProfileStore(
     private val clock: () -> Long = System::currentTimeMillis,
     private val deleteSample: (String) -> Unit = {},
@@ -43,7 +43,7 @@ class VoiceProfileStore(
         return p.revokedAt == null && use in p.allowedUses
     }
 
-    /** Suara klon hanya boleh dipakai bila izin penggunaan ada DAN kepemilikan suara terverifikasi. */
+    /** A cloned voice may only be used when usage permission exists AND voice ownership is verified. */
     @Synchronized fun mayUseCloned(id: String?, use: VoiceUse): Boolean {
         val p = profiles[id ?: return false] ?: return false
         return p.revokedAt == null && use in p.allowedUses && p.ownerVerified
@@ -52,7 +52,7 @@ class VoiceProfileStore(
     @Synchronized fun markVerified(id: String) { profiles[id]?.let { profiles[id] = it.copy(ownerVerified = true) } }
     @Synchronized fun get(id: String): VoiceProfile? = profiles[id]
 
-    /** Cabut: tidak bisa dipakai lagi dan sampel dihapus. */
+    /** Revoke: can no longer be used and the samples are deleted. */
     @Synchronized fun revoke(id: String) {
         val p = profiles[id] ?: return
         p.samplePath?.let(deleteSample)
@@ -64,7 +64,7 @@ class VoiceProfileStore(
     @Synchronized fun restore(list: List<VoiceProfile>) { profiles.clear(); list.forEach { profiles[it.id] = it }; n = list.maxOfOrNull { it.id.removePrefix("v").toIntOrNull() ?: 0 } ?: 0 }
 }
 
-/** Pengungkapan AI: balasan pertama ke seorang pengirim selalu menyebut asisten digital. */
+/** AI disclosure: the first reply to a sender always mentions the digital assistant. */
 object Disclosure {
     fun tag(owner: String) = "[Asisten digital $owner]"
     fun callOpening(owner: String) =
@@ -86,7 +86,7 @@ class ConversationState(private val maxTurns: Int = 10, private val ttlMs: Long 
     @Synchronized fun clear() { turns.clear(); repliedTo.clear() }
 }
 
-// ---------- Pesan suara masuk (bagian 33) ----------
+// ---------- Incoming voice messages (section 33) ----------
 enum class ReplyDecision { REPLY, REVIEW, ASK_USER }
 
 data class VoiceMessageResult(

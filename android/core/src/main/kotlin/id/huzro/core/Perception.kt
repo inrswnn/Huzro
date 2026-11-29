@@ -1,12 +1,12 @@
 package id.huzro.core
 
-/** Tingkat persepsi layar; urutan = kekayaan data (dan biaya/privasi). */
+/** Screen perception level; order = data richness (and cost/privacy). */
 enum class Perception {
-    /** Struktur UI dari aksesibilitas: teks, posisi, status. Murah, tanpa gambar. */
+    /** UI structure from accessibility: text, position, state. Cheap, no images. */
     TREE,
-    /** + OCR di HP pada tangkapan layar (gambar tidak keluar dari perangkat). */
+    /** + on-phone OCR of the screenshot (the image does not leave the device). */
     OCR,
-    /** + tangkapan layar dikirim ke model visi (cloud atau lokal self-hosted). */
+    /** + screenshot sent to a vision model (cloud or local self-hosted). */
     VISION;
 
     fun next(): Perception = values()[minOf(ordinal + 1, values().size - 1)]
@@ -15,17 +15,17 @@ enum class Perception {
 
 enum class PerceptionMode { AUTO, TREE_ONLY, OCR_ONLY, VISION_ALWAYS }
 
-/** OFF: tidak ada gambar ke model; LOCAL_ONLY: hanya ke model lokal; ANY: cloud boleh. */
+/** OFF: no images to the model; LOCAL_ONLY: local models only; ANY: cloud allowed. */
 enum class VisionPolicy { OFF, LOCAL_ONLY, ANY }
 
 data class OcrBlock(val text: String, val left: Int, val top: Int, val right: Int, val bottom: Int)
 
-/** Apakah struktur UI cukup untuk memutuskan aksi? Bila tidak, naik ke OCR/visi. */
+/** Is the UI structure enough to decide an action? If not, escalate to OCR/vision. */
 object ScreenSufficiency {
     private val opaqueViews = Regex("(?i)(WebView|SurfaceView|GLSurface|TextureView|FlutterView|Canvas|UnityPlayer|Game)")
 
     fun ok(s: ScreenSnapshot): Boolean {
-        if (s.hasPasswordField) return true // tidak naik tingkat pada layar sensitif
+        if (s.hasPasswordField) return true // do not escalate on sensitive screens
         val els = s.elements
         if (els.size < 3) return false
         val interactive = els.filter { it.clickable || it.editable }
@@ -41,7 +41,7 @@ object ScreenSufficiency {
     }
 }
 
-/** Menggabungkan hasil OCR ke elemen layar; blok yang sudah terwakili struktur UI diabaikan. */
+/** Merges OCR results into the screen elements; blocks already represented in the UI structure are ignored. */
 fun ScreenSnapshot.mergeOcr(blocks: List<OcrBlock>): ScreenSnapshot {
     if (hasPasswordField) return this
     fun norm(t: String) = t.lowercase().filter { it.isLetterOrDigit() }

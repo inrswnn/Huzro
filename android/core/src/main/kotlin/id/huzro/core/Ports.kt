@@ -1,11 +1,11 @@
 package id.huzro.core
 
-/** Hasil percobaan eksekusi. threw=true berarti efek nyata tidak diketahui (UNKNOWN). */
+/** Result of an execution attempt. threw=true means the real effect is unknown (UNKNOWN). */
 data class ExecResult(val attempted: Boolean, val detail: String? = null)
 
 data class Observation(val snapshot: String)
 
-/** conclusive=false: bukti tidak cukup untuk menyatakan sudah/belum terjadi. */
+/** conclusive=false: not enough evidence to say whether it happened. */
 data class Verdict(val matched: Boolean, val evidence: String, val conclusive: Boolean = true)
 
 interface Executor { suspend fun execute(step: Step, method: Method): ExecResult }
@@ -15,14 +15,14 @@ interface Observer { suspend fun observe(step: Step): Observation }
 
 interface Verifier { fun verify(step: Step, observation: Observation): Verdict }
 
-/** Meminta persetujuan pengguna (overlay/notifikasi). */
+/** Requests user approval (overlay/notification). */
 interface Approver {
     suspend fun approve(step: Step, reason: String): Boolean
-    /** true bila persetujuan terakhir diberikan otomatis (dari approval rate), untuk audit. */
+    /** true if the last approval was given automatically (from the approval rate), for audit. */
     fun lastWasAuto(): Boolean = false
 }
 
-/** Kontrol pengguna: Stop / Pause / Take Over punya prioritas tertinggi (bagian 24). */
+/** User control: Stop / Pause / Take Over have the highest priority (section 24). */
 class RunControl {
     @Volatile var stopRequested = false
     @Volatile var paused = false

@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """
-Nuckelavee Voice Server — kloning suara self-hosted (KERANGKA, belum diuji; cocokkan API dengan versi pustaka Anda).
+Huzro Voice Server: self-hosted voice cloning (SKELETON, untested; match the API to your library versions).
 
-Pipeline suara:  teks --(Piper id_ID, suara dasar)--> audio dasar --(OpenVoice ToneColorConverter)--> suara Anda
-Perlindungan:
-  1. Enroll WAJIB menyertakan rekaman frasa tantangan acak yang dibacakan langsung. Server memverifikasi
-     (a) isi frasa cocok (faster-whisper) dan (b) penutur frasa == penutur sampel (Resemblyzer, cosine).
-     Klip orang lain dari internet tidak lolos. (Bukan jaminan mutlak: lawan yang punya TTS-klon bisa mencoba menipu.)
-  2. Token Bearer wajib; panjang teks dibatasi; laju dibatasi; log audit hanya mencatat panjang teks, bukan isinya.
-  3. Hasil diberi watermark (OpenVoice 'message') bila paket wavmark tersedia, agar dapat dikenali sebagai buatan AI.
-  4. DELETE menghapus embedding + sampel profil.
-Env: NUCK_VOICE_TOKEN (wajib), NUCK_DATA_DIR (default ./data), PIPER_MODEL (path .onnx), OPENVOICE_CKPT (folder checkpoints_v2/converter)
-Jalankan: NUCK_VOICE_TOKEN=... uvicorn server:app --host 0.0.0.0 --port 8800   (pasang di balik TLS/Tailscale)
+Voice pipeline:  text --(Piper id_ID, base voice)--> base audio --(OpenVoice ToneColorConverter)--> your voice
+Protections:
+  1. Enrolment MUST include a recording of a random challenge phrase read live. The server verifies
+     (a) the phrase content matches (faster-whisper) and (b) phrase speaker == sample speaker (Resemblyzer, cosine).
+     Other people's clips from the internet do not pass. (Not an absolute guarantee: an adversary with a TTS clone may try to cheat.)
+  2. Bearer token required; text length limited; rate limited; the audit log records only text length, not content.
+  3. Output is watermarked (OpenVoice 'message') when the wavmark package is available, so it can be recognised as AI-generated.
+  4. DELETE removes the embedding + profile samples.
+Env: NUCK_VOICE_TOKEN (required), NUCK_DATA_DIR (default ./data), PIPER_MODEL (.onnx path), OPENVOICE_CKPT (checkpoints_v2/converter folder)
+Run: NUCK_VOICE_TOKEN=... uvicorn server:app --host 0.0.0.0 --port 8800   (put it behind TLS/Tailscale)
 """
 import difflib, os, re, shutil, subprocess, tempfile, time, hmac, json
 from collections import defaultdict, deque
@@ -54,7 +54,7 @@ def rate_limit(pid: str, per_min: int = 20):
     q.append(now)
 
 def audit(pid: str, action: str, n: int = 0):
-    with open(DATA / "audit.log", "a") as f:   # tanpa isi teks
+    with open(DATA / "audit.log", "a") as f:   # without text content
         f.write(json.dumps({"t": int(time.time()), "pid": pid, "action": action, "chars": n}) + "\n")
 
 def to_wav16k(upload_bytes: bytes, out: Path) -> float:
@@ -107,16 +107,16 @@ async def enroll(pid: str, phrase: str = Form(...), sample: UploadFile = File(..
         c_len = to_wav16k(await challenge.read(), c_wav)
         if s_len < MIN_SAMPLE_S: return fail(d, f"sampel terlalu pendek ({s_len:.0f}s < {MIN_SAMPLE_S:.0f}s)")
         if c_len < MIN_CHALLENGE_S: return fail(d, "rekaman frasa terlalu pendek")
-        # (a) frasa tantangan benar-benar diucapkan
+        # (a) the challenge phrase was actually spoken
         segs, _ = asr().transcribe(str(c_wav), language="id")
         heard = norm(" ".join(s.text for s in segs))
         ratio = difflib.SequenceMatcher(None, heard, norm(phrase)).ratio()
         if ratio < PHRASE_THRESHOLD: return fail(d, f"frasa tidak cocok ({ratio:.2f})")
-        # (b) penutur frasa == penutur sampel
+        # (b) phrase speaker == sample speaker
         e1, e2 = embed(s_wav), embed(c_wav)
         sim = float(np.dot(e1, e2) / (np.linalg.norm(e1) * np.linalg.norm(e2)))
         if sim < SIM_THRESHOLD: return fail(d, f"penutur tidak cocok ({sim:.2f})", sim)
-        # lolos: simpan embedding warna suara target
+        # passed: store the target voice colour embedding
         import torch
         from openvoice import se_extractor
         se, _ = se_extractor.get_se(str(s_wav), converter(), vad=True)
@@ -130,7 +130,7 @@ async def enroll(pid: str, phrase: str = Form(...), sample: UploadFile = File(..
         raise HTTPException(500, f"enroll gagal: {e}")
 
 def fail(d: Path, reason: str, sim: float = 0.0):
-    shutil.rmtree(d, ignore_errors=True)   # tidak menyimpan apa pun bila tidak terbukti
+    shutil.rmtree(d, ignore_errors=True)   # store nothing if not proven
     return {"verified": False, "similarity": sim, "reason": reason}
 
 class Speak(BaseModel):
@@ -155,7 +155,7 @@ def speak(pid: str, body: Speak, authorization: str = Header("")):
         try:
             conv.convert(audio_src_path=str(base), src_se=src_se, tgt_se=tgt_se, output_path=str(out), message=WATERMARK)
         except Exception:
-            conv.convert(audio_src_path=str(base), src_se=src_se, tgt_se=tgt_se, output_path=str(out))  # tanpa wavmark
+            conv.convert(audio_src_path=str(base), src_se=src_se, tgt_se=tgt_se, output_path=str(out))  # without wavmark
         y, _ = librosa.load(str(out), sr=OUT_RATE, mono=True)
     pcm = (np.clip(y, -1, 1) * 32767).astype("<i2").tobytes()
     return Response(content=pcm, media_type="audio/L16")

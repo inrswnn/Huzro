@@ -1,10 +1,10 @@
 package id.huzro.core
 
 /**
- * Perbaikan otomatis memori "cara" (tool dari memori):
- * - tugas BERHASIL memakai panduan → panduan dikuatkan dan langkah yang terbukti berhasil disimpan;
- * - tugas GAGAL memakai panduan → panduan ditulis ulang oleh model berdasarkan apa yang terjadi di layar.
- * Teks lama selalu disimpan di meta "prev" sehingga bisa dikembalikan. Aturan keamanan (SEMANTIC) tidak pernah diubah.
+ * Automatic repair of "how-to" memories (tools from memory):
+ * - task SUCCEEDED using a guide -> the guide is reinforced and the steps that worked are saved;
+ * - task FAILED using a guide -> the model rewrites the guide based on what happened on screen.
+ * The old text is always kept in meta "prev" so it can be restored. Safety rules (SEMANTIC) are never changed.
  */
 object MemoryRepair {
     private const val MAX_PROVEN = 700
@@ -13,19 +13,19 @@ object MemoryRepair {
 
     fun usage(m: MemoryItem) = Usage(m.meta["ok"]?.toIntOrNull() ?: 0, m.meta["fail"]?.toIntOrNull() ?: 0)
 
-    /** Id memori yang dipakai sebagai tool dalam langkah-langkah tugas. */
+    /** Ids of memories used as tools in the task steps. */
     fun usedIn(engine: MemoryEngine, steps: List<Step>): List<MemoryItem> =
         steps.mapNotNull { it.args["tool"] }.filter { it.startsWith(MemoryTools.PREFIX) }.distinct()
             .mapNotNull { MemoryTools.find(engine, it) }
 
-    /** Ringkas langkah yang benar-benar dijalankan agen (tanpa isi teks pribadi). */
+    /** Summarise the steps the agent actually ran (without private text content). */
     fun describeSteps(steps: List<Step>): String = steps.filter { !it.args["tool"].orEmpty().startsWith(MemoryTools.PREFIX) }
         .joinToString(" → ") { s ->
             val label = s.args["label"].orEmpty().ifBlank { s.title }.take(40)
             "${s.action.name.lowercase()}:${SecretFilter.redact(label)}"
         }.take(MAX_PROVEN)
 
-    /** Catat hasil pemakaian. Kembalikan memori yang perlu diperbaiki. */
+    /** Record the usage outcome. Returns the memories that need repair. */
     fun record(engine: MemoryEngine, used: List<MemoryItem>, success: Boolean, steps: List<Step>): List<MemoryItem> {
         val repair = mutableListOf<MemoryItem>()
         val proven = describeSteps(steps)
@@ -63,7 +63,7 @@ Otherwise answer ONLY with the new guide text (max 600 characters, in English; k
         append("Error message / result: ").append(SecretFilter.redact(error).take(400))
     }
 
-    /** Terapkan jawaban model. Kembalikan teks baru, atau null bila tidak diubah. */
+    /** Apply the model's answer. Returns the new text, or null if unchanged. */
     fun applyFix(engine: MemoryEngine, id: String, answer: String): String? {
         val m = engine.get(id) ?: return null
         val t = answer.trim().trim('"').removePrefix("New guide:").trim()
@@ -86,8 +86,8 @@ Otherwise answer ONLY with the new guide text (max 600 characters, in English; k
     }
 
     /**
-     * Tugas berhasil tanpa panduan → simpan cara yang terbukti berhasil sebagai memori baru (otomatis jadi tool).
-     * Hanya bila ada >= 2 langkah nyata; teks pesan/isian tidak disimpan, hanya urutan tombol.
+     * Task succeeded without a guide -> save the method that worked as a new memory (automatically becomes a tool).
+     * Only when there are >= 2 real steps; message/input text is not saved, only the button sequence.
      */
     fun learnNew(engine: MemoryEngine, goal: String, steps: List<Step>): MemoryItem? {
         if (usedIn(engine, steps).isNotEmpty()) return null
@@ -102,7 +102,7 @@ Otherwise answer ONLY with the new guide text (max 600 characters, in English; k
         return engine.rememberTyped(MemoryType.PROCEDURAL, text, "agent", Certainty.LEARNED, 0.65, 0.55, Privacy.PERSONAL, meta = meta)
     }
 
-    /** Kembalikan panduan ke versi sebelum diperbaiki. */
+    /** Restore a guide to its version before repair. */
     fun revert(engine: MemoryEngine, id: String): Boolean {
         val m = engine.get(id) ?: return false
         val prev = m.meta["prev"] ?: return false

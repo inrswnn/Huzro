@@ -13,9 +13,9 @@ import android.speech.SpeechRecognizer
 import java.util.Locale
 
 /**
- * Pengenal suara Android (STT bawaan, tanpa root). Dipakai tombol mic di Beranda & overlay,
- * dan "mode dengar" (wake word) di overlay: ucapkan "Huzro, …" atau "Hai Nuck, …".
- * Semua callback di thread utama. Status & level suara diterbitkan ke VoiceBus untuk animasi Intelligence Core.
+ * Android speech recogniser (built-in STT, no root). Used by the mic button on Home and the overlay,
+ * and by "listening mode" (wake word) in the overlay: say "Huzro, ..." or "Hai Nuck, ...".
+ * All callbacks on the main thread. State and voice level are published to VoiceBus for the Intelligence Core animation.
  */
 class VoiceInput(private val ctx: Context) {
     private val main = Handler(Looper.getMainLooper())
@@ -31,7 +31,7 @@ class VoiceInput(private val ctx: Context) {
         else -> Locale.getDefault().toLanguageTag()
     }
 
-    /** Dengarkan satu ucapan. onPartial untuk teks sementara; onFinal(null) bila tidak ada ucapan / galat. */
+    /** Listen for one utterance. onPartial for interim text; onFinal(null) when there is no speech / an error. */
     fun listenOnce(onPartial: (String) -> Unit = {}, onFinal: (String?, String?) -> Unit, quiet: Boolean = false) = main.post {
         if (!available()) { onFinal(null, "Microphone permission / speech recognizer not available yet"); return@post }
         stopNow()
@@ -82,15 +82,15 @@ class VoiceInput(private val ctx: Context) {
     companion object {
         private val wake = Regex("(?i)^\\s*(hai|hey|hi|halo|ok|oke)?\\s*(huzro|husro|huzrow|hujro|uzro|nuckelavee|nuck)\\b[,.!\\s]*")
 
-        /** "Huzro, buka WhatsApp" → "buka WhatsApp"; ucapan tanpa kata panggil → null. */
+        /** "Huzro, buka WhatsApp" -> "buka WhatsApp"; speech without the wake word -> null. */
         fun stripWake(text: String): String? = wake.find(text)?.let { text.substring(it.range.last + 1).trim() }
     }
 }
 
 /**
- * Mode dengar (wake word) — berjalan hanya saat diaktifkan pemilik DAN layar menyala DAN agen sedang siaga.
- * Mengandalkan pengenal suara bawaan secara berulang (tanpa model tambahan); jujur: lebih boros baterai
- * dibanding wake word perangkat keras, sehingga default MATI.
+ * Listening mode (wake word): runs only when enabled by the owner AND the screen is on AND the agent is idle.
+ * Relies on the built-in recogniser repeatedly (no extra model); honestly, it uses more battery
+ * than a hardware wake word, so it is OFF by default.
  */
 class WakeListener(private val ctx: Context, private val onCommand: (String) -> Unit, private val onHeard: () -> Unit) {
     private val main = Handler(Looper.getMainLooper())
@@ -113,7 +113,7 @@ class WakeListener(private val ctx: Context, private val onCommand: (String) -> 
             val cmd = text?.let { VoiceInput.stripWake(it) }
             when {
                 cmd == null -> backoff = if (err != null) (backoff * 2).coerceAtMost(30_000) else 400L
-                cmd.isBlank() -> { backoff = 400L; onHeard() } // hanya dipanggil namanya → buka panel & dengarkan
+                cmd.isBlank() -> { backoff = 400L; onHeard() } // only the name was called -> open the panel and listen
                 else -> { backoff = 400L; onCommand(cmd) }
             }
             main.postDelayed({ loop() }, backoff)

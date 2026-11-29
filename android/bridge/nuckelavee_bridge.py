@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Nuckelavee Bridge (Raspberry Pi) — KERANGKA, belum diuji pada perangkat keras.
+Huzro Bridge (Raspberry Pi): SKELETON, not yet tested on hardware.
 
-Peran: HP dipasangkan ke Pi sebagai perangkat suara Bluetooth (HFP). Pi menangkap suara penelepon,
-memotongnya per ucapan (VAD energi sederhana) dan mengirim ke HP lewat WebSocket; audio balasan dari HP
-diputar ke penelepon. Pi TIDAK menyimpan rahasia/vault, hanya meneruskan audio.
+Role: the phone is paired to the Pi as a Bluetooth audio device (HFP). The Pi captures the caller's voice,
+cuts it per utterance (simple energy VAD) and sends it to the phone over WebSocket; reply audio from the phone
+is played to the caller. The Pi does NOT store secrets/the vault; it only relays audio.
 
-Kebutuhan: pip install websockets ; BlueZ + (bluez-alsa atau PipeWire) agar HFP muncul sebagai perangkat ALSA.
-Env: NUCK_PHONE_WS=ws://IP_HP:8765  NUCK_TOKEN=<token sama dengan di aplikasi>
-     NUCK_CAPTURE_DEV / NUCK_PLAY_DEV (opsional, nama perangkat ALSA)
+Requirements: pip install websockets ; BlueZ + (bluez-alsa or PipeWire) so HFP shows up as an ALSA device.
+Env: NUCK_PHONE_WS=ws://PHONE_IP:8765  NUCK_TOKEN=<same token as in the app>
+     NUCK_CAPTURE_DEV / NUCK_PLAY_DEV (optional, ALSA device names)
 """
 import asyncio, base64, json, math, os, struct, subprocess
 
@@ -17,7 +17,7 @@ TOKEN = os.environ["NUCK_TOKEN"]
 PING_SEC = 15
 RATE_IN, FRAME_MS = 16000, 20
 FRAME_BYTES = RATE_IN * 2 * FRAME_MS // 1000
-SPEECH_RMS, END_SILENCE_FRAMES = 600, 35  # ~700 ms hening menutup satu ucapan
+SPEECH_RMS, END_SILENCE_FRAMES = 600, 35  # ~700 ms of silence ends one utterance
 
 def cmd(base, dev):
     return base + (["-D", dev] if dev else [])
@@ -37,7 +37,7 @@ async def capture_loop(ws, state):
     while True:
         frame = await proc.stdout.readexactly(FRAME_BYTES)
         if state["agent_speaking"]:
-            seg.clear(); talking = False; continue  # jangan menangkap suara agen sendiri
+            seg.clear(); talking = False; continue  # do not capture the agent's own voice
         if rms(frame) > SPEECH_RMS:
             talking, silent = True, 0
             seg += frame
@@ -82,7 +82,7 @@ async def main():
                 await ws.send(json.dumps({"type": "hello", "token": TOKEN}))
                 state = {"agent_speaking": False}
                 await asyncio.gather(capture_loop(ws, state), play_loop(ws, state), ping_loop(ws))
-        except Exception as e:  # sambung ulang; HP otomatis fallback ke Jalur A saat jembatan mati
+        except Exception as e:  # reconnect; the phone automatically falls back to path A when the bridge is down
             print("terputus:", e); await asyncio.sleep(3)
 
 if __name__ == "__main__":

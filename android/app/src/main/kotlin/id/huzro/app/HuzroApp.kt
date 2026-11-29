@@ -14,7 +14,7 @@ import java.io.File
 
 data class AgentState(val phase: String = "IDLE", val detail: String = "")
 
-/** Graf objek sederhana (tanpa DI framework). */
+/** Simple object graph (no DI framework). */
 class HuzroApp : Application() {
     val ledger = EvidenceLedger()
     val control = RunControl()
@@ -33,7 +33,7 @@ class HuzroApp : Application() {
         super.onCreate()
         instance = this
         CrashLog.install(this)
-        // Memori bisa puluhan ribu item: dimuat & dipasang di utas latar agar aplikasi tidak macet saat dibuka.
+        // Memory can hold tens of thousands of items: loaded and attached on a background thread so the app does not freeze on launch.
         memWriter.execute {
             runCatching {
                 val f = File(filesDir, "memory.json")
@@ -81,7 +81,7 @@ class HuzroApp : Application() {
         get() = runCatching { Situation.valueOf(prefs().getString("situation", "NORMAL")!!) }.getOrDefault(Situation.NORMAL)
         set(v) { prefs().edit().putString("situation", v.name).apply() }
 
-    /** Paket yang tidak boleh disentuh otomasi (mis. aplikasi bank). Pisahkan dengan koma. */
+    /** Packages automation must never touch (e.g. banking apps). Comma-separated. */
     fun blockedPackages(): Set<String> =
         prefs().getString("blocked_packages", "").orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
 
@@ -124,15 +124,15 @@ class HuzroApp : Application() {
     }
 
     // ---------- persistensi ----------
-    /** Mode konfirmasi memori: true = semua memori baru langsung dianggap benar. */
+    /** Memory confirmation mode: true = every new memory is treated as correct immediately. */
     fun memoryAutoConfirm() = prefs().getBoolean("mem_auto_confirm", false)
 
-    /** Mode sederhana: sembunyikan kartu untuk pengguna mahir (jurnal, graf, skill, dll). */
+    /** Simple mode: hides cards meant for advanced users (journal, graph, skills, etc.). */
     fun simpleMode() = prefs().getBoolean("simple_ui", true)
 
     private val memWriter = java.util.concurrent.Executors.newSingleThreadExecutor()
     val memoryReady = MutableStateFlow(false)
-    /** Simpan memori ke berkas (bisa puluhan ribu item, jadi tidak di SharedPreferences) di utas latar. */
+    /** Save memory to a file (can be tens of thousands of items, so not in SharedPreferences) on a background thread. */
     fun saveMemory() {
         memWriter.execute {
             if (memoryAutoConfirm()) memory.confirmAll()
@@ -144,7 +144,7 @@ class HuzroApp : Application() {
         }
     }
 
-    /** Pasang/upgrade paket memori awal dari assets (idempoten; edit & hapusan pemilik dihormati). */
+    /** Install/upgrade the starter memory pack from assets (idempotent; the owner's edits and deletions are respected). */
     fun installSeedMemory(force: Boolean = false): SeedResult? = runCatching {
         val json = assets.open("seed_memory.json").bufferedReader().use { it.readText() }
         val ver = Regex("\"version\"\\s*:\\s*(\\d+)").find(json)?.groupValues?.get(1)?.toIntOrNull() ?: 1
@@ -155,7 +155,7 @@ class HuzroApp : Application() {
         r
     }.getOrNull()
 
-    /** Ingatan hidup: momen dari HP & perangkat milikmu (data kamu sendiri). */
+    /** Living memory: moments from your phone and your own devices (your own data). */
     val lifelog by lazy {
         val f = File(filesDir, "lifelog.json")
         LifeLog({ if (f.exists()) f.readText() else null }, { j -> memWriter.execute { runCatching { f.writeText(j) } } })
@@ -164,12 +164,12 @@ class HuzroApp : Application() {
     fun markLifelog() { lifelogDirty = true }
     fun flushLifelog() { if (lifelogDirty) { lifelogDirty = false; memWriter.execute { runCatching { lifelog.save() } } } }
 
-    /** Makro: urutan langkah yang pernah berhasil (jalur cepat tanpa AI). */
+    /** Macros: step sequences that succeeded before (fast lane without AI). */
     val macros by lazy {
         val f = File(filesDir, "macros.json")
         MacroStore({ if (f.exists()) f.readText() else null }, { runCatching { f.writeText(it) } })
     }
-    /** Activity timeline / audit (apa, kapan, kenapa, hasil). */
+    /** Activity timeline / audit (what, when, why, outcome). */
     val audit by lazy { AuditLog().also { a -> runCatching { File(filesDir, "audit.json").takeIf { it.exists() }?.let { a.load(it.readText()) } } } }
     /** Pencegah aksi dobel lintas tugas & restart. */
     val idempotency by lazy { IdempotencyGuard().also { g -> runCatching { File(filesDir, "idem.json").takeIf { it.exists() }?.let { g.load(it.readText()) } } } }
@@ -178,7 +178,7 @@ class HuzroApp : Application() {
         memWriter.execute { runCatching { File(filesDir, "audit.json").writeText(a); File(filesDir, "idem.json").writeText(i) } }
     }
 
-    /** Jurnal trading (paper/real) untuk belajar strategi. */
+    /** Trading journal (paper/real) for learning strategies. */
     val trades by lazy {
         val f = File(filesDir, "trades.json")
         TradeJournal({ if (f.exists()) f.readText() else null }, { f.writeText(it) })
@@ -217,7 +217,7 @@ class HuzroApp : Application() {
         })
     }
 
-    // ---------- catatan panggilan (retensi dapat diatur) ----------
+    // ---------- call notes (retention is configurable) ----------
     /** NONE | SUMMARY | TRANSCRIPT */
     var retentionMode: String
         get() = prefs().getString("retention_mode", "SUMMARY")!!
@@ -277,7 +277,7 @@ class HuzroApp : Application() {
     fun batteryTemp(): Float = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         ?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0)?.div(10f) ?: 0f
 
-    /** Ringkasan status untuk Telegram / dashboard / notifikasi. */
+    /** Status summary for Telegram / dashboard / notifications. */
     fun statusSummary(): String = buildString {
         val b = battery()
         append(if (HuzroAccessibilityService.isEnabled()) "Accessibility: on" else "Accessibility: OFF").append('\n')

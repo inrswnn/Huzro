@@ -38,7 +38,7 @@ fun needsOnboarding(ctx: Context): Boolean {
     return !p.getBoolean(PREF_ONBOARDED, false) || !License.isLicensed(ctx)
 }
 
-/** Satu baris izin dengan status & tombol. */
+/** One permission row with status and button. */
 @Composable
 private fun PermRow(label: String, why: String, granted: Boolean, action: String, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -55,8 +55,8 @@ private fun PermRow(label: String, why: String, granted: Boolean, action: String
 }
 
 /**
- * Alur awal wajib: bahasa → izin → nama → S&K + lisensi. Lisensi device-bound (hanya kreator bisa terbitkan).
- * Bahasa diletakkan pertama supaya seluruh teks berikutnya tampil dalam bahasa pilihan.
+ * Mandatory first-run flow: language -> permissions -> name -> Terms + licence. Device-bound licence (only the creator can issue it).
+ * Language comes first so every following text appears in the chosen language.
  */
 @Composable
 fun Onboarding(activity: Activity, onDone: () -> Unit) {
@@ -168,7 +168,7 @@ fun Onboarding(activity: Activity, onDone: () -> Unit) {
                 }
               } }
             }
-            // tombol bawah
+            // bottom buttons
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (step > 0) PillButton(tr("back"), Modifier.weight(1f)) { step-- }
                 val lastStep = step == 2

@@ -15,7 +15,7 @@ import org.java_websocket.handshake.ClientHandshake
 import org.java_websocket.server.WebSocketServer
 import java.net.InetSocketAddress
 
-/** Server WebSocket di HP untuk jembatan Bluetooth (Jalur B). Autentikasi token bersama; TLS = pekerjaan lanjutan. */
+/** WebSocket server on the phone for the Bluetooth bridge (path B). Shared-token authentication; TLS is future work. */
 class BridgeServer(port: Int, private val token: String, private val selector: PathSelector) : WebSocketServer(InetSocketAddress(port)) {
     @Volatile var conn: WebSocket? = null
     @Volatile var lastPingAt = 0L
@@ -51,7 +51,7 @@ class BridgeCallChannel(private val ws: WebSocket, private val stt: SpeechToText
         return if (t.text.isBlank()) null else Utterance(t.text, t.confidence)
     }
 
-    /** true = audio terkirim ke jembatan; BUKAN bukti lawan bicara mendengar. */
+    /** true = audio sent to the bridge; NOT proof that the other party heard it. */
     override suspend fun speak(text: String): Boolean {
         if (!ws.isOpen) return false
         val pcm = runCatching { tts.synthesize(text) }.getOrNull()
@@ -101,7 +101,7 @@ object BridgeController {
 
     fun stop() { health?.cancel(); runCatching { server?.stop(500) }; server = null; selector = PathSelector(BridgeConfig()) }
 
-    /** Suara klon hanya bila profil aktif, terverifikasi pemiliknya, dan diizinkan untuk CALL_ASSISTANCE. */
+    /** Cloned voice only when the profile is active, verified by its owner, and allowed for CALL_ASSISTANCE. */
     private fun clonedSynth(app: HuzroApp): PcmSynth? {
         val pid = app.prefs().getString("active_voice_profile", "").orEmpty()
         if (pid.isBlank() || !app.voiceProfiles.mayUseCloned(pid, VoiceUse.CALL_ASSISTANCE)) return null
@@ -109,7 +109,7 @@ object BridgeController {
         return ClonedSynth(svc, pid, VoiceUse.CALL_ASSISTANCE)
     }
 
-    /** Menunggu jembatan terhubung dan membuat saluran suara untuk satu panggilan. */
+    /** Waits for the bridge to connect and opens a voice channel for one call. */
     suspend fun openChannel(app: HuzroApp, waitMs: Long): BridgeCallChannel? {
         val stt = Cloud.stt(app) ?: return null
         val generic = Cloud.tts(app)

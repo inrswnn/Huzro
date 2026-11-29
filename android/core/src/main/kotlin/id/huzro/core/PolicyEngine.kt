@@ -11,7 +11,7 @@ data class PolicyResult(val decision: Decision, val reason: String)
 
 /**
  * Autonomy Governor + Risk & Permission Engine (bagian 13-14).
- * Prinsip: kebijakan paling ketat menang. Kemampuan teknis bukan otorisasi.
+ * Principle: the strictest policy wins. Technical capability is not authorisation.
  */
 class PolicyEngine(private val boundaries: List<Boundary> = emptyList()) {
 

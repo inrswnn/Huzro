@@ -8,10 +8,10 @@ import id.huzro.core.*
 import kotlinx.coroutines.delay
 import java.util.concurrent.ConcurrentHashMap
 
-/** Melacak actionId SMS per langkah agar hasilnya dapat diverifikasi lewat ledger (sentIntent). */
+/** Tracks the SMS actionId per step so its result can be verified via the ledger (sentIntent). */
 object SmsTracker { val ids = ConcurrentHashMap<String, String>() }
 
-/** Daftar op yang dikenal; op lain DITOLAK (tidak ditebak). */
+/** List of known ops; other ops are REFUSED (never guessed). */
 object Ops {
     const val DESCRIPTION =
         "open_app(package) | click_text(text) | long_press(text) or long_press(x,y) | tap(x,y) | " +
@@ -20,7 +20,7 @@ object Ops {
         "send_sms(number,text) with environment=sms action=SEND"
 }
 
-/** Eksekusi native (tanpa UI): membuka aplikasi dan SMS. Selain itu -> tidak dicoba, router turun ke UI. */
+/** Native execution (no UI): opening apps and SMS. Anything else is not attempted; the router falls back to the UI. */
 class NativeExecutor(private val ctx: Context) : Executor {
     private val recentSms = ArrayDeque<Long>()
 
@@ -33,7 +33,7 @@ class NativeExecutor(private val ctx: Context) : Executor {
                 if (info.pkg in app.blockedPackages()) return ExecResult(false, "Package blocked by the user")
                 val i = ctx.packageManager.getLaunchIntentForPackage(info.pkg) ?: return ExecResult(false, "App can't be opened")
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
-                // Dibuka dari konteks aksesibilitas bila ada: lolos batasan buka-aktivitas-dari-latar-belakang.
+                // Opened from the accessibility context when available: bypasses the launch-activity-from-background restriction.
                 (HuzroAccessibilityService.instance ?: ctx).startActivity(i)
                 HuzroAccessibilityService.instance?.awaitPackage(info.pkg, 4000) ?: delay(1500)
                 ExecResult(true, info.label)
@@ -58,7 +58,7 @@ class NativeExecutor(private val ctx: Context) : Executor {
     }
 }
 
-/** Eksekusi lewat layanan aksesibilitas. */
+/** Execution via the accessibility service. */
 class UiExecutor(private val ctx: Context) : Executor {
     override suspend fun execute(step: Step, method: Method): ExecResult {
         val op = step.args["op"]
@@ -81,7 +81,7 @@ class UiExecutor(private val ctx: Context) : Executor {
             "tap" -> {
                 val x = f("x"); val y = f("y")
                 if (x == null || y == null) ExecResult(false, "x,y wajib")
-                else ExecResult(svc.tap(x, y) || svc.clickAtPoint(x.toInt(), y.toInt())).also { svc.awaitSettle() } // gestur dulu, cadangan klik node
+                else ExecResult(svc.tap(x, y) || svc.clickAtPoint(x.toInt(), y.toInt())).also { svc.awaitSettle() } // gesture first, node click as fallback
             }
             "enter" -> ExecResult(svc.enter()).also { svc.awaitSettle() }
             "wait" -> { delay((a["seconds"]?.toLongOrNull() ?: 2L).coerceIn(1, 5) * 1000); ExecResult(true) }
@@ -110,7 +110,7 @@ class UiExecutor(private val ctx: Context) : Executor {
     }
 }
 
-/** Cadangan saat aksesibilitas mati: aksi dasar lewat Shizuku (hak ADB). */
+/** Fallback when accessibility is off: basic actions via Shizuku (ADB rights). */
 private suspend fun shizukuFallback(step: Step): ExecResult {
     if (!ShizukuBridge.granted()) return ExecResult(false, "Accessibility not enabled (and Shizuku not ready)")
     val a = step.args
@@ -131,7 +131,7 @@ private suspend fun shizukuFallback(step: Step): ExecResult {
     return ExecResult(ok, "via Shizuku")
 }
 
-/** Memilih eksekutor menurut metode yang dipilih router. */
+/** Chooses the executor according to the method selected by the router. */
 class AppExecutor(ctx: Context) : Executor {
     private val native = NativeExecutor(ctx); private val ui = UiExecutor(ctx)
     override suspend fun execute(step: Step, method: Method): ExecResult {
@@ -155,7 +155,7 @@ class ScreenObserver : Observer {
         if (step.args["op"] == "send_sms") {
             val id = SmsTracker.ids[step.id] ?: return Observation("sms:BELUM_DIKIRIM")
             val ledger = HuzroApp.instance.ledger
-            repeat(30) { // tunggu status operator hingga ±15 dtk
+            repeat(30) { // wait for carrier status for up to ~15 s
                 val st = ledger.stateOf(id)
                 if (st == StepState.VERIFIED || st == StepState.FAILED) return Observation("sms:$st")
                 delay(500)
@@ -166,25 +166,25 @@ class ScreenObserver : Observer {
     }
 }
 
-/** Verifikasi: SMS lewat status operator; aksi layar lewat teks yang diharapkan tampak. */
+/** Verification: SMS via carrier status; screen actions via the expected text becoming visible. */
 class AppVerifier : Verifier {
     private val screen = ContainsVerifier()
     override fun verify(step: Step, observation: Observation): Verdict {
         if (step.args["op"] == "tool") return when (observation.snapshot) {
             "tool:OK" -> Verdict(true, "tool ${step.args["tool"]} succeeded")
-            "tool:UNKNOWN" -> Verdict(false, "tool ${step.args["tool"]} result uncertain", conclusive = false) // tidak diulang otomatis
+            "tool:UNKNOWN" -> Verdict(false, "tool ${step.args["tool"]} result uncertain", conclusive = false) // not retried automatically
             else -> Verdict(false, "tool ${step.args["tool"]} failed")
         }
         if (step.args["op"] == "send_sms") return when (observation.snapshot) {
             "sms:VERIFIED" -> Verdict(true, "SMS accepted by the carrier network")
             "sms:FAILED" -> Verdict(false, "Carrier reported the SMS failed")
-            else -> Verdict(false, "SMS delivery status not known yet", conclusive = false) // tidak dikirim ulang otomatis
+            else -> Verdict(false, "SMS delivery status not known yet", conclusive = false) // not resent automatically
         }
         return when (step.args["op"]) {
             "back", "home", "recents", "notifications", "scroll", "swipe", "tap", "long_press", "enter", "wait" ->
                 when {
                     step.expected.isNotBlank() -> screen.verify(step, observation).let { v ->
-                        // Aksi berefek nyata: "tidak terlihat" bukan bukti gagal (mungkin sudah terjadi) -> tidak konklusif, tidak diulang.
+                        // Actions with real effects: "not visible" is not proof of failure (it may already have happened) -> inconclusive, not retried.
                         if (!v.matched && step.consequential) v.copy(conclusive = false) else v
                     }
                     step.consequential -> Verdict(false, "No 'expected' criteria for an action with real effects", conclusive = false)

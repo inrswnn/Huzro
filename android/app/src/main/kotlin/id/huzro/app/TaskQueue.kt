@@ -16,11 +16,11 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Antrean tugas tunggal untuk semua sumber: app, Telegram, VPS, rutinitas, autopilot, skill.
- * Satu tugas berjalan pada satu waktu (HP hanya punya satu layar).
+ * Single task queue for every source: app, Telegram, VPS, routines, autopilot, skills.
+ * One task runs at a time (the phone has only one screen).
  */
 object TaskQueue {
-    /** remoteId = nomor tugas di server VPS (0 bila bukan dari VPS). */
+    /** remoteId = task number on the VPS server (0 if not from the VPS). */
     data class Task(val id: Int, val goal: String, val source: String, val origin: Origin = Origin.USER, val fastPath: Boolean = true,
                     val remoteId: Long = 0)
     data class Done(val task: Task, val ok: Boolean, val message: String, val at: Long)
@@ -37,12 +37,12 @@ object TaskQueue {
     val history = MutableStateFlow<List<Done>>(emptyList())
     /** Penerima laporan (Telegram, VPS). */
     val reporters = CopyOnWriteArrayList<(String) -> Unit>()
-    /** Pendengar siklus tugas: (tugas, "running"|"done"|"failed"|"cancelled", pesan). */
+    /** Task lifecycle listener: (task, "running"|"done"|"failed"|"cancelled", message). */
     val lifecycle = CopyOnWriteArrayList<(Task, String, String) -> Unit>()
 
     private fun emit(t: Task, state: String, msg: String) = lifecycle.forEach { runCatching { it(t, state, msg) } }
 
-    /** Satu-satunya pintu status agen untuk overlay/Beranda. Setelah selesai/gagal, kembali SIAGA otomatis. */
+    /** The only gateway for agent state for the overlay/Home. After done/failed, it returns to STANDBY automatically. */
     @Volatile private var phaseGen = 0
     fun setPhase(phase: String, detail: String = "") {
         val gen = ++phaseGen
@@ -53,7 +53,7 @@ object TaskQueue {
         }
     }
 
-    /** true selama agen mengendalikan layar — perekam menandai aksi sebagai AGENT. */
+    /** true while the agent controls the screen; the recorder marks actions as AGENT. */
     @Volatile var agentRunning = false
         private set
 
@@ -70,16 +70,16 @@ object TaskQueue {
                 currentJob = job
                 job.join()
                 current.value = null; currentJob = null; status.value = ""
-                // Pengaman: apa pun jalurnya, jangan biarkan orb tetap "bekerja/berpikir" setelah tugas berakhir.
+                // Safeguard: whatever the path, never leave the orb "working/thinking" after a task ends.
                 val ph = HuzroApp.instance.agentState.value.phase
                 if (ph != "COMPLETED" && ph != "ERROR" && ph != "STOPPED" && ph != "IDLE") setPhase("IDLE")
             }
         }
     }
 
-    /** "ajari: …", "ingat: …", "lupakan: …" dari pemilik → langsung ke memori (tidak antre). null = bukan pelajaran. */
+    /** "ajari: ..." (teach), "ingat: ..." (remember), "lupakan: ..." (forget) from the owner go straight to memory (not queued). null = not a lesson. */
     fun teach(text: String, origin: Origin = Origin.USER): String? {
-        if (origin != Origin.USER) return null // isi pesan orang lain tidak boleh mengajari agen
+        if (origin != Origin.USER) return null // other people's messages must not be able to teach the agent
         val l = id.huzro.core.Lessons.parse(text) ?: return null
         val app = HuzroApp.instance
         val msg = id.huzro.core.Lessons.apply(app.memory, l)
@@ -98,7 +98,7 @@ object TaskQueue {
         return t
     }
 
-    /** Hentikan tugas berjalan & kosongkan antrean. */
+    /** Stop the running task and clear the queue. */
     fun stop(): String {
         val dropped: List<Task>
         synchronized(waiting) { dropped = waiting.toList(); waiting.clear() }
@@ -156,9 +156,9 @@ object TaskQueue {
             if (t.origin == Origin.USER && app.prefs().getBoolean("fast_lane", true)) QuickActions.handle(app, t.goal)?.let { finish(t, true, it); return }
             if (svc == null) { finish(t, false, "Huzro accessibility service is not active."); return }
             if (!ProviderCatalog.hasUsable(app)) { finish(t, false, "No AI brain active yet. Add one in Agents → AI brain (paste an API key, then Test)."); return }
-            if (svc.currentPackage() == app.packageName) { svc.home(); svc.awaitSettle(maxMs = 900) } // mulai dari layar netral
+            if (svc.currentPackage() == app.packageName) { svc.home(); svc.awaitSettle(maxMs = 900) } // start from a neutral screen
 
-            // Goal multi-langkah ("…lalu…", "setelah itu…") → Goal Engine: rencana, dependensi, retry, checkpoint, handoff.
+            // Multi-step goal ("...lalu...", "setelah itu...", i.e. "then") -> Goal Engine: plan, dependencies, retry, checkpoints, handoff.
             if (t.goal.startsWith("goal:")) {
                 val (ok, msg) = Engines.runGoal("", t.source, t.origin, existingId = t.goal.removePrefix("goal:").trim())
                 finish(t, ok, msg); return

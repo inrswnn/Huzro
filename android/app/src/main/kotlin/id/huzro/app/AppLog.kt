@@ -6,12 +6,12 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Log ringkas aplikasi (untuk layar Beranda, Telegram /logs, dan dashboard VPS). */
+/** Compact app log (for the Home screen, Telegram /logs and the VPS dashboard). */
 object AppLog {
     private const val MAX = 400
     private val lines = ArrayDeque<String>()
     private val fmt = SimpleDateFormat("HH:mm:ss", Locale.US)
-    /** Bertambah setiap ada baris baru — UI cukup mengamati angka ini. */
+    /** Increments on every new line; the UI only needs to observe this number. */
     val version = MutableStateFlow(0)
 
     fun i(msg: String) = add("•", msg)

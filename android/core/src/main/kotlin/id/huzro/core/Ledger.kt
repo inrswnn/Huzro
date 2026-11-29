@@ -10,7 +10,7 @@ data class LedgerEntry(
 
 /**
  * State & Evidence Ledger (bagian 21): sumber kebenaran eksekusi, append-only.
- * "NUCKELAVEE tidak percaya pada aksi; NUCKELAVEE percaya pada bukti terverifikasi."
+ * "Huzro does not trust actions; Huzro trusts verified evidence."
  */
 class EvidenceLedger(private val clock: () -> Long = System::currentTimeMillis) {
     private val entries = mutableListOf<LedgerEntry>()
@@ -23,7 +23,7 @@ class EvidenceLedger(private val clock: () -> Long = System::currentTimeMillis) 
         return e
     }
 
-    /** Pemulihan setelah proses mati: memuat riwayat tersimpan (bagian 21). */
+    /** Recovery after the process dies: loads the saved history (section 21). */
     @Synchronized fun restore(saved: List<LedgerEntry>) { entries.clear(); entries += saved; seq = saved.maxOfOrNull { it.seq } ?: 0L }
 
     @Synchronized fun history(): List<LedgerEntry> = entries.toList()
@@ -32,8 +32,8 @@ class EvidenceLedger(private val clock: () -> Long = System::currentTimeMillis) 
     fun stateOf(actionId: String): StepState? = entries.lastOrNull { it.actionId == actionId }?.state
 
     /**
-     * Perlindungan duplikasi (bagian 22): apakah aksi mungkin sudah menghasilkan efek nyata?
-     * Bila ya, verifikasi realitas dulu sebelum mencoba ulang.
+     * Duplicate protection (section 22): could the action already have produced a real effect?
+     * If so, verify reality first before retrying.
      */
     fun mayHaveSucceeded(actionId: String): Boolean =
         stateOf(actionId) in setOf(StepState.ATTEMPTED, StepState.UNKNOWN, StepState.OBSERVED)

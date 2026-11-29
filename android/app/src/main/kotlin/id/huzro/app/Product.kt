@@ -21,13 +21,13 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 
-/** Anti-banned: batasi kecepatan kirim/posting per aplikasi supaya tidak terdeteksi sebagai bot. */
+/** Anti-ban: rate-limit sending/posting per app so it is not detected as a bot. */
 object RateLimiter {
     private val hist = HashMap<String, ArrayDeque<Long>>()
 
     private fun key(env: String) = env.lowercase().let { if (it.contains("whatsapp")) "whatsapp" else it }
 
-    /** 0 = boleh sekarang; >0 = tunggu sekian ms. */
+    /** 0 = allowed now; >0 = wait that many ms. */
     @Synchronized
     fun waitMs(app: HuzroApp, env: String, now: Long = System.currentTimeMillis()): Long {
         val p = app.prefs()
@@ -47,7 +47,7 @@ object RateLimiter {
     @Synchronized fun mark(env: String, now: Long = System.currentTimeMillis()) { hist.getOrPut(key(env)) { ArrayDeque() }.addLast(now) }
 }
 
-/** Laporan crash: disimpan saat aplikasi mati mendadak, dilaporkan saat dibuka lagi (dan ke Telegram). */
+/** Crash reports: saved when the app dies suddenly, reported on the next launch (and to Telegram). */
 object CrashLog {
     private fun dir(ctx: Context) = File(ctx.filesDir, "crashes").apply { mkdirs() }
 
@@ -66,7 +66,7 @@ object CrashLog {
 
     fun all(ctx: Context): List<File> = dir(ctx).listFiles()?.sortedByDescending { it.name }.orEmpty()
 
-    /** Panggil setelah Telegram terpasang: laporkan crash yang belum dilaporkan. */
+    /** Call after Telegram is set up: report crashes not yet reported. */
     fun reportPending(app: HuzroApp) {
         val seen = app.prefs().getString("crash_seen", "").orEmpty()
         val fresh = all(app).filter { it.name > seen }
@@ -80,7 +80,7 @@ object CrashLog {
     fun clear(ctx: Context) { dir(ctx).listFiles()?.forEach { it.delete() } }
 }
 
-/** Cadangan & pulihkan semua data Huzro (memori, setelan, makro, tujuan, audit, skill, jurnal) ke satu berkas. */
+/** Back up and restore all Huzro data (memory, settings, macros, goals, audit, skills, journal) to a single file. */
 object Backup {
     private val FILES = listOf("memory.json", "macros.json", "audit.json", "idem.json", "goals.json", "graph.json", "skills.json",
         "skills_meta.json", "skill_drafts.json", "trades.json")
@@ -161,7 +161,7 @@ object Backup {
 }
 
 /**
- * Pembaruan aplikasi dari alamat milikmu sendiri (VPS/GitHub Release/Drive langsung), bukan Play Store.
+ * App updates from your own address (VPS/GitHub Release/direct Drive link), not the Play Store.
  * Manifest JSON: {"versionCode":8,"versionName":"0.6.1","url":"https://…/nuckelavee.apk","notes":"…"}
  */
 object Updater {
@@ -182,7 +182,7 @@ object Updater {
         if (info.code > currentCode(app)) info else null
     }
 
-    /** Unduh lalu buka pemasang Android (pasang di atas versi lama; tanda tangan harus sama). */
+    /** Download, then open the Android installer (installs over the old version; the signature must match). */
     suspend fun downloadAndInstall(app: HuzroApp, info: Info, onProgress: (String) -> Unit): String = withContext(Dispatchers.IO) {
         val f = File(app.cacheDir, "update-${info.code}.apk")
         http.newCall(Request.Builder().url(info.url).build()).execute().use { r ->

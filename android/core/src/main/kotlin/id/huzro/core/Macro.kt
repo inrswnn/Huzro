@@ -1,10 +1,10 @@
 package id.huzro.core
 
 /**
- * Jalur cepat "ulangi cara yang terbukti": tugas yang pernah berhasil disimpan sebagai urutan langkah.
- * Saat perintah yang sama diberikan lagi, langkah diputar ulang langsung (tanpa bertanya ke model AI) —
- * tiap langkah tetap lewat Orchestrator (kebijakan, persetujuan, bukti). Bila satu langkah tidak cocok
- * dengan layar, pemutaran berhenti dan agen AI melanjutkan dari layar saat itu.
+ * Fast lane "repeat what has worked": tasks that succeeded are saved as step sequences.
+ * When the same command is given again, the steps are replayed directly (without asking the AI model);
+ * every step still goes through the Orchestrator (policy, approval, evidence). If a step does not match
+ * the screen, replay stops and the AI agent continues from the current screen.
  */
 data class MacroStep(val op: String, val title: String, val action: ActionKind, val env: String, val args: Map<String, String>) {
     fun toMap() = mapOf("op" to op, "t" to title, "a" to action.name, "e" to env, "x" to args)
@@ -42,7 +42,7 @@ class MacroStore(private val read: () -> String?, private val write: (String) ->
         private val REPLAYABLE = setOf("tap", "long_press", "type_text", "enter", "scroll", "swipe", "back", "home", "open_app", "tool", "wait", "send_sms")
         fun keyOf(goal: String) = goal.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim().replace(Regex("\\s+"), " ")
 
-        /** Langkah bisa diputar ulang bila tidak bergantung koordinat buta (tap harus punya label) dan bukan tugas tanya-jawab. */
+        /** A step can be replayed if it does not depend on blind coordinates (taps need a label) and is not a Q&A task. */
         fun replayable(steps: List<Step>, readToolNames: Set<String>): Boolean {
             if (steps.isEmpty() || steps.size > 40) return false
             if (steps.any { it.args["op"] !in REPLAYABLE }) return false
@@ -77,7 +77,7 @@ class MacroStore(private val read: () -> String?, private val write: (String) ->
         save()
     }
 
-    /** Ubah langkah makro menjadi Step untuk layar saat ini. tap dicari ulang berdasarkan label (posisi bisa bergeser). */
+    /** Turn macro steps into Steps for the current screen. Taps are looked up again by label (positions can shift). */
     fun materialize(ms: MacroStep, snap: ScreenSnapshot?, id: String): Step? {
         val args = ms.args.toMutableMap()
         if (ms.op == "tap" || ms.op == "long_press") {

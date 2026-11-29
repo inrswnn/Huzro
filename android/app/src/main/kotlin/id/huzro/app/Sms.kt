@@ -11,7 +11,7 @@ import android.os.Build
 import android.telephony.SmsManager
 import id.huzro.core.*
 
-/** Balasan SMS otomatis: dibatasi, mengungkap asisten digital, dan diverifikasi lewat sentIntent. */
+/** Automatic SMS replies: rate-limited, disclose the digital assistant, and verified via sentIntent. */
 object SmsReplier {
     private var req = 0
 
@@ -27,7 +27,7 @@ object SmsReplier {
 
     fun send(ctx: Context, number: String, text: String): Boolean = sendWithId(ctx, number, text) != null
 
-    /** Mengembalikan actionId ledger (untuk verifikasi lewat sentIntent) atau null bila gagal memulai. */
+    /** Returns the ledger actionId (for verification via sentIntent) or null if it failed to start. */
     fun sendWithId(ctx: Context, number: String, text: String): String? {
         val app = HuzroApp.instance
         val actionId = "sms/$number/${System.currentTimeMillis()}"
@@ -56,7 +56,7 @@ object SmsReplier {
     }
 }
 
-/** Bukti: SMS diterima jaringan operator (RESULT_OK) -> VERIFIED; selain itu FAILED. */
+/** Proof: SMS accepted by the carrier network (RESULT_OK) -> VERIFIED; otherwise FAILED. */
 class SmsSentReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val id = intent.getStringExtra("actionId") ?: return

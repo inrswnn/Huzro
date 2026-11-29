@@ -64,14 +64,14 @@ class TwinTest {
 
     @Test fun approvalIsPerKindNotGlobal() {
         val l = trained(send("Budi"), approved = 30)
-        // Penerima lain = jenis aksi lain -> belum ada contoh
+        // Different recipient = different action kind -> no examples yet
         assertFalse(l.decideOnTimeout(send("Pak RT"), AutoApproveSettings()).approve)
-        // Rate kirim pesan tidak berlaku untuk pembayaran
+        // The message-sending rate does not apply to payments
         assertFalse(l.decideOnTimeout(pay(50_000), AutoApproveSettings()).approve)
     }
 
     @Test fun moneyIsNeverAutoApprovedOnTimeout() {
-        // Upgrade NEXT GEN: tindakan finansial = CRITICAL → tidak pernah disetujui otomatis, berapa pun rate & riwayatnya.
+        // NEXT GEN upgrade: financial actions = CRITICAL -> never approved automatically, regardless of rate and history.
         val s = AutoApproveSettings()
         val l = trained(pay(90_000), approved = 50)
         val d = l.decideOnTimeout(pay(90_000), s)
@@ -81,14 +81,14 @@ class TwinTest {
         val daily = ApprovalLearner(clock = { now })
         repeat(20) { daily.record(pay(100_000), ApprovalOutcome.APPROVED) }
         assertFalse(daily.decideOnTimeout(pay(100_000), s).approve)
-        // Riwayat tetap tercatat untuk statistik
+        // History is still recorded for statistics
         assertTrue(l.knowsCounterparty(pay(90_000)))
     }
 
     @Test fun externalOriginNeverAutoApprovesMoney() {
         val l = trained(pay(10_000), approved = 50)
         assertFalse(l.decideOnTimeout(pay(10_000).copy(origin = Origin.EXTERNAL), AutoApproveSettings()).approve)
-        // Balasan chat dari pemicu luar boleh, asal rate-nya tinggi
+        // Chat replies from external triggers are allowed, provided the rate is high
         val l2 = trained(send(), approved = 20)
         assertTrue(l2.decideOnTimeout(send().copy(origin = Origin.EXTERNAL), AutoApproveSettings()).approve)
     }

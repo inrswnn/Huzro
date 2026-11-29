@@ -7,16 +7,16 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 
 /**
- * Lokalisasi berbasis Kotlin (bukan resource Android), supaya bisa ganti bahasa saat
- * runtime dari layar awal tanpa mengubah konfigurasi locale perangkat.
+ * Kotlin-based localisation (not Android resources), so the language can change at
+ * runtime from the first screen without changing the device locale.
  *
  * 8 bahasa: English, Indonesia, 中文, ไทย, Русский, Español, Français, हिन्दी.
- * Kunci yang tak punya terjemahan akan jatuh ke English.
+ * Keys without a translation fall back to English.
  */
 object I18n {
     const val PREF = "app_lang"
 
-    /** Kode → nama tampilan (dalam bahasa itu sendiri). */
+    /** Code -> display name (in that language itself). */
     val LANGS = listOf(
         "en" to "English",
         "id" to "Bahasa Indonesia",
@@ -569,7 +569,7 @@ object I18n {
     private val M = mapOf("en" to EN, "id" to ID, "zh" to ZH, "th" to TH, "ru" to RU, "es" to ES, "fr" to FR, "hi" to HI)
 }
 
-/** Memaksa recompose saat bahasa berubah. */
+/** Forces a recompose when the language changes. */
 val LocalLang = compositionLocalOf { "id" }
 
 /** Pintasan: tr("key"). */

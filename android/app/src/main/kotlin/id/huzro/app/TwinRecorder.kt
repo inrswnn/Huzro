@@ -16,13 +16,13 @@ import java.io.ByteArrayOutputStream
 import java.util.UUID
 
 /**
- * Perekam digital twin. Mencatat: aplikasi yang dibuka, tombol yang ditekan, teks yang diketik, notifikasi masuk,
- * dan tangkapan layar berkala (+ teks OCR). Aksi yang dilakukan agen ditandai AGENT, aksi pemilik ditandai USER.
- * Tidak pernah merekam: kolom sandi, teks berisi rahasia/OTP, aplikasi bank, keyboard, dan aplikasi yang dikecualikan.
+ * Digital twin recorder. Records: apps opened, buttons pressed, text typed, incoming notifications,
+ * and periodic screenshots (+ OCR text). Actions by the agent are marked AGENT, the owner's actions USER.
+ * Never records: password fields, text containing secrets/OTPs, banking apps, keyboards, and excluded apps.
  */
 object TwinRecorder {
     val recording = MutableStateFlow(false)
-    /** Waktu aktivitas pemilik terakhir (dipakai autopilot untuk menunggu HP menganggur). */
+    /** Time of the owner's last activity (used by the autopilot to wait until the phone is idle). */
     @Volatile var lastUserActivityAt = 0L
         private set
 
@@ -71,7 +71,7 @@ object TwinRecorder {
             pkg in app.blockedPackages() || PrivacyGuard.isBankApp(pkg, label)
     }
 
-    /** Catat satu kejadian (dipakai juga oleh agen, persetujuan, dan tugas). */
+    /** Record one event (also used by the agent, approvals and tasks). */
     fun log(
         kind: EventKind, source: EventSource, pkg: String, label: String = "", text: String = "",
         meta: Map<String, String> = emptyMap(), force: Boolean = false,
@@ -163,10 +163,10 @@ object TwinRecorder {
         }
     }
 
-    // ------------------------------------------------------------ tangkapan layar berkala
+    // ------------------------------------------------------------ periodic screenshots
     fun shotDue(): Boolean = recording.value && opts.shots && System.currentTimeMillis() - lastShotAt >= opts.shotMinutes * 60_000L
 
-    /** Ambil tangkapan layar + OCR, simpan terenkripsi. Dilewati pada layar sandi/aplikasi terlarang. */
+    /** Take a screenshot + OCR, store it encrypted. Skipped on password screens/blocked apps. */
     suspend fun captureScreen(app: HuzroApp) {
         lastShotAt = System.currentTimeMillis()
         val svc = HuzroAccessibilityService.instance ?: return

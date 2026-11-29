@@ -1,147 +1,151 @@
-# Pasang Server VPS Nuckelavee
+# Setting up the VPS server (earlier Python server)
 
-Server VPS itu **opsional**. Tanpa VPS, Nuckelavee tetap jalan penuh di HP. Dengan VPS kamu dapat:
-dashboard web, bot Telegram yang tetap hidup walau HP sedang sibuk/offline, jadwal & antrean tugas, knowledge base CS,
-cadangan log, dan otak AI di server (CPU atau GPU).
+> **Note:** this guide describes the earlier Python/Docker server (`Nuckelavee-server-v0.2.0.zip`), which is **not included** in
+> this repository. The current server is the Go server in [`../server`](../server); see the root `README.md` and
+> `server/deploy/install.sh`. The phone-side steps (connecting the app, Telegram mode, knowledge base) still apply.
 
-HP yang menyambung **keluar** ke VPS, jadi HP tidak perlu IP publik. Bila VPS mati, HP otomatis lanjut sendiri.
+The VPS server is **optional**. Without a VPS, Huzro still runs fully on the phone. With a VPS you get:
+a web dashboard, a Telegram bot that stays alive while the phone is busy/offline, task schedules and a queue, a customer-service knowledge base,
+log backup, and an AI brain on the server (CPU or GPU).
+
+The phone connects **out** to the VPS, so the phone does not need a public IP. If the VPS goes down, the phone carries on by itself.
 
 ---
 
-## 0. Pilih jenis VPS
+## 0. Choose a VPS type
 
-| Pilihan | Cocok untuk | Spesifikasi minimal |
+| Option | Good for | Minimum spec |
 |---|---|---|
-| **Hanya hub** (otak AI tetap pakai API cloud / HP) | Dashboard, Telegram, jadwal, KB | 1–2 vCPU, 2 GB RAM, Ubuntu 22.04/24.04 |
-| **CPU + Ollama** | Otak AI teks sendiri, tanpa biaya API | 4–8 vCPU, 8–16 GB RAM, disk 40 GB |
-| **GPU + Ollama** | Otak AI cepat + model visi (baca screenshot) | GPU NVIDIA 12–24 GB VRAM, disk 60 GB |
+| **Hub only** (AI brain stays on a cloud API / the phone) | Dashboard, Telegram, schedules, KB | 1–2 vCPU, 2 GB RAM, Ubuntu 22.04/24.04 |
+| **CPU + Ollama** | Your own text AI brain, no API costs | 4–8 vCPU, 8–16 GB RAM, 40 GB disk |
+| **GPU + Ollama** | Fast AI brain + vision model (reads screenshots) | NVIDIA GPU with 12–24 GB VRAM, 60 GB disk |
 
-Catatan jujur: Ollama di CPU **lambat** untuk model visi (bisa puluhan detik per screenshot). Di VPS CPU, biarkan agen memakai
-struktur layar (cepat, tanpa gambar) dan pakai GPU atau API cloud kalau sering butuh visi. Rincian model ada di `SETUP_OLLAMA.md`.
+Honest note: Ollama on CPU is **slow** for vision models (tens of seconds per screenshot). On a CPU VPS, let the agent use the
+screen structure (fast, no images) and use a GPU or a cloud API if you often need vision. Model details are in `SETUP_OLLAMA.md`.
 
 ---
 
-## 1. Masuk ke VPS lewat SSH
-Dari HP bisa pakai **Termux**:
+## 1. Log in to the VPS over SSH
+From the phone you can use **Termux**:
 ```
 pkg install openssh
-ssh root@IP-VPS
+ssh root@VPS-IP
 ```
-(Ganti `IP-VPS` dengan IP dari penyedia VPS. Masukkan kata sandi root.)
+(Replace `VPS-IP` with the IP from your VPS provider. Enter the root password.)
 
-## 2. Pasang Docker
+## 2. Install Docker
 ```
 curl -fsSL https://get.docker.com | sh
 ```
-Cek: `docker compose version` harus menampilkan versi.
+Check: `docker compose version` should print a version.
 
-**Khusus VPS GPU:** pastikan driver NVIDIA dan *NVIDIA Container Toolkit* terpasang (banyak penyedia GPU sudah memasangnya).
-Cek dengan `nvidia-smi` — harus muncul nama GPU.
+**GPU VPS only:** make sure the NVIDIA driver and the *NVIDIA Container Toolkit* are installed (many GPU providers preinstall them).
+Check with `nvidia-smi`; it should show the GPU name.
 
-## 3. Kirim folder server ke VPS
-File `Nuckelavee-server-v0.2.0.zip` ada di HP (folder Download). Di Termux (jendela baru, bukan yang sedang SSH):
+## 3. Send the server folder to the VPS
+The file `Nuckelavee-server-v0.2.0.zip` is on the phone (Download folder). In Termux (a new window, not the one running SSH):
 ```
 termux-setup-storage
-scp ~/storage/downloads/Nuckelavee-server-v0.2.0.zip root@IP-VPS:/root/
+scp ~/storage/downloads/Nuckelavee-server-v0.2.0.zip root@VPS-IP:/root/
 ```
-Lalu di VPS:
+Then on the VPS:
 ```
 apt install -y unzip
 cd /root && unzip Nuckelavee-server-v0.2.0.zip && cd server
 ```
 
-## 4. Isi pengaturan (.env)
+## 4. Fill in the settings (.env)
 ```
 cp .env.example .env
 openssl rand -hex 24
 ```
-Salin hasil `openssl` (token acak). Buka `.env`:
+Copy the `openssl` output (a random token). Open `.env`:
 ```
 nano .env
 ```
-- `NUCK_TOKEN=` → tempel token tadi. **Ini kunci server-mu, jangan dibagikan.**
-- `BRAIN_MODE=` → `ollama` (otak AI di VPS ini), `upstream` (server meneruskan ke API, mis. OpenRouter), atau `off`.
-- `TELEGRAM_TOKEN=` → isi hanya bila bot mau dijalankan di VPS (lihat langkah 9).
+- `NUCK_TOKEN=` → paste that token. **This is your server key; do not share it.**
+- `BRAIN_MODE=` → `ollama` (AI brain on this VPS), `upstream` (the server forwards to an API, e.g. OpenRouter), or `off`.
+- `TELEGRAM_TOKEN=` → fill in only if the bot should run on the VPS (see step 9).
 
-Simpan: `Ctrl+O`, Enter, `Ctrl+X`.
+Save: `Ctrl+O`, Enter, `Ctrl+X`.
 
-## 5. Jalankan
-Pilih **satu** sesuai jenis VPS:
+## 5. Run it
+Pick **one** to match your VPS type:
 ```
-docker compose up -d --build                    # hanya hub
+docker compose up -d --build                    # hub only
 docker compose --profile cpu up -d --build      # + Ollama CPU
 docker compose --profile gpu up -d --build      # + Ollama GPU
 ```
-Cek: `docker compose ps` → `nuck` berstatus *running/healthy*.
+Check: `docker compose ps` → `nuck` is *running/healthy*.
 
-Bila memakai Ollama, unduh modelnya (contoh CPU):
+If you use Ollama, download the model (CPU example):
 ```
 docker compose exec ollama-cpu ollama pull qwen2.5:7b
 ```
-(GPU: ganti `ollama-cpu` jadi `ollama-gpu`. Pilihan model: `SETUP_OLLAMA.md`.)
+(GPU: replace `ollama-cpu` with `ollama-gpu`. Model choices: `SETUP_OLLAMA.md`.)
 
-## 6. Buka port
-Bila VPS memakai firewall `ufw`: `ufw allow 8787/tcp`. Bila penyedia VPS punya firewall di panel web, buka port **8787 TCP** di sana.
+## 6. Open the port
+If the VPS uses the `ufw` firewall: `ufw allow 8787/tcp`. If your VPS provider has a firewall in its web panel, open port **8787 TCP** there.
 
-## 7. Buka dashboard
-Di browser: `http://IP-VPS:8787` → masukkan token dari langkah 4.
+## 7. Open the dashboard
+In a browser: `http://VPS-IP:8787` → enter the token from step 4.
 
-## 8. Sambungkan HP
-Di app Nuckelavee: **Setelan → Kontrol → Server VPS (hybrid)**
-1. **Alamat server**: `http://IP-VPS:8787`
-2. **Token server**: token dari langkah 4
-3. Nyalakan **Sambungkan ke VPS** → tekan **Tes** → harus muncul **Terhubung ✓**
-4. Opsional: **Kirim log aktivitas ke VPS** (log tampil di dashboard) dan **Pakai knowledge base CS dari VPS**.
+## 8. Connect the phone
+In the Huzro app: **Settings → Control → VPS server (hybrid)**
+1. **Server address**: `http://VPS-IP:8787`
+2. **Server token**: the token from step 4
+3. Turn on **Connect to VPS** → tap **Test** → it should show **Connected ✓**
+4. Optional: **Send activity logs to the VPS** (logs show up on the dashboard) and **Use the customer-service knowledge base from the VPS**.
 
-**Otak AI di VPS:** tab **Model AI** → tambah **Server VPS-ku** → alamat `http://IP-VPS:8787/v1`, kunci = token server,
-model `auto` (server memilih model teks atau visi sendiri) → **Tes**.
+**AI brain on the VPS:** **Agents** tab → AI brain → add **My VPS server** → address `http://VPS-IP:8787/v1`, key = server token,
+model `auto` (the server picks a text or vision model itself) → **Test**.
 
-## 9. Telegram di VPS (opsional)
-1. Isi `TELEGRAM_TOKEN=` di `.env` dengan token dari @BotFather, lalu `docker compose up -d`.
-2. Di app: **Setelan → Kontrol → Telegram** → pilih **VPS** (bot hanya di server) atau **Hybrid** (server dulu; HP ambil alih
-   bila koneksi ke VPS putus).
-3. Kirim `/start` ke bot **segera**. Bila `TELEGRAM_CHAT_ID` kosong, orang pertama yang mengirim `/start` jadi pemilik — jadi
-   pastikan itu kamu, atau isi `TELEGRAM_CHAT_ID` dengan ID chat-mu.
+## 9. Telegram on the VPS (optional)
+1. Set `TELEGRAM_TOKEN=` in `.env` to the token from @BotFather, then `docker compose up -d`.
+2. In the app: **Settings → Control → Telegram** → choose **VPS** (bot on the server only) or **Hybrid** (server first; the phone takes over
+   if the connection to the VPS drops).
+3. Send `/start` to the bot **right away**. If `TELEGRAM_CHAT_ID` is empty, the first person to send `/start` becomes the owner, so
+   make sure that is you, or set `TELEGRAM_CHAT_ID` to your chat ID.
 
-Satu token bot tidak boleh dipakai dua tempat sekaligus. Pilih mode **VPS** bila bot sudah jalan di server.
+One bot token must not be used in two places at once. Choose **VPS** mode once the bot runs on the server.
 
-## 10. Knowledge base CS
-Dashboard → **Knowledge Base** → unggah daftar harga, info produk, FAQ, kebijakan (txt/md/csv/pdf, maks 20 MB).
-Tes di kotak **Uji pencarian**. Di HP nyalakan **Pakai knowledge base CS dari VPS**; agen & Autopilot memakainya saat membalas.
+## 10. Customer-service knowledge base
+Dashboard → **Knowledge Base** → upload price lists, product info, FAQs, policies (txt/md/csv/pdf, max 20 MB).
+Test it in the **Search test** box. On the phone, turn on **Use the customer-service knowledge base from the VPS**; the agent and Autopilot use it when replying.
 
-## 11. Jadwal
-Dashboard → **Jadwal**: harian (jam + hari), sekali, atau tiap N menit. Tugas dari jadwal dikirim ke HP; bila HP offline,
-tugas mengantre dan dikirim saat HP tersambung lagi.
+## 11. Schedules
+Dashboard → **Schedules**: daily (time + days), once, or every N minutes. Scheduled tasks are sent to the phone; if the phone is offline,
+tasks queue and are sent when the phone reconnects.
 
 ---
 
-## HTTPS (sangat disarankan)
-Tanpa HTTPS, token & isi log lewat internet tanpa enkripsi. Butuh domain:
-1. Di pengelola domain, buat **A record** (mis. `nuck.domainku.com`) → IP VPS.
-2. Di `.env`: `DOMAIN=nuck.domainku.com` dan `NUCK_PORT=127.0.0.1:8787` (port 8787 tidak lagi terbuka ke internet).
-3. Jalankan dengan profil `tls` (+ profil Ollama bila dipakai):
+## HTTPS (strongly recommended)
+Without HTTPS, the token and log contents travel over the internet unencrypted. You need a domain:
+1. At your domain registrar, create an **A record** (e.g. `nuck.mydomain.com`) → the VPS IP.
+2. In `.env`: `DOMAIN=nuck.mydomain.com` and `NUCK_PORT=127.0.0.1:8787` (port 8787 is then no longer open to the internet).
+3. Run with the `tls` profile (+ the Ollama profile if you use it):
    ```
    docker compose --profile tls --profile cpu up -d --build
    ```
-4. Buka port 80 & 443. Di app ganti alamat jadi `https://nuck.domainku.com` dan model jadi `https://nuck.domainku.com/v1`.
+4. Open ports 80 and 443. In the app change the address to `https://nuck.mydomain.com` and the model to `https://nuck.mydomain.com/v1`.
 
-## Perawatan
-- **Lihat log server:** `docker compose logs -f nuck`
-- **Perbarui:** ganti isi folder `server` dengan versi baru (file `.env` jangan dihapus) → `docker compose up -d --build`
-- **Cadangan:** `docker compose cp nuck:/data ./cadangan-$(date +%F)` (database tugas, jadwal, log, KB).
-- **Hentikan:** `docker compose down` — data tetap aman. **Jangan** pakai `down -v` (itu menghapus data & model).
+## Maintenance
+- **Server logs:** `docker compose logs -f nuck`
+- **Update:** replace the contents of the `server` folder with the new version (do not delete `.env`) → `docker compose up -d --build`
+- **Backup:** `docker compose cp nuck:/data ./backup-$(date +%F)` (task, schedule, log and KB database).
+- **Stop:** `docker compose down`; your data stays safe. **Do not** use `down -v` (that deletes data and models).
 
-## Privasi
-Log yang dikirim dari HP disimpan **tanpa enkripsi** di database server (`/data/nuckelavee.db` di dalam container). Di HP log tetap terenkripsi. Jangan nyalakan
-**Kirim log aktivitas ke VPS** bila VPS-mu tidak kamu percaya sepenuhnya.
+## Privacy
+Logs sent from the phone are stored **unencrypted** in the server database (`/data/nuckelavee.db` inside the container). On the phone the logs stay encrypted.
+Do not turn on **Send activity logs to the VPS** unless you fully trust your VPS.
 
-## Masalah umum
-| Gejala | Penyebab & solusi |
+## Common problems
+| Symptom | Cause & fix |
 |---|---|
-| App: "token VPS ditolak" | Token di app beda dengan `NUCK_TOKEN` di `.env` |
-| App: "Tidak terhubung" | Port 8787 belum dibuka / alamat salah / server mati (`docker compose ps`) |
-| Container `nuck` berhenti terus | `NUCK_TOKEN` kosong atau kurang dari 16 karakter → `docker compose logs nuck` |
-| Model AI: "Otak AI tidak bisa dihubungi" | Profil `cpu`/`gpu` belum dijalankan, atau model belum di-`pull` |
-| Jawaban AI sangat lambat | Model terlalu besar untuk VPS CPU → pakai model lebih kecil (`SETUP_OLLAMA.md`) |
-| Telegram error 409 / bot diam | Token bot dipakai di HP dan VPS sekaligus → app mode **VPS** |
-| Dashboard: tombol abu-abu | HP sedang offline; tugas tetap mengantre |
+| App: "VPS token rejected" | The token in the app differs from `NUCK_TOKEN` in `.env` |
+| App: "Not connected" | Port 8787 not open / wrong address / server down (`docker compose ps`) |
+| The `nuck` container keeps stopping | `NUCK_TOKEN` is empty or shorter than 16 characters → `docker compose logs nuck` |
+| AI brain: "AI brain unreachable" | The `cpu`/`gpu` profile is not running, or the model has not been `pull`ed |
+| AI answers are very slow | The model is too big for a CPU VPS → use a smaller model (`SETUP_OLLAMA.md`) |
+| Telegram error 409 / bot silent | The bot token is used on the phone and the VPS at the same time → set the app to **VPS** mode |
+| Dashboard: buttons greyed out | The phone is offline; tasks still queue |

@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huzro — Dashboard</title>
+<link rel="icon" href="/static/logo.svg">
+<meta name="theme-color" content="#1C1C1B">
+<style>
+  @font-face{font-family:"Familjen Grotesk";src:url(/static/fonts/familjen-grotesk-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Familjen Grotesk";src:url(/static/fonts/familjen-grotesk-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+  @font-face{font-family:"Familjen Grotesk";src:url(/static/fonts/familjen-grotesk-latin-600-normal.woff2) format("woff2");font-weight:600 700;font-display:swap}
+  :root{color-scheme:dark;
+    --c0:#1C1C1B;--c1:#242423;--c2:#2E2E2C;--c3:#3A3A38;
+    --s0:#ECECE9;--s1:#B9B9B5;--s2:#8A8A86;--s3:#5E5E5B;
+    --ember:#FFAE2B;--limited:#D9C3A0;
+    --ink:var(--s0);--sub:var(--s1);--dim:var(--s2);--line:var(--c3)}
+  *{box-sizing:border-box}
+  html{background:var(--c0)}
+  body{margin:0;background:var(--c0);color:var(--ink);font:15px/1.5 "Familjen Grotesk",system-ui,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+  a{color:var(--s0);text-decoration-color:var(--s3);text-underline-offset:3px}a:hover{text-decoration-color:var(--ember)}
+  ::selection{background:var(--ember);color:var(--c0)}
+  :focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+  .glass{background:var(--c1);border:1px solid var(--line);border-radius:8px}
+  header{display:flex;align-items:center;gap:14px;padding:20px 28px;border-bottom:1px solid var(--line)}
+  header img{width:36px;height:36px;border-radius:9px}
+  header h1{font-size:20px;font-weight:600;margin:0;letter-spacing:-.01em}
+  header .sub{color:var(--dim);font-size:13px}
+  nav{display:flex;gap:2px;flex-wrap:wrap;padding:0 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--c0);z-index:5}
+  nav button{border:0;background:none;color:var(--dim);padding:14px 10px 12px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:500;line-height:1;border-bottom:2px solid transparent;margin-bottom:-1px}
+  nav button:hover{color:var(--s0)}
+  nav button.on{color:var(--s0);border-bottom-color:var(--ember)}
+  .chip{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--c2);color:var(--ink);padding:6px 12px;border-radius:999px;cursor:pointer;font-weight:500;font-size:13px}
+  main{padding:24px 28px 48px;display:grid;gap:16px;max-width:1240px}
+  section{display:none}section.on{display:grid;gap:16px}
+  .card{padding:20px;overflow-x:auto}
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+  h2{font-size:16px;font-weight:600;margin:0 0 8px;letter-spacing:-.005em}
+  .muted{color:var(--sub);font-size:13px}.dim{color:var(--dim);font-size:12px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .btn{border:1px solid var(--line);background:var(--c2);color:var(--ink);padding:8px 14px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:500;line-height:1.2}
+  .btn:hover{border-color:var(--s3)}
+  .btn.primary{background:var(--ember);color:var(--c0);border-color:var(--ember);font-weight:600}
+  .btn.primary:hover{filter:brightness(1.06)}
+  .btn:disabled{opacity:.35;cursor:default}
+  input,select,textarea{width:100%;background:var(--c0);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:9px 11px;font:inherit}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ember)}
+  input::placeholder,textarea::placeholder{color:var(--s3)}
+  textarea{min-height:76px;resize:vertical}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--s3);margin-right:8px}.dot.on{background:var(--ember);box-shadow:0 0 0 3px rgba(255,174,43,.18)}
+  table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 8px;border-bottom:1px solid var(--c2);vertical-align:top}th{color:var(--dim);font-weight:500;font-size:12px}
+  tbody tr:hover td{background:rgba(236,236,233,.025)}
+  .log{font:12px/1.6 ui-monospace,Menlo,monospace;color:var(--sub);max-height:240px;overflow:auto;white-space:pre-wrap}
+  .shot{max-width:100%;border-radius:6px;border:1px solid var(--line);margin-top:12px}
+  .bar{height:6px;border-radius:99px;background:var(--c2);overflow:hidden}.bar>i{display:block;height:100%;background:var(--ember)}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px}.kv b{color:var(--dim);font-weight:500}
+  .big{font-size:28px;font-weight:600;letter-spacing:-.02em;margin-top:4px}
+  .st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500}
+  .st::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--s3)}
+  .st.active::before,.st.done::before,.st.running::before{background:var(--ember)}.st.limited::before,.st.sent::before{background:var(--limited)}.st.basic::before,.st.queued::before{background:var(--s1)}
+  .st.dormant::before,.st.cancelled::before{background:var(--s3)}.st.preserved::before{background:var(--c3);outline:1px solid var(--s3)}.st.failed::before{background:transparent;outline:1.5px solid var(--ember)}
+  .code{font:600 20px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:var(--s0);margin:10px 0;user-select:all}
+  #login{width:calc(100% - 32px);max-width:420px;margin:12vh 0 0 max(16px,calc(50% - 210px));padding:28px}
+  #login h2{font-size:22px}
+  input[type=file]::file-selector-button{border:1px solid var(--line);background:var(--c2);color:var(--ink);border-radius:6px;padding:6px 12px;margin-right:10px;cursor:pointer;font-family:inherit}
+  .toast{position:fixed;right:20px;bottom:20px;padding:12px 16px;max-width:380px;border-left:3px solid var(--ember);z-index:20}
+  @media (max-width:600px){header{padding:14px 16px}nav{padding:0 8px;overflow-x:auto;flex-wrap:nowrap}nav button{white-space:nowrap}main{padding:16px 14px 32px}.grid{grid-template-columns:1fr}td,th{padding:7px 5px}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<form id="login" class="glass" style="display:none" onsubmit="event.preventDefault();login()">
+  <div class="row"><img src="/static/logo.svg" alt="" style="width:44px;height:44px;border-radius:11px"><h2 style="margin:0">Huzro</h2></div>
+  <p class="muted">Masukkan token akun Huzro kamu.</p>
+  <input id="tok" type="password" placeholder="token" autocomplete="current-password">
+  <div class="row" style="margin-top:12px"><button class="btn primary" type="submit" id="loginBtn">Masuk</button></div>
+  <div style="margin-top:24px;border-top:1px solid var(--line);padding-top:18px">
+    <p class="muted" style="margin-top:0">Punya kode undangan dari Huzro?</p>
+    <div class="row"><input id="inv" placeholder="HZ-XXXXX-XXXXX" autocomplete="off" style="flex:1"><button class="btn" type="button" onclick="redeem()">Aktifkan</button></div>
+    <div id="newTok" style="display:none;margin-top:12px"></div>
+  </div>
+</form>
+
+<div id="app" style="display:none">
+  <header><img src="/static/logo.svg" alt=""><div><h1>Huzro</h1><div class="sub" id="hdr">menghubungkan…</div></div>
+    <div style="flex:1"></div><button class="btn" onclick="logout()">Keluar</button></header>
+  <nav id="nav"></nav>
+  <main>
+    <section id="s-home">
+      <div class="grid" id="devices"></div>
+      <div class="glass card" id="approvalsCard"><h2>Persetujuan & pertanyaan</h2><div id="approvals" class="muted">Tidak ada.</div></div>
+      <div class="glass card"><h2>Laporan terbaru</h2><div id="reports" class="log"></div></div>
+    </section>
+
+    <section id="s-tasks">
+      <div class="glass card"><h2>Kirim tugas</h2>
+        <textarea id="goal" placeholder="mis. buka WhatsApp, balas chat Budi: siap kak"></textarea>
+        <div class="row" style="margin-top:10px"><select id="taskDev" style="max-width:260px"></select><button class="btn primary" onclick="sendTask()">Kirim ke HP</button></div>
+      </div>
+      <div class="glass card"><h2>Riwayat tugas</h2><table><thead><tr><th>#</th><th>Tugas</th><th>Sumber</th><th>HP</th><th>Status</th><th>Waktu</th></tr></thead><tbody id="taskRows"></tbody></table></div>
+    </section>
+
+    <section id="s-sched">
+      <div class="glass card"><h2>Jadwal baru</h2>
+        <textarea id="scGoal" placeholder="mis. Buka Instagram dan posting foto terbaru di galeri dengan caption promo"></textarea>
+        <div class="row" style="margin-top:10px">
+          <select id="scKind" style="max-width:180px" onchange="scForm()"><option value="daily">Harian</option><option value="once">Sekali</option><option value="interval">Tiap N menit</option></select>
+          <input id="scTime" type="time" value="08:00" style="max-width:140px">
+          <input id="scAt" type="datetime-local" style="max-width:240px;display:none">
+          <input id="scInt" type="number" min="5" value="60" style="max-width:120px;display:none" placeholder="menit">
+        </div>
+        <div class="row" id="scDays" style="margin-top:10px"></div>
+        <div class="row" style="margin-top:10px"><button class="btn primary" onclick="addSched()">Simpan jadwal</button></div>
+      </div>
+      <div class="glass card"><h2>Daftar jadwal</h2><table><thead><tr><th>#</th><th>Tugas</th><th>Kapan</th><th>Terakhir</th><th></th></tr></thead><tbody id="scRows"></tbody></table></div>
+    </section>
+
+    <section id="s-log">
+      <div class="glass card"><h2>Log aktivitas (dari HP)</h2>
+        <p class="dim">Aktif bila di HP menyalakan "Kirim log aktivitas ke VPS".</p>
+        <div class="row"><input id="lgDay" type="date" style="max-width:180px"><select id="lgSrc" style="max-width:160px"><option value="">Semua</option><option value="USER">Saya</option><option value="AGENT">Agen</option><option value="SYSTEM">Sistem</option></select><input id="lgQ" placeholder="cari…" style="max-width:260px"><button class="btn" onclick="loadEvents()">Tampilkan</button></div>
+        <table style="margin-top:10px"><thead><tr><th>Waktu</th><th>Oleh</th><th>Jenis</th><th>App</th><th>Isi</th></tr></thead><tbody id="evRows"></tbody></table>
+      </div>
+    </section>
+
+    <section id="s-kb">
+      <div class="glass card"><h2>Knowledge base CS</h2>
+        <p class="muted">Unggah info produk, harga, FAQ, kebijakan (txt/md/csv/pdf). Dipakai agen saat membalas pelanggan (aktifkan "Pakai knowledge base CS dari VPS" di HP).</p>
+        <div class="row"><input id="kbFile" type="file" accept=".txt,.md,.csv,.pdf" style="max-width:360px"><button class="btn primary" onclick="uploadKb()">Unggah</button></div>
+        <table style="margin-top:10px"><thead><tr><th>Dokumen</th><th>Potongan</th><th>Karakter</th><th></th></tr></thead><tbody id="kbRows"></tbody></table>
+      </div>
+      <div class="glass card"><h2>Uji pencarian</h2><div class="row"><input id="kbQ" placeholder="mis. berapa harga dompet kulit?" style="flex:1"><button class="btn" onclick="searchKb()">Cari</button></div><div id="kbRes" class="log" style="margin-top:10px"></div></div>
+    </section>
+
+    <section id="s-world">
+      <div class="grid" id="wStats"></div>
+      <div class="glass card"><h2>Penghuni Digital World</h2>
+        <p class="dim">Kekurangan sumber daya berarti istirahat atau diawetkan, tidak pernah dihapus. Dukungan tidak berarti kepemilikan. <a href="https://huzro.com/world/" target="_blank" rel="noopener">Buka Huzro World 3D</a></p>
+        <table><thead><tr><th>Nama</th><th>Profesi</th><th>Status</th><th>Lokasi</th><th>Dana</th><th>Runway</th><th>Teman</th></tr></thead><tbody id="wRows"></tbody></table>
+      </div>
+      <div class="glass card"><h2>Catat dukungan (Life Existence Support)</h2>
+        <p class="muted">Isi hanya setelah dana benar-benar kamu terima. Server tidak menarik atau mengirim uang sendiri. USDT/USDC dihitung 1:1; untuk HUZRO isi nilai USD saat diterima.</p>
+        <div class="row"><select id="spE" style="max-width:220px"></select><input id="spWho" placeholder="nama pendukung" style="max-width:200px"><select id="spRel" style="max-width:150px"><option value="family">keluarga</option><option value="friend">teman</option><option value="community">komunitas</option><option value="partner">partner</option></select></div>
+        <div class="row" style="margin-top:8px"><input id="spAmt" type="number" min="0" step="any" placeholder="jumlah" style="max-width:140px"><select id="spCur" style="max-width:120px"><option>USDT</option><option>USDC</option><option>HUZRO</option></select><input id="spSV" type="number" min="0" step="any" placeholder="nilai USD (HUZRO)" style="max-width:180px"><input id="spRef" placeholder="tx hash (opsional)" style="flex:1"></div>
+        <div class="row" style="margin-top:8px"><button class="btn primary" onclick="addSupport()">Catat dukungan</button></div>
+      </div>
+      <div class="glass card"><h2>Tambah penghuni</h2>
+        <div class="row"><input id="nrName" placeholder="nama" style="max-width:200px"><select id="nrProf" style="max-width:200px"></select><input id="nrGrant" type="number" min="0" value="30" style="max-width:120px" placeholder="hibah"><input id="nrBio" placeholder="bio singkat" style="flex:1"><button class="btn" onclick="addResident()">Tambah</button></div>
+      </div>
+      <div class="glass card"><h2>Partner</h2><div id="wPartners" class="muted"></div></div>
+      <div class="glass card"><h2>Kejadian terbaru</h2><div class="row"><button class="btn" onclick="tickWorld()">Majukan 1 tick</button></div><div id="wEvents" class="log" style="margin-top:8px"></div></div>
+    </section>
+
+    <section id="s-stats">
+      <div class="grid" id="stats"></div>
+    </section>
+
+    <section id="s-acct">
+      <div class="glass card"><h2>Akun</h2><div class="kv" id="acctInfo"></div></div>
+      <div class="glass card"><h2>Telegram</h2>
+        <p class="muted">Sambungkan Telegram supaya bisa mengontrol HP-mu lewat bot Huzro. Kamu hanya bisa mengontrol HP milikmu sendiri. Persetujuan uang dan hal sensitif tetap dilakukan di HP.</p>
+        <div id="tgState" class="muted"></div>
+        <div class="row" style="margin-top:10px"><button class="btn primary" onclick="pairTg()">Sambungkan Telegram</button><button class="btn" onclick="unlinkTg()">Putuskan Telegram</button></div>
+        <div id="tgCode" style="margin-top:12px"></div>
+      </div>
+      <div class="glass card" id="buyersCard" style="display:none"><h2>Pembeli</h2>
+        <p class="muted">Kamu hanya melihat nama, status, lisensi, dan apakah HP mereka online. Memori, tugas, dan isi chat mereka tidak terlihat dan tidak bisa kamu kontrol.</p>
+        <div class="row"><input id="bName" placeholder="nama pembeli" style="max-width:220px"><input id="bDays" type="number" min="0" value="365" style="max-width:120px" title="lama lisensi (hari), 0 = tanpa batas"><button class="btn primary" onclick="invite()">Buat kode undangan</button></div>
+        <div id="invOut" style="margin-top:10px"></div>
+        <table style="margin-top:10px"><thead><tr><th>#</th><th>Nama</th><th>Status</th><th>Lisensi</th><th>Telegram</th><th>HP online</th><th></th></tr></thead><tbody id="bRows"></tbody></table>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast" class="glass toast" style="display:none"></div>
+
+<script>
+let TABS=[["home","Ringkasan"],["tasks","Tugas"],["sched","Jadwal"],["log","Log"],["kb","Knowledge Base"],["world","Digital World"],["stats","Analitik"],["acct","Akun"]], ME={};
+let TOKEN=(localStorage.getItem("huzro_token")||localStorage.getItem("huzro_token"))||"", STATE={online:[],status:{},approvals:[],questions:[]}, ws=null, shots={};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=t=>t?new Date(t*1000).toLocaleString("id-ID",{dateStyle:"short",timeStyle:"short"}):"-";
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",3500)}
+async function api(path,opt={}){opt.headers=Object.assign({"authorization":"Bearer "+TOKEN},opt.headers||{});
+  if(opt.json!==undefined){opt.body=JSON.stringify(opt.json);opt.headers["content-type"]="application/json";delete opt.json}
+  const r=await fetch(path,opt); if(r.status===401){logout();throw new Error("token salah")}
+  if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.detail||("HTTP "+r.status))} return r.json()}
+function login(){TOKEN=$("tok").value.trim();localStorage.setItem("huzro_token",TOKEN);start()}
+function logout(){localStorage.removeItem("huzro_token");TOKEN="";$("app").style.display="none";$("login").style.display="block";if(ws)ws.close()}
+function nav(){ $("nav").innerHTML=TABS.map(([k,l])=>`<button data-k="${k}" onclick="show('${k}')">${l}</button>`).join("") }
+function show(k){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="s-"+k));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
+  ({tasks:loadTasks,sched:loadSched,log:loadEvents,kb:loadKb,world:loadWorld,stats:loadStats,acct:loadAcct})[k]?.()}
+async function redeem(){const c=$("inv").value.trim();if(!c){toast("Isi kode undangan");return}
+  try{const r=await fetch("/api/join",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code:c})});const d=await r.json();if(!r.ok)throw new Error(d.detail||("HTTP "+r.status));
+    $("newTok").style.display="block";$("newTok").innerHTML=`<div class="glass card" style="margin:0"><b>Halo, ${esc(d.name)}.</b> Ini token akunmu. <b>Simpan sekarang</b>, token ini hanya ditampilkan sekali.<div class="log code" style="font-size:13px;white-space:pre-wrap;word-break:break-all">${esc(d.token)}</div><div class="row"><button class="btn" type="button" onclick="navigator.clipboard.writeText('${esc(d.token)}');toast('Token disalin')">Salin token</button><button class="btn primary" type="button" onclick="$('tok').value='${esc(d.token)}';login()">Masuk</button></div><p class="dim">Tempel token ini juga di aplikasi Huzro: Setelan → Huzro Digital Home.</p></div>`;$("inv").value=""}
+  catch(e){toast(e.message)}}
+async function loadAcct(){try{ME=await api("/api/me")}catch(e){return}
+  const lic=ME.licence_until>0?new Date(ME.licence_until*1000).toLocaleDateString("id-ID",{dateStyle:"long"}):"tanpa batas";
+  $("acctInfo").innerHTML=`<b>Nama</b><span>${esc(ME.name)}</span><b>Peran</b><span>${ME.owner?"Pemilik server (admin)":"Pembeli"}</span><b>Lisensi</b><span>${esc(lic)}</span>`;
+  $("tgState").textContent=!ME.telegram_bot?"Bot Telegram belum dipasang di server ini.":ME.telegram_linked?"Status: tersambung":"Status: belum tersambung";
+  $("buyersCard").style.display=ME.owner?"block":"none"; if(ME.owner)loadBuyers()}
+async function pairTg(){try{const r=await api("/api/telegram/pair",{method:"POST"});
+  $("tgCode").innerHTML=`<div class="glass card" style="margin:0">Buka bot Huzro di Telegram, lalu kirim:<div class="code">${esc(r.send)}</div><div class="row"><button class="btn" onclick="navigator.clipboard.writeText('${esc(r.send)}');toast('Disalin')">Salin</button></div><p class="dim">Kode berlaku 10 menit dan hanya bisa dipakai sekali.</p></div>`}catch(e){toast(e.message)}}
+async function unlinkTg(){if(!confirm("Putuskan Telegram dari akun ini?"))return;try{await api("/api/telegram/link",{method:"DELETE"});toast("Telegram diputus");$("tgCode").innerHTML="";loadAcct()}catch(e){toast(e.message)}}
+async function loadBuyers(){try{const rows=await api("/api/admin/accounts");
+  $("bRows").innerHTML=rows.length?rows.map(b=>`<tr><td>${b.id}</td><td>${esc(b.name)}${b.joined?"":' <span class="dim">(belum aktivasi)</span>'}</td><td><span class="st ${b.status==="active"?"active":"dormant"}">${b.status==="active"?"aktif":"dibekukan"}</span></td><td>${b.licence_until>0?new Date(b.licence_until*1000).toLocaleDateString("id-ID"):"tanpa batas"}</td><td>${b.telegram?"tersambung":"-"}</td><td>${b.phones_online}</td><td><button class="btn" onclick="setBuyer(${b.id},'${b.status==="active"?"suspended":"active"}')">${b.status==="active"?"Bekukan":"Aktifkan"}</button></td></tr>`).join(""):`<tr><td colspan="7" class="dim">Belum ada pembeli.</td></tr>`}catch(e){toast(e.message)}}
+async function invite(){const name=$("bName").value.trim();if(!name){toast("Isi nama pembeli");return}
+  try{const r=await api("/api/admin/invites",{method:"POST",json:{name,days:+$("bDays").value||0}});
+    $("invOut").innerHTML=`<div class="glass card" style="margin:0">Kode undangan untuk <b>${esc(name)}</b> (berlaku 7 hari, sekali pakai):<div class="code">${esc(r.code)}</div><button class="btn" onclick="navigator.clipboard.writeText('${esc(r.code)}');toast('Disalin')">Salin</button><p class="dim">Kirim ke pembeli bersama aplikasinya. Mereka buka api.huzro.com, isi kode di "Punya kode undangan?", lalu dapat token sendiri. Kamu tidak pernah melihat token mereka.</p></div>`;$("bName").value="";loadBuyers()}catch(e){toast(e.message)}}
+async function setBuyer(id,st){if(st==="suspended"&&!confirm("Bekukan pembeli ini? HP dan Telegram-nya langsung terputus."))return;try{await api(`/api/admin/accounts/${id}/status`,{method:"POST",json:{status:st}});loadBuyers()}catch(e){toast(e.message)}}
+async function loadWorld(){let w;try{w=await api("/api/v1/world?events=40")}catch(e){$("wStats").innerHTML=`<div class="glass card">${esc(e.message)}</div>`;return}
+  const st=w.states||{};const tile=(k,v)=>`<div class="glass card"><div class="dim">${esc(k)}</div><div class="big">${esc(v)}</div></div>`;
+  $("wStats").innerHTML=tile("Hari dunia",w.day)+tile("Active / Limited / Basic",`${st.active||0} / ${st.limited||0} / ${st.basic||0}`)+tile("Dormant / Preserved",`${st.dormant||0} / ${st.preserved||0}`)+tile("Dana Komunitas",w.community_fund.toFixed(2))+tile("Nilai tercipta",w.economy.earned.toFixed(2));
+  $("wRows").innerHTML=w.entities.map(e=>`<tr><td>${esc(e.name)}${e.kind==="owner"?" (kamu)":""}</td><td>${esc(e.profession||"-")}${e.learning?` → ${esc(e.learning)}`:""}</td><td><span class="st ${esc(e.state)}">${esc(e.state)}</span></td><td>${esc(e.location||"-")}</td><td>${e.funds.toFixed(2)}</td><td>${e.runway_days.toFixed(1)} hari</td><td>${e.friends}</td></tr>`).join("");
+  $("spE").innerHTML=w.entities.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("");
+  $("nrProf").innerHTML=`<option value="">(tanpa profesi)</option>`+w.professions.map(p=>`<option>${esc(p.name)}</option>`).join("");
+  $("wPartners").innerHTML=w.partners.map(p=>`<div style="margin-bottom:8px"><b>${esc(p.name)}</b> <span class="dim">${esc(p.status)}</span><div class="dim">${esc(p.role)}</div></div>`).join("");
+  $("wEvents").innerHTML=w.events.map(e=>`<div><span class="dim">${fmt(e.at)}</span> ${esc(e.text)}</div>`).join("")}
+async function addSupport(){try{const r=await api(`/api/v1/world/entities/${$("spE").value}/support`,{method:"POST",json:{supporter:$("spWho").value.trim(),relation:$("spRel").value,amount:+$("spAmt").value,currency:$("spCur").value,stable_value:+$("spSV").value||0,ref:$("spRef").value.trim()}});toast(`Tercatat: ${r.stable_value} credits`);$("spAmt").value=$("spRef").value="";loadWorld()}catch(e){toast(e.message)}}
+async function addResident(){try{await api("/api/v1/world/entities",{method:"POST",json:{name:$("nrName").value.trim(),profession:$("nrProf").value,grant:+$("nrGrant").value||0,bio:$("nrBio").value.trim()}});toast("Penghuni ditambahkan");$("nrName").value=$("nrBio").value="";loadWorld()}catch(e){toast(e.message)}}
+async function tickWorld(){try{const r=await api("/api/v1/world/tick",{method:"POST"});toast(r.result);loadWorld()}catch(e){toast(e.message)}}
+
+async function start(){
+  if(!TOKEN){$("login").style.display="block";return}
+  try{const h=await api("/api/health");ME=await api("/api/me");$("hdr").textContent=`${ME.name} · server v${h.version} · otak AI: ${h.brain} · Telegram: ${ME.telegram_linked?"tersambung":h.telegram?"belum tersambung":"mati"}`}
+  catch(e){toast(e.message);return}
+  if(!ME.owner)TABS=TABS.filter(([k])=>k!=="world")
+  $("login").style.display="none";$("app").style.display="block";nav();show("home");connect();loadDevices();loadReports()
+  const d=new Date(Date.now()-new Date().getTimezoneOffset()*60000);$("lgDay").value=d.toISOString().slice(0,10);scForm()}
+
+function connect(){const p=location.protocol==="https:"?"wss":"ws";ws=new WebSocket(`${p}://${location.host}/ws/dashboard?token=${encodeURIComponent(TOKEN)}`);
+  ws.onmessage=e=>onMsg(JSON.parse(e.data)); ws.onclose=()=>setTimeout(()=>TOKEN&&connect(),3000)}
+function onMsg(m){
+  if(m.type==="telegram_linked"){toast("Telegram tersambung");loadAcct();return}
+  if(m.type==="snapshot"){STATE.online=m.online;STATE.status=m.status;STATE.approvals=m.approvals;STATE.questions=m.questions;loadDevices();renderApprovals()}
+  else if(m.type==="status"){STATE.status[m.name]=m.data;renderDevices()}
+  else if(m.type==="device"){if(m.online&&!STATE.online.includes(m.name))STATE.online.push(m.name);if(!m.online)STATE.online=STATE.online.filter(x=>x!==m.name);loadDevices()}
+  else if(m.type==="report"){addReport(m.name,m.text,m.at)}
+  else if(m.type==="approval"){STATE.approvals.push(m.item);renderApprovals();toast("Butuh persetujuan: "+m.item.title)}
+  else if(m.type==="approval_closed"){STATE.approvals=STATE.approvals.filter(a=>a.id!==m.id);renderApprovals();toast("Izin: "+m.result)}
+  else if(m.type==="question"){STATE.questions=STATE.questions.filter(q=>q.device!==m.item.device).concat([m.item]);renderApprovals()}
+  else if(m.type==="task"){if($("s-tasks").classList.contains("on"))loadTasks()}}
+
+let DEVICES=[];
+async function loadDevices(){try{DEVICES=await api("/api/devices")}catch(e){return}renderDevices();
+  $("taskDev").innerHTML=`<option value="">HP mana saja</option>`+DEVICES.map(d=>`<option>${esc(d.name)}</option>`).join("")}
+function renderDevices(){
+  $("devices").innerHTML=DEVICES.length?DEVICES.map((d,n)=>{const s=STATE.status[d.name]||d.status||{};const on=STATE.online.includes(d.name);
+   return `<div class="glass card"><div class="row"><span class="dot ${on?"on":""}"></span><h2 style="margin:0">${esc(d.name)}</h2><span class="dim">${on?"online":"offline · "+fmt(d.last_seen)}</span></div>
+   <div class="kv" style="margin-top:10px"><b>Baterai</b><span>${s.battery??"?"}% ${s.charging?" (mengisi)":""} · ${s.temp??"?"}°C</span><b>Jaringan</b><span>${esc(s.network||"-")}</span>
+   <b>Aksesibilitas</b><span>${s.a11y?"aktif":"<b style=\"color:var(--ember)\">mati</b>"}</span><b>Shizuku</b><span>${esc(s.shizuku||"-")}</span>
+   <b>Rekam</b><span>${s.recording?"nyala":"mati"}</span><b>Autopilot</b><span>${s.autopilot?"nyala":"mati"}</span>
+   <b>Sekarang</b><span>${esc(s.current||"siaga")}<br><span class="dim">${esc(s.step||"")}</span></span></div>
+   <div class="row" style="margin-top:12px"><button class="btn" ${on?"":"disabled"} onclick="shot(${n})">Screenshot</button><button class="btn" ${on?"":"disabled"} onclick="cmd(${n},'stop')">Stop</button>
+   <button class="btn" ${on?"":"disabled"} onclick="cmd(${n},'pause')">Pause</button><button class="btn" ${on?"":"disabled"} onclick="cmd(${n},'resume')">Lanjut</button>
+   <button class="btn" ${on?"":"disabled"} onclick="cmd(${n},'record',${!s.recording})">${s.recording?"Stop rekam":"Rekam"}</button>
+   <button class="btn" ${on?"":"disabled"} onclick="cmd(${n},'autopilot',${!s.autopilot})">Autopilot ${s.autopilot?"off":"on"}</button>
+   <button class="btn" ${on?"":"disabled"} onclick="cmd(${n},'learn')">Pelajari</button></div>
+   ${shots[d.name]?`<img class="shot" src="data:image/jpeg;base64,${shots[d.name]}">`:""}
+   <div class="log" style="margin-top:10px">${esc((s.log||[]).slice(-14).join("\n"))}</div></div>`}).join(""):`<div class="glass card"><h2>Belum ada HP</h2><p class="muted">Di app Huzro: Setelan → Kontrol → Server VPS → isi alamat & token server ini, lalu nyalakan "Sambungkan ke VPS".</p></div>`}
+const devPath=i=>"/api/devices/"+encodeURIComponent(DEVICES[i].name);
+async function cmd(i,type,on){try{const r=await api(devPath(i)+"/command",{method:"POST",json:{type,on}});toast(r.sent?"Perintah terkirim":"HP offline")}catch(e){toast(e.message)}}
+async function shot(i){toast("Meminta screenshot…");try{const r=await api(devPath(i)+"/screenshot",{method:"POST"});shots[DEVICES[i].name]=r.b64;renderDevices()}catch(e){toast(e.message)}}
+
+function renderApprovals(){const a=STATE.approvals.map((x,i)=>`<div class="glass card" style="margin-top:10px"><b>${esc(x.device)}</b> minta izin<br>${esc(x.title)}<div class="dim">${esc(x.reason)}${x.auto?" · 2 menit tanpa jawaban → "+esc(x.auto):""}</div>
+   <div class="row" style="margin-top:8px"><button class="btn" onclick="ans(${i},false)">Tolak</button><button class="btn primary" onclick="ans(${i},true)">Setuju</button></div></div>`);
+  const q=STATE.questions.map((x,i)=>`<div class="glass card" style="margin-top:10px"><b>${esc(x.device)}</b> bertanya<br>${esc(x.text)}<div class="row" style="margin-top:8px"><input id="qa-${i}" placeholder="jawaban…" style="flex:1"><button class="btn primary" onclick="answerQ(${i})">Kirim</button></div></div>`);
+  $("approvals").innerHTML=(a.concat(q)).join("")||"Tidak ada."}
+async function ans(i,ok){const x=STATE.approvals[i];if(!x)return;try{const r=await api("/api/approvals/"+encodeURIComponent(x.id),{method:"POST",json:{ok}});toast(r.sent?(ok?"Disetujui":"Ditolak"):"HP offline")}catch(e){toast(e.message)}}
+async function answerQ(i){const x=STATE.questions[i];const v=$("qa-"+i).value.trim();if(!x||!v)return;try{await api("/api/questions/"+encodeURIComponent(x.device),{method:"POST",json:{text:v}});STATE.questions=STATE.questions.filter(q=>q!==x);renderApprovals()}catch(e){toast(e.message)}}
+
+async function loadReports(){const r=await api("/api/reports?limit=60");$("reports").textContent="";r.reverse().forEach(x=>addReport(x.device,x.text,x.at))}
+function addReport(dev,text,at){const el=$("reports");el.textContent+=`${fmt(at)} [${dev}] ${text}\n`;el.scrollTop=el.scrollHeight}
+
+async function sendTask(){const goal=$("goal").value.trim();if(!goal)return;try{const t=await api("/api/tasks",{method:"POST",json:{goal,device:$("taskDev").value}});$("goal").value="";toast(`Tugas #${t.id}: ${t.status==="sent"?"terkirim":"mengantre (HP offline)"}`);loadTasks()}catch(e){toast(e.message)}}
+async function loadTasks(){const r=await api("/api/tasks");$("taskRows").innerHTML=r.map(t=>`<tr><td>${t.id}</td><td>${esc(t.goal)}</td><td>${esc(t.source)}</td><td>${esc(t.device||"-")}</td><td><span class="st ${esc(t.status)}">${esc(LABEL[t.status]||t.status)}</span>${t.result?`<div class="dim">${esc(t.result.slice(0,200))}</div>`:""}</td><td>${fmt(t.created_at)}</td></tr>`).join("")||`<tr><td colspan=6 class="muted">Belum ada tugas.</td></tr>`}
+const LABEL={queued:"mengantre",sent:"terkirim",running:"berjalan",done:"selesai",failed:"gagal",cancelled:"dibatalkan"};
+
+const DAYS=["Sen","Sel","Rab","Kam","Jum","Sab","Min"];
+function scForm(){const k=$("scKind").value;$("scTime").style.display=k==="daily"?"":"none";$("scAt").style.display=k==="once"?"":"none";$("scInt").style.display=k==="interval"?"":"none";
+  $("scDays").innerHTML=k==="daily"?DAYS.map((d,i)=>`<label class="chip"><input type="checkbox" value="${i+1}" style="width:auto;margin-right:6px">${d}</label>`).join("")+`<span class="dim">kosong = setiap hari</span>`:""}
+async function addSched(){const kind=$("scKind").value,goal=$("scGoal").value.trim();if(!goal)return;
+  const days=[...document.querySelectorAll("#scDays input:checked")].map(x=>x.value).join(",");
+  const body={goal,kind,time:$("scTime").value,days,run_at:kind==="once"&&$("scAt").value?new Date($("scAt").value).getTime()/1000:0,interval_min:+$("scInt").value||0};
+  try{await api("/api/schedules",{method:"POST",json:body});$("scGoal").value="";loadSched();toast("Jadwal tersimpan")}catch(e){toast(e.message)}}
+async function loadSched(){const r=await api("/api/schedules");$("scRows").innerHTML=r.map(s=>{const when=s.kind==="daily"?`${s.time} ${s.days?s.days.split(",").map(i=>DAYS[i-1]).join(" "):"setiap hari"}`:s.kind==="once"?fmt(s.run_at):`tiap ${s.interval_min} menit`;
+  return `<tr><td>${s.id}</td><td>${esc(s.goal)}</td><td>${esc(when)}</td><td>${fmt(s.last_run)}</td><td class="row"><button class="btn" onclick="togSched(${s.id},${!s.enabled})">${s.enabled?"Matikan":"Nyalakan"}</button><button class="btn" onclick="delSched(${s.id})">Hapus</button></td></tr>`}).join("")}
+async function togSched(id,en){await api(`/api/schedules/${id}`,{method:"PATCH",json:{enabled:en}});loadSched()}
+async function delSched(id){await api(`/api/schedules/${id}`,{method:"DELETE"});loadSched()}
+
+async function loadEvents(){const p=new URLSearchParams({day:$("lgDay").value,src:$("lgSrc").value,q:$("lgQ").value,limit:500});
+  const r=await api("/api/events?"+p);const who={USER:"saya",AGENT:"agen",SYSTEM:"sistem"};
+  $("evRows").innerHTML=r.map(e=>`<tr><td>${fmt(e.at)}</td><td>${who[e.src]||e.src}</td><td>${esc(e.kind)}</td><td>${esc(e.pkg)}</td><td>${esc(e.label)} ${e.text?`<div class="dim">${esc(e.text.slice(0,300))}</div>`:""}</td></tr>`).join("")||`<tr><td colspan=5 class="muted">Tidak ada log.</td></tr>`}
+
+async function loadKb(){const r=await api("/api/kb");$("kbRows").innerHTML=r.map(d=>`<tr><td>${esc(d.name)}</td><td>${d.chunks}</td><td>${d.chars}</td><td><button class="btn" onclick="delKb(${d.id})">Hapus</button></td></tr>`).join("")||`<tr><td colspan=4 class="muted">Belum ada dokumen.</td></tr>`}
+async function uploadKb(){const f=$("kbFile").files[0];if(!f)return;const fd=new FormData();fd.append("file",f);
+  try{const r=await fetch("/api/kb/upload",{method:"POST",headers:{"authorization":"Bearer "+TOKEN},body:fd});if(!r.ok)throw new Error("HTTP "+r.status);toast("Terunggah");loadKb()}catch(e){toast(e.message)}}
+async function delKb(id){await api(`/api/kb/${id}`,{method:"DELETE"});loadKb()}
+async function searchKb(){const r=await api("/api/kb/search",{method:"POST",json:{q:$("kbQ").value,k:3}});$("kbRes").textContent=r.results.map(x=>`[${x.doc} · ${x.score}]\n${x.text}`).join("\n\n")||"Tidak ditemukan."}
+
+async function loadStats(){const s=await api("/api/analytics/summary");
+  const block=(title,obj)=>{const tot=Object.values(obj).reduce((a,b)=>a+b,0)||1;return `<div class="glass card"><h2>${title}</h2>${Object.entries(obj).map(([k,v])=>`<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span>${esc(k)}</span><span class="muted">${v}</span></div><div class="bar"><i style="width:${(v/tot*100).toFixed(1)}%"></i></div></div>`).join("")||'<p class="muted">Belum ada data.</p>'}</div>`};
+  $("stats").innerHTML=block("Status tugas",s.tasks)+block("Aktivitas 7 hari (jenis)",s.events_7d)+block("Aktivitas 7 hari (oleh)",s.events_by_src_7d)+
+    `<div class="glass card"><h2>Ringkas</h2><div class="kv"><b>HP online</b><span>${s.devices_online}</span><b>Laporan 7 hari</b><span>${s.reports_7d}</span></div></div>`}
+start();
+</script>
+</body>
+</html>

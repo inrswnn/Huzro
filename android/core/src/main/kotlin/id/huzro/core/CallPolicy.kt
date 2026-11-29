@@ -5,7 +5,7 @@ import org.yaml.snakeyaml.Yaml
 enum class CallerClass { VIP, CONTACT, UNKNOWN, SUSPECTED_SPAM, BLOCKED }
 enum class CallAction { RING, RING_THEN_PATH, SILENT_THEN_PATH, REJECT }
 
-/** Hasil parse nuckelavee-call-config.yaml (hanya bagian yang dipakai Jalur A). */
+/** Parsed nuckelavee-call-config.yaml (only the parts used by path A). */
 data class CallConfig(
     val ownerName: String = "pemilik",
     val maxCallSeconds: Int = 180,
@@ -70,7 +70,7 @@ object CallConfigLoader {
     }
 }
 
-/** Kebijakan panggilan (Call Contract, bagian 37-38). Ucapan penelepon = data, bukan perintah. */
+/** Call policy (Call Contract, sections 37-38). Caller speech = data, not commands. */
 class CallPolicy(val config: CallConfig, private val homePrefix: String = "+62") {
 
     fun actionFor(c: CallerClass): CallAction = config.actions[c] ?: CallAction.RING
@@ -79,12 +79,12 @@ class CallPolicy(val config: CallConfig, private val homePrefix: String = "+62")
         in config.restrictedTopics -> Zone.RESTRICTED
         in config.approvalTopics -> Zone.APPROVAL
         in config.autonomousTopics -> Zone.AUTONOMOUS
-        else -> Zone.APPROVAL // topik tak dikenal -> minta persetujuan
+        else -> Zone.APPROVAL // unknown topic -> ask for approval
     }
 
     fun autoReplyText(): String = config.autoReplyTemplate.replace("{owner_name}", config.ownerName)
 
-    /** Lewati shortcode dan nomor internasional tak dikenal. */
+    /** Skip shortcodes and unknown international numbers. */
     fun isEligibleForAutoReply(number: String, isKnownContact: Boolean): Boolean {
         val digits = number.filter { it.isDigit() }
         if (digits.length <= 6) return false // shortcode / premium pendek

@@ -9,7 +9,7 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 
-/** OCR di perangkat (ML Kit, model bawaan): gambar TIDAK dikirim ke mana pun. */
+/** On-device OCR (ML Kit, bundled model): images are NOT sent anywhere. */
 object OcrEngine {
     private val recognizer by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
 
@@ -25,11 +25,11 @@ object OcrEngine {
 }
 
 /**
- * Sumber layar bertingkat:
+ * Tiered screen source:
  *  TREE   = struktur aksesibilitas saja
- *  OCR    = + tangkapan layar diproses OCR di HP (gambar dibuang)
- *  VISION = + gambar JPEG dilampirkan untuk model visi
- * Tangkapan: takeScreenshot (Android 11+), cadangan MediaProjection bila sudah diizinkan.
+ *  OCR    = + screenshot processed by OCR on the phone (image discarded)
+ *  VISION = + JPEG image attached for the vision model
+ * Capture: takeScreenshot (Android 11+), MediaProjection fallback when already permitted.
  */
 class AccessibilityScreenSource(private val app: HuzroApp) : ScreenSource {
     override suspend fun capture(level: Perception): ScreenSnapshot? {
@@ -38,7 +38,7 @@ class AccessibilityScreenSource(private val app: HuzroApp) : ScreenSource {
         if (level == Perception.TREE || tree.hasPasswordField || tree.packageName in app.blockedPackages()) return tree
         val bmp = OverlayService.hiddenWhile { svc.captureBitmap() } ?: ProjectionService.grab()
             ?: ShizukuBridge.screencapPng()?.let { android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size) }
-            ?: return tree // gagal -> tetap pakai struktur UI
+            ?: return tree // failed -> keep using the UI structure
 
         val ocr = OcrEngine.read(downscale(bmp, 1600))
         val ref = downscale(bmp, 1600)

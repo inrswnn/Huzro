@@ -2,10 +2,10 @@ package id.huzro.core
 
 import kotlin.random.Random
 
-/** Bukti kepemilikan suara dari mesin kloning. */
+/** Proof of voice ownership from the cloning engine. */
 data class EnrollProof(val verified: Boolean, val similarity: Double, val reason: String)
 
-/** Mesin kloning (server self-hosted milik pengguna). Keluaran synthesize: PCM s16le mono 24 kHz. */
+/** Cloning engine (the user's own self-hosted server). synthesize output: PCM s16le mono 24 kHz. */
 interface CloneEngine {
     suspend fun enroll(profileId: String, sample: ByteArray, challenge: ByteArray, phrase: String): EnrollProof
     suspend fun synthesize(profileId: String, text: String): ByteArray
@@ -16,7 +16,7 @@ class OwnerNotVerifiedException(reason: String) : Exception("Voice ownership not
 class VoiceNotPermittedException(msg: String) : Exception(msg)
 class DisclosureRequiredException : Exception("The first utterance in a call must disclose the digital assistant")
 
-/** Frasa acak yang harus dibacakan LANGSUNG oleh pemilik suara; rekaman lama/klip orang lain tidak bisa dipakai ulang. */
+/** Random phrase the voice owner must read LIVE; old recordings / other people's clips cannot be reused. */
 object VoiceChallenge {
     private val words = listOf("lampu", "sungai", "kopi", "gunung", "pelangi", "jendela", "kereta", "bulan", "awan", "perahu",
         "kebun", "angin", "pintu", "batu", "hujan", "layar", "senja", "roti", "kapal", "bintang", "pasir", "tangga", "cermin", "daun")
@@ -25,11 +25,11 @@ object VoiceChallenge {
 
 /**
  * Penjaga sistem kloning (bagian 35). Aturan:
- * 1. Wajib persetujuan eksplisit + bukti pemilik suara (frasa tantangan langsung + kecocokan penutur).
+ * 1. Requires explicit consent + proof of voice ownership (live challenge phrase + speaker match).
  * 2. Pemakaian dibatasi per kegunaan; dicabut -> mesin menghapus data.
  * 3. Teks berisi rahasia / terlalu panjang ditolak.
- * 4. Panggilan: ucapan pertama setiap sesi wajib mengungkap "asisten digital".
- * 5. Setiap sintesis dicatat (tanpa isi teks) di ledger sebagai jejak audit.
+ * 4. Calls: the first utterance of every session must disclose the "digital assistant".
+ * 5. Every synthesis is logged (without text content) in the ledger as an audit trail.
  */
 class VoiceCloneService(
     private val store: VoiceProfileStore,

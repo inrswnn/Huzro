@@ -1,11 +1,11 @@
 package id.huzro.core
 
 /**
- * Tool perangkat (diadaptasi dari kerangka tool-calling CellClaw & kapabilitas Mika):
- * fungsi native yang lebih cepat & andal daripada mengetuk layar (baca SMS, kalender, lokasi, telepon, dll).
+ * Device tools (adapted from CellClaw's tool-calling framework and Mika's capabilities):
+ * native functions that are faster and more reliable than tapping the screen (read SMS, calendar, location, phone, etc.).
  *
- * Agen memanggilnya lewat op "tool" di protokol aksi yang sama, sehingga setiap pemanggilan tetap menjadi
- * Step yang melewati PolicyEngine, persetujuan (+ approval rate), perlindungan kirim-ganda, dan Evidence Ledger.
+ * The agent calls them via the "tool" op in the same action protocol, so every call is still a
+ * Step that passes the PolicyEngine, approval (+ approval rate), double-send protection and the Evidence Ledger.
  */
 data class ToolParam(val name: String, val desc: String, val required: Boolean = false)
 
@@ -13,16 +13,16 @@ data class ToolSpec(
     val name: String,
     val description: String,
     val params: List<ToolParam> = emptyList(),
-    /** Jenis efek: READ (aman), NAVIGATE, FILL, CONFIGURE, SEND, DELETE, PURCHASE. */
+    /** Effect kind: READ (safe), NAVIGATE, FILL, CONFIGURE, SEND, DELETE, PURCHASE. */
     val effect: ActionKind = ActionKind.READ,
-    /** Lingkungan untuk zona batasan & pembelajaran persetujuan, mis. "sms", "phone", "calendar", "shell". */
+    /** Environment for limit zones and approval learning, e.g. "sms", "phone", "calendar", "shell". */
     val environment: String = "device",
     val risk: Risk = when (effect) {
         ActionKind.PURCHASE, ActionKind.DELETE -> Risk.HIGH
         ActionKind.SEND, ActionKind.PUBLISH, ActionKind.CONFIGURE -> Risk.MEDIUM
         else -> Risk.LOW
     },
-    /** Parameter yang mewakili lawan bicara (untuk konteks persetujuan), mis. "number" atau "to". */
+    /** Parameter representing the counterpart (for approval context), e.g. "number" or "to". */
     val counterpartyParam: String? = null,
 ) {
     val consequential get() = effect in setOf(ActionKind.SEND, ActionKind.PURCHASE, ActionKind.DELETE, ActionKind.PUBLISH, ActionKind.CONFIGURE)
@@ -31,7 +31,7 @@ data class ToolSpec(
 }
 
 object ToolPrompt {
-    /** Bagian prompt sistem yang memperkenalkan tool ke model. */
+    /** Part of the system prompt that introduces the tools to the model. */
     fun section(tools: List<ToolSpec>): String = if (tools.isEmpty()) "" else buildString {
         append("\nDevice tools — faster & more reliable than tapping the screen; USE them when they fit the task:\n")
         append("Call with {\"op\":\"tool\",\"args\":{\"name\":\"<name>\", <parameters>...}}. The tool result appears in the history as RESULT; read it, then continue.\n")
@@ -44,5 +44,5 @@ object ToolPrompt {
     }
 }
 
-/** Hasil eksekusi tool. ok=null berarti efek nyata tidak bisa dipastikan (jangan diulang otomatis). */
+/** Tool execution result. ok=null means the real effect cannot be confirmed (do not retry automatically). */
 data class ToolOutcome(val ok: Boolean?, val output: String)

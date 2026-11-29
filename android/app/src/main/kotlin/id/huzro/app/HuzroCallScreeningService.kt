@@ -8,8 +8,8 @@ import android.telecom.CallScreeningService
 import id.huzro.core.*
 
 /**
- * Penyaring panggilan masuk. Jalur A: SMS balasan. Jalur B: suara dua arah via jembatan (bila online).
- * Situasi (tidur/rapat/fokus) hanya mengetatkan, tidak pernah melonggarkan.
+ * Incoming call screening. Path A: reply by SMS. Path B: two-way voice via the bridge (when online).
+ * The situation (sleep/meeting/focus) only tightens the rules, never loosens them.
  */
 class HuzroCallScreeningService : CallScreeningService() {
 
