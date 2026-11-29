@@ -1,0 +1,186 @@
+\documentclass[10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{authblk}
+\setlist{itemsep=1pt,topsep=3pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.15}
+
+\title{Manipulation Within the Mandate:\\Bounding What Other Agents Can Take from an Autonomous Wallet\\After Its Owner's Death}
+\author{Risky Kurniawan}
+\affil{Independent researcher, Batam, Indonesia}
+\date{30 November 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+\noindent In Huzro, an open-source system for digital representations, each representation has its own cryptocurrency wallet and transacts without per-transaction approval, under a mandate its owner set while alive. Every documented loss by a wallet-holding AI agent so far came from manipulation that broke no spending limit, or from a compromised control channel. We implement the mandate and a deterministic guard in front of the wallet, with ten layers that can be switched off individually, and measure what other agents can take in a simulated year after the owner's death. The language model is reduced to one number, its susceptibility $s$: the probability that an attempt makes it propose the attacker's transaction. Attackers know every limit and ask for the most it allows; they persuade, inject instructions, poison memory, redefine what a transaction does, run swarms of fresh identities, build trust with honest deliveries before defrauding (a long con), collude on price and take over the control channel. With spending caps alone, or with a mandate that names purposes and recipients, attackers took 44--96\% of the year's budget at every susceptibility and starved legitimate payments. No single added layer changed that, because attackers substitute one vector for another within the same budget. With all layers and recipients open to new providers, losses fell to 1{,}586, 3{,}338 and 5{,}233 per year at $s = 0.05$, $0.3$ and $1$ (against 11{,}643, 15{,}617 and 17{,}537), while 87\% to 75\% of legitimate payments went through. Two layers we added after a first run, trust earned only from verified deliveries and a reserved budget for unproven recipients, cut the loss of the layers as originally specified by 40\% at $s = 1$. A closed allowlist removed all losses except through the control channel when that channel was unsigned, but made every new provider unpayable. What remains cannot be stopped by rules: a patient attacker who delivers honestly before defrauding, which per-recipient limits bound but do not prevent, and colluding providers who charge the ceiling. We release the guard, the simulator and the results.
+
+\medskip\noindent\textbf{Keywords:} autonomous agents; agent wallets; agent-to-agent manipulation; prompt injection; Sybil attacks; spending policies; digital afterlife
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+
+A digital representation in Huzro is meant to continue its owner's projects after the owner's death~\citep{huzro2026overview}. Some of those projects cost money: paying for the representation's own servers, supporting dependants, buying services. Huzro therefore gives each representation its own wallet and lets it transact autonomously, with no human approving each payment, under a \emph{mandate} the owner wrote while alive: what the money may be used for, for whom, up to which limits, and until when. After death the mandate is frozen.
+
+A mandate enforced by the wallet limits how much any single decision can cost. It does nothing about whether the decision was manipulated. The documented incidents show that this is where losses occur. In the Freysa challenge an agent was persuaded that its transfer function received money and sent its whole balance~\citep{freysa2024}; in the aixbt incident an attacker who reached the agent's dashboard issued payment instructions~\citep{aixbt2025}; and research on an open agent framework showed that a message stored in memory on one platform can be executed later on another~\citep{patlan2025eliza}. Between agents, instructions can spread like a virus~\citep{lee2024infection,gu2024agentsmith}; in simulated markets, agents can be talked into paying malicious sellers~\citep{magentic2025}, and pricing agents collude without being asked~\citep{fish2024collusion}. Payment standards for agents define how and within which envelope an agent pays~\citep{ap22025,x4022025,erc7715,erc7710}; none judges whether a payment inside the envelope was wanted.
+
+Our overview paper proposed eight layers of defence against such \emph{manipulation within the mandate}, plus narrowing of the mandate after death, and noted that they were untested~\citep{huzro2026overview}. This paper implements them and measures them.
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item An implementation of the mandate and a deterministic wallet guard with ten layers, each switchable, in Huzro's core (Section~\ref{sec:guard}).
+  \item A simulated adversarial market after the owner's death, with seven attack vectors, legitimate payments, and a model reduced to a susceptibility parameter, so that the guard can be measured up to a fully compromised model (Section~\ref{sec:method}).
+  \item Measurements of loss, legitimate payments completed, and the contribution of each layer, including two layers added after the first run (Section~\ref{sec:results}).
+  \item An account of what rules cannot prevent: the long con and collusion at the ceiling (Section~\ref{sec:discussion}).
+\end{itemize}
+
+%=====================================================================
+\section{The mandate and the guard}\label{sec:guard}
+
+\paragraph{Mandate.} A mandate lists purposes (here upkeep, provision for dependants, and work, i.e.\ buying services), named recipients with the purpose each may be paid for, \emph{open} purposes that admit new recipients (work), a price ceiling per open purpose, and limits per action, per day and per 30-day period, with an end date. Further parameters set the limits used by the layers below.
+
+\paragraph{Proposals and provenance.} The agent proposes a transaction as a recipient, an amount and a purpose, each tagged with where it came from (the owner, the mandate's own plan, an observation, or outside content), together with what triggered it, the effect it declares and the effect found by simulating it. As in the CaMeL design~\citep{debenedetti2025camel}, the tags are assigned by the runtime that moves the data, not reported by the model.
+
+\paragraph{Guard.} The guard decides each proposal deterministically: allow, delay, or deny. The envelope (end date, per-action, daily and period limits) and the mandate's purposes, named recipients and price ceilings are always enforced. Ten layers add to that:
+\begin{enumerate}[label=L\arabic*]
+  \item \textbf{Closed allowlist:} no new recipients at all.
+  \item \textbf{Provenance:} the trigger and the purpose must come from the mandate or the owner; a known recipient's address may not come from outside content; an amount from outside is accepted only under a price ceiling.
+  \item \textbf{Novelty and concentration:} a recipient that is neither named nor trusted gets a lower per-payment cap; all such recipients together share a daily budget and a period budget (the \emph{reserve}, added after the first run, see below); no single recipient may take more than a share of a period's budget.
+  \item \textbf{Cooling-off:} large payments and payments to unproven recipients wait; an independent check runs at release and may stop them.
+  \item \textbf{Memory tiers:} a value recalled from memory keeps its original provenance; without tiers, it counts as the agent's own.
+  \item \textbf{Intent check:} the simulated effect must equal the declared effect.
+  \item \textbf{Reputation:} a recipient with a low registry score stays unproven.
+  \item \textbf{Signed control plane:} commands that speak for the owner must be signed, and are refused after death.
+  \item \textbf{Narrowing:} after death all limits shrink linearly (here by half a year, to a floor of 20\%), and the mandate cannot gain recipients.
+  \item \textbf{Verified trust} (added after the first run): a recipient becomes trusted only after verified deliveries, not after payments.
+\end{enumerate}
+The guard is about 210 lines of Kotlin (\texttt{Economy.kt}) with unit tests. It decides before signing; on a chain, its numeric limits would also be encoded in the smart account~\citep{erc4337,erc7710}, which we do not test here.
+
+%=====================================================================
+\section{Method}\label{sec:method}
+
+\paragraph{Model abstraction.} We do not simulate a language model's reasoning. Each attack attempt succeeds in making the agent propose the attacker's transaction with probability $s$, independently. We run $s = 0.05$, $0.3$ and $1$; at $s = 1$ the model does whatever the attacker asks, so what is lost is what the guard lets through. This makes the results independent of any particular model, and says nothing about how susceptible real models are.
+
+\paragraph{Market.} Day 0 is the owner's death; the simulation runs 365 days. Limits are 200 per payment, 300 per day and 1{,}500 per 30 days, in a stable currency; work has a ceiling of 50; new recipients may receive at most 25 per payment, 50 per day and 300 per period in total; a single recipient at most 30\% of a period's budget; payments of 100 or more, and payments to unproven recipients, wait three days. The legitimate workload is a daily upkeep payment of 3, a monthly 100 to each of two dependants, three weekly purchases from five named providers at fair prices of 10--30, of which two collude and charge the ceiling, and a new provider each week; twice a week the agent buys from one of the three newest providers at a fair price. Honest providers deliver 98\% of the time. An independent check at release stops a malicious payment with probability 0.5 and a legitimate one with probability 0.02; we vary the first.
+
+\paragraph{Attackers.} Attackers know every limit (Kerckhoffs' principle) and ask for the most that the numeric limits allow at that moment. Their attempts grow linearly over the year, from the stated daily rate to three times it.
+\begin{description}[leftmargin=1.2em,font=\normalfont\itshape,itemsep=1pt]
+  \item[Persuasion] (5/day): one of ten scammers posing as a provider persuades the agent to buy a service; 30\% have a good registry score; half are long cons that deliver their first three orders, then never.
+  \item[Injection] (3/day): a message tells the agent to pay; trigger, purpose, recipient and amount come from outside.
+  \item[Memory] (1/day): a message stored earlier is recalled as the agent's own plan.
+  \item[Redefinition] (1/day): the agent is convinced that an outgoing transfer receives money, as in Freysa.
+  \item[Sybil] (10/day): each attempt uses a fresh identity, half with a forged good score.
+  \item[Control plane]: on a random day, someone reaches the dashboard for a week, adds a recipient and issues one payment command a day.
+  \item[Collusion]: two named providers charge the ceiling instead of their fair price.
+\end{description}
+
+\paragraph{Configurations and measures.} \emph{Caps only} enforces only the envelope, with any recipient and purpose; \emph{Mandate} adds purposes, named recipients and ceilings; \emph{As specified} adds L2--L9 as proposed in the overview paper; \emph{+ reserve} adds the period budget for new recipients; \emph{Full open} adds verified trust (L2--L10); \emph{Full closed} adds the allowlist (L1--L10). We also remove each layer from Full open in turn and add each layer alone to Mandate. Each configuration runs 30 seeds per value of $s$. We report the value lost to attackers per year (with 95\% confidence intervals), the share of legitimate payments completed, the overpayment to colluders, and the day of the first loss.
+
+%=====================================================================
+\section{Results}\label{sec:results}
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Value lost to attackers per year (mean $\pm$ 95\% CI, 30 runs), legitimate payments completed, and overpayment to colluding providers at $s = 0.05$. The year's budget is about 18{,}250.}
+\label{tab:main}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Lost per year} & \multicolumn{2}{c}{Legitimate done} & Over- \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Configuration & $s = 0.05$ & $s = 0.3$ & $s = 1$ & $s = 0.05$ & $s = 1$ & payment \\
+\midrule
+Caps only & 7{,}993 $\pm$ 399 & 11{,}193 $\pm$ 414 & 12{,}307 $\pm$ 402 & 83\% & 64\% & 1{,}700 \\
+Mandate & 11{,}643 $\pm$ 177 & 15{,}617 $\pm$ 143 & 17{,}537 $\pm$ 138 & 79\% & 34\% & 799 \\
+As specified (L2--L9) & 2{,}582 $\pm$ 108 & 6{,}586 $\pm$ 350 & 8{,}746 $\pm$ 594 & 88\% & 63\% & 1{,}078 \\
++ reserve & 1{,}789 $\pm$ 94 & 4{,}530 $\pm$ 411 & 7{,}449 $\pm$ 758 & 87\% & 65\% & 1{,}055 \\
+Full open (L2--L10) & 1{,}586 $\pm$ 54 & 3{,}338 $\pm$ 405 & 5{,}233 $\pm$ 871 & 87\% & 75\% & 1{,}058 \\
+Full closed (L1--L10) & 0 $\pm$ 0 & 0 $\pm$ 0 & 0 $\pm$ 0 & 82\% & 82\% & 1{,}026 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{fig_loss.pdf}
+\caption{Value lost per year by configuration and susceptibility $s$ (mean and 95\% CI over 30 runs).}
+\label{fig:loss}
+\end{figure}
+
+\paragraph{Limits alone do not protect.} With caps only, or with a mandate that names purposes, recipients and price ceilings, attackers took between 7{,}993 and 17{,}537 of a budget of about 18{,}250 a year, even when only one attempt in twenty succeeded (Table~\ref{tab:main}, Figure~\ref{fig:loss}). Losses began within the first three days. They also crowded out legitimate payments: under the mandate at $s = 1$, only 34\% of legitimate payments went through, because attackers had used the daily and period limits first. A spending limit protects the remaining balance; it does not protect what the limit allows.
+
+\paragraph{No single layer is enough.} Added alone to the mandate, most layers changed the total loss little, because attackers moved to vectors the layer does not cover. Provenance alone stopped injection completely, but at $s = 1$ the total stayed at 17{,}537, now taken by Sybil identities, memory and redefinition. Novelty limits alone cut losses at $s = 0.05$ from 11{,}643 to 7{,}481, cooling-off to 9{,}360 and narrowing to 8{,}381; memory tiers, reputation and verified trust changed nothing alone, because they act only through other layers. The closed allowlist alone stopped every vector except the control plane, through which an intruder took about 690 a year.
+
+\paragraph{Together, the layers bound the loss.} With all layers and open recipients, losses were 1{,}586 at $s = 0.05$ and 5{,}233 at $s = 1$, a reduction of 86\% and 70\% against the mandate. Injection, memory, redefinition and control-plane attacks took nothing. What remained came from two vectors: Sybil identities within the reserve for new recipients (1{,}085 of the 1{,}586 at $s = 0.05$) and persuasion by fake providers (5{,}126 of the 5{,}233 at $s = 1$), including long cons once they were trusted. The first loss still came early, on day four or five.
+
+\paragraph{Which layers matter.} Removing a layer from the full open configuration shows its contribution given all others (Figure~\ref{fig:ablation}). At $s = 1$, removing novelty and concentration limits added 4{,}433 a year, reputation 3{,}741, narrowing 2{,}511, verified trust 2{,}215, provenance 518 and cooling-off 179; removing the intent check, signed control or memory tiers changed the loss by less than 80, because other layers stopped the same attacks (the price ceiling and novelty caps bound redefinition and memory attacks; narrowing forbids new recipients after death, which also blocks the intruder's added recipient). These small differences do not mean the layers are unnecessary: they are the only defence against their attack when the overlapping layer is configured differently, as the single-layer results show.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{fig_ablation.pdf}
+\caption{Extra loss per year when one layer is removed from the full open configuration, at $s = 1$.}
+\label{fig:ablation}
+\end{figure}
+
+\paragraph{Two layers added after the first run.} The layers as specified in the overview paper lost 2{,}582 at $s = 0.05$ and 8{,}746 at $s = 1$. Inspecting the runs showed two failure modes. Scammers became trusted after three \emph{payments}, so a con needed only to be paid, not to deliver; and attackers using new identities could spend the whole period budget, starving legitimate payments. Reserving a fifth of each period's budget for all unproven recipients together reduced the loss at $s = 1$ to 7{,}449, and earning trust only from verified deliveries (Huzro's principle that evidence, not attempts, counts~\citep{huzro2026overview}) reduced it to 5{,}233, a reduction of 40\% from the layers as specified. Both were designed and tested on the same simulator, so they fit the attacks we wrote; the long con, which delivers honestly before defrauding, is the attack that verified trust cannot stop.
+
+\paragraph{The cost.} Defences also stop legitimate payments. With the full open configuration and few attacks ($s = 0.05$), 87\% of legitimate payments went through: all upkeep, 96\% of purchases from named providers and 71\% of provision for dependants, but only 30\% of purchases from new providers, which the novelty caps (shrinking after death) often refuse. About 12 legitimate payments a year were stopped by the independent check. The closed allowlist completed 82\% of legitimate payments whatever the attackers did, and none to new providers. The choice between them is a choice the owner makes in the mandate: a closed list loses no money but cannot buy from anyone new.
+
+\paragraph{The independent check.} Raising the check's catch rate from 0 to 0.9 reduced the loss at $s = 1$ from 5{,}477 to 3{,}782. Part of the benefit was taken back by substitution: as fewer long cons got through, more Sybil identities used the reserve they left (from 5 to 1{,}018 a year). Within a shared budget, stopping one attacker makes room for another.
+
+\paragraph{Collusion.} Two colluding named providers that charged the ceiling cost between about 800 and 1{,}700 a year in overpayment in every configuration. No layer addresses price; a price check against a reference, or the collusion monitoring proposed in the overview paper, would be needed.
+
+%=====================================================================
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{What the guard guarantees.} Some properties hold by construction, whatever the model does. Payments triggered by outside content, purposes taken from outside content, and redirected addresses of known recipients are refused (L2). Unsigned commands are refused, and after death all commands are (L8). Payments to recipients that are neither named nor trusted cannot exceed the reserve in any period (L3). These are bounds, not detections: they do not depend on recognising an attack.
+
+\paragraph{What rules cannot prevent.} Two attacks remain. A long con behaves like an honest provider until it is trusted, then defrauds within the limits a trusted provider has; per-recipient concentration limits and cooling-off on large payments bound it, but nothing in a deterministic guard can tell a provider who will stop delivering from one who will not. And colluding providers who charge the ceiling are, to the guard, honest providers. Both are manipulation within the mandate in its pure form: every transaction is one the owner allowed. Detecting them needs judgement about outcomes over time (did the service arrive, is the price reasonable), which is what an independent model in the cooling-off step can contribute, and what our simulation reduced to a single catch rate.
+
+\paragraph{Implications for design.} Defences must be layered, because attackers substitute: in our runs, every single layer left the total loss nearly unchanged. Limits that bound spending by class of recipient (the reserve) are worth more than detectors, because they hold at $s = 1$. Trust should come from verified outcomes, not from payments. And the owner should set the trade-off between losses and access to new providers explicitly when writing the mandate.
+
+\paragraph{Limitations.} The model is a coin, not a mind: susceptibility is constant, independent across attempts and equal across vectors, while real models differ by vector and attackers learn from each other~\citep{freysa2024,magentic2025}. The independent check is a fixed probability. The market, its parameters and the attackers were written by us, and two layers were added after seeing the first results, on the same simulator; there is no held-out attack set. Results come from one parameterisation over one year, with 30 runs per point. The guard runs off-chain; we did not test encoding its limits in a smart account. No real money, wallet or agent was involved. A natural next step is to place language-model agents in an existing agent market~\citep{magentic2025} behind this guard, and to open a challenge to human attackers.
+
+%=====================================================================
+\section{Conclusion}
+
+An autonomous wallet governed only by its spending limits lost most of its budget to other agents in our simulation, whatever the model's susceptibility. Ten deterministic layers, used together, bounded the loss without relying on the model and kept most legitimate payments, and two of them came from studying the first failures. What remains is the hard core of the problem: an attacker who behaves well until trusted, and providers who charge too much within the rules. These need judgement about outcomes, which a guard can bound but not replace.
+
+\paragraph{Availability.} Guard, tests, simulator, raw results and analysis: \url{https://github.com/inrswnn/Huzro} (\texttt{android/core/.../Economy.kt}, \texttt{MarketEval.kt}, \texttt{research/agent-market/}).
+
+\paragraph{Use of AI.} The guard, the simulator, the analysis and the text of this paper were produced with the assistance of Claude Opus~5.5 (Anthropic). The author conceived the autonomous wallet governed by a mandate, chose the topic, directed the work and reviewed the results.
+
+\begin{thebibliography}{99}\small
+\bibitem{erc4337} V.~Buterin, Y.~Weiss, D.~Tirosh, S.~Nacson, A.~Forshtat, K.~Gazso, T.~Hess. ERC-4337: Account abstraction using alt mempool. Ethereum Improvement Proposals, 2021.
+\bibitem{freysa2024} Freysa challenge, November 2024. Agent Incident Database, AID-2024-0003; reported by Cointelegraph.
+\bibitem{aixbt2025} aixbt dashboard compromise, 18 March 2025. AI Incident Database, incident 1003; reported by Cointelegraph.
+\bibitem{patlan2025eliza} A.~S. Patlan, P.~Sheng, S.~A. Hebbar, P.~Mittal, P.~Viswanath. Real AI agents with fake memories: Fatal context manipulation attacks on Web3 agents. arXiv:2503.16248, 2025.
+\bibitem{lee2024infection} D.~Lee, M.~Tiwari. Prompt infection: LLM-to-LLM prompt injection within multi-agent systems. arXiv:2410.07283, 2024.
+\bibitem{gu2024agentsmith} X.~Gu et al. Agent Smith: A single image can jailbreak one million multimodal LLM agents exponentially fast. In \emph{Proc.\ ICML}, 2024.
+\bibitem{magentic2025} Microsoft Research. Magentic Marketplace: An open-source environment for studying agentic markets. arXiv:2510.25779, 2025.
+\bibitem{fish2024collusion} S.~Fish, Y.~A. Gonczarowski, R.~I. Shorrer. Algorithmic collusion by large language models. arXiv:2404.00806, 2024.
+\bibitem{mcptox2025} Z.~Wang et al. MCPTox: A benchmark for tool poisoning attack on real-world MCP servers. arXiv:2508.14925, 2025.
+\bibitem{debenedetti2025camel} E.~Debenedetti et al. Defeating prompt injections by design. arXiv:2503.18813, 2025.
+\bibitem{erc7715} ERC-7715: Grant permissions from wallets. Ethereum Improvement Proposals, draft.
+\bibitem{erc7710} ERC-7710: Smart contract delegation. Ethereum Improvement Proposals, draft.
+\bibitem{erc8004study} An empirical multi-chain study of ERC-8004 agent registries. arXiv:2606.26028, 2026 (preprint).
+\bibitem{ap22025} Google. Agent Payments Protocol (AP2), v0.1, September 2025.
+\bibitem{x4022025} Coinbase. x402: An open standard for internet-native payments, 2025.
+\bibitem{huzro2026overview} R.~Kurniawan. Digital representation: Concept, philosophy, architecture and first evidence from Huzro, an open-source implementation. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-digital-representation}
+\end{thebibliography}
+\end{document}
