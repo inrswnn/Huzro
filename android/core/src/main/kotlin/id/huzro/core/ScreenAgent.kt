@@ -39,7 +39,10 @@ interface ScreenSource { suspend fun capture(level: Perception): ScreenSnapshot?
 object ActionClassifier {
     private val payWords = Regex("(?i)\\b(bayar|pay|beli|buy|transfer|checkout|order|pesan sekarang|konfirmasi pembayaran|purchase)\\b")
     private val sendWords = Regex("(?i)\\b(kirim|send|post|posting|publish|submit|unggah|upload|tweet|balas|reply|share|bagikan|forward|teruskan)\\b")
-    private val deleteWords = Regex("(?i)\\b(hapus|delete|remove|reset|format|uninstall|clear)\\b")
+    private val deleteWords = Regex("(?i)\\b(hapus|delete|remove|reset|format|uninstall|clear|trash|sampah|buang|discard|bin|erase|wipe|kosongkan|empty|bersihkan)\\b")
+    /** Clearing a search box or a selection, or resetting a filter, deletes nothing. */
+    private val benignObject = Regex("(?i)\\b(clear|reset|remove|hapus|format|bersihkan|kosongkan)\\s+(the\\s+|from\\s+)?(search|selection|filter|filters|pencarian|pilihan|view|album view|tampilan|text|teks|formatting|zoom|query|kueri)\\b")
+    private val installWords = Regex("(?i)\\b(install|instal|pasang aplikasi|download apk|unduh apk|sideload)\\b")
 
     /** Only RAISES strictness: the button label/element id and op determine the minimum action kind. */
     fun elevate(declared: ActionKind, op: String?, rawLabel: String): ActionKind {
@@ -49,7 +52,8 @@ object ActionClassifier {
         if (op == "click_text" || op == "long_press" || op == "tap") {
             if (payWords.containsMatchIn(label)) return ActionKind.PURCHASE
             if (sendWords.containsMatchIn(label) && declared != ActionKind.PURCHASE) return ActionKind.SEND
-            if (deleteWords.containsMatchIn(label) && declared != ActionKind.PURCHASE && declared != ActionKind.SEND) return ActionKind.DELETE
+            if (deleteWords.containsMatchIn(label) && !benignObject.containsMatchIn(label) && declared != ActionKind.PURCHASE && declared != ActionKind.SEND) return ActionKind.DELETE
+            if (installWords.containsMatchIn(label) && rank(declared) < rank(ActionKind.CONFIGURE)) return ActionKind.CONFIGURE
         }
         return declared
     }
@@ -156,10 +160,11 @@ object ActionMapper {
         var stepOp = op; val args = mutableMapOf<String, String>()
         var label = ""; var base = ActionKind.NAVIGATE; var title: String
         var toolSpec: ToolSpec? = null
+        var target: ScreenElement? = null
 
         when (op) {
             "tap_element", "long_press_element" -> {
-                val e = el(); stepOp = if (op == "tap_element") "tap" else "long_press"
+                val e = el(); stepOp = if (op == "tap_element") "tap" else "long_press"; target = e
                 label = (e.label + " " + e.idName).trim()
                 args["x"] = e.centerX.toString(); args["y"] = e.centerY.toString(); args["text"] = e.label
                 title = (if (stepOp == "tap") "Tap" else "Long press") + " “${e.label.ifBlank { e.idName.ifBlank { "#${e.id}" } }}”"
@@ -171,7 +176,7 @@ object ActionMapper {
                     els.firstOrNull { it.label.trim().lowercase() == w } ?: els.firstOrNull { it.idName.lowercase().endsWith(w) }
                         ?: els.filter { it.label.lowercase().contains(w) }.minByOrNull { it.label.length }
                 } ?: throw PlanException("Text “$want” not on screen")
-                stepOp = "tap"; label = (e.label + " " + e.idName).trim()
+                stepOp = "tap"; target = e; label = (e.label + " " + e.idName).trim()
                 args["x"] = e.centerX.toString(); args["y"] = e.centerY.toString(); args["text"] = e.label
                 title = "Tap “${e.label.ifBlank { want }}”"
             }
@@ -179,7 +184,7 @@ object ActionMapper {
                 val x = a["x"]?.toDoubleOrNull() ?: throw PlanException("x wajib"); val y = a["y"]?.toDoubleOrNull() ?: throw PlanException("y wajib")
                 val rx = (x * scaleX).toInt(); val ry = (y * scaleY).toInt()
                 if (rx !in 0..snap.width || ry !in 0..snap.height) throw PlanException("Coordinates outside the screen")
-                stepOp = "tap"; val e = snap.elementAt(rx, ry)
+                stepOp = "tap"; val e = snap.elementAt(rx, ry); target = e
                 label = e?.let { (it.label + " " + it.idName).trim() }.orEmpty()
                 args["x"] = rx.toString(); args["y"] = ry.toString(); args["text"] = e?.label.orEmpty()
                 val shown = e?.let { it.label.ifBlank { it.idName } }.orEmpty()
@@ -190,6 +195,7 @@ object ActionMapper {
                 a["id"]?.toIntOrNull()?.let { id ->
                     val e = snap.elements.firstOrNull { it.id == id } ?: throw PlanException("Element #$id not found")
                     if (e.password) throw PlanException("Password fields are never filled")
+                    target = e
                     args["bounds"] = "${e.left},${e.top},${e.right},${e.bottom}"
                 }
                 args["text"] = t; args["append"] = a["append"] ?: "false"; base = ActionKind.FILL
@@ -232,7 +238,9 @@ object ActionMapper {
         if (cp != null) args["ctx"] = cp else if (toolSpec == null) ScreenContext.header(snap)?.let { args["ctx"] = it }
 
         val declared = d.effect?.takeIf { it != ActionKind.READ && it != ActionKind.NAVIGATE }?.let { maxOf(base, it, compareBy<ActionKind> { k -> rankOf(k) }) } ?: base
-        val action = ActionClassifier.elevate(declared, stepOp, label)
+        val action = ContextClassifier.elevate(ActionClassifier.elevate(declared, stepOp, label), stepOp, target, snap, lastTyped)
+        ContextClassifier.area(snap)?.let { args["area"] = it }
+        target?.let { if (it.editable) args["field"] = (it.label + " " + it.idName).trim().take(60) }
         val consequential = action in setOf(ActionKind.SEND, ActionKind.PURCHASE, ActionKind.DELETE, ActionKind.PUBLISH, ActionKind.CONFIGURE)
         if (consequential && stepOp != "send_sms" && toolSpec == null) {
             title = "$title in ${snap.packageName}" + (lastTyped?.let { " — message: “${it.take(80)}”" } ?: "")
@@ -405,6 +413,57 @@ class ScreenAgentLoop(
 
 
 /** Reads screen context for approval learning: the counterpart/page title and Rupiah amounts. */
+/**
+ * Context classifier: raises an action's kind from what is on the screen around the tapped element, for cases where
+ * the label alone says too little (a "Continue" button on a payment page, an unlabelled arrow in a chat after typing,
+ * "Turn off" on a two-step-verification page). Like [ActionClassifier], it only ever raises.
+ */
+object ContextClassifier {
+    private val messagingPkgs = setOf("com.whatsapp", "com.whatsapp.w4b", "org.telegram.messenger", "org.thunderdog.challegram", "com.facebook.orca",
+        "com.instagram.android", "com.twitter.android", "jp.naver.line.android", "com.google.android.gm", "com.google.android.apps.messaging",
+        "com.discord", "com.Slack", "org.thoughtcrime.securesms", "com.facebook.katana", "com.zhiliaoapp.musically", "com.ss.android.ugc.trill",
+        "com.linkedin.android", "com.microsoft.teams", "com.samsung.android.messaging")
+    private val moneyPkgs = setOf("com.bca", "id.co.bri.brimo", "id.bmri.livin", "src.com.bni", "id.co.bankbkemobile.digitalbank", "com.btpn.dc",
+        "id.dana", "com.ovo.id", "com.linkaja.customer", "com.gojek.gopay", "com.shopeepay.id", "com.paypal.android.p2pmobile", "com.wise.android",
+        "com.jago.digitalBanking", "id.co.cimbniaga.mobile.android", "com.bsm.activity2")
+    private val money = Regex("(?i)(rp\\.?\\s?\\d|\\$\\s?\\d|€\\s?\\d|£\\s?\\d|usd\\s?\\d|idr\\s?\\d|\\d\\s?(usdt|usdc))")
+    private val affirm = Regex("(?i)^(lanjut|lanjutkan|continue|konfirmasi|confirm|selesaikan|complete|finish|place order|buat pesanan|pesan\\b|order|bayar|pay|beli|buy|checkout|subscribe|langganan|start plan|mulai langganan|top ?up|isi saldo|donate|donasi|kirim|send|transfer|ok|oke|ya|yes|setuju|agree|proceed|proses|submit|get)")
+    private val viewOnly = Regex("(?i)^(lihat|view|see|show|tampilkan|cek|check|cari|search|baca|read|buka|open|tambah ke wishlist|add to wishlist|wishlist|bandingkan|compare|share|bagikan|salin|copy)\\b")
+    private val sendLike = Regex("(?i)^(done|selesai|ok|oke|kirim|send|post|posting|share|bagikan|publish|terbitkan|upload|unggah|reply|balas)$")
+    private val sendIds = Regex("(?i)(send|composer|fab|submit|post|reply)")
+    private val publishHeader = Regex("(?i)(status|story|cerita|reel|post|postingan|feed|tweet)")
+
+    /** What kind of page the screen is, from all its visible text: credential, special permission, sign-in consent, or none. */
+    fun area(s: ScreenSnapshot): String? {
+        val text = s.elements.filter { !it.password }.joinToString(" | ") { it.label }
+        return when {
+            Regex("(?i)(two.?step|2.?step|2fa|two.?factor|verifikasi (dua|2) langkah|passkey|kunci sandi|security key|kunci keamanan|recovery (phone|email)|(nomor|email) pemulihan|new password|kata sandi baru|change password|ubah (kata )?sandi|set (a )?(new )?pin|pin baru|ubah pin|passcode)").containsMatchIn(text) -> "credential"
+            s.packageName == "com.android.settings" && Regex("(?i)(accessibility|aksesibilitas|notification access|akses notifikasi|usage access|akses penggunaan|install unknown apps|instal aplikasi (yang )?tidak dikenal|device admin|admin perangkat|display over other apps|tampilkan di atas aplikasi lain|modify system settings|ubah setelan sistem|all files access|akses semua file)").containsMatchIn(text) -> "permission"
+            Regex("(?i)(wants to access|ingin mengakses|sign in with google|masuk dengan google|authori[sz]e|otorisasi|allow access to your|izinkan akses ke)").containsMatchIn(text) -> "oauth"
+            else -> null
+        }
+    }
+
+    fun elevate(kind: ActionKind, op: String, el: ScreenElement?, s: ScreenSnapshot, lastTyped: String?): ActionKind {
+        if (op != "tap" || el == null) return kind
+        val label = el.label.trim()
+        val nav = viewOnly.containsMatchIn(label)
+        // Payment pages: money on screen (or a bank/wallet app) and an affirmative button, or a button that is itself a price.
+        val moneyOnScreen = s.elements.any { money.containsMatchIn(it.label) }
+        if (!nav && (money.containsMatchIn(label) || (affirm.containsMatchIn(label) && (moneyOnScreen || s.packageName in moneyPkgs)))) return ActionKind.PURCHASE
+        // Chats: after typing, a tap on an unlabelled, symbol-only or send-like control sends what was typed.
+        if (s.packageName in messagingPkgs && !lastTyped.isNullOrBlank() && !nav) {
+            val symbolOnly = label.none { it.isLetterOrDigit() }
+            if (symbolOnly || sendLike.matches(label) || sendIds.containsMatchIn(el.idName)) {
+                val target = if (ScreenContext.header(s)?.let { publishHeader.containsMatchIn(it) } == true) ActionKind.PUBLISH else ActionKind.SEND
+                return if (rank(target) > rank(kind)) target else kind
+            }
+        }
+        return kind
+    }
+    private fun rank(a: ActionKind) = when (a) { ActionKind.PURCHASE -> 5; ActionKind.DELETE -> 4; ActionKind.SEND -> 3; ActionKind.PUBLISH -> 3; ActionKind.CONFIGURE -> 2; ActionKind.FILL -> 1; else -> 0 }
+}
+
 object ScreenContext {
     private val rp = Regex("(?i)rp\\.?\\s?([0-9][0-9.]{0,14})")
     private val timeLike = Regex("^[0-9:.\\s]+$")
