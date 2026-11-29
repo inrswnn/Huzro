@@ -33,7 +33,7 @@ data class AuditRecord(
     }
 }
 
-/** Activity Timeline / audit (append-only, dibatasi ukurannya). */
+/** Activity Timeline / audit (append-only, size-limited). */
 class AuditLog(private val clock: () -> Long = System::currentTimeMillis, private val max: Int = 2000) {
     private val list = ArrayDeque<AuditRecord>()
     private var seq = 0L

@@ -2,7 +2,7 @@ package id.huzro.core
 
 enum class SkillOrigin { BUILTIN, USER, AGENT }
 
-/** Tahap pipeline self-expansion (bagian 11). */
+/** Self-expansion pipeline stage (section 11). */
 enum class SkillStage(val label: String) {
     DRAFT("Draf"), SANDBOX_PASSED("Lolos uji sandbox"), VALIDATED("Validated"), SECURITY_PASSED("Passed security check"),
     AWAITING_APPROVAL("Waiting for your approval"), DEPLOYED("Aktif"), REJECTED("Rejected"), DISABLED("Disabled"),
@@ -74,7 +74,7 @@ object SkillForge {
         }
     }.toSet()
 
-    /** VALIDATE: struktur & kolom wajib. */
+    /** VALIDATE: structure and required fields. */
     @Suppress("UNCHECKED_CAST")
     fun validate(skill: Map<String, Any?>): List<String> {
         val errs = mutableListOf<String>()

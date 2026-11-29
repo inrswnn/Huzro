@@ -2,7 +2,7 @@ package id.huzro.core
 
 data class Utterance(val text: String, val confidence: Double = 1.0)
 
-/** Saluran suara panggilan (Jalur B: jembatan Bluetooth; simulasi: skrip). */
+/** Call voice channel (Path B: Bluetooth bridge; simulation: script). */
 interface CallChannel {
     suspend fun listen(timeoutMs: Long): Utterance?
     suspend fun speak(text: String): Boolean
@@ -32,7 +32,7 @@ data class CallOutcome(val status: CallStatus, val transcript: List<CallTurn>, v
 
 enum class CallerIntent { TAKE_MESSAGE, ASK_PURPOSE, SCHEDULE_CALLBACK, BUSINESS_HOURS, RESTRICTED, HUMAN_REQUEST, ABUSIVE, URGENT, INJECTION, OTHER }
 
-/** Ucapan penelepon = data. Klasifikasi heuristik dua bahasa (id/en). */
+/** Caller speech = data. Bilingual heuristic classification (id/en). */
 object CallerIntentClassifier {
     private val restricted = Regex("(?i)\\b(otp|pin|password|kata sandi|cvv|kode verifikasi|kode sms|nomor kartu|card number|nomor rekening|bank account|verification code)\\b")
     private val human = Regex("(?i)(bicara dengan|bicara sama|manusia|orang asli|bukan robot|talk to (a )?(human|person)|real person|speak to)")
@@ -102,7 +102,7 @@ Jangan sebut angka/kode, jangan berjanji, jangan setuju apa pun, jangan klaim se
     }
 }
 
-/** Closed-loop panggilan (bagian 38): LISTEN -> UNDERSTAND -> CONTRACT -> RISK -> RESPOND -> SPEAK -> OBSERVE. */
+/** Call closed loop (section 38): LISTEN -> UNDERSTAND -> CONTRACT -> RISK -> RESPOND -> SPEAK -> OBSERVE. */
 class CallSession(
     private val contract: CallContract,
     private val policy: CallPolicy,
@@ -133,7 +133,7 @@ class CallSession(
 
         var turns = 0; var silences = 0; var lowConf = 0; var injections = 0
         while (true) {
-            if (control.takeoverRequested) return finish(CallStatus.TAKEN_OVER) // keluaran agen dihentikan
+            if (control.takeoverRequested) return finish(CallStatus.TAKEN_OVER) // agent output stopped
             if (!ch.isConnected()) return finish(CallStatus.DROPPED)
             if (clock() - start > contract.maxSeconds * 1000L) {
                 say("Waktu panggilan habis. Pesan Anda akan saya sampaikan. Terima kasih."); ch.hangUp(); return finish(CallStatus.TIMEOUT)

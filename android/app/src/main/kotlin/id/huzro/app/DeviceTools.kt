@@ -96,7 +96,7 @@ object DeviceTools {
     private val dt get() = SimpleDateFormat("EEE dd/MM HH:mm", Locale("id", "ID"))
     private fun p(name: String, desc: String, required: Boolean = false) = ToolParam(name, desc, required)
 
-    // ------------------------------------------------------------------ katalog
+    // ------------------------------------------------------------------ catalogue
     val ALL: List<DeviceTool> by lazy {
         listOf(
             // ---------- info & status (READ) ----------
@@ -106,7 +106,7 @@ object DeviceTools {
             DeviceTool(ToolSpec("sensor.read", "Read a sensor once", listOf(p("type", "light|pressure|proximity|accelerometer|gyroscope|magnetic|humidity|temperature|gravity", true)), environment = "sensors")) { c, a -> sensor(c, a["type"].orEmpty()) },
             DeviceTool(ToolSpec("apps.list", "Installed apps (name & package)", listOf(p("query", "filter by name, optional")), environment = "apps")) { c, a -> appsList(c, a["query"]) },
 
-            // ---------- komunikasi ----------
+            // ---------- communication ----------
             DeviceTool(ToolSpec("sms.read", "Read the latest incoming SMS (OTP codes hidden)", listOf(p("limit", "count, default 10"), p("from", "filter by sender number/name")), environment = "sms"),
                 perms = listOf(Manifest.permission.READ_SMS)) { c, a -> smsRead(c, a) },
             DeviceTool(ToolSpec("calllog.read", "Call history (incoming/outgoing/missed)", listOf(p("limit", "count, default 10")), environment = "phone"),
@@ -120,7 +120,7 @@ object DeviceTools {
             DeviceTool(ToolSpec("email.compose", "Open the email composer with recipient/subject/body prefilled (you still need to tap Send)",
                 listOf(p("to", "email address", true), p("subject", ""), p("body", "")), ActionKind.NAVIGATE, "email")) { c, a -> email(c, a) },
 
-            // ---------- kontak & kalender ----------
+            // ---------- contacts and calendar ----------
             DeviceTool(ToolSpec("contacts.search", "Search contacts (name or number)", listOf(p("query", "name/number", true)), environment = "contacts"),
                 perms = listOf(Manifest.permission.READ_CONTACTS)) { c, a -> contactsSearch(c, a["query"].orEmpty()) },
             DeviceTool(ToolSpec("contacts.add", "Save a new contact", listOf(p("name", "", true), p("number", "", true)), ActionKind.CONFIGURE, "contacts", counterpartyParam = "name"),
@@ -134,7 +134,7 @@ object DeviceTools {
             DeviceTool(ToolSpec("alarm.set", "Set an alarm in the Clock app", listOf(p("time", "HH:mm", true), p("label", "")), ActionKind.CONFIGURE, "alarm")) { c, a -> alarm(c, a) },
             DeviceTool(ToolSpec("timer.set", "Set a timer", listOf(p("seconds", "duration in seconds", true), p("label", "")), ActionKind.CONFIGURE, "alarm")) { c, a -> timer(c, a) },
 
-            // ---------- notifikasi (akses notifikasi) ----------
+            // ---------- notifications (notification access) ----------
             DeviceTool(ToolSpec("notif.list", "Active notifications (id N1, N2…; shows whether they can be replied to)", listOf(p("app", "filter by app, optional")), environment = "notifications"),
                 notifAccess = true) { _, a -> notifList(a["app"]) },
             DeviceTool(ToolSpec("notif.reply", "Reply directly from a notification without opening the app",
@@ -147,7 +147,7 @@ object DeviceTools {
             DeviceTool(ToolSpec("notif.dismiss", "Dismiss a notification from the panel", listOf(p("id", "", true)), ActionKind.NAVIGATE, "notifications"),
                 notifAccess = true) { _, a -> notifKey(a["id"])?.let { ok(HuzroNotificationListener.dismiss(it)) } ?: notifGone() },
 
-            // ---------- web & navigasi ----------
+            // ---------- web and navigation ----------
             DeviceTool(ToolSpec("web.search", "Search the internet, return title+link+snippet", listOf(p("query", "", true)), environment = "web")) { _, a -> webSearch(a["query"].orEmpty()) },
             DeviceTool(ToolSpec("web.fetch", "Fetch the text content of a web page", listOf(p("url", "http/https", true)), environment = "web")) { _, a -> webFetch(a["url"].orEmpty()) },
             DeviceTool(ToolSpec("browser.open", "Open a URL in the browser", listOf(p("url", "", true)), ActionKind.NAVIGATE, "browser")) { c, a -> browser(c, a["url"].orEmpty()) },
@@ -157,7 +157,7 @@ object DeviceTools {
                 ActionKind.NAVIGATE, "settings")) { c, a -> settingsOpen(c, a) },
             DeviceTool(ToolSpec("camera.open", "Open the camera (photo/video); shoot by tapping the button on screen", listOf(p("mode", "photo|video")), ActionKind.NAVIGATE, "camera")) { c, a -> camera(c, a["mode"]) },
 
-            // ---------- kontrol perangkat ----------
+            // ---------- device control ----------
             DeviceTool(ToolSpec("settings.set", "Change device settings",
                 listOf(p("name", "volume_media|volume_ring|volume_alarm|ringer|torch|brightness|auto_brightness|rotation|screen_timeout|wifi|bluetooth|mobile_data|airplane|location|dnd|dark_mode|nfc", true),
                     p("value", "on/off, 0-100, normal|vibrate|silent, or seconds (screen_timeout)", true)),
@@ -167,12 +167,12 @@ object DeviceTools {
             DeviceTool(ToolSpec("clipboard.set", "Copy text to the clipboard (so it can be pasted)", listOf(p("text", "", true)), ActionKind.FILL, "clipboard")) { c, a -> clip(c, a["text"].orEmpty()) },
             DeviceTool(ToolSpec("app.stop", "Force-stop an app", listOf(p("app", "nama/paket", true)), ActionKind.CONFIGURE, "apps"), shizuku = true) { c, a -> appStop(c, a["app"].orEmpty()) },
 
-            // ---------- berkas ----------
+            // ---------- files ----------
             DeviceTool(ToolSpec("files.list", "List files in storage (default /sdcard/Download)", listOf(p("path", "under /sdcard")), environment = "files"), shizuku = true) { _, a -> filesList(a["path"]) },
             DeviceTool(ToolSpec("files.read", "Read a text file (max 20 KB)", listOf(p("path", "", true)), environment = "files"), shizuku = true) { _, a -> filesRead(a["path"]) },
             DeviceTool(ToolSpec("files.write", "Save text as a file in Download/Huzro", listOf(p("name", "file name", true), p("text", "", true)), ActionKind.FILL, "files")) { c, a -> filesWrite(c, a) },
 
-            // ---------- memori & jadwal ----------
+            // ---------- memory and schedules ----------
             DeviceTool(ToolSpec("memory.recall", "Search long-term memory & the owner's habits", listOf(p("query", "", true)), environment = "memory")) { _, a -> recall(a["query"].orEmpty()) },
             DeviceTool(ToolSpec("memory.learn", "Save something you learned yourself (how to use an app, a pattern, a strategy). Saved as LEARNED, not as an owner fact",
                 listOf(p("text", "short, specific lesson", true), p("type", "procedural | semantic | preference"), p("keys", "search keywords")),
@@ -213,7 +213,7 @@ object DeviceTools {
                 if (LocalSchedules.cancel(HuzroApp.instance, id)) ok("Schedule #$id cancelled") else fail("Schedule #$id not found")
             },
 
-            // ---------- tingkat lanjut (selalu minta izin) ----------
+            // ---------- advanced (always asks for permission) ----------
             DeviceTool(ToolSpec("shell.run", "Run an ADB-level shell command via Shizuku (always asks permission)", listOf(p("command", "", true)),
                 ActionKind.CONFIGURE, "shell", risk = Risk.HIGH), shizuku = true) { _, a -> shell(a["command"].orEmpty()) },
         )
@@ -308,7 +308,7 @@ object DeviceTools {
         nameCache[number] = n.orEmpty(); return n
     }
 
-    // ------------------------------------------------------------------ implementasi
+    // ------------------------------------------------------------------ implementation
     private fun deviceStatus(ctx: Context): ToolOutcome {
         val app = HuzroApp.instance
         val b = app.battery()
@@ -459,7 +459,7 @@ object DeviceTools {
 
     private fun normalizePhoneId(raw: String): String {
         var n = raw.filter { it.isDigit() }
-        if (n.startsWith("0")) n = "62" + n.drop(1) // nomor Indonesia lokal → internasional
+        if (n.startsWith("0")) n = "62" + n.drop(1) // local Indonesian number -> international
         return n
     }
 
@@ -778,7 +778,7 @@ object DeviceTools {
         return shizukuSet("am force-stop $pkg", "App $pkg stopped", "")
     }
 
-    // ---- berkas
+    // ---- files
     private fun safePath(p: String?): String? {
         val raw = p?.trim().orEmpty().ifBlank { "/sdcard/Download" }
         val norm = raw.replace(Regex("/+"), "/").let { if (it.length > 1) it.removeSuffix("/") else it }
@@ -816,7 +816,7 @@ object DeviceTools {
         return ok("Saved: Download/Huzro/$name (${text.length} characters)")
     }
 
-    // ---- memori & jadwal
+    // ---- memory and schedules
     private fun recall(query: String): ToolOutcome {
         val app = HuzroApp.instance
         val mem = app.memory.retrieveResolved(query, limit = 8).map { "• ${it.text}" }

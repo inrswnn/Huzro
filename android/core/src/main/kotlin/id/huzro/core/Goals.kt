@@ -1,6 +1,6 @@
 package id.huzro.core
 
-/** Status tugas/goal (bagian 1). */
+/** Task/goal status (section 1). */
 enum class TaskState { PENDING, PLANNING, WAITING, RUNNING, PAUSED, COMPLETED, FAILED, CANCELLED, REQUIRES_APPROVAL;
     val terminal get() = this == COMPLETED || this == FAILED || this == CANCELLED
 }
@@ -55,7 +55,7 @@ data class SubTask(
     }
 }
 
-/** Laporan human handoff (bagian 15). */
+/** Human handoff report (section 15). */
 data class Handoff(
     val happened: String,
     val completed: List<String>,
@@ -222,7 +222,7 @@ Rules: depends_on only contains ids of earlier subtasks. Don't add steps that we
     }
 }
 
-/** Keputusan pemulihan setelah restart (bagian 2). */
+/** Recovery decision after restart (section 2). */
 enum class RecoveryAction { RESUME, WAIT_APPROVAL, RETRY_LATER, CANCEL, NONE }
 data class RecoveryDecision(val goalId: String, val action: RecoveryAction, val reason: String)
 

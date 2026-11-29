@@ -24,10 +24,10 @@ object VoiceChallenge {
 }
 
 /**
- * Penjaga sistem kloning (bagian 35). Aturan:
+ * Cloning system guard (section 35). Rules:
  * 1. Requires explicit consent + proof of voice ownership (live challenge phrase + speaker match).
- * 2. Pemakaian dibatasi per kegunaan; dicabut -> mesin menghapus data.
- * 3. Teks berisi rahasia / terlalu panjang ditolak.
+ * 2. Use is limited per purpose; revoked -> the engine deletes the data.
+ * 3. Text containing secrets / too long is rejected.
  * 4. Calls: the first utterance of every session must disclose the "digital assistant".
  * 5. Every synthesis is logged (without text content) in the ledger as an audit trail.
  */
@@ -74,7 +74,7 @@ class VoiceCloneService(
 
     suspend fun revoke(profileId: String) {
         store.revoke(profileId)
-        runCatching { engine.delete(profileId) } // mesin menghapus embedding & sampel
+        runCatching { engine.delete(profileId) } // the engine deletes the embedding and samples
         ledger.record("voice/$profileId/revoke", StepState.COMPLETED, "dicabut")
     }
 }

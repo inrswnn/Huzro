@@ -1,6 +1,6 @@
 package id.huzro.core
 
-/** Hasil pemasangan paket memori awal. */
+/** Result of installing the starter memory pack. */
 data class SeedResult(val added: Int, val updated: Int, val kept: Int, val skipped: Int, val version: Int)
 
 /**

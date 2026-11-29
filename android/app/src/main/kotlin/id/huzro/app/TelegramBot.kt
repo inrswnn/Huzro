@@ -215,7 +215,7 @@ object TelegramBot : ApprovalSink {
         }
     }
 
-    // ------------------------------------------------------------ kirim
+    // ------------------------------------------------------------ send
     /** Returns the message_id of the last message (for editing). */
     suspend fun send(text: String, markup: JSONObject? = null): Long? {
         if (token.isBlank() || chatId.isBlank()) return null

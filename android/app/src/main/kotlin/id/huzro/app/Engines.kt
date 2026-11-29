@@ -9,7 +9,7 @@ import java.util.UUID
 
 /**
  * Connects the NEXT GEN core engines to the app:
- * Event Bus + Pemicu, Goal Engine (+ pemulihan setelah restart), Knowledge Graph, Self-Healing, Proaktif, Skill Registry.
+ * Event Bus + Triggers, Goal Engine (+ recovery after restart), Knowledge Graph, Self-Healing, Proactive, Skill Registry.
  */
 object Engines {
     val bus = EventBus()
@@ -24,7 +24,7 @@ object Engines {
     private val io = java.util.concurrent.Executors.newSingleThreadExecutor()
     private fun f(name: String) = File(app.filesDir, name)
 
-    // ------------------------------------------------------------------ pasang
+    // ------------------------------------------------------------------ install
     fun install(a: HuzroApp) {
         app = a
         bus.subscribe { e -> runCatching { handle(e) }.onFailure { AppLog.e("Event processing failed", it) } }
@@ -39,7 +39,7 @@ object Engines {
     }
     fun saveGraph() { val j = graph.export(); io.execute { runCatching { f("graph.json").writeText(j) } } }
 
-    // ------------------------------------------------------------------ pemicu (rules)
+    // ------------------------------------------------------------------ triggers (rules)
     @Suppress("UNCHECKED_CAST")
     fun rules(): List<EventRule> = runCatching {
         (MiniJson.parse(app.prefs().getString("event_rules", "[]")!!) as List<Map<String, Any?>>).mapNotNull { EventRule.fromMap(it) }
@@ -102,7 +102,7 @@ object Engines {
     }
     fun dismissSuggestion(id: String) { suggestions.value = suggestions.value.filter { it.id != id } }
 
-    // ------------------------------------------------------------------ sumber event
+    // ------------------------------------------------------------------ event sources
     private val messagingPkgs = setOf("com.whatsapp", "com.whatsapp.w4b", "org.telegram.messenger", "com.instagram.android", "jp.naver.line.android",
         "com.facebook.orca", "com.google.android.apps.messaging", "com.samsung.android.messaging", "com.discord", "org.thoughtcrime.securesms")
     private val lastNotif = java.util.concurrent.ConcurrentHashMap<String, String>()

@@ -22,7 +22,7 @@ private fun stateLabel(s: TaskState) = when (s) {
     TaskState.CANCELLED -> "cancelled"; TaskState.REQUIRES_APPROVAL -> "needs your approval"
 }
 
-/** Tab Aktivitas: Tujuan, Timeline (audit), Jalur cepat, Log. */
+/** Activity tab: Goals, Timeline (audit), Fast lane, Log. */
 @Composable
 fun ActivityHub(activity: Activity, app: HuzroApp, tick: Int) {
     var sub by remember { mutableIntStateOf(0) }
@@ -392,7 +392,7 @@ fun SensesCard(app: HuzroApp) {
         val devices = remember(tick) { BluetoothSense.bonded(activity) }
         if (devices.isNotEmpty()) Caption("Paired: " + devices.take(10).joinToString(", "))
 
-        // Foto
+        // Photos
         Gap(12.dp)
         Body("Vision (photos)", color = Mono.Ink)
         GlassToggle("New photos become memory", "Camera, glasses that sync to the gallery, screenshots. Only time & album, no copy of the photo.", photos) { photos = it; app.prefs().edit().putBoolean("sense_photos", it).apply() }

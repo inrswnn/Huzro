@@ -37,7 +37,7 @@ data class ProviderConfig(
     val model: String,
     val vision: Boolean,
     val enabled: Boolean,
-    /** Utama = dicoba paling dulu. */
+    /** Primary = tried first. */
     val primary: Boolean,
     val place: Place,
     val kind: ApiKind,
@@ -102,7 +102,7 @@ object ProviderCatalog {
         UUID.randomUUID().toString().take(8), p.id, p.name, p.baseUrl, "", p.model, p.vision, true, false, p.place, p.kind,
     )
 
-    // ------------------------------------------------------------ penyimpanan
+    // ------------------------------------------------------------ storage
     private const val KEY = "providers_v2"
 
     @Suppress("UNCHECKED_CAST")
@@ -185,7 +185,7 @@ object ProviderCatalog {
 
     fun hasUsable(app: HuzroApp, filter: (ProviderConfig) -> Boolean = { true }) = load(app).any { it.usable && filter(it) }
 
-    // ------------------------------------------------------------ utilitas
+    // ------------------------------------------------------------ utilities
     @Suppress("UNCHECKED_CAST")
     suspend fun listModels(c: ProviderConfig): List<String> = withContext(Dispatchers.IO) {
         val raw = when (c.kind) {

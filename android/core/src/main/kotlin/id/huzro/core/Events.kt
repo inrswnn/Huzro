@@ -160,7 +160,7 @@ object ContextAwareness {
     }
 }
 
-/** Pipeline kejadian: DETEKSI → KLASIFIKASI → KONTEKS → PRIORITAS → IZIN → KEPUTUSAN → EKSEKUSI/PERSETUJUAN. */
+/** Event pipeline: DETECT -> CLASSIFY -> CONTEXT -> PRIORITY -> PERMISSION -> DECISION -> EXECUTION/APPROVAL. */
 class EventProcessor(private val rules: () -> List<EventRule>, private val autonomy: () -> Autonomy) {
     private val urgentWords = Regex("(?i)\\b(darurat|urgent|segera|penting|asap|tolong|help|kecelakaan|sakit|rumah sakit|emergency)\\b")
     private val commerce = Regex("(?i)\\b(pesan|order|pesanan|beli|harga|ready|stok|ongkir|cod|transfer|bayar|invoice)\\b")

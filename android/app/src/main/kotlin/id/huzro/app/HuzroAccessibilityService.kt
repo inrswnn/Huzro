@@ -90,7 +90,7 @@ class HuzroAccessibilityService : AccessibilityService() {
         return null
     }
 
-    // ---------- membaca ----------
+    // ---------- reading ----------
     fun currentPackage(): String = rootInActiveWindow?.packageName?.toString().orEmpty()
 
     fun visibleText(): String {
@@ -136,7 +136,7 @@ class HuzroAccessibilityService : AccessibilityService() {
         return longPress(r.centerX().toFloat(), r.centerY().toFloat())
     }
 
-    // ---------- mengetik ----------
+    // ---------- typing ----------
     enum class TypeResult { OK, NO_FIELD, PASSWORD_FIELD, FAILED }
 
     /** Fills an input field. Password fields are NEVER filled. field = optional hint (hint/label/id). */
@@ -175,11 +175,11 @@ class HuzroAccessibilityService : AccessibilityService() {
             }
             if (node.performAction(act)) return true
         }
-        // Cadangan: gestur (jari bergerak berlawanan arah konten).
+        // Fallback: gesture (finger moves opposite to the content direction).
         return swipe(when (dir) { "down" -> "up"; "up" -> "down"; "left" -> "right"; "right" -> "left"; else -> return false })
     }
 
-    /** dir = arah GERAK JARI. */
+    /** dir = direction the FINGER MOVES. */
     suspend fun swipe(dir: String): Boolean {
         val (w, h) = screen(); val cx = w / 2; val cy = h / 2
         val (x1, y1, x2, y2) = when (dir) {

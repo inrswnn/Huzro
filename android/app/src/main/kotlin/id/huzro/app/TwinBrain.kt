@@ -37,7 +37,7 @@ object TwinBrain {
     val progress = MutableStateFlow("")
     val version = MutableStateFlow(0)
 
-    // ------------------------------------------------------------ penyimpanan insight
+    // ------------------------------------------------------------ insight storage
     @Suppress("UNCHECKED_CAST")
     fun insights(app: HuzroApp): List<TwinInsight> = runCatching {
         (MiniJson.parse(app.prefs().getString("twin_insights", "[]")!!) as List<Map<String, Any?>>).mapNotNull { TwinInsight.fromMap(it) }
@@ -63,7 +63,7 @@ object TwinBrain {
         return if (ProviderCatalog.hasUsable(app) { it.place == want }) ProviderCatalog.router(app) { it.place == want } else null
     }
 
-    // ------------------------------------------------------------ belajar
+    // ------------------------------------------------------------ learning
     /** Learn from logs since the last learning run (or the last 7 days). Returns a summary. */
     suspend fun learn(app: HuzroApp, fullHistory: Boolean = false): String {
         if (running.value) return "Learning…"
@@ -148,10 +148,10 @@ object TwinBrain {
         return out
     }
 
-    // ------------------------------------------------------------ rutinitas otomatis
+    // ------------------------------------------------------------ automatic routines
     private fun dayMatches(days: String, cal: Calendar): Boolean {
         val d = days.lowercase()
-        val dow = cal.get(Calendar.DAY_OF_WEEK) // 1=Minggu
+        val dow = cal.get(Calendar.DAY_OF_WEEK) // 1=Sunday
         val weekend = dow == Calendar.SATURDAY || dow == Calendar.SUNDAY
         return when {
             d.isBlank() || "setiap" in d || "tiap hari" in d || "harian" in d || "every day" in d || "daily" in d -> true

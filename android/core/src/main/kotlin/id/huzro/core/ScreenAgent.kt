@@ -35,7 +35,7 @@ data class ScreenSnapshot(
 
 interface ScreenSource { suspend fun capture(level: Perception): ScreenSnapshot? }
 
-// ============================ Klasifikasi aksi ============================
+// ============================ Action classification ============================
 object ActionClassifier {
     private val payWords = Regex("(?i)\\b(bayar|pay|beli|buy|transfer|checkout|order|pesan sekarang|konfirmasi pembayaran|purchase)\\b")
     private val sendWords = Regex("(?i)\\b(kirim|send|post|posting|publish|submit|unggah|upload|tweet|balas|reply|share|bagikan|forward|teruskan)\\b")
@@ -56,7 +56,7 @@ object ActionClassifier {
     private fun rank(a: ActionKind) = when (a) { ActionKind.PURCHASE -> 5; ActionKind.DELETE -> 4; ActionKind.SEND -> 3; ActionKind.PUBLISH -> 3; ActionKind.CONFIGURE -> 2; else -> 0 }
 }
 
-// ============================ Keputusan agen ============================
+// ============================ Agent decision ============================
 data class AgentDecision(
     val thought: String, val op: String?, val args: Map<String, String>, val expected: String,
     val effect: ActionKind?, val done: Boolean, val message: String, val needUser: String?,
@@ -140,7 +140,7 @@ Rules:
     }
 }
 
-// ============================ Keputusan -> Step ============================
+// ============================ Decision -> Step ============================
 object ActionMapper {
     private val dirs = setOf("up", "down", "left", "right")
 
@@ -250,9 +250,9 @@ object ActionMapper {
     private fun rankOf(a: ActionKind) = when (a) { ActionKind.PURCHASE -> 5; ActionKind.DELETE -> 4; ActionKind.SEND -> 3; ActionKind.PUBLISH -> 3; ActionKind.CONFIGURE -> 2; ActionKind.FILL -> 1; else -> 0 }
 }
 
-// ============================ Loop agen ============================
+// ============================ Agent loop ============================
 /**
- * Amati -> Putuskan -> Atur -> Bertindak -> Verifikasi, berulang sampai selesai / berhenti.
+ * Observe -> Decide -> Govern -> Act -> Verify, repeated until done / stopped.
  * Every action becomes one Step and runs through the Orchestrator (PolicyEngine, approval, execution, evidence, interruptions).
  */
 class ScreenAgentLoop(

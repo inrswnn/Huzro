@@ -10,7 +10,7 @@ data class Boundary(
 data class PolicyResult(val decision: Decision, val reason: String)
 
 /**
- * Autonomy Governor + Risk & Permission Engine (bagian 13-14).
+ * Autonomy Governor + Risk & Permission Engine (sections 13-14).
  * Principle: the strictest policy wins. Technical capability is not authorisation.
  */
 class PolicyEngine(private val boundaries: List<Boundary> = emptyList()) {

@@ -9,7 +9,7 @@ data class LedgerEntry(
 )
 
 /**
- * State & Evidence Ledger (bagian 21): sumber kebenaran eksekusi, append-only.
+ * State & Evidence Ledger (section 21): the source of truth for execution, append-only.
  * "Huzro does not trust actions; Huzro trusts verified evidence."
  */
 class EvidenceLedger(private val clock: () -> Long = System::currentTimeMillis) {

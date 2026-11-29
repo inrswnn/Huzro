@@ -59,7 +59,7 @@ class RecoverySystem(private val clock: () -> Long = System::currentTimeMillis) 
     @Synchronized fun unhealthy() = state.values.filter { !it.ok }
 }
 
-// ===================================================================== proaktif
+// ===================================================================== proactive
 data class Suggestion(val id: String, val title: String, val detail: String, val task: String, val priority: Priority, val readOnly: Boolean)
 
 enum class ProactiveAct { DO_IT, SUGGEST, ASK, HOLD }
@@ -102,7 +102,7 @@ object ProactiveEngine {
     }
 }
 
-// ===================================================================== jadwal bersyarat
+// ===================================================================== conditional schedules
 /** Schedule conditions (section 19): "resume when the internet is back", "while charging", "notify when task X is done". */
 enum class ConditionKind(val label: String) {
     NONE("No condition"), ONLINE("When internet is available"), CHARGING("While charging"), BATTERY_ABOVE("When battery is above"),

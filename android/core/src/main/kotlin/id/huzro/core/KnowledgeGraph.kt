@@ -40,7 +40,7 @@ class KnowledgeGraph(private val clock: () -> Long = System::currentTimeMillis, 
         nodes[id] = merged; return merged
     }
 
-    /** Tambah/kuatkan relasi a —relation→ b. */
+    /** Add/reinforce the relation a -relation-> b. */
     @Synchronized
     fun relate(a: KNode?, relation: String, b: KNode?, source: String = "observed", certainty: Certainty = Certainty.OBSERVED): KEdge? {
         if (a == null || b == null || a.id == b.id) return null

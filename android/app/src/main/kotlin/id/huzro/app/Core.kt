@@ -61,7 +61,7 @@ fun reduceMotion(ctx: Context): Boolean =
 /**
  * Renders the "Intelligence Core": a monochrome liquid-glass sphere with a shape-shifting metallic core,
  * inner particles, specular highlights and per-state animation (breathing, sound waves, swirling particles,
- * aliran energi, gelombang bicara, denyut perhatian, konfirmasi, peringatan tertahan).
+ * energy flow, speech waves, attention pulse, confirmation, held-back warning).
  * Shared by Compose (Home) and View (overlay) so both look identical.
  */
 class OrbRenderer {
@@ -93,7 +93,7 @@ class OrbRenderer {
         val ox = cx + shake
         val dim = if (state == CoreState.ERROR) 0.65f else 1f
 
-        // ---- aura & cincin luar per status
+        // ---- outer aura and ring per state
         p.style = Paint.Style.FILL; p.shader = RadialGradient(ox, cy, r * 1.75f, intArrayOf(a(0.12f * dim), a(0.03f * dim), Color.TRANSPARENT), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
         c.drawCircle(ox, cy, r * 1.75f, p); p.shader = null
         p.style = Paint.Style.STROKE
@@ -152,7 +152,7 @@ class OrbRenderer {
             else -> Unit
         }
 
-        // ---- badan bola kaca (gelap, kedalaman)
+        // ---- glass sphere body (dark, depth)
         p.style = Paint.Style.FILL
         p.shader = RadialGradient(ox - r * 0.3f, cy - r * 0.35f, r * 1.35f,
             intArrayOf(Color.rgb(58, 58, 62), Color.rgb(22, 22, 25), Color.rgb(6, 6, 8)), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
@@ -198,12 +198,12 @@ class OrbRenderer {
             c.drawCircle(ox + cos(th) * rad, cy + sin(th) * rad * 0.92f, base * (0.012f + 0.022f * fr), p)
         }
 
-        // ---- tepi kaca (rim light)
+        // ---- glass rim (rim light)
         p.style = Paint.Style.STROKE; p.strokeWidth = base * 0.035f
         p.shader = LinearGradient(ox, cy - r, ox, cy + r, intArrayOf(a(0.75f * dim), a(0.08f), a(0.32f * dim)), floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP)
         c.drawCircle(ox, cy, r - p.strokeWidth / 2f, p); p.shader = null
 
-        // ---- pantulan spekular & refleksi bawah
+        // ---- specular highlights and lower reflection
         p.style = Paint.Style.FILL
         c.save(); c.rotate(-28f, ox - r * 0.36f, cy - r * 0.44f)
         rect.set(ox - r * 0.36f - r * 0.3f, cy - r * 0.44f - r * 0.15f, ox - r * 0.36f + r * 0.3f, cy - r * 0.44f + r * 0.15f)

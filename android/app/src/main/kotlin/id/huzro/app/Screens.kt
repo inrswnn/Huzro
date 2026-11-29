@@ -73,7 +73,7 @@ private fun StatusRow(label: String, ok: Boolean, onFix: () -> Unit) {
     }
 }
 
-// ============================ BATASAN ============================
+// ============================ LIMITS ============================
 private val ACTION_LABELS = listOf(
     null to "All actions", ActionKind.SEND to "Send message", ActionKind.PURCHASE to "Pay / buy", ActionKind.DELETE to "Delete",
     ActionKind.PUBLISH to "Posting", ActionKind.CONFIGURE to "Change settings", ActionKind.FILL to "Fill forms", ActionKind.NAVIGATE to "Open / navigate",
@@ -98,7 +98,7 @@ fun LimitsTab(activity: Activity, app: HuzroApp) {
     val apps = remember { AppResolver.apps(activity) }
 
     ScreenColumn {
-        // ---------- 1. Aturan izin
+        // ---------- 1. Permission rules
         GlassCard {
             Title("Permission rules")
             Caption("Choose which actions may run on their own, must ask you, or are blocked. If several rules match, the strictest wins. Money, personal data, passwords, and account deletion always ask you regardless.")
@@ -132,7 +132,7 @@ fun LimitsTab(activity: Activity, app: HuzroApp) {
             }
         }
 
-        // ---------- 2. Aplikasi terlarang
+        // ---------- 2. Blocked apps
         GlassCard {
             Title("Apps the agent must not touch")
             Caption("The agent will not open, read, or tap anything in these apps. Banking apps are always excluded from recording.")
@@ -150,7 +150,7 @@ fun LimitsTab(activity: Activity, app: HuzroApp) {
             }
         }
 
-        // ---------- 3. Batas kerja & anti-banned
+        // ---------- 3. Work limits and anti-ban
         GlassCard {
             Title("Work limits & anti-ban")
             Caption("Prevents your WA/IG/Shopee accounts from being blocked for acting too fast, and stops the agent from looping too long.")
@@ -174,7 +174,7 @@ fun LimitsTab(activity: Activity, app: HuzroApp) {
                 GlassChip(l, vpol == k) { vpol = k; app.prefs().edit().putString("vision_policy", k).apply() } } }
         }
 
-        // ---------- 5. Panggilan
+        // ---------- 5. Calls
         GlassCard {
             Title("Phone calls")
             PrefText(app, "vip_numbers", "VIP numbers (always connected), comma-separated")
@@ -182,7 +182,7 @@ fun LimitsTab(activity: Activity, app: HuzroApp) {
             GlassToggle("AI assistant answers calls", "The assistant always introduces itself as a digital assistant", llmCalls) { llmCalls = it; app.prefs().edit().putBoolean("llm_calls", it).apply() }
         }
 
-        // ---------- 6. Privasi
+        // ---------- 6. Privacy
         GlassCard {
             Title("Conversation records")
             Caption("How much of calls/conversations is stored on the phone.")
@@ -193,7 +193,7 @@ fun LimitsTab(activity: Activity, app: HuzroApp) {
                 days.toIntOrNull()?.let { d -> app.retentionDays = d.coerceIn(1, 365) } }, "Keep for how many days", number = true)
         }
 
-        // ---------- 7. Lanjutan (dilipat)
+        // ---------- 7. Advanced (collapsed)
         GlassCard(onClick = { advanced = !advanced }) {
             Title(if (advanced) "Advanced ▲" else "Advanced ▼")
             if (advanced) {
@@ -218,7 +218,7 @@ fun LimitsTab(activity: Activity, app: HuzroApp) {
     }
 }
 
-// ============================ MEMORI ============================
+// ============================ MEMORY ============================
 private enum class CertFilter(val label: String) { ALL("All"), MINE("From you"), LEARNED("AI-learned"), SEED("Starter pack"), OBSERVED("Observed") }
 
 private fun certLabel(m: MemoryItem) = when {
@@ -269,10 +269,10 @@ fun MemoryTab(app: HuzroApp) {
     val all = app.memory.all().filter { it.type != MemoryType.WORKING }
     var showAlias by remember { mutableStateOf(false) }
     ScreenColumn {
-        // ---------- 0. Ingatan hidup & indra
+        // ---------- 0. Living memory and senses
         LifeLogCard(app)
         SensesCard(app)
-        // ---------- 1. Ajari AI
+        // ---------- 1. Teach the AI
         GlassCard {
             Title("Teach the AI")
             Caption("Write one lesson at a time. You can also type \"teach: …\", \"remember: …\" or \"forget: …\" in the command box, overlay, or Telegram.")
@@ -298,7 +298,7 @@ fun MemoryTab(app: HuzroApp) {
         }
         Gap()
 
-        // ---------- 1b. Cara AI belajar
+        // ---------- 1b. How the AI learns
         GlassCard {
             var auto by remember { mutableStateOf(app.memoryAutoConfirm()) }
             var tools by remember { mutableStateOf(app.prefs().getBoolean("memory_tools", true)) }
@@ -324,7 +324,7 @@ fun MemoryTab(app: HuzroApp) {
         }
         Gap()
 
-        // ---------- 2. Paket memori awal
+        // ---------- 2. Starter memory pack
         GlassCard {
             val seeds = all.count { it.source == SeedMemory.SOURCE }
             Title("Import & export")
@@ -340,7 +340,7 @@ fun MemoryTab(app: HuzroApp) {
         }
         Gap()
 
-        // ---------- 3. Cari & kelola
+        // ---------- 3. Search and manage
         GlassCard {
             Title("Memory contents")
             Caption("From you = certain. Learned / starter = used as hints. Observed = unconfirmed, fades on its own if not repeated.")
@@ -405,7 +405,7 @@ fun MemoryTab(app: HuzroApp) {
         GraphCard()
         Gap()
 
-        // ---------- 4. Jurnal trading
+        // ---------- 4. Trading journal
         GlassCard {
             Title("Trading journal (learn strategies)")
             Caption("The AI logs ideas & paper trades then scores each strategy. Real-money orders still need your approval & your PIN.")
@@ -441,7 +441,7 @@ fun MemoryTab(app: HuzroApp) {
     }
 }
 
-// ============================ SUARA ============================
+// ============================ VOICE ============================
 @Composable
 fun VoiceTab(activity: Activity, app: HuzroApp) {
     val scope = rememberCoroutineScope()
@@ -472,7 +472,7 @@ fun VoiceTab(activity: Activity, app: HuzroApp) {
     }
 
     ScreenColumn {
-        // ---------- 1. Suara bawaan
+        // ---------- 1. Built-in voice
         GlassCard {
             Title("Assistant voice")
             Caption("With no setup, Huzro uses the built-in Android voice to read answers and reminders aloud.")
@@ -480,7 +480,7 @@ fun VoiceTab(activity: Activity, app: HuzroApp) {
             PillButton("Hear the built-in voice", Modifier.fillMaxWidth()) { scope.launch { tts.speak("Hi, this is ${app.callPolicy().config.ownerName}\u2019s digital assistant.") } }
         }
 
-        // ---------- 2. Profil suara (klon)
+        // ---------- 2. Voice profile (clone)
         GlassCard {
             Title("Your own voice (clone)")
             Caption("Optional. Needs your own Voice Server (see voice-server/README.md). A cloned voice is used only when the profile is active, owner-verified, and the use is allowed. On calls, the assistant always introduces itself as a digital assistant.")
@@ -569,7 +569,7 @@ fun VoiceTab(activity: Activity, app: HuzroApp) {
             if (msg.isNotEmpty()) { Gap(6.dp); Body(msg, color = Mono.Ink) }
         }
 
-        // ---------- 3. Uji & lanjutan
+        // ---------- 3. Tests and advanced
         GlassCard(onClick = { advanced = !advanced }) {
             Title(if (advanced) "Test calls & bridge ▲" else "Test calls & bridge ▼")
             if (advanced) {

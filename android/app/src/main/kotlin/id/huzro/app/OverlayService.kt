@@ -182,7 +182,7 @@ class OverlayService : Service() {
         super.onDestroy()
     }
 
-    // ------------------------------------------------------------ tampilan
+    // ------------------------------------------------------------ view
     private fun glass(radius: Float, oval: Boolean = false, strong: Boolean = false): Drawable {
         val base = GradientDrawable().apply {
             if (oval) shape = GradientDrawable.OVAL else cornerRadius = radius
@@ -309,7 +309,7 @@ class OverlayService : Service() {
         setupDrag(avatar)
     }
 
-    // ------------------------------------------------------------ interaksi
+    // ------------------------------------------------------------ interaction
     private fun setupDrag(target: View) {
         var sx = 0; var sy = 0; var tx = 0f; var ty = 0f; var moved = false
         target.setOnTouchListener { _, e ->
@@ -410,7 +410,7 @@ class OverlayService : Service() {
         applyTouchable(!hidden)
     }
 
-    // ------------------------------------------------------------ status & animasi
+    // ------------------------------------------------------------ status and animation
     private fun observe() {
         val app = HuzroApp.instance
         scope.launch {

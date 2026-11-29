@@ -29,7 +29,7 @@ data class Trade(
     val lesson: String = "",
 ) {
     val riskPerUnit get() = abs(entry - stop)
-    /** Rasio reward:risk rencana. */
+    /** Planned reward:risk ratio. */
     val plannedRR get() = target?.let { if (riskPerUnit == 0.0) null else abs(it - entry) / riskPerUnit }
     /** Result in multiples of R (+2 = profit of twice the risk). */
     val resultR: Double? get() = exit?.let { x ->

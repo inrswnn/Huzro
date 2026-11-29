@@ -86,7 +86,7 @@ object TwinRecorder {
         ))
     }
 
-    // ------------------------------------------------------------ kejadian aksesibilitas
+    // ------------------------------------------------------------ accessibility events
     fun onEvent(svc: HuzroAccessibilityService, e: AccessibilityEvent) {
         val pkg = e.packageName?.toString().orEmpty()
         val src = source()

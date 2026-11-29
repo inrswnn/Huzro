@@ -10,7 +10,7 @@ data class Verdict(val matched: Boolean, val evidence: String, val conclusive: B
 
 interface Executor { suspend fun execute(step: Step, method: Method): ExecResult }
 
-/** Reality Layer (bagian 27): mengamati lingkungan nyata setelah aksi. */
+/** Reality Layer (section 27): observes the real environment after an action. */
 interface Observer { suspend fun observe(step: Step): Observation }
 
 interface Verifier { fun verify(step: Step, observation: Observation): Verdict }

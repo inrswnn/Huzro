@@ -21,8 +21,8 @@ import java.net.URL
 /**
  * Skill = deterministic RPA automation (no AI), stored as JSON and editable in the app.
  * "agent" steps hand the parts that need thinking to the screen agent -> hybrid RPA + AI.
- * Tipe langkah: open_app, open_url, tap_text, type, key, scroll, wait, http, notify, agent.
- * Variabel: {{input}}, {{input.0}}, {{input.1}} (input dipisah |), {{last}} (hasil langkah sebelumnya).
+ * Step types: open_app, open_url, tap_text, type, key, scroll, wait, http, notify, agent.
+ * Variables: {{input}}, {{input.0}}, {{input.1}} (input split on |), {{last}} (result of the previous step).
  */
 object Skills {
     private fun file(app: HuzroApp) = File(app.filesDir, "skills.json")

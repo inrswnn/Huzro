@@ -92,7 +92,7 @@ data class AutoApproveSettings(
     val enabled: Boolean = true,
     val minSamples: Int = 10,
     val threshold: Double = 0.90,
-    /** Rupiah per aksi. */
+    /** Rupiah per action. */
     val maxFinancial: Long = 500_000,
     /** Rupiah per day (all approved money actions, manual or automatic). */
     val dailyFinancial: Long = 2_000_000,
@@ -216,7 +216,7 @@ class ApprovalLearner(private val clock: () -> Long = System::currentTimeMillis)
 }
 
 // =====================================================================================
-// PEMBELAJARAN POLA (rutinitas, cara kerja, gaya bahasa, preferensi)
+// PATTERN LEARNING (routines, ways of working, language style, preferences)
 // =====================================================================================
 
 enum class InsightKind { ROUTINE, PROCEDURE, STYLE, PREFERENCE, APPROVAL_NOTE }
@@ -226,11 +226,11 @@ data class TwinInsight(
     val id: String,
     val kind: InsightKind,
     val text: String,
-    /** ROUTINE: time (HH:mm), days, task. PROCEDURE: goal, app, steps (dipisah \n). STYLE: examples (dipisah \n). */
+    /** ROUTINE: time (HH:mm), days, task. PROCEDURE: goal, app, steps (separated by \n). STYLE: examples (separated by \n). */
     val meta: Map<String, String> = emptyMap(),
     val createdAt: Long,
     val status: InsightStatus = InsightStatus.PENDING,
-    /** ROUTINE: jalankan otomatis sesuai jadwal. */
+    /** ROUTINE: run automatically on schedule. */
     val autoRun: Boolean = false,
     /** How many times this pattern was found again. */
     val evidence: Int = 1,

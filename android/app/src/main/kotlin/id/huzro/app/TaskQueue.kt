@@ -35,7 +35,7 @@ object TaskQueue {
     val current = MutableStateFlow<Task?>(null)
     val status = MutableStateFlow("")
     val history = MutableStateFlow<List<Done>>(emptyList())
-    /** Penerima laporan (Telegram, VPS). */
+    /** Report receivers (Telegram, VPS). */
     val reporters = CopyOnWriteArrayList<(String) -> Unit>()
     /** Task lifecycle listener: (task, "running"|"done"|"failed"|"cancelled", message). */
     val lifecycle = CopyOnWriteArrayList<(Task, String, String) -> Unit>()
@@ -109,7 +109,7 @@ object TaskQueue {
         app.control.stop()
         val had = currentJob != null
         if (had) setPhase("STOPPED", "Stopped") else setPhase("IDLE")
-        scope.launch { delay(4000); currentJob?.cancel() } // beri waktu loop berhenti rapi
+        scope.launch { delay(4000); currentJob?.cancel() } // give the loop time to stop cleanly
         AppLog.w("STOP: ${if (had) "task stopped" else "no task"}, $n queued cleared")
         return "${if (had) "Task stopped." else "No task running."} Queue cleared: $n"
     }

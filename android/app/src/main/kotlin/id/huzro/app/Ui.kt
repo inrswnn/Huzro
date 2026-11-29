@@ -78,7 +78,7 @@ import java.util.Date
 import java.util.Locale
 
 // =====================================================================================
-// Helper preferensi
+// Preference helpers
 // =====================================================================================
 @Composable
 fun PrefText(app: HuzroApp, key: String, label: String, default: String = "", secret: Boolean = false, number: Boolean = false,
@@ -98,7 +98,7 @@ private fun granted(ctx: Context, p: String) = ctx.checkSelfPermission(p) == Pac
 private val timeFmt = SimpleDateFormat("HH:mm:ss", Locale.US)
 
 // =====================================================================================
-// BERANDA
+// HOME
 // =====================================================================================
 @Composable
 fun HomeScreen(activity: Activity, app: HuzroApp, tick: Int, onNavigate: (Int) -> Unit, bump: () -> Unit) {
@@ -162,7 +162,7 @@ fun HomeScreen(activity: Activity, app: HuzroApp, tick: Int, onNavigate: (Int) -
             Caption("${if (app.online()) "online" else "offline"} · ${b?.first ?: "?"}%${if (b?.second == true) " (charging)" else ""}" + if (rec) " · ● rec" else "")
         }
 
-        // ---------- command bar kaca mengambang
+        // ---------- floating glass command bar
         GlassCard(corner = 30.dp, padding = 10.dp, highlight = listening) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
@@ -787,7 +787,7 @@ private fun ProviderCard(c: ProviderConfig, onChange: (ProviderConfig) -> Unit, 
 }
 
 // =====================================================================================
-// SETELAN
+// SETTINGS
 // =====================================================================================
 @Composable
 fun SettingsScreen(activity: Activity, app: HuzroApp, tick: Int, onNavigate: (Int) -> Unit = {}) {
@@ -954,7 +954,7 @@ private fun ControlPage(activity: Activity, app: HuzroApp, tick: Int, onNavigate
     }
 }
 
-/** Cadangan & pulihkan, pembaruan aplikasi, laporan crash. */
+/** Backup and restore, app updates, crash reports. */
 @Composable
 private fun ProductCard(activity: Activity, app: HuzroApp) {
     val scope = rememberCoroutineScope()
@@ -1018,7 +1018,7 @@ private fun ProductCard(activity: Activity, app: HuzroApp) {
 }
 
 // =====================================================================================
-// DIALOG GLOBAL: persetujuan & pertanyaan
+// GLOBAL DIALOG: approvals and questions
 // =====================================================================================
 @Composable
 fun GlobalDialogs() {
@@ -1078,7 +1078,7 @@ fun GlobalDialogs() {
 private fun hasPerm(activity: Activity, p: String) = activity.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
 
 
-/** Sapaan kontekstual menurut jam lokal & nama profil. */
+/** Contextual greeting by local time and profile name. */
 fun greeting(app: HuzroApp): String {
     val h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
     val name = app.prefs().getString("owner_name", "").orEmpty().trim().substringBefore(' ')

@@ -3,7 +3,7 @@ package id.huzro.core
 import kotlinx.coroutines.delay
 
 /**
- * NUCKELAVEE Core: Authorize -> Act -> Observe -> Verify -> Learn/Replan/Stop (bagian 43).
+ * Huzro Core: Authorize -> Act -> Observe -> Verify -> Learn/Replan/Stop (section 43).
  * Never reports success merely because an action was attempted.
  */
 class Orchestrator(
@@ -21,7 +21,7 @@ class Orchestrator(
     private val waitMs: Long = 1000,
     private val clock: () -> Long = System::currentTimeMillis,
     private val onProgress: (index: Int, total: Int, title: String) -> Unit = { _, _, _ -> },
-    /** Activity timeline / audit (bagian 17). */
+    /** Activity timeline / audit (section 17). */
     private val audit: AuditLog? = null,
     /** Idempotency key across tasks and restarts (section 18). */
     private val idempotency: IdempotencyGuard? = null,

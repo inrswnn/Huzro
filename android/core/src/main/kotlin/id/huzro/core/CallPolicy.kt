@@ -87,13 +87,13 @@ class CallPolicy(val config: CallConfig, private val homePrefix: String = "+62")
     /** Skip shortcodes and unknown international numbers. */
     fun isEligibleForAutoReply(number: String, isKnownContact: Boolean): Boolean {
         val digits = number.filter { it.isDigit() }
-        if (digits.length <= 6) return false // shortcode / premium pendek
+        if (digits.length <= 6) return false // short premium code
         if (number.startsWith("+") && !number.startsWith(homePrefix) && !isKnownContact) return false
         return true
     }
 }
 
-/** Maks. satu balasan otomatis per nomor per N jam. */
+/** At most one automatic reply per number per N hours. */
 class AutoReplyLimiter(private val hours: Int, private val clock: () -> Long = System::currentTimeMillis) {
     private val last = mutableMapOf<String, Long>()
 

@@ -1,6 +1,6 @@
 package id.huzro.core
 
-/** Mode otonomi (bagian 14 master prompt). */
+/** Autonomy mode (section 14 of the master prompt). */
 enum class Autonomy { AUTO, SEMI_AUTO, PERMISSION }
 
 enum class ActionKind { READ, NAVIGATE, FILL, CONFIGURE, SEND, PUBLISH, PURCHASE, DELETE, VERIFY }
@@ -11,10 +11,10 @@ enum class Risk { LOW, MEDIUM, HIGH, CRITICAL }
 /** Enum order is used as the strictness level: AUTONOMOUS < APPROVAL < RESTRICTED. */
 enum class Zone { AUTONOMOUS, APPROVAL, RESTRICTED }
 
-/** Urutan enum = keketatan: ALLOW < ASK < DENY. */
+/** Enum order = strictness: ALLOW < ASK < DENY. */
 enum class Decision { ALLOW, ASK, DENY }
 
-/** Prioritas eksekusi: Native -> API -> UI (bagian 19). Urutan enum = prioritas. */
+/** Execution priority: Native -> API -> UI (section 19). Enum order = priority. */
 enum class Method { NATIVE, API, UI }
 
 /** Action status lifecycle in the State & Evidence Ledger (section 21). */
@@ -40,7 +40,7 @@ data class Step(
     val args: Map<String, String> = emptyMap(),
 )
 
-/** Intent Contract (bagian 7). */
+/** Intent Contract (section 7). */
 data class IntentContract(
     val goal: String,
     val desiredOutcome: String,
@@ -54,13 +54,13 @@ data class IntentContract(
     val stopConditions: List<String> = emptyList(),
 )
 
-/** Task Contract (bagian 12): batas operasional eksekusi. */
+/** Task Contract (section 12): operational limits of execution. */
 data class TaskContract(
     val id: String,
     val intent: IntentContract,
     val steps: List<Step>,
     val maxAttemptsPerStep: Int = 2,
-    /** Anggaran total percobaan eksekusi (bagian 25). */
+    /** Total budget of execution attempts (section 25). */
     val budgetExecutions: Int = 50,
 )
 

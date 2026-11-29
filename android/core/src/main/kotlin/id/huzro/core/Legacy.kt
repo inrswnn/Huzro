@@ -96,7 +96,7 @@ class LegacyException(msg: String) : Exception(msg)
 
 /**
  * Activation gate: a state machine with conditions that cannot be skipped.
- * - Butuh dokumen kematian + perwakilan sah + persetujuan.
+ * - Requires a death certificate + a legitimate representative + approval.
  * - Inactivity alone never triggers activation.
  * - Every step is recorded (audit).
  */
@@ -149,7 +149,7 @@ class ActivationGate(
 }
 
 /**
- * Identitas publik successor. SELALU menyatakan dirinya representasi digital (transparan),
+ * The successor's public identity. ALWAYS states that it is a digital representation (transparent),
  * carries the authenticity record. This is the anti-impersonation guarantee: anyone can see it is a representation,
  * and the family can verify its authenticity.
  */

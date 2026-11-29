@@ -58,7 +58,7 @@ object License {
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("nuckelavee", Context.MODE_PRIVATE)
 
-    /** WebCrypto memberi r||s; Java butuh DER SEQUENCE{INTEGER r, INTEGER s}. */
+    /** WebCrypto gives r||s; Java needs DER SEQUENCE{INTEGER r, INTEGER s}. */
     private fun rawToDer(raw: ByteArray): ByteArray {
         fun int(b: ByteArray): ByteArray {
             val v = BigInteger(1, b).toByteArray() // add 0x00 when the high bit is set

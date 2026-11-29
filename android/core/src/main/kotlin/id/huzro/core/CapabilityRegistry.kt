@@ -12,7 +12,7 @@ data class Capability(
     val ops: Set<String> = emptySet(),
 )
 
-/** Capability Registry + Skill/Execution Router (bagian 16-19): Native -> API -> UI. */
+/** Capability Registry + Skill/Execution Router (sections 16-19): Native -> API -> UI. */
 class CapabilityRegistry(private val caps: List<Capability>) {
     fun pick(step: Step): Capability? = candidates(step).firstOrNull()
 

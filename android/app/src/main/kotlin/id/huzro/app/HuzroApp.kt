@@ -24,9 +24,9 @@ class HuzroApp : Application() {
     val recorder by lazy { LearningRecorder(memory) }
     val voiceProfiles = VoiceProfileStore(deleteSample = { runCatching { File(it).delete() } })
     val agentState = MutableStateFlow(AgentState())
-    /** Approval rate per jenis aksi (digital twin). */
+    /** Approval rate per action kind (digital twin). */
     val approvals = ApprovalLearner()
-    /** Log aktivitas terenkripsi. */
+    /** Encrypted activity log. */
     val twin by lazy { TwinStore(this) }
 
     override fun onCreate() {
@@ -85,7 +85,7 @@ class HuzroApp : Application() {
     fun blockedPackages(): Set<String> =
         prefs().getString("blocked_packages", "").orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
 
-    // ---------- konfigurasi panggilan ----------
+    // ---------- call configuration ----------
     private fun yaml() = runCatching { assets.open("call-config.yaml").bufferedReader().use { it.readText() } }.getOrNull()
 
     fun callPolicy(): CallPolicy {
@@ -104,7 +104,7 @@ class HuzroApp : Application() {
         return cfg.copy(enabled = prefs().getBoolean("bridge_enabled", false), port = prefs().getInt("bridge_port", cfg.port))
     }
 
-    // ---------- batasan (zona) ----------
+    // ---------- limits (zones) ----------
     @Suppress("UNCHECKED_CAST")
     fun boundaries(): List<Boundary> = runCatching {
         (MiniJson.parse(prefs().getString("boundaries", "[]")!!) as List<Map<String, Any?>>).map {
@@ -171,7 +171,7 @@ class HuzroApp : Application() {
     }
     /** Activity timeline / audit (what, when, why, outcome). */
     val audit by lazy { AuditLog().also { a -> runCatching { File(filesDir, "audit.json").takeIf { it.exists() }?.let { a.load(it.readText()) } } } }
-    /** Pencegah aksi dobel lintas tugas & restart. */
+    /** Prevents duplicate actions across tasks and restarts. */
     val idempotency by lazy { IdempotencyGuard().also { g -> runCatching { File(filesDir, "idem.json").takeIf { it.exists() }?.let { g.load(it.readText()) } } } }
     fun saveAudit() {
         val a = audit.export(); val i = idempotency.export()
@@ -247,7 +247,7 @@ class HuzroApp : Application() {
 
     fun clearCallRecords() { prefs().edit().remove("call_records").apply() }
 
-    // ---------- perangkat ----------
+    // ---------- device ----------
     fun battery(): Pair<Int, Boolean>? {
         val i = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return null
         val level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1); val scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100)

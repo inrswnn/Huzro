@@ -1,6 +1,6 @@
 package id.huzro.core
 
-// ---------- Port suara ----------
+// ---------- Voice ports ----------
 data class Transcript(val text: String, val confidence: Double = 1.0)
 
 interface SpeechToText { suspend fun transcribe(audio: ByteArray, mime: String, language: String? = null): Transcript }
@@ -10,7 +10,7 @@ interface SpeechSynthesizer { suspend fun speak(text: String, voice: VoiceSettin
 
 data class VoiceSettings(val profileId: String? = null, val rate: Float = 1.0f, val pitch: Float = 1.0f)
 
-// ---------- Profil suara + persetujuan (bagian 35) ----------
+// ---------- Voice profile + consent (section 35) ----------
 enum class VoiceUse { REPLY_TO_MESSAGES, CALL_ASSISTANCE, READ_ALOUD }
 
 data class VoiceProfile(
@@ -71,7 +71,7 @@ object Disclosure {
         "Halo, ini asisten digital $owner. Percakapan ini dicatat sebagai transkrip. Ada yang bisa saya sampaikan?"
 }
 
-// ---------- Konteks percakapan sementara (bagian 34) ----------
+// ---------- Temporary conversation context (section 34) ----------
 class ConversationState(private val maxTurns: Int = 10, private val ttlMs: Long = 30 * 60_000, private val clock: () -> Long = System::currentTimeMillis) {
     private data class T(val who: String, val text: String, val at: Long)
     private val turns = mutableListOf<T>()

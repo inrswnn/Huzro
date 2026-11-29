@@ -28,7 +28,7 @@ class TwinStore(ctx: Context) {
     private val io = Executors.newSingleThreadExecutor()
     private val dayFmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
 
-    // ------------------------------------------------------------ kripto
+    // ------------------------------------------------------------ crypto
     private val key: SecretKey by lazy {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (ks.getKey(ALIAS, null) as? SecretKey) ?: KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").run {
@@ -54,7 +54,7 @@ class TwinStore(ctx: Context) {
     private fun encLine(s: String) = Base64.encodeToString(encrypt(s.toByteArray()), Base64.NO_WRAP)
     private fun decLine(s: String): String? = runCatching { String(decrypt(Base64.decode(s, Base64.NO_WRAP))) }.getOrNull()
 
-    // ------------------------------------------------------------ kejadian
+    // ------------------------------------------------------------ events
     fun dayOf(ms: Long): String = dayFmt.format(Date(ms))
     private fun file(day: String) = File(eventsDir, "$day.log")
 
@@ -110,7 +110,7 @@ class TwinStore(ctx: Context) {
 
     fun loadShot(id: String): ByteArray? = runCatching { decrypt(File(shotsDir, "$id.bin").readBytes()) }.getOrNull()
 
-    // ------------------------------------------------------------ ekspor
+    // ------------------------------------------------------------ export
     /** Export (decrypted) to a JSONL file in the cache for the owner to share. */
     fun exportJsonl(days: List<String>): File {
         flush()

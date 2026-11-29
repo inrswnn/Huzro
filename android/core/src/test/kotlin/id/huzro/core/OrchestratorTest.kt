@@ -38,8 +38,8 @@ class OrchestratorTest {
         val o = build(world, object : Executor {
             override suspend fun execute(step: Step, method: Method): ExecResult {
                 calls++
-                world.sent++            // efek nyata terjadi...
-                error("app crash")      // ...tetapi eksekutor melaporkan kegagalan
+                world.sent++            // the real effect happens...
+                error("app crash")      // ...but the executor reports a failure
             }
         })
         val r = o.run(task())

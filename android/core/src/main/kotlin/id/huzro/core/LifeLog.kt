@@ -126,7 +126,7 @@ class LifeLog(
     }
 }
 
-/** Tanya ingatan & ringkasan harian. */
+/** Query living memory and daily summaries. */
 object LifeQA {
     const val SYSTEM = """
 You are the owner\u2019s digital memory. Answer the owner\u2019s question ONLY from the given moments and memories.

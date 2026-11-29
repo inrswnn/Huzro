@@ -31,7 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import rikka.shizuku.Shizuku
 
-/** Tema monokrom: hitam, putih, abu. */
+/** Monochrome theme: black, white, grey. */
 val MonoColors = darkColorScheme(
     primary = Color(0xFFF2F2F2), onPrimary = Color(0xFF0A0A0A),
     primaryContainer = Color(0xFF2A2A2A), onPrimaryContainer = Color(0xFFF2F2F2),

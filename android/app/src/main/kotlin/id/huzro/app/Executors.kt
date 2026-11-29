@@ -138,7 +138,7 @@ class AppExecutor(ctx: Context) : Executor {
         val app = HuzroApp.instance
         val limited = step.action == ActionKind.SEND || step.action == ActionKind.PUBLISH
         if (limited) {
-            // Anti-banned: jeda manusiawi & batas per menit/jam per aplikasi.
+            // Anti-ban: human-like pauses and limits per minute/hour per app.
             val w = RateLimiter.waitMs(app, step.environment)
             if (w > 90_000) return ExecResult(false, "Send limit for ${step.environment} reached (anti-ban). Try again in ${w / 60_000 + 1} min, or raise the limit in Settings → Limits.")
             if (w > 0) { AppLog.i("Anti-ban: waiting ${w / 1000} s before sending in ${step.environment}"); delay(w) }

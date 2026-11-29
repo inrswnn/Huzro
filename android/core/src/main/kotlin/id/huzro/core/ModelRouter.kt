@@ -13,10 +13,10 @@ interface ModelProvider {
 data class ProviderProfile(
     val provider: ModelProvider,
     val local: Boolean = false,      // data does not leave the device
-    val costTier: Int = 2,           // 1 murah .. 3 mahal
-    val quality: Int = 2,            // 1 cepat/ringan .. 3 penalaran terbaik
+    val costTier: Int = 2,           // 1 cheap .. 3 expensive
+    val quality: Int = 2,            // 1 fast/light .. 3 best reasoning
     val vision: Boolean = false,
-    val speed: Int = 2,              // 1 lambat .. 3 sangat cepat
+    val speed: Int = 2,              // 1 slow .. 3 very fast
     val coding: Boolean = false,
     /** Roles the owner assigned to this model (e.g. screen/fast only). Empty = all roles. */
     val roles: Set<ModelTask> = emptySet(),

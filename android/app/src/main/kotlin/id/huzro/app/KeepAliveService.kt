@@ -201,7 +201,7 @@ class KeepAliveService : Service() {
     }
 }
 
-/** Nyalakan Huzro otomatis setelah HP restart / app diperbarui. */
+/** Start Huzro automatically after a phone restart / app update. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val p = HuzroApp.instance.prefs()

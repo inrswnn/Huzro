@@ -136,7 +136,7 @@ class ScreenAgentTest {
         assertEquals(1, p3.visionCalls, "gambar dikirim hanya bila aman dan kebijakan visi mengizinkan")
     }
 
-    // ---------- persepsi bertingkat ----------
+    // ---------- tiered perception ----------
     @Test fun sufficiencyDetectsPoorTrees() {
         assertTrue(ScreenSufficiency.ok(msgSnap()))
         assertFalse(ScreenSufficiency.ok(ScreenSnapshot("a", 1000, 2000, listOf(el(1, "x", 0, 0, 5, 5)))))
@@ -150,9 +150,9 @@ class ScreenAgentTest {
     @Test fun ocrMergeAddsOnlyNewTextAndSkipsSecrets() {
         val m = msgSnap().mergeOcr(listOf(
             OcrBlock("Kirim", 860, 2010, 1040, 2090),         // already present in the UI structure
-            OcrBlock("Diskon 50%", 100, 600, 400, 680),        // baru
-            OcrBlock("kode OTP 123456", 100, 700, 400, 780),   // rahasia
-            OcrBlock("x", 0, 0, 1, 1)))                        // terlalu pendek
+            OcrBlock("Diskon 50%", 100, 600, 400, 680),        // new
+            OcrBlock("kode OTP 123456", 100, 700, 400, 780),   // secret
+            OcrBlock("x", 0, 0, 1, 1)))                        // too short
         val added = m.elements.filter { it.fromOcr }
         assertEquals(listOf("Diskon 50%"), added.map { it.label })
         assertTrue(m.describe().contains("ocr"))

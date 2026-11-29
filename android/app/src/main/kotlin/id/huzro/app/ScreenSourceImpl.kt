@@ -26,7 +26,7 @@ object OcrEngine {
 
 /**
  * Tiered screen source:
- *  TREE   = struktur aksesibilitas saja
+ *  TREE   = accessibility structure only
  *  OCR    = + screenshot processed by OCR on the phone (image discarded)
  *  VISION = + JPEG image attached for the vision model
  * Capture: takeScreenshot (Android 11+), MediaProjection fallback when already permitted.

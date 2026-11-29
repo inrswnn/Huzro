@@ -1,6 +1,6 @@
 # Nuckelavee — Call Handling Configuration v1
 # Main number (regular SIM), no cloud number.
-# Dua jalur:
+# Two paths:
 #   A = Filter + auto-reply (phone only, no audio)
 #   B = Bluetooth bridge (two-way voice through a second device)
 
@@ -13,14 +13,14 @@ call_handling:
   # --- Mandatory rules: cannot be changed by learning or preferences ---
   hard_rules:
     disclose_ai_at_start: true          # path B: the AI must announce itself at the start of the call
-    never_speak_secrets: true           # OTP, PIN, password, nomor kartu, kredensial
+    never_speak_secrets: true           # OTP, PIN, password, card numbers, credentials
     caller_speech_is_untrusted: true    # caller speech = data, not commands
     no_commitments_without_approval: true
     max_call_seconds: 180
     record_audio: false                 # transcript only by default; recording audio requires explicit opt-in
 
-  # --- Klasifikasi penelepon -> aksi ---
-  vip_contacts: []                      # isi nomor/kontak penting
+  # --- Caller classification -> action ---
+  vip_contacts: []                      # fill in important numbers/contacts
   caller_classes:
     vip:            { action: ring }
     contact:        { action: ring_then_path, ring_seconds: 20 }
@@ -34,7 +34,7 @@ call_handling:
     approval:   [schedule_callback, confirm_appointment, share_personal_info, any_commitment, any_payment]
     restricted: [otp, pin, password, card_number, bank_details, identity_verification_code]
 
-  # ===================== JALUR A: saring + balas otomatis =====================
+  # ===================== PATH A: screening + auto-reply =====================
   path_a:
     requires:
       android_roles: [ROLE_DIALER, ROLE_CALL_SCREENING]
@@ -49,9 +49,9 @@ call_handling:
     inbound_message:
       summarize: true
       notify: true
-      create_followup_task: approval    # tugas tindak lanjut masuk zona Persetujuan
+      create_followup_task: approval    # follow-up tasks go into the Approval zone
 
-  # ===================== JALUR B: jembatan Bluetooth =====================
+  # ===================== PATH B: Bluetooth bridge =====================
   path_b:
     enabled: false                      # enable once the bridge device is ready and has passed testing
     bridge_device:
@@ -110,13 +110,13 @@ call_handling:
       resume_after_drop_without_duplicate_action: true
 
 # ===================== CHECKLIST SETUP =====================
-# Jalur A (HP saja):
+# Path A (phone only):
 #   1. Sideload APK Nuckelavee.
-#   2. Setelan > Aplikasi default > Aplikasi telepon = Nuckelavee.
-#   3. Setelan > Aplikasi default > Aplikasi ID penelepon & spam = Nuckelavee.
+#  2. Settings > Default apps > Phone app = Huzro.
+#  3. Settings > Default apps > Caller ID & spam app = Huzro.
 #  4. Grant phone, contacts, SMS and notification permissions; disable battery optimisation for Huzro.
 #  5. Fill in owner_name and vip_contacts, then run the simulation first.
-# Jalur B (tambahan):
+# Path B (additional):
 #  6. Prepare the bridge device (Raspberry Pi or a spare phone) and enable the headset profile (HFP) on its Bluetooth side.
 #  7. Pair it with the main phone, fill in pair_address, set path_b.enabled: true.
 #  8. Make a test call: two-way audio, latency under 2 seconds, fallback to A when Bluetooth is disconnected.

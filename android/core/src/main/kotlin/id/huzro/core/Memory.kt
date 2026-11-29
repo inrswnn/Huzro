@@ -3,7 +3,7 @@ package id.huzro.core
 /** Legacy layer (kept for compatibility). */
 enum class MemoryLayer { TEMPORARY, TASK, LONG_TERM, PROCEDURE }
 
-/** Tipe memori (bagian 6). */
+/** Memory type (section 6). */
 enum class MemoryType(val label: String) {
     WORKING("Working (current task)"), EPISODIC("Peristiwa"), SEMANTIC("Facts & knowledge"),
     PROCEDURAL("How-to"), PREFERENCE("Preferences & habits"), RELATIONSHIP("People & relationships"),
@@ -67,11 +67,11 @@ object SecretFilter {
         .replace(email, "[email]").replace(phone, "[number]").replace(longDigits, "[digit]")
 }
 
-/** Laporan konsolidasi memori. */
+/** Memory consolidation report. */
 data class ConsolidationReport(val merged: Int, val removed: Int, val promoted: Int, val conflicts: List<Pair<String, String>>)
 
 /**
- * Memory Engine berlapis (bagian 6): WORKING, EPISODIC, SEMANTIC, PROCEDURAL, PREFERENCE, RELATIONSHIP.
+ * Layered Memory Engine (section 6): WORKING, EPISODIC, SEMANTIC, PROCEDURAL, PREFERENCE, RELATIONSHIP.
  * Principle: secrets are never stored; uncertain information is not treated as permanent fact;
  * only what the owner CONFIRMS is permanent, the rest decays unless reinforced.
  */
@@ -279,7 +279,7 @@ class MemoryEngine(private val clock: () -> Long = System::currentTimeMillis) {
         return raw.flatMap { w -> ALIASES[w]?.let { listOf(w, it) } ?: listOf(w) }.filter { it.length > 2 }.toSet()
     }
 
-    // ---------------------------------------------------------------- paket memori awal (seed)
+    // ---------------------------------------------------------------- starter memory pack (seed)
     /** Insert/replace items as-is (used by the starter memory pack). */
     @Synchronized
     fun upsert(item: MemoryItem): MemoryItem? {

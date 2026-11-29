@@ -16,11 +16,11 @@ class ResourceUsage(val startedAt: Long) {
 
 enum class BudgetVerdict { OK, DEGRADE, ASK, STOP }
 
-/** Resource & Cost Governor (bagian 25): OK -> DEGRADE (>80%) -> ASK (baterai rendah) -> STOP (>100%). */
+/** Resource & Cost Governor (section 25): OK -> DEGRADE (>80%) -> ASK (low battery) -> STOP (>100%). */
 class ResourceGovernor(
     private val budget: ResourceBudget = ResourceBudget(),
     private val clock: () -> Long = System::currentTimeMillis,
-    private val battery: () -> Pair<Int, Boolean>? = { null }, // (persen, sedang mengisi)
+    private val battery: () -> Pair<Int, Boolean>? = { null }, // (percent, charging)
 ) {
     fun check(u: ResourceUsage): Pair<BudgetVerdict, String> {
         val elapsed = clock() - u.startedAt

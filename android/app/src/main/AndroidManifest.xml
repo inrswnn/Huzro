@@ -47,7 +47,7 @@
     <uses-permission android:name="android.permission.health.READ_EXERCISE" />
     <uses-permission android:name="android.permission.health.READ_DISTANCE" />
     <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED" />
-    <!-- Membaca & menindak notifikasi (tool notif.*) -->
+    <!-- Read and act on notifications (notif.* tools) -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
@@ -77,13 +77,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Rationale izin Health Connect (Android 13) -->
+            <!-- Health Connect permission rationale (Android 13) -->
             <intent-filter>
                 <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
             </intent-filter>
         </activity>
 
-        <!-- Rationale izin Health Connect (Android 14+) -->
+        <!-- Health Connect permission rationale (Android 14+) -->
         <activity-alias
             android:name="ViewPermissionUsageActivity"
             android:exported="true"
@@ -95,7 +95,7 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- Lapisan kontrol & transparansi: overlay melayang (Pause / Stop / Ambil alih) -->
+        <!-- Control and transparency layer: floating overlay (Pause / Stop / Take over) -->
         <service
             android:name=".OverlayService"
             android:exported="false"
@@ -207,7 +207,7 @@
             android:multiprocess="false"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
-        <!-- Jalur A: saring panggilan + balasan SMS otomatis -->
+        <!-- Path A: call screening + automatic SMS replies -->
         <service
             android:name=".HuzroCallScreeningService"
             android:exported="true"

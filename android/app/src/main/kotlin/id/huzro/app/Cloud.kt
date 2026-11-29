@@ -26,7 +26,7 @@ object Cloud {
         return if (url.isBlank() || key.isBlank()) null else CloudTts(url, key, p.getString("tts_model", "tts-1")!!, p.getString("tts_voice", "alloy")!!)
     }
 
-    /** Bungkus PCM 16-bit mono menjadi WAV. */
+    /** Wrap 16-bit mono PCM as WAV. */
     fun wav(pcm: ByteArray, rate: Int): ByteArray {
         val out = ByteArrayOutputStream()
         fun le32(v: Int) { out.write(v and 255); out.write(v shr 8 and 255); out.write(v shr 16 and 255); out.write(v shr 24 and 255) }
@@ -65,7 +65,7 @@ class CloudStt(private val baseUrl: String, private val key: String, private val
     }
 }
 
-/** Mengembalikan PCM s16le mono 24 kHz. */
+/** Returns PCM s16le mono 24 kHz. */
 class CloudTts(private val baseUrl: String, private val key: String, private val model: String, private val voice: String) : PcmSynth {
     override suspend fun synthesize(text: String): ByteArray = withContext(Dispatchers.IO) {
         fun esc(s: String) = s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n")
@@ -80,7 +80,7 @@ class CloudTts(private val baseUrl: String, private val key: String, private val
     }
 }
 
-/** Suara bawaan Android (offline). Profil suara pribadi memerlukan penyedia kloning; lihat README. */
+/** Built-in Android voice (offline). A personal voice profile requires a cloning provider; see README. */
 class AndroidTts(ctx: Context) : SpeechSynthesizer {
     private val ready = CompletableDeferred<Boolean>()
     private val tts: TextToSpeech = TextToSpeech(ctx.applicationContext) { st ->
