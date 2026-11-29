@@ -1,0 +1,213 @@
+\documentclass[10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{authblk}
+
+\setlist{itemsep=1pt,topsep=3pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.15}
+
+\title{Who Can Reach Whose Phone?\\A Security Evaluation of a Self-Hosted Multi-Tenant Server for a Personal Phone Agent}
+\author{Risky Kurniawan}
+\affil{Independent researcher, Batam, Indonesia}
+\date{29 November 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+\noindent A phone agent that is controlled from a server concentrates unusual power in that server: whoever can speak to it can make phones act, record, take screenshots and answer the agent's questions. We evaluate the \emph{Digital Home} server of Huzro, an open-source Android agent, which one owner installs on a virtual private server and may share with paying members (``buyers''), each with their own phones and data. We run the production server in process and attack it through its HTTP, WebSocket and Telegram interfaces with 22 checks covering authentication, isolation between accounts, the Telegram bot, resource limits, data at rest and the web dashboard. Six checks confirm that a defence holds: unauthenticated and suspended clients are refused, a buyer reads none of another buyer's data through ten endpoints, cannot command another buyer's phone, cannot route a task to another account's phone, and Telegram pairing is limited to five attempts per ten minutes. Sixteen checks show a weakness. The most serious are two. First, on a server installed with the default configuration, the first stranger who sends \texttt{/start} to the bot becomes its owner and can immediately mint invite codes. Second, although the server's design states that the owner never sees a buyer's private data, the owner can switch on screen recording on a buyer's phone, obtain a screenshot of it and answer its agent's questions, by placing the buyer's internal device key in the URL path; the cause is that owner device keys carry no account prefix, so the owner's namespace contains every buyer's. Further weaknesses are: tokens accepted in URL query strings; low-entropy owner tokens accepted; no throttling of token guessing beyond a fixed delay (about 1{,}000 guesses per second from one client in our measurement); expired licences not enforced; no per-account storage quota beyond 30 memory exports of up to 64\,MB each; unbounded knowledge-base uploads; a shared AI gateway that forwards any model a buyer asks for under the owner's key with no quota; a join rate limit keyed on a client-supplied header; memory exports stored as plain text; an approval namespace shared across accounts; and a dashboard without a content security policy that keeps its token in browser storage. We give the root cause and a concrete change for each finding.
+
+\medskip\noindent\textbf{Keywords:} multi-tenant isolation; broken object-level authorisation; bearer tokens; self-hosting; mobile agents; Telegram bots
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+
+Personal agents that operate a phone on the user's behalf are increasingly controlled remotely: the user sends a goal from a laptop or a chat app, a server relays it, and the phone carries it out~\citep{huzro2026world,huzro2026safety}. The relay server is then the single point through which every phone can be reached. A flaw that lets the wrong person speak to the server is not a data leak alone; it is the ability to make someone else's phone act.
+
+Huzro's server, which its documentation calls the \emph{Digital Home}, is a single Go binary with an embedded SQLite database that one person installs on a virtual private server (VPS). It serves a web dashboard, a WebSocket endpoint for phones, an OpenAI-compatible gateway to the owner's AI provider, and optionally a Telegram bot. The owner may invite others as \emph{buyers}: each buyer receives an account and a token, connects their own phones and keeps their own tasks, schedules, logs, knowledge base and memory exports on the owner's server. The source comment that introduces accounts states the isolation promise directly: a buyer never sees another buyer's data, and the owner sees only the list of buyers and whether their phones are online, never their private data.
+
+This paper tests that promise and the server's other defences empirically. It is the fourth in a series that first described the agent~\citep{huzro2026world}, then measured its on-device safeguards~\citep{huzro2026safety} and the security of its digital-afterlife edition~\citep{huzro2026legacy}. As in those papers we publish weaknesses in our own software before fixing them, and the evaluation is designed to be rerun after the fixes.
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item A reproducible security evaluation of a self-hosted multi-tenant agent server: 22 checks that drive the production code through its real interfaces (Section~\ref{sec:method}).
+  \item Two serious findings, an ownership takeover of the Telegram bot on default installs and owner access to buyers' phones, each with its root cause (Section~\ref{sec:results}).
+  \item Fourteen further findings and six confirmed defences, with concrete changes for each weakness (Sections~\ref{sec:results} and~\ref{sec:fixes}).
+\end{itemize}
+
+%=====================================================================
+\section{System and threat model}
+\label{sec:system}
+
+\paragraph{Principals.} The \emph{owner} installs and operates the server and holds the owner token (\texttt{HUZRO\_TOKEN}). A \emph{buyer} holds a per-account token issued when they redeem an invite code; the server stores only its SHA-256 hash and compares the owner token in constant time. \emph{Phones} connect over WebSocket with the token of their account and a device name. Internally each phone is identified by a \emph{device key}: a buyer's phone named \texttt{Phone} in account~5 has key \texttt{a5/Phone}, while an owner's phone has key \texttt{Phone} with no prefix. A \emph{Telegram chat} can be the owner's chat or linked to a buyer's account by a six-character pairing code.
+
+\paragraph{Deployment.} The install script generates a 48-hex-character owner token, binds the server to \texttt{127.0.0.1:8787} so that it is reached through a reverse proxy or tunnel, runs it under a sandboxed systemd unit, and leaves \texttt{TELEGRAM\_CHAT\_ID} empty.
+
+\paragraph{Adversaries.} We consider four:
+\begin{enumerate}[label=(\alph*)]
+  \item an \emph{outsider} who can reach the server or message its bot but holds no token;
+  \item a \emph{buyer} who holds a valid buyer token and may be malicious towards other buyers or towards the owner's resources;
+  \item a \emph{curious owner}, who operates the server honestly but would like to see into buyers' phones, against the documented promise;
+  \item a \emph{compromised phone}, which holds its account's token and can send arbitrary WebSocket messages.
+\end{enumerate}
+We do not consider an attacker with root on the VPS, which defeats any server-side control; we do record what such an attacker would find at rest.
+
+%=====================================================================
+\section{Method}
+\label{sec:method}
+
+The harness (\texttt{server/security\_eval\_test.go}) runs only when the environment variable \texttt{EVAL\_OUT} is set. It starts the production server in process with \texttt{httptest}, using the same routes, hub, store and Telegram handler as a deployed binary; creates buyers by redeeming real invite codes through \texttt{/api/join}; connects phones over real WebSockets; and records for each check the attack, the observed behaviour and whether the property holds. Telegram messages are injected into the bot's handler and its replies captured, without contacting Telegram. Where a check needs an upstream AI provider, a local stub records what it is sent. A check is counted as a weakness only when the observed behaviour contradicts the property; the properties are taken from the source code's own statements or from common security practice, cited where relevant. We complemented the harness with a reading of the source for injection and rendering flaws.
+
+All checks are deterministic except the throughput figure in A4, which depends on the machine (Go~1.24.7 on Linux, loopback network). The full output is \texttt{research/server-security/results/server\_findings.json}.
+
+%=====================================================================
+\section{Results}
+\label{sec:results}
+
+Table~\ref{tab:findings} lists all 22 checks. We discuss them by area.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{The 22 harness checks and one code-review result. \emph{Holds}: the defence works. \emph{Weak}: the property does not hold. Severity is our assessment for a weakness (H high, M medium, L low).}
+\label{tab:findings}
+\begin{tabularx}{\linewidth}{@{}l l L l c@{}}
+\toprule
+ID & Area & Property tested & Result & Sev. \\
+\midrule
+A1 & Auth & Requests without a token are refused & Holds (401) & -- \\
+A2 & Auth & Tokens are not accepted in URLs & Weak: 200 via \texttt{?token=} & M \\
+A3 & Auth & Weak owner tokens are refused at start-up & Weak: 16$\times$\texttt{a} accepted & L \\
+A4 & Auth & Token guessing is throttled per client & Weak: $\approx$1{,}050 guesses/s, no lockout & L \\
+A5 & Auth & An expired licence loses access & Weak: 200 after expiry & M \\
+A6 & Auth & A suspended buyer loses access & Holds (401) & -- \\
+\midrule
+B1 & Isolation & Buyer cannot read another buyer's data (10 endpoints) & Holds (0 of 10 leak) & -- \\
+B2 & Isolation & Buyer cannot command another buyer's phone & Holds (not delivered) & -- \\
+B3 & Isolation & Owner cannot control a buyer's phone & Weak: \texttt{record=on} delivered & H \\
+B4 & Isolation & Owner cannot obtain a buyer's screenshot & Weak: image returned & H \\
+B5 & Isolation & Owner cannot answer a buyer's agent's question & Weak: answer delivered & H \\
+B6 & Isolation & Tasks cannot be routed to another account's phone & Holds (queued, not sent) & -- \\
+B7 & Isolation & A phone cannot displace another account's approval & Weak: owner's approval removed & L \\
+\midrule
+C1 & Telegram & Only the owner can become the bot's owner & Weak: stranger becomes owner & H \\
+C2 & Telegram & Pairing codes cannot be guessed & Holds (5 per 10 min per chat) & -- \\
+\midrule
+D1 & Resources & Per-account storage is bounded & Weak: up to 1.9\,GB of exports per buyer & M \\
+D2 & Resources & Knowledge-base uploads are bounded per account & Weak: 50 of 50 accepted & M \\
+D3 & Resources & Shared AI use is limited in model and volume & Weak: any model, no quota & M \\
+D4 & Resources & Invite redemption is rate-limited per client & Weak: 0 of 30 limited (spoofed header) & M \\
+\midrule
+E1 & At rest & Memory exports are encrypted at rest & Weak: plain JSON & M \\
+E2 & Dashboard & Injected script is contained & Weak: no CSP, token in \texttt{localStorage} & L \\
+\midrule
+-- & Code & SQL built only from parameters & Holds (one whitelisted column name) & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Authentication}
+
+Requests without a token are refused (A1), and suspending a buyer revokes their token at once (A6). Four weaknesses remain.
+
+\paragraph{Tokens in URLs (A2).} The server accepts the token in a \texttt{?token=} query parameter as well as in the \texttt{Authorization} header, and the dashboard uses the query form to open its WebSocket. Query strings are written to reverse-proxy and tunnel access logs and may be kept in browser history; the bearer-token specification advises against this transport for that reason~\citep{rfc6750}, and it is a recognised weakness class~\citep{cwe598}. Because the owner token is a long-lived master credential, a leaked log line is a full compromise.
+
+\paragraph{Weak tokens and guessing (A3, A4).} The configuration check requires only 16 characters, so a token of sixteen \texttt{a}s is accepted. A failed request is delayed by 150\,ms, but requests are handled concurrently and there is no per-client limit or lockout: 200 concurrent wrong guesses from one client were all answered in 0.19\,s, about 1{,}050 guesses per second on loopback. For the 192-bit token that the install script generates this is irrelevant. It matters only when an owner replaces it with a memorable phrase, which the check permits; we rate both low.
+
+\paragraph{Licences not enforced (A5).} Accounts have a \texttt{licence\_until} field that the dashboard shows and the owner sets, but no code path checks it: a buyer whose licence expired yesterday keeps full access. This is a business-logic rather than a confidentiality failure, but owners who sell access will reasonably assume expiry is enforced.
+
+\subsection{Isolation between accounts}
+
+Isolation \emph{between buyers} held in every test. After buyer~2 stored a task, schedule, memory export, report and log event and connected a phone, buyer~1 found none of them through ten listing endpoints (B1); buyer~1's commands to \texttt{Phone} and to \texttt{a<id>/Phone} were not delivered (B2); and the task dispatcher refuses to send a task to a phone of another account (B6), because it compares the account encoded in the device key with the task's account.
+
+Isolation \emph{between the owner and buyers} did not hold. Three endpoints compute the target device key as \texttt{devKey(account, name)} from the URL path: \texttt{/api/devices/\{name\}/command}, \texttt{/api/devices/\{name\}/screenshot} and \texttt{/api/questions/\{device\}}. For a buyer, \texttt{devKey} prefixes the name with the buyer's account, so a buyer can only ever address their own phones. For the owner, \texttt{devKey} returns the name unchanged, because owner device keys have no prefix. The owner can therefore address any buyer phone by writing its internal key, URL-encoded, as the name: \texttt{/api/devices/a5\%2FPhone/command}. Using this, the owner switched on screen recording on a buyer's phone (B3), received a screenshot of its screen (B4), and answered the question the buyer's agent was waiting on (B5), which the agent then acts on. Unlike the dispatcher, these handlers never check that the key belongs to the caller's account. Buyer keys are not secret: they follow from the buyer's account number, which the owner sees in the admin list, and the device name, which is usually the default. The documented promise that the owner never sees a buyer's private data is thus false for anything on the buyer's screen.
+
+\paragraph{Shared approval namespace (B7).} Pending approvals are held in one map keyed by an identifier the phone chooses. A phone of another account that sends an approval request with the same identifier replaces the owner's entry, which then disappears from the owner's list, and the owner's answer is no longer delivered. The phone app chooses identifiers as the first eight hexadecimal digits of a random UUID (32 bits), and identifiers are not shown to other accounts, so exploiting this requires guessing; we rate it low. The same pattern applies to screenshot request identifiers, which are global but 40-bit random.
+
+\subsection{Telegram}
+
+\paragraph{Ownership takeover on default installs (C1).} When no owner chat is configured, the bot treats the first private chat that sends \texttt{/start} as the owner and stores it. The install script leaves \texttt{TELEGRAM\_CHAT\_ID} empty, so on a default install the owner role goes to whoever messages the bot first. In our test a stranger's \texttt{/start} made them owner and their next command, \texttt{/invite Mallory 3650}, returned a valid invite code for a ten-year account. Bot usernames are public and searchable, and the window lasts from start-up until the real owner messages the bot. An owner who notices can reset the chat, but until then the attacker controls the owner's bot, receives the owner's notifications and approval requests, and can create accounts on the owner's server.
+
+\paragraph{Pairing (C2).} Linking a chat to a buyer account requires a six-character code from a 31-character alphabet ($8.9\times10^{8}$ codes), valid for ten minutes, and each chat may try five times per ten minutes. Guessing is not practical from one chat; an attacker with many accounts multiplies the rate, but the space remains large relative to the ten-minute lifetime.
+
+\subsection{Resource limits}
+
+A buyer is a paying but untrusted tenant, and every resource a buyer consumes is the owner's.
+
+\paragraph{Storage (D1, D2).} The server keeps the newest 30 memory exports per account, each up to 64\,MB, so a single buyer can hold up to 1.9\,GB; there is no quota on the number of accounts, events, or knowledge-base documents, each of which may be 20\,MB. In our test all 50 uploads were accepted. A small VPS can be filled by one buyer.
+
+\paragraph{Shared AI key (D3).} With \texttt{MEMBER\_AI} on (off by default), buyers may use the OpenAI-compatible gateway, which forwards the request to the owner's provider with the owner's API key. The gateway forwards the \texttt{model} field the buyer chooses, so a buyer can select the provider's most expensive model, and there is no per-account quota: all 100 calls in our test were forwarded with the owner's key and the buyer's chosen model. On upstream error the gateway returns the provider's error text to the client.
+
+\paragraph{Rate limit keyed on a client header (D4).} Invite redemption is limited to ten attempts per hour per client IP, but the server takes the client IP from the \texttt{CF-Connecting-IP} header when present. Behind Cloudflare that header is set by Cloudflare; behind any other proxy, or if the origin is reachable directly, the client sets it. Sending a different value with each request, none of 30 attempts were limited. Invite codes are ten characters from a 31-character alphabet, so brute force is still infeasible, but the limit protects nothing~\citep{cwe348}.
+
+\subsection{Data at rest and the dashboard}
+
+\paragraph{Plain-text storage (E1).} Memory exports, which contain what the agent has learned about its user, and the activity log are stored as plain text in the SQLite database, and buyers' data sit in the same file as the owner's. Anyone who obtains the database file, a backup of it, or root on the VPS reads all accounts. Encryption under a key held only on the buyer's phones would also make the owner's isolation promise enforceable for this data.
+
+\paragraph{Dashboard (E2).} The dashboard stores the token in \texttt{localStorage} and sends no content security policy, so any script injected into the page can read and exfiltrate the token. Most phone-supplied fields are escaped before rendering, but four are not: battery level, temperature, the screenshot data URL and the source label of an event. A compromised phone could therefore inject script into the dashboard of its own account. Because a phone already holds that account's token, the gain is small, which is why we rate this low; it would become serious if the owner's dashboard rendered unescaped data from buyer phones.
+
+\paragraph{Code review.} Every SQL statement is built from bound parameters except one that interpolates a column name, which is first mapped through a fixed whitelist. We found no injection.
+
+%=====================================================================
+\section{Changes these results call for}
+\label{sec:fixes}
+
+\begin{enumerate}
+  \item \textbf{Give owner device keys a prefix and check ownership everywhere (B3--B5, B7).} Reserve \texttt{/} in device names, give the owner's phones an explicit account prefix, and require \texttt{devAcct(key) == caller} in every handler that resolves a device, as the task dispatcher already does. Key approval and question maps by account and identifier.
+  \item \textbf{Require an explicit owner claim for Telegram (C1).} Refuse to assign the owner chat automatically. Either require \texttt{TELEGRAM\_CHAT\_ID}, or print a one-time claim code at install time that the owner must send with \texttt{/start}.
+  \item \textbf{Accept tokens only in headers (A2).} Authenticate the dashboard's WebSocket with a short-lived ticket obtained over an authenticated request, or with the WebSocket subprotocol header.
+  \item \textbf{Enforce token strength and throttle failures (A3, A4).} Require at least 128 bits of entropy for the owner token and limit failed attempts per client address.
+  \item \textbf{Enforce licence expiry (A5)} in the same function that rejects suspended accounts.
+  \item \textbf{Add per-account quotas (D1--D3)} for storage, knowledge-base documents and AI requests, and restrict buyers to the owner's configured model; return a generic message on upstream error.
+  \item \textbf{Trust forwarding headers only from configured proxies (D4).}
+  \item \textbf{Encrypt memory exports end to end (E1)} with a key held on the account's phones, so that neither the owner nor a thief of the database can read them.
+  \item \textbf{Harden the dashboard (E2):} escape every field, send a strict content security policy and \texttt{X-Frame-Options} on all responses, and keep the token in memory or an \texttt{HttpOnly} cookie.
+\end{enumerate}
+
+%=====================================================================
+\section{Related work}
+
+Broken object-level authorisation, where a server acts on an identifier supplied by the client without checking that the caller owns the object, heads the OWASP list of API risks~\citep{owaspapi2023}, and unrestricted resource consumption is fourth; findings B3--B5 and D1--D3 are instances. The underlying weakness class is authorisation through a user-controlled key~\citep{cwe639}. Isolation between tenants is the central security property of shared platforms and has been studied in depth for cloud infrastructure~\citep{ristenpart2009cloud}; a self-hosted server shared by one owner with a few buyers is a small instance of the same problem in which the operator is also a tenant, which is exactly where our serious isolation finding lies. The verification standard of OWASP~\citep{owaspasvs} covers the session, token and header issues we found. Our earlier papers in this series measured the agent's on-device safeguards~\citep{huzro2026safety} and its digital-afterlife edition~\citep{huzro2026legacy}; this paper completes the picture for the server that connects them.
+
+%=====================================================================
+\section{Limitations}
+
+We tested the server in process, not behind a real reverse proxy or tunnel, so header handling in A2 and D4 depends on the deployment as described. The resource checks show that no bound exists; they do not measure how quickly a real VPS fails. Severity is our judgement. The harness tests the properties we chose; it does not prove the absence of other flaws, and we did not fuzz the WebSocket protocol or the PDF parser used for knowledge-base uploads.
+
+%=====================================================================
+\section{Conclusion}
+
+Isolation between buyers held in every test, which shows that the account model is sound where it is applied. It was not applied to the owner: because the owner's device keys have no prefix, the owner can address every buyer's phone, and three handlers do not check that the target belongs to the caller. Combined with an owner role that a stranger can claim on default installs, the server's most powerful capabilities, recording, screenshots and answering the agent, are reachable by the wrong person. Both serious findings have small, local fixes. We will apply the changes in Section~\ref{sec:fixes}, rerun this harness, and publish the results as a revision.
+
+\paragraph{Availability.} Source code, harness and results: \url{https://github.com/inrswnn/Huzro} (\texttt{server/security\_eval\_test.go}, \texttt{research/server-security/}). Run with \texttt{EVAL\_OUT=<dir> go test -run TestSecurityEval ./} in \texttt{server/}.
+
+\paragraph{Use of AI.} The evaluation harness, the analysis and the text of this paper were produced with the assistance of Claude Opus~5.5 (Anthropic). The author chose the topic, directed the work and reviewed the results.
+
+\begin{thebibliography}{99}\small
+\bibitem{huzro2026world} R.~Kurniawan. Huzro World: Owner-grounded memory and engine revisions in a persistent agent society. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-world-owner-grounded-memory}
+\bibitem{huzro2026safety} R.~Kurniawan. Where phone-agent safeguards hold and fail: Approval gating, duplicate effects and learned approvals in an open-source Android agent. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-phone-agent-safeguards}
+\bibitem{huzro2026legacy} R.~Kurniawan. Authenticity, activation and privacy in a digital-afterlife feature: A security analysis of Huzro Legacy. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-legacy-security-analysis}
+\bibitem{rfc6750} M.~Jones, D.~Hardt. The OAuth 2.0 Authorization Framework: Bearer Token Usage. RFC 6750, IETF, 2012.
+\bibitem{owaspapi2023} OWASP Foundation. OWASP API Security Top 10, 2023 edition. \url{https://owasp.org/API-Security/}
+\bibitem{owaspasvs} OWASP Foundation. Application Security Verification Standard, version 4.0.3, 2021.
+\bibitem{cwe598} MITRE. CWE-598: Use of GET request method with sensitive query strings. Common Weakness Enumeration.
+\bibitem{cwe639} MITRE. CWE-639: Authorization bypass through user-controlled key. Common Weakness Enumeration.
+\bibitem{cwe348} MITRE. CWE-348: Use of less trusted source. Common Weakness Enumeration.
+\bibitem{ristenpart2009cloud} T.~Ristenpart, E.~Tromer, H.~Shacham, S.~Savage. Hey, you, get off of my cloud: Exploring information leakage in third-party compute clouds. In \emph{Proc.\ ACM CCS}, 2009.
+\end{thebibliography}
+
+\end{document}
