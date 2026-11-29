@@ -400,16 +400,40 @@ fun SensesCard(app: HuzroApp) {
     }
 }
 
-/** Legacy edition: Identity Vault, authenticity, and the activation gate. */
+/** Legacy edition: Identity Vault, authenticity, guardians and the activation gate. Opens only after the screen lock. */
 @Composable
 fun LegacyScreen(app: HuzroApp) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val km = ctx.getSystemService(android.app.KeyguardManager::class.java)
+    var unlocked by remember { mutableStateOf(false) }
+    val unlock = rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == Activity.RESULT_OK) unlocked = true
+    }
+    if (!unlocked) {
+        ScreenColumn {
+            GlassCard(highlight = true) {
+                Title("Huzro Legacy")
+                if (!km.isDeviceSecure) Caption("Set a screen lock (PIN, pattern or fingerprint) on this phone first. Legacy holds your identity and cannot be opened without it.")
+                else {
+                    Caption("Legacy holds your identity. Confirm it is you.")
+                    Gap(8.dp)
+                    PillButton("Unlock with screen lock", Modifier.fillMaxWidth(), primary = true) {
+                        @Suppress("DEPRECATION")
+                        km.createConfirmDeviceCredentialIntent("Huzro Legacy", "Confirm it is you")?.let { unlock.launch(it) } ?: run { unlocked = true }
+                    }
+                }
+            }
+        }
+        return
+    }
     var tick by remember { mutableIntStateOf(0) }
     var msg by remember { mutableStateOf("") }
-    var rep by remember { mutableStateOf("") }
     @Suppress("UNUSED_EXPRESSION") tick
     val vault = LegacyManager.vault
     val gate = LegacyManager.gate
+    val plan = LegacyManager.plan
     val snaps = vault.snapshots()
+    val check = vault.check()
 
     ScreenColumn {
         GlassCard(highlight = true) {
@@ -419,7 +443,7 @@ fun LegacyScreen(app: HuzroApp) {
 
         GlassCard {
             Title("Identity Vault")
-            Caption("A versioned snapshot of who you are: profile, writing style, life memory, preferences. Built only from your own data; secrets are filtered.")
+            Caption("A versioned snapshot of who you are: profile, writing style, life memory, preferences. Built only from your own data. Passwords, codes, numbers, addresses, health, money and other people's private matters are left out. The vault is encrypted on this phone.")
             Gap(6.dp)
             if (snaps.isEmpty()) Body("No snapshot yet.")
             else {
@@ -427,77 +451,136 @@ fun LegacyScreen(app: HuzroApp) {
                 Body("Snapshot v${s.version} · ${hm(s.createdAt)}", color = Mono.Ink)
                 Caption("Sources: ${s.sources.joinToString(", ")}")
                 Caption("Moments: ${s.momentCount} · memories: ${s.memoryCount}")
-                Caption("Authenticity: ${if (vault.verifyChain()) "chain verified ✓" else "FAILED ✗"} · hash ${s.contentHash().take(12)}…")
+                Caption("Authenticity: ${if (check.ok) "signed and verified ✓" else "FAILED ✗ (${check.reason})"}")
             }
             Gap(8.dp)
             PillButton("Capture snapshot now", Modifier.fillMaxWidth(), primary = true) {
-                val s = LegacyManager.capture(); msg = "Captured v${s.version}."; tick++
+                runCatching { LegacyManager.capture() }.onSuccess { msg = "Captured v${it.version}."; tick++ }.onFailure { msg = it.message ?: "" }
             }
             if (msg.isNotBlank()) { Gap(4.dp); Caption(msg) }
         }
 
         GlassCard {
             Title("Authenticity")
-            Caption("Every snapshot is bound to a signed record. Your family can verify a representation is genuinely built from your data — and detect a fake, because its hash won’t match.")
+            Caption("Every snapshot is bound to a record signed with a key that never leaves this phone. Give your guardians this fingerprint: with it they can check that a representation was built from your data, and spot a fake.")
             Gap(6.dp)
-            vault.representation()?.let { r ->
-                Body(r.displayName, color = Mono.Ink)
-                Caption(r.authenticityLine())
-            } ?: Body("Capture a snapshot to create a representation.")
+            Body("Your key: ${Signatures.fingerprint(LegacyManager.ownerSigner.publicKey)}", color = Mono.Ink)
+            vault.representation()?.let { r -> Caption(r.authenticityLine()) }
+            Gap(6.dp)
+            PillButton("Copy my public key", Modifier.fillMaxWidth()) { copy(ctx, LegacyManager.ownerSigner.publicKey); msg = "Public key copied." }
         }
 
         GlassCard {
             Title("Transparency")
-            Caption("The successor always opens with this, and can never hide what it is:")
+            Caption("The successor always opens with this, and can never claim to be the living person:")
             Gap(6.dp)
             Body(vault.representation()?.disclosure() ?: "(available once a snapshot exists)", color = Mono.Ink)
         }
 
         GlassCard {
             Title("Existence")
-            Caption("Digital activity uses real resources, so existence needs a sustainable resource system. It can come from created value, a personal fund, family support or community support.")
-            Gap(6.dp)
-            Body("Active → Limited → Basic → Dormant → Preserved", color = Mono.Ink)
-            Caption("When resources run low the representation rests or is preserved. It is never erased for lack of funds.")
-            Gap(6.dp)
-            Caption("Life Existence Support: family and friends may support its existence, but support does not mean ownership. Supporters cannot change its identity, delete its memories or rewrite its personality.")
+            Caption("Digital activity uses real resources, so existence needs a sustainable resource system. When resources run low the representation rests or is preserved. It is never erased for lack of funds.")
         }
+
+        GuardiansCard(ctx, plan) { tick++ }
 
         GlassCard {
             Title("Activation")
-            Caption("A representation is NEVER activated just because you go inactive. It requires reported death, documents, and authorization. Each step is audited.")
+            Caption("A representation is NEVER activated because you go inactive. Your guardians must report your death, submit evidence and approve with their own keys; then a waiting period runs, during which you are notified and any use of this phone cancels everything.")
             Gap(6.dp)
             Body("State: ${gate.state.label}", color = Mono.Ink)
+            if (plan == null) { Caption("Name your guardians above to enable activation."); return@GlassCard }
+            if (gate.approvals.isNotEmpty()) Caption("Approved by: ${gate.approvals.joinToString(", ")} (${gate.approvals.size} of ${plan.threshold})")
             Gap(8.dp)
-            when (gate.state) {
-                ActivationState.ALIVE, ActivationState.SUSPENDED ->
-                    Caption("While you are alive, Legacy only preserves and syncs. The steps below are for your authorized representative, after death.")
-                else -> Unit
+            var who by remember { mutableStateOf("") }
+            var sig by remember { mutableStateOf("") }
+            var evidence by remember { mutableStateOf("") }
+            val action = when (gate.state) {
+                ActivationState.ALIVE, ActivationState.SUSPENDED -> "report"
+                ActivationState.DEATH_PENDING -> "documents:" + if (evidence.isBlank()) "" else "sha256:" + sha256Hex(evidence)
+                ActivationState.VERIFYING -> "authorize:${gate.evidenceHash}"
+                ActivationState.DISPUTED -> "resolve"
+                else -> ""
             }
-            // Governance steps (post-death flow) — exposed for setup/testing; clearly labeled.
-            var rpt by remember { mutableStateOf("") }
-            when (gate.state) {
-                ActivationState.ALIVE, ActivationState.SUSPENDED -> PillButton("Report death (representative)", Modifier.fillMaxWidth()) {
-                    runCatching { gate.reportDeath("representative") }.onSuccess { tick++ }.onFailure { msg = it.message ?: "" }
+            if (action.isNotEmpty()) {
+                if (gate.state == ActivationState.DEATH_PENDING) GlassField(evidence, { evidence = it }, "Evidence of death (e.g. certificate number and issuer)")
+                Caption("A guardian signs this text in their own Huzro app (Legacy → Sign as guardian):")
+                Body(gate.challenge(action), color = Mono.Ink)
+                PillButton("Copy text to sign", Modifier.fillMaxWidth()) { copy(ctx, gate.challenge(action)); msg = "Copied." }
+                GlassField(who, { who = it }, "Guardian name")
+                GlassField(sig, { sig = it }, "Guardian's signature", singleLine = false)
+                PillButton("Submit", Modifier.fillMaxWidth(), enabled = who.isNotBlank() && sig.isNotBlank()) {
+                    runCatching {
+                        when (gate.state) {
+                            ActivationState.ALIVE, ActivationState.SUSPENDED -> gate.reportDeath(who.trim(), sig.trim())
+                            ActivationState.DEATH_PENDING -> gate.submitDocuments(who.trim(), "sha256:" + sha256Hex(evidence), sig.trim())
+                            ActivationState.VERIFYING -> gate.authorize(who.trim(), sig.trim())
+                            ActivationState.DISPUTED -> gate.resolveDispute(who.trim(), sig.trim())
+                            else -> Unit
+                        }
+                    }.onSuccess { sig = ""; tick++ }.onFailure { msg = it.message ?: "" }
                 }
-                ActivationState.DEATH_PENDING -> {
-                    GlassField(rpt, { rpt = it }, "Authorized representative name")
-                    PillButton("Submit death certificate", Modifier.fillMaxWidth(), enabled = rpt.isNotBlank()) {
-                        runCatching { gate.submitDocuments(rpt.trim(), true) }.onSuccess { tick++ }.onFailure { msg = it.message ?: "" }
-                    }
-                }
-                ActivationState.VERIFYING -> PillButton("Authorize (creator/authority)", Modifier.fillMaxWidth()) {
-                    runCatching { gate.authorize("creator") }.onSuccess { tick++ }.onFailure { msg = it.message ?: "" }
-                }
-                ActivationState.AUTHORIZED -> PillButton("Activate successor", Modifier.fillMaxWidth(), primary = true) {
-                    val s = vault.latest(); val r = vault.latestRecord()
-                    if (s == null || r == null) msg = "No snapshot to activate."
-                    else runCatching { gate.activate(r, s) }.onSuccess { tick++ }.onFailure { msg = it.message ?: "" }
-                }
-                ActivationState.ACTIVE -> Caption("Successor active as a verified digital representation.")
-                else -> Unit
             }
+            if (gate.state == ActivationState.DEATH_PENDING || gate.state == ActivationState.VERIFYING || gate.state == ActivationState.AUTHORIZED)
+                PillButton("I am alive — cancel everything", Modifier.fillMaxWidth(), primary = true) { LegacyManager.signOfLife(); tick++ }
+            if (gate.state == ActivationState.AUTHORIZED) PillButton("Activate successor", Modifier.fillMaxWidth(), primary = true) {
+                val s = vault.latest(); val r = vault.latestRecord()
+                if (s == null || r == null) msg = "No snapshot to activate."
+                else runCatching { gate.activate(r, s) }.onSuccess { tick++ }.onFailure { msg = it.message ?: "" }
+            }
+            if (gate.state != ActivationState.ALIVE && gate.state != ActivationState.ACTIVE && gate.state != ActivationState.DISPUTED)
+                PillButton("Raise a dispute (put on hold)", Modifier.fillMaxWidth()) { gate.dispute("phone user", "raised in app"); tick++ }
             if (gate.log.isNotEmpty()) { Gap(8.dp); Caption("History:"); gate.log.takeLast(6).forEach { Caption("• ${hm(it.first)} ${it.second}") } }
         }
+
+        GlassCard {
+            Title("Sign as guardian")
+            Caption("If someone named you their guardian, give them your guardian key once. Later, paste here the text their Huzro shows, and send back the signature.")
+            Gap(6.dp)
+            Body("Guardian key: ${Signatures.fingerprint(LegacyManager.guardianSigner.publicKey)}", color = Mono.Ink)
+            PillButton("Copy my guardian key", Modifier.fillMaxWidth()) { copy(ctx, LegacyManager.guardianSigner.publicKey); msg = "Guardian key copied." }
+            var text by remember { mutableStateOf("") }
+            var out by remember { mutableStateOf("") }
+            GlassField(text, { text = it; out = "" }, "Text to sign", singleLine = false)
+            PillButton("Sign", Modifier.fillMaxWidth(), enabled = text.isNotBlank()) { out = LegacyManager.guardianSigner.sign(text.trim().toByteArray()) }
+            if (out.isNotBlank()) { Caption(out); PillButton("Copy signature", Modifier.fillMaxWidth()) { copy(ctx, out); msg = "Signature copied." } }
+        }
     }
+}
+
+/** Guardians: people (each with their own key) who must agree before activation; at least two, chosen while alive. */
+@Composable
+private fun GuardiansCard(ctx: android.content.Context, plan: LegacyPlan?, changed: () -> Unit) {
+    GlassCard {
+        Title("Guardians")
+        Caption("At least two people you trust. Each opens Huzro on their own phone, copies their guardian key and sends it to you. Activation needs the number of guardians you choose; you cannot be a guardian yourself.")
+        Gap(6.dp)
+        plan?.let { p ->
+            p.guardians.forEach { Body("${it.name} · ${Signatures.fingerprint(it.publicKey)}", color = Mono.Ink) }
+            Caption("${p.threshold} of ${p.guardians.size} must agree · waiting period ${p.waitMs / 86_400_000L} days")
+        }
+        var list by remember { mutableStateOf(plan?.guardians?.joinToString("\n") { it.name + " " + it.publicKey }.orEmpty()) }
+        var k by remember { mutableStateOf((plan?.threshold ?: 2).toString()) }
+        var days by remember { mutableStateOf(((plan?.waitMs ?: (30L * 86_400_000L)) / 86_400_000L).toString()) }
+        var err by remember { mutableStateOf("") }
+        GlassField(list, { list = it }, "One guardian per line: name, space, guardian key", singleLine = false, minLines = 3)
+        GlassField(k, { k = it }, "How many must agree", number = true)
+        GlassField(days, { days = it }, "Waiting period (days)", number = true)
+        PillButton("Save guardians", Modifier.fillMaxWidth()) {
+            runCatching {
+                val gs = list.lines().map { it.trim() }.filter { it.isNotEmpty() }.map { l ->
+                    val i = l.lastIndexOf(' '); require(i > 0) { "Each line needs a name and a key" }
+                    Guardian(l.substring(0, i).trim(), l.substring(i + 1).trim())
+                }
+                LegacyPlan(gs, k.trim().toInt(), LegacyManager.ownerSigner.publicKey, days.trim().toLong().coerceAtLeast(1) * 86_400_000L)
+            }.onSuccess { LegacyManager.plan = it; err = "Saved."; changed() }.onFailure { err = it.message ?: "Invalid" }
+        }
+        if (err.isNotBlank()) Caption(err)
+    }
+}
+
+private fun sha256Hex(s: String) = java.security.MessageDigest.getInstance("SHA-256").digest(s.trim().toByteArray()).joinToString("") { "%02x".format(it) }
+
+private fun copy(ctx: android.content.Context, text: String) {
+    ctx.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Huzro", text))
 }

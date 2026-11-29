@@ -414,6 +414,36 @@ func (s *Server) Routes() http.Handler {
 		writeJSON(w, 200, map[string]any{"results": s.kb.Search(acctOf(r).ID, b.Q, b.K)})
 	}))
 
+	// Legacy anchors: the phone publishes the hash of its newest signed identity record here, so that a vault
+	// rolled back on the phone can be detected. Append-only: versions must increase.
+	m.HandleFunc("POST /api/legacy/anchor", a(func(w http.ResponseWriter, r *http.Request) {
+		var b struct {
+			Version int    `json:"version"`
+			Hash    string `json:"hash"`
+		}
+		if err := readJSON(r, 1<<12, &b); err != nil || b.Version < 1 || len(b.Hash) != 64 || strings.Trim(b.Hash, "0123456789abcdef") != "" {
+			fail(w, 400, "version and a 64-character hex hash are required")
+			return
+		}
+		ac := acctOf(r).ID
+		if last := s.db.One(`SELECT version FROM legacy_anchors WHERE account_id=? ORDER BY version DESC LIMIT 1`, ac); last != nil {
+			if v, _ := num(last["version"]); int(v) >= b.Version {
+				fail(w, 409, fmt.Sprintf("anchor v%d already recorded; versions only go forward", int(v)))
+				return
+			}
+		}
+		_, _ = s.db.Exec(`INSERT INTO legacy_anchors(account_id,version,hash,at) VALUES(?,?,?,?)`, ac, b.Version, b.Hash, now())
+		writeJSON(w, 200, map[string]any{"ok": true})
+	}))
+	m.HandleFunc("GET /api/legacy/anchor", a(func(w http.ResponseWriter, r *http.Request) {
+		row := s.db.One(`SELECT version, hash, at FROM legacy_anchors WHERE account_id=? ORDER BY version DESC LIMIT 1`, acctOf(r).ID)
+		if row == nil {
+			fail(w, 404, "no anchor yet")
+			return
+		}
+		writeJSON(w, 200, row)
+	}))
+
 	// memory stored on the server ("store memory in the AI")
 	m.HandleFunc("POST /api/memory/push", a(s.memoryPush))
 	m.HandleFunc("GET /api/memory/pull", a(func(w http.ResponseWriter, r *http.Request) {

@@ -92,3 +92,18 @@ func TestMemoryEncryptedAtRest(t *testing.T) {
 		t.Fatalf("pull %d %s", c, b)
 	}
 }
+
+// Legacy anchors only move forward, so a rolled-back vault cannot be re-anchored.
+func TestLegacyAnchorAppendOnly(t *testing.T) {
+	_, ts := newTestServer(t)
+	h := strings.Repeat("ab", 32)
+	if c, b := call(t, ts, "POST", "/api/legacy/anchor", map[string]any{"version": 5, "hash": h}, tok); c != 200 {
+		t.Fatalf("%d %s", c, b)
+	}
+	if c, _ := call(t, ts, "POST", "/api/legacy/anchor", map[string]any{"version": 3, "hash": h}, tok); c != 409 {
+		t.Fatalf("rollback accepted: %d", c)
+	}
+	if c, b := call(t, ts, "GET", "/api/legacy/anchor", nil, tok); c != 200 || !strings.Contains(string(b), `"version":5`) {
+		t.Fatalf("%d %s", c, b)
+	}
+}

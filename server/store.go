@@ -46,6 +46,10 @@ CREATE INDEX IF NOT EXISTS idx_mem_at ON memory_snapshots(at);`,
 	worldCoords,
 	// 5: accounts for buyers (multi-user), Telegram pairing and invites; account_id on every private table.
 	accountsSchema,
+	// 6: external anchors of Legacy vaults (append-only: the newest record hash of each account's identity vault).
+	`CREATE TABLE IF NOT EXISTS legacy_anchors (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, account_id INTEGER, version INTEGER, hash TEXT, at REAL);
+CREATE INDEX IF NOT EXISTS idx_anchor_acct ON legacy_anchors(account_id, version);`,
 }
 
 // OpenStore opens (or creates) the database and applies pending migrations.
