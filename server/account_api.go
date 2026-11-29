@@ -47,7 +47,7 @@ func (s *Server) accountRoutes(m *http.ServeMux, a, o func(http.HandlerFunc) htt
 
 	// A buyer turns an invite code into their own token. The token is shown once.
 	m.HandleFunc("POST /api/join", func(w http.ResponseWriter, r *http.Request) {
-		if !guard.allow("join:"+clientIP(r), 10, time.Hour) {
+		if !guard.allow("join:"+s.clientIP(r), 10, time.Hour) {
 			fail(w, 429, "too many attempts, try again later")
 			return
 		}
@@ -67,6 +67,10 @@ func (s *Server) accountRoutes(m *http.ServeMux, a, o func(http.HandlerFunc) htt
 	})
 
 	// Owner: buyers (no tokens, no private data), invites, suspend or reactivate.
+	// Owner: Telegram ownership. claim_code is shown only while no owner chat is set.
+	m.HandleFunc("GET /api/admin/telegram", o(func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, 200, map[string]any{"enabled": s.tg != nil, "owner_linked": s.ownerChat() != "", "claim_code": s.ownerClaimCode()})
+	}))
 	m.HandleFunc("GET /api/admin/accounts", o(func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, s.AccountList())
 	}))

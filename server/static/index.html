@@ -228,7 +228,7 @@ async function start(){
   $("login").style.display="none";$("app").style.display="block";nav();show("home");connect();loadDevices();loadReports()
   const d=new Date(Date.now()-new Date().getTimezoneOffset()*60000);$("lgDay").value=d.toISOString().slice(0,10);scForm()}
 
-function connect(){const p=location.protocol==="https:"?"wss":"ws";ws=new WebSocket(`${p}://${location.host}/ws/dashboard?token=${encodeURIComponent(TOKEN)}`);
+function connect(){const p=location.protocol==="https:"?"wss":"ws";ws=new WebSocket(`${p}://${location.host}/ws/dashboard`,["huzro","bearer."+TOKEN]);
   ws.onmessage=e=>onMsg(JSON.parse(e.data)); ws.onclose=()=>setTimeout(()=>TOKEN&&connect(),3000)}
 function onMsg(m){
   if(m.type==="telegram_linked"){toast("Telegram tersambung");loadAcct();return}
@@ -247,7 +247,7 @@ async function loadDevices(){try{DEVICES=await api("/api/devices")}catch(e){retu
 function renderDevices(){
   $("devices").innerHTML=DEVICES.length?DEVICES.map((d,n)=>{const s=STATE.status[d.name]||d.status||{};const on=STATE.online.includes(d.name);
    return `<div class="glass card"><div class="row"><span class="dot ${on?"on":""}"></span><h2 style="margin:0">${esc(d.name)}</h2><span class="dim">${on?"online":"offline · "+fmt(d.last_seen)}</span></div>
-   <div class="kv" style="margin-top:10px"><b>Baterai</b><span>${s.battery??"?"}% ${s.charging?" (mengisi)":""} · ${s.temp??"?"}°C</span><b>Jaringan</b><span>${esc(s.network||"-")}</span>
+   <div class="kv" style="margin-top:10px"><b>Baterai</b><span>${esc(s.battery??"?")}% ${s.charging?" (mengisi)":""} · ${esc(s.temp??"?")}°C</span><b>Jaringan</b><span>${esc(s.network||"-")}</span>
    <b>Aksesibilitas</b><span>${s.a11y?"aktif":"<b style=\"color:var(--ember)\">mati</b>"}</span><b>Shizuku</b><span>${esc(s.shizuku||"-")}</span>
    <b>Rekam</b><span>${s.recording?"nyala":"mati"}</span><b>Autopilot</b><span>${s.autopilot?"nyala":"mati"}</span>
    <b>Sekarang</b><span>${esc(s.current||"siaga")}<br><span class="dim">${esc(s.step||"")}</span></span></div>
@@ -256,7 +256,7 @@ function renderDevices(){
    <button class="btn" ${on?"":"disabled"} onclick="cmd(${n},'record',${!s.recording})">${s.recording?"Stop rekam":"Rekam"}</button>
    <button class="btn" ${on?"":"disabled"} onclick="cmd(${n},'autopilot',${!s.autopilot})">Autopilot ${s.autopilot?"off":"on"}</button>
    <button class="btn" ${on?"":"disabled"} onclick="cmd(${n},'learn')">Pelajari</button></div>
-   ${shots[d.name]?`<img class="shot" src="data:image/jpeg;base64,${shots[d.name]}">`:""}
+   ${shots[d.name]&&/^[A-Za-z0-9+/=]+$/.test(shots[d.name])?`<img class="shot" src="data:image/jpeg;base64,${shots[d.name]}">`:""}
    <div class="log" style="margin-top:10px">${esc((s.log||[]).slice(-14).join("\n"))}</div></div>`}).join(""):`<div class="glass card"><h2>Belum ada HP</h2><p class="muted">Di app Huzro: Setelan → Kontrol → Server VPS → isi alamat & token server ini, lalu nyalakan "Sambungkan ke VPS".</p></div>`}
 const devPath=i=>"/api/devices/"+encodeURIComponent(DEVICES[i].name);
 async function cmd(i,type,on){try{const r=await api(devPath(i)+"/command",{method:"POST",json:{type,on}});toast(r.sent?"Perintah terkirim":"HP offline")}catch(e){toast(e.message)}}
@@ -290,7 +290,7 @@ async function delSched(id){await api(`/api/schedules/${id}`,{method:"DELETE"});
 
 async function loadEvents(){const p=new URLSearchParams({day:$("lgDay").value,src:$("lgSrc").value,q:$("lgQ").value,limit:500});
   const r=await api("/api/events?"+p);const who={USER:"saya",AGENT:"agen",SYSTEM:"sistem"};
-  $("evRows").innerHTML=r.map(e=>`<tr><td>${fmt(e.at)}</td><td>${who[e.src]||e.src}</td><td>${esc(e.kind)}</td><td>${esc(e.pkg)}</td><td>${esc(e.label)} ${e.text?`<div class="dim">${esc(e.text.slice(0,300))}</div>`:""}</td></tr>`).join("")||`<tr><td colspan=5 class="muted">Tidak ada log.</td></tr>`}
+  $("evRows").innerHTML=r.map(e=>`<tr><td>${fmt(e.at)}</td><td>${esc(who[e.src]||e.src)}</td><td>${esc(e.kind)}</td><td>${esc(e.pkg)}</td><td>${esc(e.label)} ${e.text?`<div class="dim">${esc(e.text.slice(0,300))}</div>`:""}</td></tr>`).join("")||`<tr><td colspan=5 class="muted">Tidak ada log.</td></tr>`}
 
 async function loadKb(){const r=await api("/api/kb");$("kbRows").innerHTML=r.map(d=>`<tr><td>${esc(d.name)}</td><td>${d.chunks}</td><td>${d.chars}</td><td><button class="btn" onclick="delKb(${d.id})">Hapus</button></td></tr>`).join("")||`<tr><td colspan=4 class="muted">Belum ada dokumen.</td></tr>`}
 async function uploadKb(){const f=$("kbFile").files[0];if(!f)return;const fd=new FormData();fd.append("file",f);

@@ -8,8 +8,10 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"io/fs"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
@@ -22,7 +24,7 @@ import (
 var staticFS embed.FS
 
 // Version is the server version reported by /api/health.
-const Version = "1.2.2"
+const Version = "1.3.0"
 
 const maxMemoryBytes = 64 << 20
 
@@ -53,20 +55,52 @@ func (s *Server) tokenOK(tok string) bool {
 	return ok
 }
 
+// bearer reads the token from the Authorization header. Tokens in URLs are not accepted, because proxies,
+// tunnels and browsers write URLs to logs and history.
 func bearer(r *http.Request) string {
 	if h := r.Header.Get("authorization"); len(h) > 7 && strings.EqualFold(h[:7], "bearer ") {
 		return strings.TrimSpace(h[7:])
 	}
-	return r.URL.Query().Get("token")
+	return ""
+}
+
+// wsToken also accepts a token offered as the WebSocket subprotocol "bearer.<token>", because browsers cannot
+// set headers on a WebSocket; the dashboard offers ["huzro", "bearer.<token>"] and the server selects "huzro".
+func wsToken(r *http.Request) string {
+	if t := bearer(r); t != "" {
+		return t
+	}
+	for _, p := range strings.Split(r.Header.Get("sec-websocket-protocol"), ",") {
+		if p = strings.TrimSpace(p); strings.HasPrefix(p, "bearer.") {
+			return strings.TrimPrefix(p, "bearer.")
+		}
+	}
+	return ""
+}
+
+// authenticate resolves a token for a request, limiting failed attempts to 30 per minute per client.
+func (s *Server) authenticate(w http.ResponseWriter, r *http.Request, tok string) (Account, bool) {
+	ip := s.clientIP(r)
+	if guard.count("authfail:"+ip, time.Minute) >= 30 {
+		w.Header().Set("retry-after", "60")
+		fail(w, 429, "too many failed attempts; try again in a minute")
+		return Account{}, false
+	}
+	acct, ok := s.resolveToken(tok)
+	if !ok {
+		guard.allow("authfail:"+ip, 1<<30, time.Minute)
+		time.Sleep(150 * time.Millisecond)
+		fail(w, 401, "wrong token")
+		return Account{}, false
+	}
+	return acct, true
 }
 
 // auth accepts the owner token or a buyer token and puts the account on the request.
 func (s *Server) auth(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		acct, ok := s.resolveToken(bearer(r))
+		acct, ok := s.authenticate(w, r, bearer(r))
 		if !ok {
-			time.Sleep(150 * time.Millisecond) // slows down token guessing
-			fail(w, 401, "wrong token")
 			return
 		}
 		next(w, withAccount(r, acct))
@@ -346,7 +380,18 @@ func (s *Server) Routes() http.Handler {
 		if name == "" {
 			name = "document.txt"
 		}
-		writeJSON(w, 200, s.kb.Add(acctOf(r).ID, name, data))
+		ac := acctOf(r).ID
+		if ac != ownerID {
+			if n := len(s.kb.Docs(ac)); n >= maxKBDocs {
+				fail(w, 413, fmt.Sprintf("this account already has %d knowledge-base documents", n))
+				return
+			}
+		}
+		if s.overQuota(ac, len(data)) {
+			fail(w, 413, "storage quota of this account is full")
+			return
+		}
+		writeJSON(w, 200, s.kb.Add(ac, name, data))
 	}))
 	m.HandleFunc("GET /api/kb", a(func(w http.ResponseWriter, r *http.Request) { writeJSON(w, 200, s.kb.Docs(acctOf(r).ID)) }))
 	m.HandleFunc("DELETE /api/kb/{id}", a(func(w http.ResponseWriter, r *http.Request) {
@@ -377,8 +422,13 @@ func (s *Server) Routes() http.Handler {
 			fail(w, 404, "no memory stored yet")
 			return
 		}
+		plain, err := s.openMemory(str(row["body"]))
+		if err != nil {
+			fail(w, 500, "stored memory could not be decrypted")
+			return
+		}
 		w.Header().Set("content-type", "application/json; charset=utf-8")
-		_, _ = io.WriteString(w, str(row["body"]))
+		_, _ = io.WriteString(w, plain)
 	}))
 	m.HandleFunc("GET /api/memory/history", a(func(w http.ResponseWriter, r *http.Request) {
 		rows, _ := s.db.Query(`SELECT id, device, at, bytes, sha256 FROM memory_snapshots WHERE account_id=? ORDER BY id DESC LIMIT 30`, acctOf(r).ID)
@@ -390,6 +440,10 @@ func (s *Server) Routes() http.Handler {
 		return a(func(w http.ResponseWriter, r *http.Request) {
 			if !acctOf(r).Owner() && !s.cfg.MemberAI {
 				fail(w, 503, "AI brain on this server is not shared with buyers")
+				return
+			}
+			if !s.memberAIAllowed(acctOf(r).ID) {
+				fail(w, 429, "daily AI limit of this account reached")
 				return
 			}
 			h(w, r)
@@ -411,6 +465,10 @@ func (s *Server) Routes() http.Handler {
 			r.URL.Path = "/api/" + strings.TrimPrefix(r.URL.Path, "/api/v1/")
 		}
 		w.Header().Set("x-content-type-options", "nosniff")
+		w.Header().Set("x-frame-options", "DENY")
+		w.Header().Set("referrer-policy", "no-referrer")
+		// Script and connections stay on this origin, so injected script cannot send a token elsewhere.
+		w.Header().Set("content-security-policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
 		m.ServeHTTP(w, r)
 	})
 }
@@ -436,8 +494,17 @@ func (s *Server) memoryPush(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, map[string]any{"ok": true, "unchanged": true, "sha256": h})
 		return
 	}
+	if s.overQuota(ac, len(body)) {
+		fail(w, 413, "storage quota of this account is full")
+		return
+	}
+	stored, err := s.sealMemory(body)
+	if err != nil {
+		fail(w, 500, "could not store memory")
+		return
+	}
 	device := devKey(ac, strings.ReplaceAll(r.URL.Query().Get("device"), "/", ""))
-	id, err := s.db.Exec(`INSERT INTO memory_snapshots(device,at,bytes,sha256,body,account_id) VALUES(?,?,?,?,?,?)`, device, now(), len(body), h, body, ac)
+	id, err := s.db.Exec(`INSERT INTO memory_snapshots(device,at,bytes,sha256,body,account_id) VALUES(?,?,?,?,?,?)`, device, now(), len(body), h, stored, ac)
 	if err != nil {
 		fail(w, 500, "could not store memory")
 		return
@@ -518,7 +585,7 @@ func (s *Server) chat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	model := str(body["model"])
-	auto := model == "" || model == "auto"
+	auto := model == "" || model == "auto" || !acctOf(r).Owner() // buyers always get the owner's configured model
 	var url, key string
 	switch {
 	case s.cfg.BrainMode == "ollama":
@@ -550,7 +617,8 @@ func (s *Server) chat(w http.ResponseWriter, r *http.Request) {
 	}
 	resp, err := s.httpc.Do(req)
 	if err != nil {
-		fail(w, 502, "AI brain unreachable: "+err.Error())
+		log.Printf("ai gateway: %v", err)
+		fail(w, 502, "AI brain unreachable")
 		return
 	}
 	defer resp.Body.Close()
@@ -560,13 +628,11 @@ func (s *Server) chat(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) accept(w http.ResponseWriter, r *http.Request) (*conn, Account, bool) {
-	acct, ok := s.resolveToken(bearer(r))
+	acct, ok := s.authenticate(w, r, wsToken(r))
 	if !ok {
-		time.Sleep(150 * time.Millisecond)
-		http.Error(w, "wrong token", 401)
 		return nil, Account{}, false
 	}
-	ws, err := websocket.Accept(w, r, &websocket.AcceptOptions{CompressionMode: websocket.CompressionDisabled})
+	ws, err := websocket.Accept(w, r, &websocket.AcceptOptions{CompressionMode: websocket.CompressionDisabled, Subprotocols: []string{"huzro"}})
 	if err != nil {
 		return nil, Account{}, false
 	}

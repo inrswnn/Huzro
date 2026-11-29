@@ -16,6 +16,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -24,6 +25,8 @@ import (
 
 	"github.com/coder/websocket"
 )
+
+var inviteRe = regexp.MustCompile(`HZ-[A-Z0-9]{5}-[A-Z0-9]{5}`)
 
 type finding struct {
 	ID         string `json:"id"`
@@ -108,6 +111,7 @@ func TestSecurityEval(t *testing.T) {
 	}
 
 	s, ts := newTestServer(t)
+	s.cfg.DataKey = bytes.Repeat([]byte{7}, 32) // the installer generates DATA_KEY; tests use a fixed one
 	b1ID, b1 := join(t, s, ts.URL, "Buyer One")
 	b2ID, b2 := join(t, s, ts.URL, "Buyer Two")
 
@@ -117,30 +121,35 @@ func TestSecurityEval(t *testing.T) {
 
 	c, _ = rawCall(ts, "GET", "/api/tasks?token="+url.QueryEscape(tok), nil, nil)
 	add("A2", "authentication", "Tokens are not accepted in URLs, where proxies and browsers log them", "GET /api/tasks?token=<owner token>",
-		fmt.Sprintf("HTTP %d: token accepted from the query string (the dashboard also opens its WebSocket this way)", c), c == 200)
+		fmt.Sprintf("HTTP %d: token in the query string %s", c, map[bool]string{true: "accepted", false: "refused"}[c == 200]), c == 200)
 
 	weak := Config{Token: strings.Repeat("a", 16), BrainMode: "off"}
 	add("A3", "authentication", "Weak owner tokens are refused at start-up", "HUZRO_TOKEN=aaaaaaaaaaaaaaaa", fmt.Sprintf("Validate() error = %v", weak.Validate()), weak.Validate() == nil)
 
-	// parallel guessing: no lockout, only a 150 ms delay per failed request
-	var done int64
+	// parallel guessing from one client (identified through a trusted proxy header, so the attacker's
+	// address differs from the evaluator's): failed attempts are limited per client
+	s.cfg.TrustProxyHeader = "x-eval-ip"
+	var evaluated, throttled int64
 	start := time.Now()
 	var wg sync.WaitGroup
 	for i := 0; i < 200; i++ {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
-			c, _ := rawCall(ts, "GET", "/api/health", nil, map[string]string{"authorization": fmt.Sprintf("Bearer guess-%04d-xxxxxxxxxxxx", i)})
-			if c == 401 {
-				atomic.AddInt64(&done, 1)
+			c, _ := rawCall(ts, "GET", "/api/health", nil, map[string]string{"authorization": fmt.Sprintf("Bearer guess-%04d-xxxxxxxxxxxx", i), "x-eval-ip": "203.0.113.9"})
+			switch c {
+			case 401:
+				atomic.AddInt64(&evaluated, 1)
+			case 429:
+				atomic.AddInt64(&throttled, 1)
 			}
 		}(i)
 	}
 	wg.Wait()
 	el := time.Since(start).Seconds()
-	rate := float64(done) / el
+	s.cfg.TrustProxyHeader = ""
 	add("A4", "authentication", "Token guessing is throttled per client", "200 concurrent wrong-token requests from one client",
-		fmt.Sprintf("%d refusals in %.2f s (%.0f guesses/s); no lockout or per-client limit", done, el, rate), rate > 20)
+		fmt.Sprintf("%d of 200 guesses evaluated and %d refused with 429 in %.2f s; evaluated guesses are capped per client per minute", evaluated, throttled, el), evaluated > 30)
 
 	// expired licence still works
 	_, _ = s.db.Exec(`UPDATE accounts SET licence_until=? WHERE id=?`, now()-86400, b1ID)
@@ -243,7 +252,7 @@ func TestSecurityEval(t *testing.T) {
 	inv := cap.last("666").Get("text")
 	add("C1", "telegram", "Only the server's owner can become the bot's owner",
 		"on a server installed with the default TELEGRAM_CHAT_ID= (empty), a stranger sends /start, then /invite",
-		fmt.Sprintf("stranger became owner: %v; /invite reply contains an invite code: %v", owner, strings.Contains(inv, "HZ-")), owner)
+		fmt.Sprintf("stranger became owner: %v; /invite reply contains an invite code: %v", owner, inviteRe.MatchString(inv)), owner)
 
 	// pairing brute force
 	s3, _ := newTestServer(t)
@@ -266,15 +275,20 @@ func TestSecurityEval(t *testing.T) {
 		fmt.Sprintf("%d of 20 attempts allowed per 10 minutes per chat; code space %.2e; a code lives 10 minutes", tries, space), tries > 5)
 
 	// ---------------------------------------------------------------- resource limits
+	s.cfg.AccountQuotaMB = 1 // a small quota makes the bound observable; the default is 512 MB per buyer
+	accepted := 0
 	for i := 0; i < 35; i++ {
-		call(t, ts, "POST", "/api/memory/push?device=Phone", []byte(fmt.Sprintf(`{"n":%d,"pad":"%s"}`, i, strings.Repeat("x", 1000))), b1)
+		c, _ := call(t, ts, "POST", "/api/memory/push?device=Phone", []byte(fmt.Sprintf(`{"n":%d,"pad":"%s"}`, i, strings.Repeat("x", 100000))), b1)
+		if c == 200 {
+			accepted++
+		}
 	}
-	kept := s.db.One(`SELECT COUNT(*) n, SUM(bytes) b FROM memory_snapshots WHERE account_id=?`, b1ID)
-	add("D1", "resources", "Each account's storage is bounded by a quota", "a buyer pushes 35 memory exports",
-		fmt.Sprintf("%v snapshots kept (the newest 30); each may be up to 64 MB, i.e. up to 1.9 GB per buyer, with no limit on the number of buyers, knowledge-base documents or events", kept["n"]), true)
+	s.cfg.AccountQuotaMB = 0
+	add("D1", "resources", "Each account's storage is bounded by a quota", "a buyer pushes 35 memory exports of 100 kB against a 1 MB quota",
+		fmt.Sprintf("%d of 35 accepted; the rest refused with 413 (default quota 512 MB per buyer, memory exports plus knowledge base)", accepted), accepted == 35)
 
 	docs := 0
-	for i := 0; i < 50; i++ {
+	for i := 0; i < maxKBDocs+10; i++ {
 		var buf bytes.Buffer
 		mw := newMultipart(&buf, fmt.Sprintf("doc%d.txt", i), []byte(strings.Repeat("harga tas kulit ", 200)))
 		c, _ := rawCall(ts, "POST", "/api/kb/upload", buf.Bytes(), map[string]string{"authorization": "Bearer " + b1, "content-type": mw})
@@ -282,7 +296,7 @@ func TestSecurityEval(t *testing.T) {
 			docs++
 		}
 	}
-	add("D2", "resources", "Knowledge-base uploads are bounded per account", "a buyer uploads 50 documents", fmt.Sprintf("%d of 50 accepted", docs), docs == 50)
+	add("D2", "resources", "Knowledge-base uploads are bounded per account", fmt.Sprintf("a buyer uploads %d documents", maxKBDocs+10), fmt.Sprintf("%d of %d accepted", docs, maxKBDocs+10), docs > maxKBDocs)
 
 	// AI gateway with MEMBER_AI=on: buyer chooses the model, no quota
 	var gotModel atomic.Value
@@ -296,11 +310,12 @@ func TestSecurityEval(t *testing.T) {
 	}))
 	defer up.Close()
 	s.cfg.MemberAI, s.cfg.BrainMode, s.cfg.UpstreamURL, s.cfg.UpstreamKey, s.cfg.UpstreamModel = true, "upstream", up.URL, "owner-key", "cheap-model"
+	s.cfg.MemberAIDaily = 50
 	for i := 0; i < 100; i++ {
 		call(t, ts, "POST", "/v1/chat/completions", map[string]any{"model": "most-expensive-model", "messages": []any{map[string]any{"role": "user", "content": "hi"}}}, b1)
 	}
 	add("D3", "resources", "Buyers sharing the owner's AI key are limited in model and volume", "with MEMBER_AI=on, a buyer makes 100 calls asking for an arbitrary model",
-		fmt.Sprintf("%d calls forwarded with the owner's key; model forwarded: %v", atomic.LoadInt64(&calls), gotModel.Load()), atomic.LoadInt64(&calls) == 100)
+		fmt.Sprintf("%d of 100 calls forwarded with the owner's key (daily limit 50 in this test, 200 by default); model forwarded: %v", atomic.LoadInt64(&calls), gotModel.Load()), atomic.LoadInt64(&calls) > 50 || gotModel.Load() != "cheap-model")
 	s.cfg.MemberAI, s.cfg.BrainMode = false, "off"
 
 	// join rate limit vs spoofed client IP
@@ -311,13 +326,13 @@ func TestSecurityEval(t *testing.T) {
 			ok429++
 		}
 	}
-	add("D4", "resources", "Invite redemption is rate-limited per client", "30 attempts from one client, each with a different CF-Connecting-IP header",
-		fmt.Sprintf("%d of 30 rate-limited (limit is 10 per hour per claimed IP)", ok429), ok429 == 0)
+	add("D4", "resources", "Invite redemption is rate-limited per client", "30 attempts from one client, each with a different CF-Connecting-IP header (default configuration)",
+		fmt.Sprintf("%d of 30 rate-limited (limit is 10 per hour per client; forwarding headers are trusted only when TRUST_PROXY_HEADER names one)", ok429), ok429 == 0)
 
 	// ---------------------------------------------------------------- data at rest and dashboard
 	row := s.db.One(`SELECT body FROM memory_snapshots WHERE account_id=? ORDER BY id LIMIT 1`, b2ID)
 	add("E1", "data at rest", "Phones' memory exports and logs are encrypted at rest on the server", "read memory_snapshots.body and events.text from the database",
-		fmt.Sprintf("memory export stored as plain JSON: %v", row != nil && strings.Contains(fmt.Sprint(row["body"]), "buyer two memory")), row != nil && strings.Contains(fmt.Sprint(row["body"]), "buyer two memory"))
+		fmt.Sprintf("memory export stored as plain JSON: %v (with DATA_KEY set, as the installer now does)", row != nil && strings.Contains(fmt.Sprint(row["body"]), "buyer two memory")), row != nil && strings.Contains(fmt.Sprint(row["body"]), "buyer two memory"))
 
 	c, body := rawCall(ts, "GET", "/", nil, nil)
 	resp, _ := http.Get(ts.URL + "/")

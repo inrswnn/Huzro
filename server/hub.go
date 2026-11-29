@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"log"
+	"strconv"
 	"sync"
 	"time"
 
@@ -277,14 +278,14 @@ func (h *Hub) Handle(key string, msg map[string]any) {
 		item := map[string]any{"id": msg["id"], "device": key, "title": str(msg["title"]), "reason": str(msg["reason"]),
 			"auto": str(msg["auto"]), "timeout_ms": timeout, "created": now()}
 		h.mu.Lock()
-		h.approvals[str(msg["id"])] = item
+		h.approvals[apKey(acct, str(msg["id"]))] = item // ids are chosen by phones, so they are scoped to the account
 		h.mu.Unlock()
 		h.Broadcast(acct, map[string]any{"type": "approval", "item": publicItem(item)})
 	case "approval_closed":
 		h.mu.Lock()
-		item := h.approvals[str(msg["id"])]
+		item := h.approvals[apKey(acct, str(msg["id"]))]
 		if item != nil && str(item["device"]) == key {
-			delete(h.approvals, str(msg["id"]))
+			delete(h.approvals, apKey(acct, str(msg["id"])))
 		}
 		h.mu.Unlock()
 		h.Broadcast(acct, map[string]any{"type": "approval_closed", "id": msg["id"], "result": str(msg["result"])})
@@ -349,12 +350,17 @@ func publicItem(item map[string]any) map[string]any {
 	return out
 }
 
+// apKey scopes a phone-chosen approval id to its account, so one account's phone cannot displace another's approval.
+func apKey(acct int64, id string) string { return strconv.FormatInt(acct, 10) + ":" + id }
+
 // ApprovalAccount returns the account an approval belongs to (0 if unknown).
 func (h *Hub) ApprovalAccount(id string) int64 {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	if item := h.approvals[id]; item != nil {
-		return devAcct(str(item["device"]))
+	for _, item := range h.approvals {
+		if str(item["id"]) == id {
+			return devAcct(str(item["device"]))
+		}
 	}
 	return 0
 }
@@ -362,7 +368,7 @@ func (h *Hub) ApprovalAccount(id string) int64 {
 // AnswerApproval forwards an approval answer to the phone that asked, only if it belongs to acct.
 func (h *Hub) AnswerApproval(acct int64, id string, ok bool) bool {
 	h.mu.Lock()
-	item := h.approvals[id]
+	item := h.approvals[apKey(acct, id)]
 	h.mu.Unlock()
 	if item == nil || devAcct(str(item["device"])) != acct {
 		return false

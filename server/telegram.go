@@ -230,13 +230,23 @@ func (t *Telegram) handle(u map[string]any) {
 	if typ := str(ch["type"]); typ != "" && typ != "private" {
 		return
 	}
-	// before 1.2.0 the first /start claimed the bot; that still names the owner on a fresh server
-	if t.srv.ownerChat() == "" && strings.HasPrefix(text, "/start") {
-		t.db.Put("tg_chat", chat)
-		_, _ = t.db.Exec(`UPDATE accounts SET tg_chat=? WHERE id=1`, chat)
-		go t.SetCommands()
-	}
 	cmd, arg := splitCmd(text)
+	// A server without an owner chat is claimed with "/start <claim code>". The one-time code is printed in the
+	// server log at start-up and shown to the owner at GET /api/admin/telegram. A bare /start never makes anyone
+	// the owner (before 1.3.0 it did, so the first stranger to message the bot could claim it).
+	if t.srv.ownerChat() == "" && (cmd == "/start" || cmd == "/claim") && arg != "" {
+		if !guard.allow("claim:"+chat, 5, 10*time.Minute) {
+			t.SendTo(chat, "Too many attempts. Try again in 10 minutes.", nil)
+			return
+		}
+		if t.srv.claimOwnerChat(chat, arg) {
+			t.SendTo(chat, "You are now the owner of this bot.", nil)
+			go t.SetCommands()
+			return
+		}
+		t.SendTo(chat, "That claim code is not valid.", nil)
+		return
+	}
 	if cmd == "/link" {
 		t.link(chat, arg)
 		return

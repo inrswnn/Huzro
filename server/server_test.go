@@ -15,7 +15,7 @@ import (
 	"github.com/coder/websocket"
 )
 
-const tok = "test-token-1234567890"
+const tok = "test-token-1234567890-abcdefghijkl"
 
 func newTestServer(t *testing.T) (*Server, *httptest.Server) {
 	t.Helper()
@@ -119,11 +119,14 @@ func TestTaskFlowOverWebSocket(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	wsURL := "ws" + strings.TrimPrefix(ts.URL, "http") + "/ws/device?token=" + tok + "&name=Test%20Phone"
-	if _, _, err := websocket.Dial(ctx, "ws"+strings.TrimPrefix(ts.URL, "http")+"/ws/device?token=nope&name=x", nil); err == nil {
+	wsURL := "ws" + strings.TrimPrefix(ts.URL, "http") + "/ws/device?name=Test%20Phone"
+	if _, _, err := websocket.Dial(ctx, wsURL, authDial("nope")); err == nil {
 		t.Fatal("bad token websocket accepted")
 	}
-	ws, _, err := websocket.Dial(ctx, wsURL, nil)
+	if _, _, err := websocket.Dial(ctx, wsURL+"&token="+tok, nil); err == nil {
+		t.Fatal("token in the URL accepted")
+	}
+	ws, _, err := websocket.Dial(ctx, wsURL, authDial(tok))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -287,4 +290,9 @@ func TestMigrationsAreIdempotent(t *testing.T) {
 	if r := b.One(`SELECT MAX(version) v FROM schema_migrations`); str(r["v"]) != fmt.Sprint(len(migrations)) {
 		t.Fatalf("migrations: %v", r)
 	}
+}
+
+// authDial sends the token in the Authorization header, as phones do.
+func authDial(token string) *websocket.DialOptions {
+	return &websocket.DialOptions{HTTPHeader: http.Header{"Authorization": {"Bearer " + token}}}
 }

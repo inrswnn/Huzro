@@ -21,7 +21,8 @@ HUZRO_TOKEN=$TOKEN
 HUZRO_DATA=/var/lib/huzro
 HUZRO_ADDR=127.0.0.1:8787
 TZ=Asia/Jakarta
-# Telegram bot (optional)
+# Telegram bot (optional). Set TELEGRAM_CHAT_ID to your own chat id, or leave it empty and send
+# "/start <claim code>" to the bot; the code is printed in the log: journalctl -u huzro | grep claim
 TELEGRAM_TOKEN=
 TELEGRAM_CHAT_ID=
 DEFAULT_DEVICE=
@@ -39,6 +40,21 @@ grep -q '^WORLD_TICK_MIN=' /etc/huzro/huzro.env || cat >> /etc/huzro/huzro.env <
 WORLD_TICK_MIN=10
 PUBLIC_WORLD=on
 WORLD_AI=off
+ENV
+# Security settings (1.3.0; added on upgrade if missing)
+if ! grep -q '^DATA_KEY=' /etc/huzro/huzro.env; then
+  KEY=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')
+  cat >> /etc/huzro/huzro.env <<ENV
+# Key that encrypts memory exports at rest. Back it up: without it, stored memory cannot be read.
+DATA_KEY=$KEY
+ENV
+fi
+grep -q '^TRUST_PROXY_HEADER=' /etc/huzro/huzro.env || cat >> /etc/huzro/huzro.env <<'ENV'
+# Header with the real client address, set ONLY if a proxy you control sets it (Cloudflare: CF-Connecting-IP).
+TRUST_PROXY_HEADER=
+# Per-buyer limits: storage (MB) and AI gateway requests per day
+ACCOUNT_QUOTA_MB=512
+MEMBER_AI_DAILY=200
 ENV
 chmod 600 /etc/huzro/huzro.env
 

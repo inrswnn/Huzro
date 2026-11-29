@@ -35,7 +35,7 @@ func dialPhone(t *testing.T, base, token, name string) *websocket.Conn {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	ws, _, err := websocket.Dial(ctx, "ws"+strings.TrimPrefix(base, "http")+"/ws/device?token="+url.QueryEscape(token)+"&name="+url.QueryEscape(name), nil)
+	ws, _, err := websocket.Dial(ctx, "ws"+strings.TrimPrefix(base, "http")+"/ws/device?name="+url.QueryEscape(name), authDial(token))
 	if err != nil {
 		t.Fatal(err)
 	}

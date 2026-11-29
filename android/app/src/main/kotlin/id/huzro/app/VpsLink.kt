@@ -71,9 +71,10 @@ object VpsLink : ApprovalSink {
                 val done = CompletableDeferred<Unit>()
                 closed = done
                 val url = baseUrl().replaceFirst("https://", "wss://").replaceFirst("http://", "ws://") +
-                    "/ws/device?token=" + android.net.Uri.encode(token()) + "&name=" + android.net.Uri.encode(Build.MANUFACTURER + " " + Build.MODEL)
+                    "/ws/device?name=" + android.net.Uri.encode(Build.MANUFACTURER + " " + Build.MODEL)
                 val startedAt = System.currentTimeMillis()
-                ws = http.newWebSocket(Request.Builder().url(url).build(), listener)
+                // the token goes in a header, never in the URL, so proxies and logs never see it
+                ws = http.newWebSocket(Request.Builder().url(url).header("authorization", "Bearer ${token()}").build(), listener)
                 val statusJob = launch {
                     while (isActive) {
                         delay(20_000); sendStatus(); syncEvents()

@@ -58,6 +58,9 @@ func main() {
 	if srv.tg != nil {
 		srv.tg.world = srv.world
 		go srv.tg.Run(stop)
+		if code := srv.ownerClaimCode(); code != "" {
+			log.Printf("telegram: no owner chat yet; send \"/start %s\" to the bot to become its owner", code)
+		}
 	}
 
 	hs := &http.Server{Addr: cfg.Addr, Handler: srv.Routes(), ReadHeaderTimeout: 15 * time.Second}

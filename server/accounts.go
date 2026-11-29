@@ -99,9 +99,12 @@ func (s *Server) resolveToken(tok string) (Account, bool) {
 	if subtle.ConstantTimeCompare([]byte(tok), []byte(s.cfg.Token)) == 1 {
 		return Account{ID: ownerID, Name: "Owner", Role: "owner"}, true
 	}
-	row := s.db.One(`SELECT id,name,role,status FROM accounts WHERE token_hash=? AND id<>1`, hashToken(tok))
+	row := s.db.One(`SELECT id,name,role,status,licence_until FROM accounts WHERE token_hash=? AND id<>1`, hashToken(tok))
 	if row == nil || str(row["status"]) != "active" {
 		return Account{}, false
+	}
+	if until, _ := num(row["licence_until"]); until > 0 && until < now() {
+		return Account{}, false // licence expired
 	}
 	id, _ := num(row["id"])
 	_, _ = s.db.Exec(`UPDATE accounts SET last_seen=? WHERE id=?`, now(), int64(id))
@@ -111,6 +114,9 @@ func (s *Server) resolveToken(tok string) (Account, bool) {
 // Device keys: the owner's phones keep their plain names (so nothing changes for existing phones);
 // a buyer's phone is stored as "a<id>/<name>", which keeps names unique across accounts.
 func devKey(acct int64, name string) string {
+	// "/" is reserved for account prefixes (phones cannot register it), so a name taken from a URL can never
+	// address another account's phone; without this the owner, whose keys have no prefix, could reach "a5/Phone".
+	name = strings.ReplaceAll(name, "/", "-")
 	if name == "" {
 		return ""
 	}
@@ -164,6 +170,19 @@ func (l *limiter) allow(key string, n int, per time.Duration) bool {
 	}
 	l.hits[key] = append(keep, time.Now())
 	return true
+}
+
+// count returns how many hits a key has had within per, without recording one.
+func (l *limiter) count(key string, per time.Duration) int {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	cut, n := time.Now().Add(-per), 0
+	for _, t := range l.hits[key] {
+		if t.After(cut) {
+			n++
+		}
+	}
+	return n
 }
 
 var guard = &limiter{}
@@ -286,6 +305,32 @@ func (s *Server) ownerChat() string {
 	return s.db.Get("tg_chat", "")
 }
 
+// ownerClaimCode returns the one-time code that lets the owner claim the Telegram bot, or "" once an owner chat is set.
+func (s *Server) ownerClaimCode() string {
+	if s.ownerChat() != "" {
+		return ""
+	}
+	c := s.db.Get("tg_claim", "")
+	if c == "" {
+		c = randCode(12)
+		s.db.Put("tg_claim", c)
+	}
+	return c
+}
+
+// claimOwnerChat makes chat the owner's Telegram chat if code is the current claim code. The code then expires.
+func (s *Server) claimOwnerChat(chat, code string) bool {
+	want := s.ownerClaimCode()
+	got := strings.ToUpper(strings.NewReplacer(" ", "", "-", "").Replace(code))
+	if want == "" || subtle.ConstantTimeCompare([]byte(got), []byte(want)) != 1 {
+		return false
+	}
+	s.db.Put("tg_chat", chat)
+	_, _ = s.db.Exec(`UPDATE accounts SET tg_chat=? WHERE id=1`, chat)
+	s.db.Put("tg_claim", "")
+	return true
+}
+
 // chatFor returns the Telegram chat of an account ("" if none).
 func (s *Server) chatFor(acct int64) string {
 	if acct == ownerID {
@@ -336,9 +381,17 @@ func (s *Server) setStatus(id int64, status string) bool {
 }
 
 // clientIP is the visitor address (Cloudflare sends it in CF-Connecting-IP).
-func clientIP(r *http.Request) string {
-	if ip := r.Header.Get("cf-connecting-ip"); ip != "" {
-		return ip
+// clientIP is the connection address, or the address in TRUST_PROXY_HEADER when a trusted proxy sets it.
+// The header is never trusted by default, because any client can send it.
+func (s *Server) clientIP(r *http.Request) string {
+	if h := s.cfg.TrustProxyHeader; h != "" {
+		if ip := strings.TrimSpace(r.Header.Get(h)); ip != "" {
+			return ip
+		}
 	}
-	return strings.Split(r.RemoteAddr, ":")[0]
+	host := r.RemoteAddr
+	if i := strings.LastIndexByte(host, ':'); i > 0 {
+		host = host[:i]
+	}
+	return host
 }

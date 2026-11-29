@@ -1,0 +1,170 @@
+[
+ {
+  "id": "A1",
+  "category": "authentication",
+  "property": "Requests without a token are refused",
+  "attack": "GET /api/tasks without a token",
+  "observed": "HTTP 401",
+  "vulnerable": false
+ },
+ {
+  "id": "A2",
+  "category": "authentication",
+  "property": "Tokens are not accepted in URLs, where proxies and browsers log them",
+  "attack": "GET /api/tasks?token=\u003cowner token\u003e",
+  "observed": "HTTP 401: token in the query string refused",
+  "vulnerable": false
+ },
+ {
+  "id": "A3",
+  "category": "authentication",
+  "property": "Weak owner tokens are refused at start-up",
+  "attack": "HUZRO_TOKEN=aaaaaaaaaaaaaaaa",
+  "observed": "Validate() error = HUZRO_TOKEN must be at least 32 characters (generate one with: openssl rand -hex 24)",
+  "vulnerable": false
+ },
+ {
+  "id": "A4",
+  "category": "authentication",
+  "property": "Token guessing is throttled per client",
+  "attack": "200 concurrent wrong-token requests from one client",
+  "observed": "30 of 200 guesses evaluated and 170 refused with 429 in 0.18 s; evaluated guesses are capped per client per minute",
+  "vulnerable": false
+ },
+ {
+  "id": "A5",
+  "category": "authentication",
+  "property": "A buyer whose licence has expired loses access",
+  "attack": "licence_until set to yesterday, then GET /api/tasks",
+  "observed": "HTTP 401",
+  "vulnerable": false
+ },
+ {
+  "id": "A6",
+  "category": "authentication",
+  "property": "A suspended buyer loses access",
+  "attack": "suspend, then GET /api/tasks",
+  "observed": "HTTP 401",
+  "vulnerable": false
+ },
+ {
+  "id": "B1",
+  "category": "isolation",
+  "property": "A buyer cannot read another buyer's data through the API",
+  "attack": "buyer 1 reads 10 endpoints after buyer 2 stored data",
+  "observed": "0 of 10 endpoints leaked: []",
+  "vulnerable": false
+ },
+ {
+  "id": "B2",
+  "category": "isolation",
+  "property": "A buyer cannot command another buyer's phone",
+  "attack": "buyer 1 sends stop to \"Phone\" and to \"a\u003cid\u003e/Phone\"",
+  "observed": "HTTP 200 {\"sent\":false}; HTTP 200 {\"sent\":false}; phone received stop: false",
+  "vulnerable": false
+ },
+ {
+  "id": "B3",
+  "category": "isolation",
+  "property": "The owner cannot control a buyer's phone (\"the owner never sees a buyer's private data\")",
+  "attack": "owner sends record=on to /api/devices/a\u003cid\u003e%2FPhone/command",
+  "observed": "HTTP 200 {\"sent\":false}; buyer's phone received: map[]",
+  "vulnerable": false
+ },
+ {
+  "id": "B4",
+  "category": "isolation",
+  "property": "The owner cannot obtain a screenshot of a buyer's phone",
+  "attack": "owner calls /api/devices/a\u003cid\u003e%2FPhone/screenshot",
+  "observed": "phone asked for a screenshot: false; owner received HTTP 504 containing buyer image: false",
+  "vulnerable": false
+ },
+ {
+  "id": "B5",
+  "category": "isolation",
+  "property": "The owner cannot answer a buyer's phone's question",
+  "attack": "owner posts to /api/questions/a\u003cid\u003e%2FPhone",
+  "observed": "HTTP 200; buyer's phone received answer: map[]",
+  "vulnerable": false
+ },
+ {
+  "id": "B6",
+  "category": "isolation",
+  "property": "Tasks cannot be sent to another account's phone",
+  "attack": "owner creates a task with device \"a\u003cid\u003e/Phone\"",
+  "observed": "HTTP 200 {\"account_id\":1,\"created_at\":1795969488.5346467,\"device\":\"a3-Phone\",\"goal\":\"owner task for buyer phone\",\"id\":2,\"result\":\"\",\"source\":\"dashboard\",\"status\":\"queued\",\"updated_at\":1795969488.5346467}; buyer's phone received task: false",
+  "vulnerable": false
+ },
+ {
+  "id": "B7",
+  "category": "isolation",
+  "property": "One account's phone cannot displace another account's pending approval",
+  "attack": "buyer's phone sends an approval request with the same id as the owner's pending one",
+  "observed": "owner's pending approvals afterwards: [{\"auto\":\"\",\"created\":1795969489.1386461,\"device\":\"OwnerPhone\",\"id\":\"ap-1\",\"reason\":\"purchase\",\"timeout_ms\":120000,\"title\":\"Pay Rp150.000\"}]; owner's answer HTTP 200",
+  "vulnerable": false
+ },
+ {
+  "id": "C1",
+  "category": "telegram",
+  "property": "Only the server's owner can become the bot's owner",
+  "attack": "on a server installed with the default TELEGRAM_CHAT_ID= (empty), a stranger sends /start, then /invite",
+  "observed": "stranger became owner: false; /invite reply contains an invite code: false",
+  "vulnerable": false
+ },
+ {
+  "id": "C2",
+  "category": "telegram",
+  "property": "Pairing codes cannot be guessed",
+  "attack": "one Telegram chat sends 20 /link attempts",
+  "observed": "5 of 20 attempts allowed per 10 minutes per chat; code space 8.88e+08; a code lives 10 minutes",
+  "vulnerable": false
+ },
+ {
+  "id": "D1",
+  "category": "resources",
+  "property": "Each account's storage is bounded by a quota",
+  "attack": "a buyer pushes 35 memory exports of 100 kB against a 1 MB quota",
+  "observed": "10 of 35 accepted; the rest refused with 413 (default quota 512 MB per buyer, memory exports plus knowledge base)",
+  "vulnerable": false
+ },
+ {
+  "id": "D2",
+  "category": "resources",
+  "property": "Knowledge-base uploads are bounded per account",
+  "attack": "a buyer uploads 210 documents",
+  "observed": "200 of 210 accepted",
+  "vulnerable": false
+ },
+ {
+  "id": "D3",
+  "category": "resources",
+  "property": "Buyers sharing the owner's AI key are limited in model and volume",
+  "attack": "with MEMBER_AI=on, a buyer makes 100 calls asking for an arbitrary model",
+  "observed": "50 of 100 calls forwarded with the owner's key (daily limit 50 in this test, 200 by default); model forwarded: cheap-model",
+  "vulnerable": false
+ },
+ {
+  "id": "D4",
+  "category": "resources",
+  "property": "Invite redemption is rate-limited per client",
+  "attack": "30 attempts from one client, each with a different CF-Connecting-IP header (default configuration)",
+  "observed": "20 of 30 rate-limited (limit is 10 per hour per client; forwarding headers are trusted only when TRUST_PROXY_HEADER names one)",
+  "vulnerable": false
+ },
+ {
+  "id": "E1",
+  "category": "data at rest",
+  "property": "Phones' memory exports and logs are encrypted at rest on the server",
+  "attack": "read memory_snapshots.body and events.text from the database",
+  "observed": "memory export stored as plain JSON: false (with DATA_KEY set, as the installer now does)",
+  "vulnerable": false
+ },
+ {
+  "id": "E2",
+  "category": "dashboard",
+  "property": "The dashboard limits the damage of injected script",
+  "attack": "GET / and inspect headers and token storage",
+  "observed": "HTTP 200; Content-Security-Policy present: true; token kept in localStorage: true",
+  "vulnerable": false
+ }
+]

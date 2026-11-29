@@ -1,8 +1,10 @@
 package main
 
 import (
+	"encoding/hex"
 	"errors"
 	"os"
+	"strconv"
 	"strings"
 )
 
@@ -29,6 +31,13 @@ type Config struct {
 	OwnerName     string
 	PublicWorld   bool // read-only public view of the Digital World (residents only, never the owner)
 	MemberAI      bool // let buyers use the server's AI brain (spends the owner's AI quota)
+	// TrustProxyHeader names a header carrying the client address set by a trusted reverse proxy
+	// (e.g. CF-Connecting-IP behind Cloudflare). Empty: use the connection address. Never trust it otherwise,
+	// because any client can send the header.
+	TrustProxyHeader string
+	DataKey          []byte // 32-byte key for encrypting memory exports at rest (DATA_KEY, 64 hex characters)
+	AccountQuotaMB   int    // storage per buyer account (memory exports + knowledge base)
+	MemberAIDaily    int    // AI gateway requests per buyer per day
 }
 
 func env(keys []string, def string) string {
@@ -69,13 +78,19 @@ func LoadConfig() Config {
 		def = "upstream"
 	}
 	c.BrainMode = strings.ToLower(env([]string{"BRAIN_MODE"}, def))
+	c.TrustProxyHeader = env([]string{"TRUST_PROXY_HEADER"}, "")
+	if k, err := hex.DecodeString(env([]string{"DATA_KEY"}, "")); err == nil && len(k) == 32 {
+		c.DataKey = k
+	}
+	c.AccountQuotaMB = envInt("ACCOUNT_QUOTA_MB", 512)
+	c.MemberAIDaily = envInt("MEMBER_AI_DAILY", 200)
 	return c
 }
 
 // Validate refuses to start with a weak token, so the server is never open to everyone.
 func (c Config) Validate() error {
-	if len(c.Token) < 16 {
-		return errors.New("HUZRO_TOKEN must be set and at least 16 characters (see .env.example)")
+	if err := checkToken(c.Token); err != nil {
+		return err
 	}
 	switch c.BrainMode {
 	case "off", "ollama", "upstream":
@@ -83,4 +98,30 @@ func (c Config) Validate() error {
 		return errors.New("BRAIN_MODE must be off, ollama or upstream")
 	}
 	return nil
+}
+
+// checkToken refuses owner tokens that are short, guessable or unusable in a WebSocket subprotocol.
+func checkToken(t string) error {
+	if len(t) < 32 {
+		return errors.New("HUZRO_TOKEN must be at least 32 characters (generate one with: openssl rand -hex 24)")
+	}
+	distinct := map[rune]bool{}
+	for _, r := range t {
+		ok := r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || strings.ContainsRune("-._~", r)
+		if !ok {
+			return errors.New("HUZRO_TOKEN may contain only letters, digits and - . _ ~")
+		}
+		distinct[r] = true
+	}
+	if len(distinct) < 10 {
+		return errors.New("HUZRO_TOKEN is too repetitive; generate one with: openssl rand -hex 24")
+	}
+	return nil
+}
+
+func envInt(name string, def int) int {
+	if v, err := strconv.Atoi(strings.TrimSpace(os.Getenv(name))); err == nil && v >= 0 {
+		return v
+	}
+	return def
 }
