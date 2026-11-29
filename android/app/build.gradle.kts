@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -5,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "id.nuckelavee.app"
+    namespace = "id.huzro.app"
     compileSdk = 35
 
     defaultConfig {
@@ -38,7 +40,7 @@ android {
     // Kunci tanda tangan tetap: update APK bisa langsung menimpa versi lama tanpa uninstall.
     // Release signing is read from keystore.properties (not committed). Without it, release builds are unsigned.
     val ksFile = rootProject.file("keystore.properties")
-    val ks = java.util.Properties().apply { if (ksFile.exists()) ksFile.inputStream().use { load(it) } }
+    val ks = Properties().also { p -> if (ksFile.exists()) ksFile.inputStream().use { p.load(it) } }
     signingConfigs {
         create("nuck") {
             if (ksFile.exists()) {

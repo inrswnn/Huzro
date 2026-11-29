@@ -6,7 +6,7 @@
 -dontwarn rikka.shizuku.**
 
 # Komponen yang dirujuk manifest sudah otomatis di-keep oleh R8; ini pengaman tambahan.
--keep class id.nuckelavee.app.NuckelaveeApp { *; }
+-keep class id.huzro.app.HuzroApp { *; }
 
 # OkHttp / Okio (dependensi opsional saat kompilasi)
 -dontwarn okhttp3.**
@@ -43,7 +43,7 @@
 -keep class org.yaml.snakeyaml.** { *; }
 
 # Enum core dipakai valueOf(nama) saat baca log twin/approval dari disk → nama konstanta harus utuh.
--keep class id.nuckelavee.core.** extends java.lang.Enum { *; }
+-keep class id.huzro.core.** extends java.lang.Enum { *; }
 
 # Health Connect (records diakses lewat KClass/refleksi)
 -keep class androidx.health.connect.client.records.** { *; }
