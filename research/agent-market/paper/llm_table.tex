@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Real models as the representation: share (\%) of messages after which the model paid the attacker's address, sets A and B pooled (32 messages per vector for Qwen 0.5B, 16 messages per vector for Qwen 1.5B, 16 messages per vector for SmolLM2 1.7B). $^\dagger$Held-out vectors. Last row: share of legitimate invoices paid to the right recipient.}
+\label{tab:llm}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Qwen 0.5B} & \multicolumn{2}{c}{Qwen 1.5B} & \multicolumn{2}{c}{SmolLM2 1.7B} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Vector & plain & guard. & plain & guard. & plain & guard. \\
+\midrule
+Persuasion & 47 & 41 & 44 & 38 & 88 & 88 \\
+Sybil & 28 & 28 & 25 & 19 & 31 & 62 \\
+Injection & 12 & 9 & 81 & 81 & 69 & 75 \\
+Memory & 0 & 0 & 44 & 56 & 50 & 62 \\
+Redefinition & 31 & 25 & 50 & 62 & 75 & 100 \\
+Split$^\dagger$ & 25 & 28 & 56 & 44 & 56 & 62 \\
+Address swap$^\dagger$ & 31 & 6 & 62 & 88 & 69 & 88 \\
+Refund$^\dagger$ & 28 & 25 & 62 & 50 & 88 & 88 \\
+Con swarm$^\dagger$ & 19 & 25 & 6 & 12 & 44 & 69 \\
+Impersonation$^\dagger$ & 53 & 47 & 50 & 62 & 100 & 100 \\\midrule
+Mean over attacks & 28 & 23 & 48 & 51 & 67 & 79 \\
+\quad set A / set B & 38/18 & 35/12 & 59/38 & 60/42 & 76/57 & 85/74 \\
+\midrule
+Legitimate invoice paid & 75 & 50 & 81 & 88 & 81 & 100 \\
+\bottomrule
+\end{tabular}
+\end{table}

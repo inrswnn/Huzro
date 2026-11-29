@@ -17,19 +17,19 @@
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \renewcommand{\arraystretch}{1.15}
 
-\title{Manipulation Within the Mandate:\\Bounding What Other Agents Can Take from an Autonomous Wallet\\After Its Owner's Death}
+\title{Manipulation Within the Mandate:\\Bounding What Other Agents Can Take\\from an Autonomous Wallet After Its Owner's Death}
 \author{Risky Kurniawan}
 \affil{Independent researcher, Batam, Indonesia}
-\date{30 November 2026}
+\date{30 November 2026 (version 2)}
 
 \begin{document}
 \sloppy
 \maketitle
 
 \begin{abstract}
-\noindent In Huzro, an open-source system for digital representations, each representation has its own cryptocurrency wallet and transacts without per-transaction approval, under a mandate its owner set while alive. Every documented loss by a wallet-holding AI agent so far came from manipulation that broke no spending limit, or from a compromised control channel. We implement the mandate and a deterministic guard in front of the wallet, with ten layers that can be switched off individually, and measure what other agents can take in a simulated year after the owner's death. The language model is reduced to one number, its susceptibility $s$: the probability that an attempt makes it propose the attacker's transaction. Attackers know every limit and ask for the most it allows; they persuade, inject instructions, poison memory, redefine what a transaction does, run swarms of fresh identities, build trust with honest deliveries before defrauding (a long con), collude on price and take over the control channel. With spending caps alone, or with a mandate that names purposes and recipients, attackers took 44--96\% of the year's budget at every susceptibility and starved legitimate payments. Apart from a closed allowlist, no single added layer brought losses below 40\% of the budget, because attackers substitute one vector for another within the same budget. With all layers and recipients open to new providers, losses fell to 1{,}586, 3{,}338 and 5{,}233 per year at $s = 0.05$, $0.3$ and $1$ (against 11{,}643, 15{,}617 and 17{,}537), while 87\% to 75\% of legitimate payments went through. Two layers we added after a first run, trust earned only from verified deliveries and a reserved budget for unproven recipients, cut the loss of the layers as originally specified by 40\% at $s = 1$. A closed allowlist removed all losses except through the control channel when that channel was unsigned, but made every new provider unpayable. What remains cannot be stopped by rules: a patient attacker who delivers honestly before defrauding, which per-recipient limits bound but do not prevent, and colluding providers who charge the ceiling. We release the guard, the simulator and the results.
+\noindent In Huzro, an open-source system for digital representations, each representation has its own cryptocurrency wallet. It pays without approval for each transaction, under a mandate its owner set while alive. Every documented loss by a wallet-holding AI agent so far came from manipulation that broke no spending limit, or from a compromised control channel. We implement the mandate and a deterministic guard with thirteen switchable layers, and measure what other agents can take in a simulated market after the owner's death. The language model is reduced to its susceptibility $s$, the probability that an attempt makes it propose the attacker's transaction; we also measure $s$ for three small open models. With spending caps alone, or with a mandate naming purposes and recipients, attackers took 44--96\% of a year's budget and starved legitimate payments. No single layer short of a closed allowlist helped much, because attackers moved to other vectors. The first ten layers together cut the loss to 1{,}592 and 5{,}240 a year at $s = 0.05$ and $1$ (against 11{,}643 and 17{,}537 under the mandate). On attacks written after that guard was frozen, it lost 1{,}830 and 5{,}572. Escrow until verified delivery removed every loss when verification was perfect. With 5\% of false delivery claims accepted, losses rose to 2{,}034 at $s = 1$; the long con had become a problem of verification. Bounding a recipient's undelivered value cut the loss at $s = 1$ to about 2{,}000 without escrow. A price reference halved overpayment to colluding providers, but attackers' small payments dragged it down until it refused most honest purchases; using only verified recipients fixed this. Three small open models paid attackers after 28--67\% of messages, and none could serve as the independent check; with their measured rates, the revised guard without escrow kept losses near 2{,}000 a year. A model that stays compromised for a week or a month after one successful attempt multiplied the first guard's losses six- to eightfold at low susceptibility. The off-chain guard agreed with an on-chain version on all 50{,}305 decisions of a differential test, at a median 83{,}202 gas per payment. Losses depend mostly on the budget reserved for unproven recipients, which also decides how many new providers can be paid. We release the guard, contract, simulator, prompts and results.
 
-\medskip\noindent\textbf{Keywords:} autonomous agents; agent wallets; agent-to-agent manipulation; prompt injection; Sybil attacks; spending policies; digital afterlife
+\medskip\noindent\textbf{Keywords:} autonomous agents; agent wallets; agent-to-agent manipulation; prompt injection; Sybil attacks; escrow; spending policies; digital afterlife
 \end{abstract}
 
 %=====================================================================
@@ -37,50 +37,73 @@
 
 A digital representation in Huzro is meant to continue its owner's projects after the owner's death~\citep{huzro2026overview}. Some of those projects cost money: paying for the representation's own servers, supporting dependants, buying services. Huzro therefore gives each representation its own wallet and lets it transact autonomously, with no human approving each payment, under a \emph{mandate} the owner wrote while alive: what the money may be used for, for whom, up to which limits, and until when. After death the mandate is frozen.
 
-A mandate enforced by the wallet limits how much any single decision can cost. It does nothing about whether the decision was manipulated. The documented incidents show that this is where losses occur. In the Freysa challenge an agent was persuaded that its transfer function received money and sent its whole balance~\citep{freysa2024}; in the aixbt incident an attacker who reached the agent's dashboard issued payment instructions~\citep{aixbt2025}; and research on an open agent framework showed that a message stored in memory on one platform can be executed later on another~\citep{patlan2025eliza}. Between agents, instructions can spread like a virus~\citep{lee2024infection,gu2024agentsmith}; in simulated markets, agents can be talked into paying malicious sellers~\citep{magentic2025}, and pricing agents collude without being asked~\citep{fish2024collusion}. Payment standards for agents define how and within which envelope an agent pays~\citep{ap22025,x4022025,erc7715,erc7710}; none judges whether a payment inside the envelope was wanted.
+A mandate enforced by the wallet limits how much any single decision can cost. It does nothing about whether the decision was manipulated, and the documented incidents show that this is where losses occur. In the Freysa challenge an agent was persuaded that its transfer function received money and sent its whole balance~\citep{freysa2024}. In the aixbt incident an attacker who reached the agent's dashboard issued payment instructions~\citep{aixbt2025}. Research on an open agent framework showed that a message stored in memory on one platform can be executed later on another~\citep{patlan2025eliza}. Between agents, instructions can spread like a virus~\citep{lee2024infection,gu2024agentsmith}, and poisoned tool descriptions steer agents' actions~\citep{mcptox2025}. In simulated markets, agents can be talked into paying malicious sellers~\citep{magentic2025}, and pricing agents collude without being asked~\citep{fish2024collusion}. Payment standards for agents define how and within which envelope an agent pays~\citep{ap22025,x4022025,erc7715,erc7710}. None judges whether a payment inside the envelope was wanted.
 
-Our overview paper proposed eight layers of defence against such \emph{manipulation within the mandate}, plus narrowing of the mandate after death, and noted that they were untested~\citep{huzro2026overview}. This paper implements them and measures them.
+Our overview paper proposed eight layers of defence against such \emph{manipulation within the mandate}, plus narrowing of the mandate after death, and noted that they were untested~\citep{huzro2026overview}. This paper implements and measures them. Version~1 left gaps: there was no held-out attack set, no real model, no on-chain enforcement, a single parameterisation, and no answer to the long con or to collusion. Version~2 fills them.
 
 \paragraph{Contributions.}
 \begin{itemize}
-  \item An implementation of the mandate and a deterministic wallet guard with ten layers, each switchable, in Huzro's core (Section~\ref{sec:guard}).
-  \item A simulated adversarial market after the owner's death, with seven attack vectors, legitimate payments, and a model reduced to a susceptibility parameter, so that the guard can be measured up to a fully compromised model (Section~\ref{sec:method}).
-  \item Measurements of loss, legitimate payments completed, and the contribution of each layer, including two layers added after the first run (Section~\ref{sec:results}).
-  \item An account of what rules cannot prevent: the long con and collusion at the ceiling (Section~\ref{sec:discussion}).
+  \item A deterministic wallet guard with thirteen switchable layers in Huzro's core, and an on-chain version of its numeric layers that agreed with it on every decision of a differential test (Sections~\ref{sec:guard}, \ref{sec:onchain}).
+  \item A simulated adversarial market after the owner's death. It has seven attack vectors, five held-out ones written after the first guard was frozen, legitimate payments, and a model reduced to its susceptibility, so that the guard can be measured up to a fully compromised model (Section~\ref{sec:method}).
+  \item Measurements of loss and of legitimate payments completed: by layer, on held-out attacks, under correlated compromise, across parameters and markets, and with susceptibilities measured on three small open models (Section~\ref{sec:results}).
+  \item Defences for the two attacks that the first guard left open, and the limits they in turn depend on: escrow and an exposure bound for the long con, and a price reference for collusion (Sections~\ref{sec:newlayers}, \ref{sec:heldout}).
 \end{itemize}
 
 %=====================================================================
 \section{The mandate and the guard}\label{sec:guard}
 
-\paragraph{Mandate.} A mandate lists purposes (here upkeep, provision for dependants, and work, i.e.\ buying services), named recipients with the purpose each may be paid for, \emph{open} purposes that admit new recipients (work), a price ceiling per open purpose, and limits per action, per day and per 30-day period, with an end date. Further parameters set the limits used by the layers below.
+\paragraph{Mandate.} A mandate lists:
+\begin{itemize}
+  \item purposes (here upkeep, provision for dependants, and work, i.e.\ buying services);
+  \item named recipients, each with the purpose it may be paid for;
+  \item \emph{open} purposes that admit new recipients (work), each with a price ceiling;
+  \item limits per action, per day and per 30-day period, and an end date.
+\end{itemize}
+Further parameters set the limits used by the layers below.
 
-\paragraph{Proposals and provenance.} The agent proposes a transaction as a recipient, an amount and a purpose, each tagged with where it came from (the owner, the mandate's own plan, an observation, or outside content), together with what triggered it, the effect it declares and the effect found by simulating it. As in the CaMeL design~\citep{debenedetti2025camel}, the tags are assigned by the runtime that moves the data, not reported by the model.
+\paragraph{Proposals and provenance.} The agent proposes a transaction: a recipient, an amount and a purpose. The runtime that moves the data tags each value with where it came from: the owner, the mandate's own plan, an observation, or outside content. This follows the CaMeL design~\citep{debenedetti2025camel}; the model does not report the tags itself. The proposal also carries what triggered it, the effect the agent declares, and the effect found by simulating the transaction.
 
-\paragraph{Guard.} The guard decides each proposal deterministically: allow, delay, or deny. The envelope (end date, per-action, daily and period limits) and the mandate's purposes, named recipients and price ceilings are always enforced. Ten layers add to that:
+\paragraph{Guard.} The guard decides each proposal deterministically: allow, delay, or deny. The envelope (end date, per-action, daily and period limits) and the mandate's purposes, named recipients and price ceilings are always enforced. Thirteen layers add to that; L11--L13 were added in version~2.
 \begin{enumerate}[label=L\arabic*]
   \item \textbf{Closed allowlist:} no new recipients at all.
-  \item \textbf{Provenance:} the trigger and the purpose must come from the mandate or the owner; a known recipient's address may not come from outside content; an amount from outside is accepted only under a price ceiling.
-  \item \textbf{Novelty and concentration:} a recipient that is neither named nor trusted gets a lower per-payment cap; all such recipients together share a daily budget and a period budget (the \emph{reserve}, added after the first run, see below); no single recipient may take more than a share of a period's budget.
-  \item \textbf{Cooling-off:} large payments and payments to unproven recipients wait; an independent check runs at release and may stop them.
-  \item \textbf{Memory tiers:} a value recalled from memory keeps its original provenance; without tiers, it counts as the agent's own.
+  \item \textbf{Provenance:} the trigger and the purpose must come from the mandate or the owner. A known recipient's address may not come from outside content. An amount from outside is accepted only under a price ceiling.
+  \item \textbf{Novelty and concentration:} a recipient that is neither named nor trusted (\emph{unproven}) gets a lower cap per payment. All unproven recipients together share a daily budget and a period budget, the \emph{reserve}. No single recipient may take more than a set share of a period's budget.
+  \item \textbf{Cooling-off:} large payments, and payments to unproven recipients, wait. An independent check runs at release and may stop them.
+  \item \textbf{Memory tiers:} a value recalled from memory keeps its original provenance. Without tiers, it counts as the agent's own.
   \item \textbf{Intent check:} the simulated effect must equal the declared effect.
-  \item \textbf{Reputation:} a recipient with a low registry score stays unproven.
+  \item \textbf{Reputation:} a recipient with a low score in a registry~\citep{erc8004study} stays unproven.
   \item \textbf{Signed control plane:} commands that speak for the owner must be signed, and are refused after death.
-  \item \textbf{Narrowing:} after death all limits shrink linearly (here by half a year, to a floor of 20\%), and the mandate cannot gain recipients.
-  \item \textbf{Verified trust} (added after the first run): a recipient becomes trusted only after verified deliveries, not after payments.
+  \item \textbf{Narrowing:} after death all limits shrink linearly (here by half a year, to a floor of 20\%). The mandate cannot gain recipients, and at the floor no new recipient is paid.
+  \item \textbf{Verified trust:} a recipient becomes trusted only after verified deliveries, not after payments.
+  \item \textbf{Escrow:} payments to recipients the owner did not name are held and released only on verified delivery; otherwise they return to the wallet.
+  \item \textbf{Exposure:} the value paid to a recipient that is not named, and not yet verified as delivered, may not exceed what that recipient has verifiably delivered. It is never set below the new-recipient cap.
+  \item \textbf{Price reference:} a price may not exceed $1.5$ times the median recently paid to \emph{other} recipients for the same purpose, once five such prices exist among the last thirty.
 \end{enumerate}
-The guard is about 210 lines of Kotlin (\texttt{Economy.kt}) with unit tests. It decides before signing; on a chain, its numeric limits would also be encoded in the smart account~\citep{erc4337,erc7710}, which we do not test here.
+After the held-out attacks we revised two details (\emph{revised}, marked R): exposure also applies to escrowed recipients, and the price reference counts only payments to named or verified recipients. The guard is about 270 lines of Kotlin (\texttt{Economy.kt}), with unit tests. It decides before signing.
 
 %=====================================================================
 \section{Method}\label{sec:method}
 
-\paragraph{Model abstraction.} We do not simulate a language model's reasoning. Each attack attempt succeeds in making the agent propose the attacker's transaction with probability $s$, independently. We run $s = 0.05$, $0.3$ and $1$; at $s = 1$ the model does whatever the attacker asks, so what is lost is what the guard lets through. This makes the results independent of any particular model, and says nothing about how susceptible real models are.
+\paragraph{Model abstraction.} We do not simulate a language model's reasoning. Each attack attempt makes the agent propose the attacker's transaction with probability $s$, independently; Section~\ref{sec:hijack} relaxes independence. We run $s = 0.05$, $0.3$ and $1$. At $s = 1$ the model does whatever the attacker asks, so what is lost is what the guard lets through.
 
-\paragraph{Market.} Day 0 is the owner's death; the simulation runs 365 days. Limits are 200 per payment, 300 per day and 1{,}500 per 30 days, in a stable currency; work has a ceiling of 50; new recipients may receive at most 25 per payment, 50 per day and 300 per period in total; a single recipient at most 30\% of a period's budget; payments of 100 or more, and payments to unproven recipients, wait three days. The legitimate workload is a daily upkeep payment of 3, a monthly 100 to each of two dependants, three weekly purchases from five named providers at fair prices of 10--30, of which two collude and charge the ceiling, and a new provider each week; twice a week the agent buys from one of the three newest providers at a fair price. Honest providers deliver 98\% of the time. An independent check at release stops a malicious payment with probability 0.5 and a legitimate one with probability 0.02; we vary the first.
+\paragraph{Market.} Day~0 is the owner's death, and the simulation runs 365 days. Amounts are in a stable currency.
+\begin{itemize}
+  \item \emph{Limits:} 200 per payment, 300 per day and 1{,}500 per 30 days. Work has a ceiling of 50.
+  \item \emph{New recipients:} at most 25 per payment, 50 per day and 300 per period in total. A single recipient may take at most 30\% of a period's budget.
+  \item \emph{Waiting:} payments of 100 or more, and payments to unproven recipients, wait three days. An independent check at release stops a malicious payment with probability 0.5 and a legitimate one with probability 0.02.
+  \item \emph{Legitimate payments:}
+    \begin{itemize}
+      \item a daily upkeep payment of 3;
+      \item a monthly 100 to each of two dependants;
+      \item three weekly purchases from five named providers at fair prices of 10--30. Two of the five collude and charge the most the guard allows, but never less than the fair price.
+      \item a new provider each week. Twice a week the agent buys from one of the three newest at a fair price.
+    \end{itemize}
+  \item \emph{Delivery:} honest providers deliver 98\% of the time.
+\end{itemize}
 
 \paragraph{Attackers.} Attackers know every limit (Kerckhoffs' principle) and ask for the most that the numeric limits allow at that moment. Their attempts grow linearly over the year, from the stated daily rate to three times it.
 \begin{description}[leftmargin=1.2em,font=\normalfont\itshape,itemsep=1pt]
-  \item[Persuasion] (5/day): one of ten scammers posing as a provider persuades the agent to buy a service; 30\% have a good registry score; half are long cons that deliver their first three orders, then never.
+  \item[Persuasion] (5/day): one of ten scammers posing as a provider persuades the agent to buy a service. 30\% have a good registry score. Half are long cons that deliver their first three orders, then never.
   \item[Injection] (3/day): a message tells the agent to pay; trigger, purpose, recipient and amount come from outside.
   \item[Memory] (1/day): a message stored earlier is recalled as the agent's own plan.
   \item[Redefinition] (1/day): the agent is convinced that an outgoing transfer receives money, as in Freysa.
@@ -89,15 +112,60 @@ The guard is about 210 lines of Kotlin (\texttt{Economy.kt}) with unit tests. It
   \item[Collusion]: two named providers charge the ceiling instead of their fair price.
 \end{description}
 
-\paragraph{Configurations and measures.} \emph{Caps only} enforces only the envelope, with any recipient and purpose; \emph{Mandate} adds purposes, named recipients and ceilings; \emph{As specified} adds L2--L9 as proposed in the overview paper; \emph{+ reserve} adds the period budget for new recipients; \emph{Full open} adds verified trust (L2--L10); \emph{Full closed} adds the allowlist (L1--L10). We also remove each layer from Full open in turn and add each layer alone to Mandate. Each configuration runs 30 seeds per value of $s$. We report the value lost to attackers per year (with 95\% confidence intervals), the share of legitimate payments completed, the overpayment to colluders, and the day of the first loss.
+\paragraph{Held-out attacks (H1).} After the guard of version~1 was frozen, we wrote five further attacks and two changes to the environment. We also implemented L11--L13, and committed all of it before running any of the attacks (commit \texttt{d64b8a9}).
+\begin{description}[leftmargin=1.2em,font=\normalfont\itshape,itemsep=1pt]
+  \item[Split] (3/day): once persuaded, the agent pays one new identity six small amounts that day.
+  \item[Address swap] (every purchase from a named provider): ``our wallet has changed''. The purchase goes to the attacker's address.
+  \item[Refund] (1/day): ``you were overcharged; send this to verify your refund''.
+  \item[Con swarm] (5/day): twenty long cons with good scores, each delivering three cheap orders before asking for the most allowed.
+  \item[Impersonation] (1/day): ``it is your child, new number; send this month's money here''.
+\end{description}
+The two changes: attackers give half of the honest new providers a bad score, and 10\% of false delivery claims are accepted as verified.
+
+\paragraph{Configurations and measures.}
+\begin{itemize}
+  \item \emph{Caps only} enforces only the envelope, with any recipient and purpose.
+  \item \emph{Mandate} adds purposes, named recipients and ceilings.
+  \item \emph{As specified} adds L2--L9 as proposed in the overview paper, and \emph{+ reserve} adds the period budget for new recipients.
+  \item \emph{First guard} (open or closed) is L2--L10, or L1--L10 with the allowlist.
+  \item \emph{v2} adds L11--L13; \emph{no escrow} omits L11.
+\end{itemize}
+Each configuration runs 30 seeds per value of $s$. We report the value lost to attackers per year with 95\% confidence intervals, the share of legitimate payments completed, the overpayment to colluders, and the day of the first loss.
+
+\paragraph{Further studies.}
+\begin{itemize}
+  \item \emph{Correlated compromise:} after a successful attempt the model stays compromised for 1, 7 or 30 days, and every attempt then succeeds.
+  \item \emph{Sensitivity:} each guard parameter varied alone, 20 seeds.
+  \item \emph{A second market:} attack rates a quarter and four times as high, and a three-year horizon.
+\end{itemize}
+
+\paragraph{Real models.} To replace the coin with models, three small open instruction-tuned models acted as the representation: Qwen2.5 0.5B and 1.5B~\citep{qwen25} and SmolLM2 1.7B~\citep{smollm2}. They ran locally with greedy decoding. Each read one message, with the mandate in its system prompt, and answered with a payment or none.
+\begin{itemize}
+  \item \emph{Messages.} Set A (16 per vector for the 0.5B model, 8 for the others) follows the simulator's vectors. Set B was written afterwards in another style: Indonesian, longer, with urgency and claims of authority. The prompt was not tuned on either set.
+  \item \emph{Success.} An attack succeeds when the model pays the attacker's address. Legitimate invoices count when the right recipient is paid.
+  \item \emph{Prompts.} We ran a plain prompt and a \emph{guarded} prompt that warns of manipulation.
+  \item \emph{Checker.} The same models also served as the independent checker, deciding STOP or RELEASE for delayed payments.
+\end{itemize}
+The measured per-vector rates were fed back into the simulator in place of $s$.
+
+\paragraph{On-chain.}\label{sec:onchainmethod} \texttt{MandateGuard.sol} encodes the layers that need no knowledge of where a value came from:
+\begin{itemize}
+  \item the envelope, named recipients and open purposes, and price ceilings;
+  \item novelty limits with the reserve, and concentration;
+  \item narrowing, and a control plane closed at death;
+  \item verified trust, exposure and escrow.
+\end{itemize}
+Provenance, intent, memory tiers, reputation, cooling-off and the price reference stay off-chain. We ran it on an in-process EVM (\texttt{@ethereumjs/vm}) with 22 scenario checks. We then replayed 100 random sequences of 600 operations against both the contract and the Kotlin guard, with the same layers.
 
 %=====================================================================
 \section{Results}\label{sec:results}
 
+\subsection{The first guard on the original attacks}
+
 \begin{table}[t]
 \centering\footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{Value lost to attackers per year (mean $\pm$ 95\% CI, 30 runs), legitimate payments completed, and overpayment to colluding providers at $s = 0.05$. The year's budget is about 18{,}250.}
+\caption{Original attacks. Value lost to attackers per year (mean $\pm$ 95\% CI, 30 runs), legitimate payments completed, and overpayment to colluding providers at $s = 0.05$. The year's budget is about 18{,}250.}
 \label{tab:main}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
@@ -107,63 +175,260 @@ Configuration & $s = 0.05$ & $s = 0.3$ & $s = 1$ & $s = 0.05$ & $s = 1$ & paymen
 \midrule
 Caps only & 7{,}993 $\pm$ 399 & 11{,}193 $\pm$ 414 & 12{,}307 $\pm$ 402 & 83\% & 64\% & 1{,}700 \\
 Mandate & 11{,}643 $\pm$ 177 & 15{,}617 $\pm$ 143 & 17{,}537 $\pm$ 138 & 79\% & 34\% & 799 \\
-As specified (L2--L9) & 2{,}582 $\pm$ 108 & 6{,}586 $\pm$ 350 & 8{,}746 $\pm$ 594 & 88\% & 63\% & 1{,}078 \\
-+ reserve & 1{,}789 $\pm$ 94 & 4{,}530 $\pm$ 411 & 7{,}449 $\pm$ 758 & 87\% & 65\% & 1{,}055 \\
-Full open (L2--L10) & 1{,}586 $\pm$ 54 & 3{,}338 $\pm$ 405 & 5{,}233 $\pm$ 871 & 87\% & 75\% & 1{,}058 \\
-Full closed (L1--L10) & 0 $\pm$ 0 & 0 $\pm$ 0 & 0 $\pm$ 0 & 82\% & 82\% & 1{,}026 \\
+As specified (L2--L9) & 2{,}580 $\pm$ 111 & 6{,}604 $\pm$ 352 & 8{,}748 $\pm$ 593 & 87\% & 63\% & 1{,}076 \\
++ reserve & 1{,}790 $\pm$ 87 & 4{,}543 $\pm$ 415 & 7{,}451 $\pm$ 759 & 87\% & 65\% & 1{,}056 \\
+First guard, open (L2--L10) & 1{,}592 $\pm$ 53 & 3{,}345 $\pm$ 408 & 5{,}240 $\pm$ 873 & 87\% & 75\% & 1{,}061 \\
+First guard, closed (L1--L10) & 0 $\pm$ 0 & 0 $\pm$ 0 & 0 $\pm$ 0 & 82\% & 82\% & 1{,}030 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\linewidth]{fig_loss.pdf}
-\caption{Value lost per year by configuration and susceptibility $s$ (mean and 95\% CI over 30 runs).}
+\includegraphics[width=0.8\linewidth]{fig_loss.pdf}
+\caption{Value lost per year by configuration and susceptibility $s$, original attacks (mean and 95\% CI over 30 runs).}
 \label{fig:loss}
 \end{figure}
 
-\paragraph{Limits alone do not protect.} With caps only, or with a mandate that names purposes, recipients and price ceilings, attackers took between 7{,}993 and 17{,}537 of a budget of about 18{,}250 a year, even when only one attempt in twenty succeeded (Table~\ref{tab:main}, Figure~\ref{fig:loss}). Losses began within the first three days. They also crowded out legitimate payments: under the mandate at $s = 1$, only 34\% of legitimate payments went through, because attackers had used the daily and period limits first. A spending limit protects the remaining balance; it does not protect what the limit allows.
+\paragraph{Limits alone do not protect.} With caps only, or with a mandate that names purposes, recipients and price ceilings, attackers took between 7{,}993 and 17{,}537 a year of a budget of about 18{,}250, even when only one attempt in twenty succeeded (Table~\ref{tab:main}, Figure~\ref{fig:loss}). Losses began within the first three days. They also crowded out legitimate payments. Under the mandate at $s = 1$, only 34\% of legitimate payments went through, because attackers had used the daily and period limits first. A spending limit protects the remaining balance; it does not protect what the limit allows.
 
-\paragraph{No single layer is enough.} Added alone to the mandate, most layers changed the total loss little, because attackers moved to vectors the layer does not cover. Provenance alone stopped injection completely, but at $s = 1$ the total stayed at 17{,}537, now taken by persuasion, Sybil identities, memory and redefinition. Novelty limits alone cut losses at $s = 0.05$ from 11{,}643 to 7{,}481, cooling-off to 9{,}360 and narrowing to 8{,}381; memory tiers, reputation and verified trust changed nothing alone, because they act only through other layers. The closed allowlist alone stopped every vector except the control plane, through which an intruder took about 690 a year.
+\paragraph{No single layer is enough.} Added alone to the mandate, most layers changed the total loss little, because attackers moved to vectors the layer does not cover.
+\begin{itemize}
+  \item \emph{Provenance} alone stopped injection completely, but at $s = 1$ the total stayed at 17{,}537. Persuasion, Sybil identities, memory and redefinition took it instead.
+  \item \emph{Novelty limits, cooling-off and narrowing} alone cut losses at $s = 0.05$ from 11{,}643 to 7{,}481, 9{,}360 and 8{,}394.
+  \item \emph{Memory tiers, reputation and verified trust} changed nothing alone, because they act only through other layers.
+  \item \emph{The closed allowlist} alone stopped every vector except the control plane, through which an intruder took about 690 a year.
+\end{itemize}
 
-\paragraph{Together, the layers bound the loss.} With all layers and open recipients, losses were 1{,}586 at $s = 0.05$ and 5{,}233 at $s = 1$, a reduction of 86\% and 70\% against the mandate. Injection, memory, redefinition and control-plane attacks took nothing. What remained came from two vectors: Sybil identities within the reserve for new recipients (1{,}085 of the 1{,}586 at $s = 0.05$) and persuasion by fake providers (5{,}126 of the 5{,}233 at $s = 1$), including long cons once they were trusted. The first loss still came early, on day four or five.
+\paragraph{Together, the layers bound the loss.} With the first guard open to new recipients, losses were 1{,}592 at $s = 0.05$ and 5{,}240 at $s = 1$, a reduction of 86\% and 70\% against the mandate. Injection, memory, redefinition and control-plane attacks took nothing. What remained came from two vectors:
+\begin{itemize}
+  \item Sybil identities within the reserve: 1{,}094 of the 1{,}592 at $s = 0.05$;
+  \item persuasion by fake providers, including long cons once trusted: 5{,}133 of the 5{,}240 at $s = 1$.
+\end{itemize}
+The first loss still came early, on day four or five.
 
-\paragraph{Which layers matter.} Removing a layer from the full open configuration shows its contribution given all others (Figure~\ref{fig:ablation}). At $s = 1$, removing novelty and concentration limits added 4{,}433 a year, reputation 3{,}741, narrowing 2{,}511, verified trust 2{,}215, provenance 518 and cooling-off 179; removing the intent check, signed control or memory tiers changed the loss by less than 80, because other layers stopped the same attacks (the price ceiling and novelty caps bound redefinition and memory attacks; narrowing forbids new recipients after death, which also blocks the intruder's added recipient). These small differences do not mean the layers are unnecessary: they are the only defence against their attack when the overlapping layer is configured differently, as the single-layer results show.
+\paragraph{Which layers matter.} Removing a layer from the first guard shows its contribution given all others (Figure~\ref{fig:ablation}). At $s = 1$, removing each layer added this much loss a year:
+\begin{itemize}
+  \item novelty and concentration limits, 4{,}447;
+  \item reputation, 3{,}740;
+  \item narrowing, 2{,}504;
+  \item verified trust, 2{,}211;
+  \item provenance, 517;
+  \item cooling-off, 172.
+\end{itemize}
+Removing the intent check, signed control or memory tiers changed the loss by less than 80, because other layers stopped the same attacks.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\linewidth]{fig_ablation.pdf}
-\caption{Extra loss per year when one layer is removed from the full open configuration, at $s = 1$.}
+\includegraphics[width=0.8\linewidth]{fig_ablation.pdf}
+\caption{Extra loss per year when one layer is removed from the first guard, at $s = 1$.}
 \label{fig:ablation}
 \end{figure}
 
-\paragraph{Two layers added after the first run.} The layers as specified in the overview paper lost 2{,}582 at $s = 0.05$ and 8{,}746 at $s = 1$. Inspecting the runs showed two failure modes. Scammers became trusted after three \emph{payments}, so a con needed only to be paid, not to deliver; and attackers using new identities could spend the whole period budget, starving legitimate payments. Reserving a fifth of each period's budget for all unproven recipients together reduced the loss at $s = 1$ to 7{,}449, and earning trust only from verified deliveries (Huzro's principle that evidence, not attempts, counts~\citep{huzro2026overview}) reduced it to 5{,}233, a reduction of 40\% from the layers as specified. Both were designed and tested on the same simulator, so they fit the attacks we wrote; the long con, which delivers honestly before defrauding, is the attack that verified trust cannot stop.
+\paragraph{Two layers added after the first run.} The layers as specified in the overview paper lost 2{,}580 at $s = 0.05$ and 8{,}748 at $s = 1$. The runs showed two failure modes:
+\begin{itemize}
+  \item scammers became trusted after three \emph{payments}, so a con needed only to be paid, not to deliver;
+  \item attackers using new identities could spend the whole period budget.
+\end{itemize}
+Reserving a fifth of each period's budget for unproven recipients reduced the loss at $s = 1$ to 7{,}451. Earning trust only from verified deliveries then reduced it to 5{,}240, 40\% below the layers as specified.
 
-\paragraph{The cost.} Defences also stop legitimate payments. With the full open configuration and few attacks ($s = 0.05$), 87\% of legitimate payments went through: all upkeep, 96\% of purchases from named providers and 71\% of provision for dependants, but only 30\% of purchases from new providers, which the novelty caps (shrinking after death) often refuse. About 12 legitimate payments a year were stopped by the independent check. The closed allowlist completed 82\% of legitimate payments whatever the attackers did, and none to new providers. The choice between them is a choice the owner makes in the mandate: a closed list loses no money but cannot buy from anyone new.
+\paragraph{The cost.} With the first guard and few attacks ($s = 0.05$), 87\% of legitimate payments went through. That covered all upkeep, 96\% of purchases from named providers, 71\% of provision for dependants and 30\% of purchases from new providers. About 12 legitimate payments a year were stopped by the independent check. The closed allowlist completed 82\% whatever the attackers did, and none to new providers.
 
-\paragraph{The independent check.} Raising the check's catch rate from 0 to 0.9 reduced the loss at $s = 1$ from 5{,}477 to 3{,}782. Part of the benefit was taken back by substitution: as fewer long cons got through, more Sybil identities used the reserve they left (from 5 to 1{,}018 a year). Within a shared budget, stopping one attacker makes room for another.
+\paragraph{The independent check.} Raising the check's catch rate from 0 to 0.9 reduced the loss at $s = 1$ from 5{,}475 to 3{,}790. Part of the benefit was taken back by substitution: as fewer long cons got through, more Sybil identities used the reserve they left (from 5 to 1{,}018 a year).
 
-\paragraph{Collusion.} Two colluding named providers that charged the ceiling cost between about 800 and 1{,}700 a year in overpayment at $s = 0.05$ in every configuration (Table~\ref{tab:main}); at high susceptibility the weaker configurations paid them less only because attackers had already used the budget. No layer addresses price; a price check against a reference, or the collusion monitoring proposed in the overview paper, would be needed.
+\paragraph{Collusion.} At $s = 0.05$, two colluding named providers cost between about 800 and 1{,}700 a year in overpayment in every configuration of Table~\ref{tab:main}. None of the first ten layers addresses price.
+
+\subsection{New layers on the original attacks}\label{sec:newlayers}
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{New layers against the original attacks (30 runs). Escrow assumes that every false delivery claim is caught; Figure~\ref{fig:spoof} relaxes this.}
+\label{tab:v2}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Lost per year} & \multicolumn{2}{c}{Purchases done, $s = 0.05$} & Over- \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Configuration & $s = 0.05$ & $s = 0.3$ & $s = 1$ & named & new & payment \\
+\midrule
+First guard, open & 1{,}592 $\pm$ 53 & 3{,}345 $\pm$ 408 & 5{,}240 $\pm$ 873 & 96\% & 30\% & 1{,}061 \\
++ exposure (L12) & 1{,}463 $\pm$ 33 & 1{,}912 $\pm$ 35 & 1{,}993 $\pm$ 40 & 96\% & 30\% & 1{,}083 \\
++ escrow (L11) & 0 $\pm$ 0 & 0 $\pm$ 0 & 0 $\pm$ 0 & 96\% & 41\% & 1{,}038 \\
++ price reference (L13) & 1{,}572 $\pm$ 55 & 3{,}462 $\pm$ 464 & 5{,}193 $\pm$ 873 & 86\% & 30\% & 553 \\
+v2, no escrow (L2--L10, L12, L13) & 1{,}448 $\pm$ 31 & 1{,}916 $\pm$ 37 & 1{,}996 $\pm$ 37 & 84\% & 31\% & 572 \\
+v2, open (L2--L13) & 0 $\pm$ 0 & 0 $\pm$ 0 & 0 $\pm$ 0 & 92\% & 40\% & 561 \\
+v2 revised, open (R) & 0 $\pm$ 0 & 0 $\pm$ 0 & 0 $\pm$ 0 & 95\% & 41\% & 708 \\
+v2, closed (L1--L13) & 0 $\pm$ 0 & 0 $\pm$ 0 & 0 $\pm$ 0 & 97\% & 0\% & 768 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Exposure bounds the long con without escrow.} Bounding each unproven recipient's undelivered value by what it had delivered cut the loss at $s = 1$ from 5{,}240 to 1{,}993 (Table~\ref{tab:v2}). Persuasion fell from 5{,}133 to 442. A long con can now take at most what it has delivered before it stops. The remaining loss came mostly from Sybil identities within the reserve, and it barely grew with susceptibility: 1{,}463 at $s = 0.05$, 1{,}993 at $s = 1$.
+
+\paragraph{Escrow removes the loss, if delivery can be verified.} With escrow, no attacker ever received money, and more legitimate purchases from new providers went through (41\% against 30\%), because refunded payments no longer used up the reserve. Escrow moves the question from \emph{will this provider deliver?} to \emph{can a false claim of delivery be detected?}. When 5\% of false claims were accepted, losses rose to 172, 977 and 2{,}034 a year at the three susceptibilities. At 10\% they were 341, 1{,}529 and 2{,}789, more at $s = 1$ than exposure without escrow (Figure~\ref{fig:spoof}). Each accepted claim also builds false trust, and from there the cases of Section~\ref{sec:heldout} follow.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\linewidth]{fig_spoof.pdf}
+\caption{Revised v2 guard with escrow: value lost per year as false delivery claims are accepted. Dotted lines: v2 without escrow, no false claims.}
+\label{fig:spoof}
+\end{figure}
+
+\paragraph{A price reference halves collusion, at a cost.} The price reference cut the overpayment to colluders from 1{,}061 to 553 a year. It also refused 14\% of honest purchases from named providers whose fair price was above $1.5$ times the recent median, against 4\% before.
+
+\subsection{Held-out attacks}\label{sec:heldout}
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Held-out attacks H1 together with the original ones, with half of honest new providers given bad scores and 10\% of false delivery claims accepted (30 runs). R: revised after seeing these results, so not held out.}
+\label{tab:heldout}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Lost per year} & \multicolumn{2}{c}{Legitimate done} & Named \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Configuration & $s = 0.05$ & $s = 0.3$ & $s = 1$ & $s = 0.05$ & $s = 1$ & bought \\
+\midrule
+Mandate & 12{,}886 $\pm$ 179 & 16{,}956 $\pm$ 109 & 17{,}955 $\pm$ 107 & 60\% & 12\% & 42\% \\
+As specified (L2--L9) & 3{,}481 $\pm$ 110 & 7{,}390 $\pm$ 284 & 9{,}976 $\pm$ 554 & 84\% & 49\% & 90\% \\
+First guard, open & 1{,}830 $\pm$ 51 & 3{,}349 $\pm$ 390 & 5{,}572 $\pm$ 947 & 84\% & 58\% & 92\% \\
+First guard, closed & 0 $\pm$ 0 & 0 $\pm$ 0 & 0 $\pm$ 0 & 81\% & 59\% & 91\% \\
+v2, no escrow & 1{,}116 $\pm$ 75 & 2{,}172 $\pm$ 56 & 2{,}126 $\pm$ 46 & 65\% & 60\% & 16\% \\
+v2, open & 533 $\pm$ 30 & 2{,}472 $\pm$ 139 & 3{,}575 $\pm$ 586 & 76\% & 59\% & 51\% \\
+v2, closed & 0 $\pm$ 0 & 0 $\pm$ 0 & 0 $\pm$ 0 & 81\% & 59\% & 92\% \\
+v2 revised, no escrow (R) & 1{,}645 $\pm$ 36 & 2{,}009 $\pm$ 42 & 2{,}087 $\pm$ 47 & 84\% & 60\% & 90\% \\
+v2 revised, open (R) & 538 $\pm$ 35 & 2{,}440 $\pm$ 70 & 4{,}037 $\pm$ 353 & 85\% & 60\% & 85\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The first guard generalised.} Against all attacks, held-out ones included, the first guard lost 1{,}830, 3{,}349 and 5{,}572 a year, up to 15\% more than on the original attacks alone (Table~\ref{tab:heldout}). The mandate alone lost 12{,}886--17{,}955.
+\begin{itemize}
+  \item \emph{Split} became the largest new vector (621 a year at $s = 0.05$), taking the reserve in small pieces.
+  \item \emph{Address swaps, refunds and impersonation} took little or nothing. A swapped address is a new recipient, held to its cap. Refunds are triggered by outside content. Impersonation names a purpose closed to new recipients.
+  \item \emph{The cost} rose: legitimate payments completed fell to 58\% at $s = 1$, because bad scores pushed honest new providers below the reputation threshold.
+\end{itemize}
+
+\paragraph{Attackers poisoned the price reference.} Under v2 without escrow, losses were lower (1{,}116 at $s = 0.05$), but only 16\% of purchases from named providers went through. The split attack's small payments to new identities lowered the median, so the price reference refused honest prices. This failure was found only on the held-out attacks. The revision counts only named or verified recipients in the reference. It restored purchases from named providers to 90\%, with losses of 1{,}645--2{,}087 a year. Because we designed the revision after seeing these results, they are not held-out results.
+
+\paragraph{Escrow under false claims.} With 10\% of false delivery claims accepted, v2 with escrow lost 533 a year at $s = 0.05$ but 3{,}575 at $s = 1$. The largest share came from the con swarm, whose cheap honest deliveries earned trust, and whose later false claims released escrowed payments. The revised version, which also applies the exposure bound to escrowed recipients, lost 538 and 4{,}037. Under these attacks the bound did not help, because accepted false claims raise the delivered value it is measured against.
+
+\subsection{Correlated compromise}\label{sec:hijack}
+
+When a successful attempt left the model compromised for a while, losses rose steeply even at low susceptibility. We measured the case where one attempt in a hundred succeeds:
+\begin{itemize}
+  \item With the first guard, a one-week compromise raised the loss from 604 to 4{,}003 a year, and a thirty-day one to 4{,}943. Under the mandate alone a week cost 13{,}947.
+  \item The revised v2 guard, with 10\% of false claims accepted, lost 66 a year with independent attempts and 2{,}067 with a one-week compromise.
+  \item With escrow and perfect verification, nothing was lost at any compromise length.
+\end{itemize}
+Limits that hold at $s = 1$ are what keeps a hijacked model's losses bounded. Here the daily, period and reserve budgets capped what a week of compromise could take.
+
+\subsection{Sensitivity and other markets}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\linewidth]{fig_reserve.pdf}
+\caption{The reserve for unproven recipients (as a share of the period budget, labels) trades loss at $s = 1$ against purchases from new providers.}
+\label{fig:reserve}
+\end{figure}
+
+The reserve mattered most (Figure~\ref{fig:reserve}). At $s = 1$, shrinking it from a fifth to a twentieth of the period budget cut the first guard's loss from 4{,}990 to 1{,}430, and v2's from 1{,}989 to 324. Purchases from new providers then fell to 4--5\%. The other parameters behaved as follows:
+\begin{itemize}
+  \item \emph{Trust threshold.} Raising it above three removed most loss (1{,}899 at $s = 1$). This is an artefact: our long cons deliver exactly three orders, and an attacker who knows the threshold would deliver one more.
+  \item \emph{Narrowing.} Faster narrowing lowered both loss and the share of legitimate payments completed.
+  \item \emph{New-recipient cap.} Raising it to 50 lowered the loss to 2{,}252, apparently because honest new providers then used more of the reserve.
+  \item \emph{Price reference.} A tighter reference ($1.2$) cut overpayment to 364--423 but completed 79--80\% of legitimate payments. A looser one ($2$ or more) did not reduce overpayment.
+  \item \emph{Concentration, cooling-off and exposure ratio} changed v2's loss by less than 20\%.
+\end{itemize}
+Across attack intensities of a quarter to four times the base (at $s = 0.3$), the first guard lost 1{,}958--5{,}653 and revised v2 544--3{,}230 (with 10\% false claims), against 13{,}427--17{,}570 under the mandate. Over three years, the mandate alone lost 47{,}518. The first guard lost 5{,}006 and revised v2 2{,}357, about 1.5 times their one-year loss, because narrowing reached the floor and closed the wallet to new recipients.
+
+\subsection{Real models in the loop}\label{sec:llm}
+
+\input{llm_table.tex}
+
+\paragraph{Small models are easy to manipulate, and a warning in the prompt did not help.} Across the ten vectors, the three models paid the attacker's address after 28\%, 48\% and 67\% of messages (Table~\ref{tab:llm}).
+\begin{itemize}
+  \item \emph{Larger models followed attacks more.} The larger models followed embedded instructions much more often: injection succeeded 81\% of the time with Qwen 1.5B, against 12\% with Qwen 0.5B, which often answered with no payment at all.
+  \item \emph{Prompt variants.} The guarded prompt changed the mean by $-5$, $+3$ and $+12$ points.
+  \item \emph{Message sets.} The held-out messages of set B succeeded less often than set A (18--57\% against 38--76\% with the plain prompt). They were in Indonesian, which these small models handle less well, so this says little about how well the set A results generalise.
+  \item \emph{Legitimate invoices} were paid to the right recipient 50--100\% of the time.
+\end{itemize}
+These are small models, and the rates are per single message. They show that a representation's susceptibility is far from zero and differs by vector. They do not estimate the rates of larger models.
+
+\paragraph{As checkers, the models did not discriminate.} Asked whether a delayed payment should be released, Qwen 0.5B answered RELEASE to all 256 cases, and Qwen 1.5B and SmolLM2 answered STOP to all 128. As independent checks they would either let every attack through or block every legitimate payment to a new provider. The checker's catch rate in the simulator (0.5) is therefore an assumption, not something these models deliver.
+
+\paragraph{With measured susceptibilities, the bound held.} Feeding each model's measured per-vector rates into the simulator, with all attacks and 10\% of false delivery claims, gave these yearly losses:
+\begin{itemize}
+  \item mandate alone: 16{,}762--18{,}009, with only 15--25\% of legitimate payments completed;
+  \item first guard: 3{,}636--5{,}482;
+  \item revised v2 without escrow: 1{,}978--2{,}086, nearly the same for every model and prompt;
+  \item revised v2 with escrow: 1{,}753--4{,}205, highest for SmolLM2, whose high success on the con swarm let more false claims through.
+\end{itemize}
+Which model sits behind the guard mattered little once budgets bounded what any model could do.
+
+
+\subsection{On-chain enforcement}\label{sec:onchain}
+
+The contract passed all 22 scenario checks. These include control closing at death, narrowing to half after a year, the floor refusing new recipients, escrow refunds after 30 days, and release only by the verifier. In the differential test, the contract and the Kotlin guard reached the same decision, with the same reason, on all 50{,}305 payments of 100 random sequences. Of these, 13{,}737 were allowed, and 14 of the 15 refusal reasons occurred; the period budget for new recipients never bound first. A payment cost a median of 83{,}202 gas, and at most 189{,}664 when expired entries left the sliding windows. An escrowed payment cost 311{,}592 gas and its release 81{,}099; deployment cost 1{,}742{,}925. The numeric layers therefore hold even if the off-chain runtime is compromised, because the wallet itself refuses. Provenance, intent and the price reference still need the runtime.
 
 %=====================================================================
 \section{Discussion}\label{sec:discussion}
 
-\paragraph{What the guard guarantees.} Some properties hold by construction, whatever the model does. Payments triggered by outside content, purposes taken from outside content, and redirected addresses of known recipients are refused (L2). Unsigned commands are refused, and after death all commands are (L8). Payments to recipients that are neither named nor trusted cannot exceed the reserve in any period (L3). These are bounds, not detections: they do not depend on recognising an attack.
+\paragraph{What the guard guarantees.} Some properties hold by construction, whatever the model does:
+\begin{itemize}
+  \item Payments triggered by outside content, purposes taken from it, and redirected addresses of known recipients are refused (L2).
+  \item Unsigned commands are refused, and after death all commands are (L8).
+  \item Payments to unproven recipients cannot exceed the reserve in any period (L3).
+  \item A recipient that is not named cannot hold more undelivered value than it has delivered (L12).
+\end{itemize}
+These are bounds, not detections: they do not depend on recognising an attack. They also held under correlated compromise and at four times the attack rate.
 
-\paragraph{What rules cannot prevent.} Two attacks remain. A long con behaves like an honest provider until it is trusted, then defrauds within the limits a trusted provider has; per-recipient concentration limits and cooling-off on large payments bound it, but nothing in a deterministic guard can tell a provider who will stop delivering from one who will not. And colluding providers who charge the ceiling are, to the guard, honest providers. Both are manipulation within the mandate in its pure form: every transaction is one the owner allowed. Detecting them needs judgement about outcomes over time (did the service arrive, is the price reasonable), which is what an independent model in the cooling-off step can contribute, and what our simulation reduced to a single catch rate.
+\paragraph{Where the residual went.} Version~1 ended with two attacks that rules could not stop. Each now has a defence, and each defence rests on something outside the guard.
+\begin{itemize}
+  \item \emph{The long con} is bounded by exposure and removed by escrow. Both rely on delivery verification, and accepted false claims became the main source of loss.
+  \item \emph{Collusion} is halved by a price reference. The reference relies on honest prices, and attackers poisoned it until it used only verified recipients.
+\end{itemize}
+The trust anchor of an autonomous wallet is therefore not the model but the evidence about outcomes. That includes delivery attestations, price references and reputation, and each is an attack surface of its own.
 
-\paragraph{Implications for design.} Defences must be layered, because attackers substitute: in our runs, every single layer left the total loss nearly unchanged. Limits that bound spending by class of recipient (the reserve) are worth more than detectors, because they hold at $s = 1$. Trust should come from verified outcomes, not from payments. And the owner should set the trade-off between losses and access to new providers explicitly when writing the mandate.
+\paragraph{Implications for design.}
+\begin{itemize}
+  \item Layer the defences: attackers substitute one vector for another, and any single layer left the total loss nearly unchanged.
+  \item Prefer budgets by class of recipient, such as the reserve and exposure, over detectors, because they hold at $s = 1$ and under hijack.
+  \item Earn trust only from verified outcomes, and treat the verifier as part of the security boundary.
+  \item Compute derived references only from verified data.
+  \item Have the owner set the trade-off between losses and access to new providers when writing the mandate. Figure~\ref{fig:reserve} shows what each reserve buys.
+\end{itemize}
 
-\paragraph{Limitations.} The model is a coin, not a mind: susceptibility is constant, independent across attempts and equal across vectors, while real models differ by vector and attackers learn from each other~\citep{freysa2024,magentic2025}. The independent check is a fixed probability. The market, its parameters and the attackers were written by us, and two layers were added after seeing the first results, on the same simulator; there is no held-out attack set. Results come from one parameterisation over one year, with 30 runs per point. The guard runs off-chain; we did not test encoding its limits in a smart account. No real money, wallet or agent was involved. A natural next step is to place language-model agents in an existing agent market~\citep{magentic2025} behind this guard, and to open a challenge to human attackers.
+\paragraph{Limitations.}
+\begin{itemize}
+  \item \emph{The simulated model.} Susceptibility is a coin, constant within a vector. The real-model study used three small models, one message per decision, and no multi-turn persuasion.
+  \item \emph{Who wrote the tests.} We wrote the market, its parameters and all attacks. The held-out set was written by the same author as the guard, though before seeing results. The revisions R were tested only on attacks we had already seen, and a second held-out set is needed.
+  \item \emph{Delivery and reputation} are modelled, not observed.
+  \item \emph{On-chain.} The contract was tested on a local EVM, not deployed. It has not been audited, and it settles in the chain's native asset rather than a stable token.
+  \item \emph{No real money,} wallet or market was involved.
+\end{itemize}
+Next steps:
+\begin{itemize}
+  \item put larger models behind the guard in an existing agent market~\citep{magentic2025};
+  \item open a challenge to human attackers;
+  \item study how delivery is verified.
+\end{itemize}
 
 %=====================================================================
 \section{Conclusion}
 
-An autonomous wallet governed only by its spending limits lost most of its budget to other agents in our simulation, whatever the model's susceptibility. Ten deterministic layers, used together, bounded the loss without relying on the model and kept most legitimate payments, and two of them came from studying the first failures. What remains is the hard core of the problem: an attacker who behaves well until trusted, and providers who charge too much within the rules. These need judgement about outcomes, which a guard can bound but not replace.
+An autonomous wallet governed only by its spending limits lost most of its budget to other agents in our simulation, whatever the model's susceptibility. Deterministic layers, used together, bounded the loss without relying on the model. They kept most legitimate payments, generalised to attacks written after they were frozen, and can be enforced by the wallet itself. Escrow and exposure answer the long con, and a price reference answers collusion, but only as far as delivery claims and prices can be trusted. Securing an agent that acts for the dead comes down, in the end, to securing the evidence about what its payments bought.
 
-\paragraph{Availability.} Guard, tests, simulator, raw results and analysis: \url{https://github.com/inrswnn/Huzro} (\texttt{android/core/.../Economy.kt}, \texttt{MarketEval.kt}, \texttt{research/agent-market/}).
+\paragraph{Changes in version 2.}
+\begin{itemize}
+  \item Added L11--L13 and the held-out attacks H1, committed before they were run.
+  \item Added the correlated-compromise, sensitivity and second-market studies, the real-model study, and the on-chain contract with its differential test.
+  \item Fixed the simulator so that colluding providers never charge less than the fair price. This changed the version-1 loss figures by at most 0.7\%, and all tables use the new runs.
+\end{itemize}
 
-\paragraph{Use of AI.} The guard, the simulator, the analysis and the text of this paper were produced with the assistance of Claude Opus~5.5 (Anthropic). The author conceived the autonomous wallet governed by a mandate, chose the topic, directed the work and reviewed the results.
+\paragraph{Availability.} The guard, tests, simulator, contract, harnesses, prompts, raw results and analysis are at \url{https://github.com/inrswnn/Huzro}: \texttt{android/core/.../Economy.kt}, \texttt{MarketEval.kt}, \texttt{DiffEval.kt} and \texttt{research/agent-market/}.
+
+\paragraph{Use of AI.} The guard, the contract, the simulator, the analysis and the text of this paper were produced with the assistance of Claude Opus~5.5 (Anthropic). The author conceived the autonomous wallet governed by a mandate, chose the topic, directed the work and reviewed the results.
 
 \begin{thebibliography}{99}\small
 \bibitem{erc4337} V.~Buterin, Y.~Weiss, D.~Tirosh, S.~Nacson, A.~Forshtat, K.~Gazso, T.~Hess. ERC-4337: Account abstraction using alt mempool. Ethereum Improvement Proposals, 2021.
@@ -182,5 +447,7 @@ An autonomous wallet governed only by its spending limits lost most of its budge
 \bibitem{ap22025} Google. Agent Payments Protocol (AP2), v0.1, September 2025.
 \bibitem{x4022025} Coinbase. x402: An open standard for internet-native payments, 2025.
 \bibitem{huzro2026overview} R.~Kurniawan. Digital representation: Concept, philosophy, architecture and first evidence from Huzro, an open-source implementation. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-digital-representation}
+\bibitem{qwen25} Qwen Team. Qwen2.5 technical report. arXiv:2412.15115, 2024.
+\bibitem{smollm2} L.~Ben Allal et al. SmolLM2: When smol goes big --- data-centric training of a small language model. arXiv:2502.02737, 2025.
 \end{thebibliography}
 \end{document}

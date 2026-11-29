@@ -12,7 +12,7 @@ for sv, c in cols.items():
     ax.plot(sp, ys, marker="o", color=c, label=f"escrow, s = {sv}")
     ax.axhline(v2[f"V2_NOESCROW|{sv}"]["loss"][0], color=c, ls=":", lw=1)
 ax.set_xlabel("Share of false delivery claims accepted"); ax.set_ylabel("Value lost per year"); ax.legend(frameon=False, fontsize=8)
-ax.text(0.5, v2["V2_NOESCROW|1.0"]["loss"][0] + 120, "dotted: exposure without escrow, no false claims", ha="right", fontsize=7, color="#555")
+ax.text(0.5, v2["V2_NOESCROW|1.0"]["loss"][0] - 420, "dotted: exposure without escrow, no false claims", ha="right", fontsize=7, color="#555")
 fig.tight_layout(); fig.savefig(os.path.join(R, "fig_spoof.pdf"))
 # reserve trade-off
 se = s["market_sensitivity"]; fig, ax = plt.subplots(figsize=(5.2, 2.8))
