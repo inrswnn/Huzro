@@ -34,6 +34,8 @@ class Orchestrator(
      * show on screen; retrying on the first negative check is the main cause of duplicate messages.
      */
     private val settleChecks: Int = 2,
+    /** Owner's authority: single-use approval tickets, stop switch, tool grants, execution trace. */
+    private val authority: Authority? = null,
 ) {
     /** Re-observe a consequential step whose first check was a clear "no", with growing waits, before believing it. */
     private suspend fun settle(step: Step, actionId: String, first: Verdict, firstObs: Observation): Pair<Verdict, Observation> {
@@ -52,6 +54,7 @@ class Orchestrator(
 
     private fun significant(s: Step) = s.action != ActionKind.READ && s.action != ActionKind.VERIFY
     private fun auditRec(task: TaskContract, step: Step, reason: String, result: String, ap: ApprovalStatus, ok: Boolean?) {
+        authority?.trace?.add("step", "${step.title.take(80)} | $result | ${ap.name} | ok=$ok")
         if (audit != null && (significant(step) || ap != ApprovalStatus.NOT_NEEDED))
             audit.record(task.id, goalId(), step.title, reason, result, ap, step.risk, step.environment, ok)
     }
@@ -91,6 +94,8 @@ class Orchestrator(
             if (ledger.stateOf(actionId) == StepState.COMPLETED) { verified += step.id; continue }
 
             if (control.stopRequested) return result(TaskStatus.STOPPED, "Stopped by the user")
+            if (authority?.halted == true) return result(TaskStatus.STOPPED, "The owner stopped all autonomy")
+            if (authority != null && !authority.allowsTool(task.id, step)) return result(TaskStatus.BLOCKED, "Tool not granted for this task: ${step.args["tool"]}")
             while (control.paused && !control.stopRequested) delay(100)
             if (control.stopRequested) return result(TaskStatus.STOPPED, "Stopped by the user")
             onProgress(index, task.steps.size, step.title)
@@ -127,7 +132,15 @@ class Orchestrator(
                     ledger.record(actionId, StepState.FAILED, "Rejected by user")
                     auditRec(task, step, pr.reason, "Rejected", ApprovalStatus.USER_DENIED, false)
                     return result(TaskStatus.DENIED_BY_USER, "User rejected: ${step.title}")
-                } else approval = if (approver.lastWasAuto()) ApprovalStatus.AUTO_APPROVED else ApprovalStatus.USER_APPROVED
+                } else {
+                    approval = if (approver.lastWasAuto()) ApprovalStatus.AUTO_APPROVED else ApprovalStatus.USER_APPROVED
+                    // with an authority, a yes counts only as a valid single-use ticket for exactly this step
+                    if (authority != null && !authority.consume((approver as? TicketApprover)?.lastTicket, step)) {
+                        ledger.record(actionId, StepState.FAILED, "Approval not valid for this step")
+                        auditRec(task, step, pr.reason, "Approval refused by the authority layer", ApprovalStatus.POLICY_DENIED, false)
+                        return result(TaskStatus.BLOCKED, "Approval was not valid for '${step.title}'")
+                    }
+                }
                 Decision.ALLOW -> Unit
             }
             ledger.record(actionId, StepState.AUTHORIZED, pr.reason)

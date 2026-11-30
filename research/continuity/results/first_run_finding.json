@@ -1,0 +1,4 @@
+{"run": 1, "violation": "I5 unauthorised change", "example": "rep:g1 alive:replay",
+ "explanation": "A proof of life signed by the owner before any death report, and not yet used, cancelled a later death report. Whoever holds such a proof (for example, one stolen from the owner's device) could halt a genuine activation.",
+ "fix": "The owner's challenge now includes the time of the current death report and the protocol state, so only a proof signed after the report counts.",
+ "after_fix": "0 violations over 856 states"}

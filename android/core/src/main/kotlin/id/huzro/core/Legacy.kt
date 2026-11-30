@@ -369,6 +369,15 @@ class ActivationGate(
         to(ActivationState.ALIVE, "Owner showed a sign of life: process cancelled")
     }
 
+    /**
+     * The owner turned out to be alive after activation (a mistaken or fraudulent death). Only the continuity
+     * protocol calls this, after verifying the owner's own signature: the gate returns to ALIVE in a new round.
+     */
+    fun ownerReturned() {
+        approvals.clear(); resolvers.clear(); reportedAt = 0L; evidenceHash = ""; round++
+        to(ActivationState.ALIVE, "Owner proved they are alive after activation: representation withdrawn")
+    }
+
     /** Activate the successor: after authorization and the waiting period, only from a snapshot signed by the owner. */
     fun activate(record: AuthenticityRecord, snapshot: IdentitySnapshot) {
         val p = plan ?: throw LegacyException("Legacy is not set up")
