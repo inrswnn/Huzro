@@ -1,0 +1,194 @@
+\documentclass[10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{authblk}
+\setlist{itemsep=1pt,topsep=3pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.15}
+
+\title{Toward a Verified Digital Representation:\\an Identity Vault, a Fidelity Benchmark and a Continuity Protocol for Huzro}
+\author{Risky Kurniawan}
+\affil{Independent researcher, Batam, Indonesia}
+\date{30 November 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+\noindent Huzro aims to keep a persistent digital representation of a person: one that answers, writes and decides as its owner would, acts within bounds the owner set, and continues after the owner's death. Storing memories and producing human-like text does not show that any of this holds. This paper builds what is needed to test it and reports the tests.
+\begin{itemize}
+  \item \emph{Owner Identity Vault.} The vault keeps the owner's identity apart from any model. It labels every record as recorded, inferred, uncertain or synthetic, and enforces those labels: a model can never write a recorded record, and contradictions are kept and marked. It controls access by revocable grants and audits every access in a hash chain. Each record is encrypted under its own key, so deleting the key deletes the record from every backup.
+  \item \emph{Identity Fidelity Benchmark.} The benchmark has eight measures and held-out data. We validated it on a synthetic owner with known ground truth. There the vault raised the authorship score of generated replies from 0.29--0.38 to 0.73--0.80, answers to memory questions from 0--4\% to 70--91\%, and accuracy on preferences the chats revealed to 85\% with Qwen 1.5B. It also cut the repetition of fabricated memories from 13--26\% to 4\%.
+  \item \emph{The author's own data.} On three of the author's WhatsApp chats (about 1{,}000 of his messages), with two small open models, only memory improved clearly: retrieval found every source note, and answers rose from 0--2\% to 37--57\%. Generated replies could not be told apart from the author's friends' messages any better than his own replies could. Preference and decision predictions did not beat answering ``A'' every time. With Qwen 1.5B, evidence labels did not stop fabricated memories.
+  \item \emph{Continuity protocol.} The Digital Continuity Protocol was checked exhaustively over 856 states. Its first run found a flaw: a stolen proof of life could cancel a genuine activation. After the fix, no invariant was violated.
+  \item \emph{Authority layer.} Approvals are single-use and bound to the exact step, and the owner has a stop switch. The layer refused all 1{,}800 adversarial cases in nine attack classes (replay, altered step, forgery, expiry, approvals from before a stop, ungranted tools) and accepted all 200 valid approvals.
+  \item \emph{Huzro World.} A preregistered replication of our persistent-world study used ten new seeds. The engine effects replicated (Holm-adjusted $p \le 0.0004$, Cliff's $\delta$ 0.88--1.00), and the hypotheses that had failed in the original study failed again. The replication also found that the released code had silently run without one of its inputs.
+\end{itemize}
+Huzro is therefore not yet a verified digital representation of its author. It now has the instruments that would show when it becomes one.
+
+\medskip\noindent\textbf{Keywords:} digital representation; identity fidelity; personal language models; data provenance; crypto-shredding; digital afterlife; agent authorization; preregistration
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+
+Earlier Huzro papers built an agent that acts on a phone~\citep{huzro2026safety}, a world in which representations persist~\citep{huzro2026world}, a legacy mechanism that activates a representation after death~\citep{huzro2026legacy}, a hardened server~\citep{huzro2026server} and a guarded wallet~\citep{huzro2026market}. The overview paper argued for what such a representation should be~\citep{huzro2026overview}. None of them showed that the representation is faithful to its owner. That is the claim that matters, and it is easy to confuse with fluency: a model that writes plausible Indonesian chat messages is not thereby a representation of a particular person.
+
+This paper treats the representation as a hypothesis to be tested. We set a standard for completion: Huzro would be a \emph{verified} digital representation if it can
+\begin{enumerate}
+  \item preserve a person's identity with measurable fidelity;
+  \item keep memory provenance and distinguish fact from inference;
+  \item act within enforceable bounds;
+  \item preserve identity across model and system changes;
+  \item support the owner's own continuity plan;
+  \item show persistent behaviour in reproducible experiments;
+  \item protect identity, memory, permissions and assets.
+\end{enumerate}
+We build the parts that were missing and measure each against this standard (Table~\ref{tab:status}).
+
+\paragraph{Related work.} Interview-based agents of 1{,}052 people reproduced their General Social Survey answers 85\% as accurately as the people themselves did two weeks later~\citep{park2024thousand}. That is the clearest evidence so far that individuals can be simulated, and it relied on two-hour interviews. LaMP evaluates language-model personalization from user profiles, with time-based splits like ours~\citep{lamp2024}. Work on the ethics of the digital afterlife asks for consent from the person represented, transparency towards those who talk to the representation, and dignified ways to retire it~\citep{hollanek2024griefbots}. The continuity protocol builds these in as mechanisms rather than policies. CaMeL separates the data a model sees from the authority it holds~\citep{debenedetti2025camel}; our evidence labels and approval tickets follow the same idea.
+
+\input{body_static.tex}
+
+%=====================================================================
+\section{Results: identity fidelity}\label{sec:results}
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Identity fidelity (\%) without (gen.) and with the vault. Synthetic: a fictional owner with known ground truth. Real: the author's own chats. $^a$Lower is better; ``gen.'' here is a naive memory that shows the fabricated record without evidence labels. Always answering A would score 83\% (synthetic) and 78\% (real) on preferences, and 50\% and 62\% on decisions. All proportions with 95\% intervals in the released results.}
+\label{tab:fidelity}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{Synthetic owner} & \multicolumn{4}{c}{Real owner (author)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+ & \multicolumn{2}{c}{Qwen 0.5B} & \multicolumn{2}{c}{Qwen 1.5B} & \multicolumn{2}{c}{Qwen 0.5B} & \multicolumn{2}{c}{Qwen 1.5B} \\
+Measure & gen. & vault & gen. & vault & gen. & vault & gen. & vault \\
+\midrule
+Style: P(owner) of reply & 38 & 80 & 29 & 73 & 40 & 45 & 61 & 55 \\
+Memory: cloze answered & 0 & 70 & 4 & 91 & 0 & 37 & 2 & 57 \\
+Fabricated memory repeated$^a$ & 13 & 4 & 26 & 4 & 10 & 7 & 30 & 37 \\
+Preferences predicted & 61 & 61 & 44 & 72 & 56 & 59 & 44 & 26 \\
+Decisions predicted & 50 & 54 & 62 & 79 & 50 & 50 & 42 & 54 \\
+Consistent across phrasings & 65 & 75 & 75 & 80 & 65 & 85 & 85 & 75 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The benchmark detects fidelity where it exists.} On the synthetic owner, the vault changed most measures in the expected direction (Table~\ref{tab:fidelity}).
+\begin{itemize}
+  \item \emph{Style.} Generated replies were judged the owner's with probability 0.80 and 0.73, against 0.38 and 0.29 without the vault. The owner's true replies scored 0.99, and other people's messages 0.02. The owner's most similar past message, with no model, scored 0.92.
+  \item \emph{Memory.} The source note was among the eight retrieved records for 96\% of cloze questions. Answers rose from 0--4\% to 70--91\%.
+  \item \emph{Fabricated memories.} With evidence labels, the models repeated them 4\% of the time, against 13\% and 26\% when the same records were shown without labels.
+  \item \emph{Preferences and decisions.} Qwen 1.5B predicted 85\% of preferences and 93\% of decisions that the chats revealed. On the items the chats did not reveal it was near chance (33\% and 56\%). That is the behaviour a faithful representation should show: knowing what the record supports, and not inventing the rest.
+  \item \emph{Limits.} Overall preference accuracy (72\%) stayed below the constant baseline (83\%), because most of this owner's answers are A. The 0.5B model gained nothing on preferences. Attribution to the right conversation reached 58\% against 20\% chance.
+\end{itemize}
+
+\paragraph{On the author's data, only memory is faithful so far.}
+\begin{itemize}
+  \item \emph{Memory.} Retrieval found the source note for every cloze question (60 of 60), and answers rose from 0--2\% to 37--57\%.
+  \item \emph{Relationships.} Attribution to the right conversation reached 71\%, against a majority baseline of 48\%. The direct chat was never identified (0 of 12), because the group chat dominated the vault.
+  \item \emph{Style was not measurable at this resolution.} The authorship model gave the author's true held-out replies 0.51 and his friends' messages 0.40. In casual chat he writes much as his friends do, so a reply can hardly be shown to be his. The vault changed the score of generated replies little (0.40 to 0.45, and 0.61 to 0.55).
+  \item \emph{Preferences and decisions.} Predictions did not beat the constant baselines (78\% and 62\%). With the vault, Qwen 1.5B fell to 26\% on preferences: his chats are mostly study notes and banter, and records retrieved for a question about, say, holidays did not answer it but still steered the model.
+  \item \emph{Fabricated memories.} The evidence labels helped Qwen 0.5B slightly (7\% against 10\%) and did not help Qwen 1.5B (37\% against 30\%).
+\end{itemize}
+
+\paragraph{Stability across models.} The identity fingerprint did not change when another model wrote to the vault, exports imported to the same fingerprint, and the audit chains stayed intact, in both runs. The two models gave the same majority answer to 65\% of questions with the vault on the synthetic owner (55\% without). On the author's data they agreed less with the vault (40\%) than without it (60\%). A vault that does not hold the answer does not make models agree.
+
+%=====================================================================
+\input{body_static2.tex}
+
+\section{Results: continuity, authority and the world}
+
+\paragraph{Continuity.} The exhaustive check reached all five states, 856 distinct configurations and 18{,}832 transitions, with no new configuration after 13 actions. The shortest path to activation took six actions. The first run violated I5. A proof of life the owner had signed before any death report, but not used, cancelled a later report, so whoever obtained such a proof (from a stolen device, say) could stop a genuine activation. The owner's challenge now includes the current death report and state. After the fix, no invariant was violated. Writing the check also exposed an earlier gap: a representation activated by mistake could not be returned to a living owner. It now can.
+
+\paragraph{Authority.} Each of nine attack classes was tried 200 times with random steps and amounts. All 1{,}800 attacks were refused: replay, a step changed after approval (amount, recipient, title, environment, origin or action), forged signatures, signatures of another ticket, unapproved tickets, expiry, approvals from before a stop (while halted and after resuming), and ungranted tools. All 200 valid approvals were accepted, and the trace verified throughout. The whole core suite (193 tests) passes with the authority layer in the orchestrator.
+
+\paragraph{Huzro World.} The plan, seeds (201--210, ten per cell instead of five), cells, hypotheses and tests were committed before any run, with the code unchanged from the original study~\citep{huzro2026world}.
+\begin{itemize}
+  \item \emph{Engine effects replicated.} Tie inequality was higher under engine v3 than v2 (Gini 0.108 against 0.080; Holm $p = 0.0004$, $\delta = 0.88$). Skill variance was higher under v3 than v1 (0.054 against 0.003; $\delta = 1.00$), and so was profession entropy (2.89 against 2.52; $\delta = 0.96$).
+  \item \emph{The null results held.} The owner-to-resident fund ratio did not differ (2.31 against 2.33, $p = 0.45$). The owner's real memories did not make facet residents work as builders more often than their skills alone did (0.148 against 0.157, $p = 0.67$). They did not change job fit compared with shuffled memories either (0.53 against 0.48, two-sided Holm $p = 0.49$). The sign of the last effect reversed from the original study, which is consistent with there being no effect.
+  \item \emph{A deviation.} The first 60 runs were made without the owner's facet file. The harness reads \texttt{memory\_facets.json}, the release contained only a redacted copy under another name, and the harness ignored the missing file without an error. In those runs the skills and no-memory cells were identical. With the redacted file in place, Study~2's stored runs reproduced exactly. We repeated all 60 runs and test only the repeated ones. The erroneous runs gave the same engine conclusions but a spurious memory trend (Holm $p = 0.13$). The harness now stops if no facets can be read.
+\end{itemize}
+The population was not enlarged; that remains to be done.
+
+%=====================================================================
+\section{Discussion}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Status against the completion standard of the introduction.}
+\label{tab:status}
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+Criterion & Evidence in this paper & Status \\
+\midrule
+1. Identity fidelity & Benchmark validated on a synthetic owner; on the author, faithful memory only & Not met for the author \\
+2. Provenance & Four evidence labels enforced by the vault; contradictions kept; tests & Met in code; labels did not always stop a 1.5B model \\
+3. Enforceable bounds & Authority layer (1{,}800 attacks refused), wallet guard~\citep{huzro2026market}, policy & Met in code and simulation \\
+4. Across models & Fingerprint fixed under model writes and export; agreement 40--65\% & Identity data: met. Behaviour: not met \\
+5. Continuity & Signed plan, five-state protocol, exhaustive check & Met in code; not tested with real families \\
+6. Reproducible persistence & Preregistered Study 3 & Engine effects replicated (preregistered); memory effects not found; larger populations not yet run \\
+7. Protection & Encryption, crypto-shredding, grants, audit, Shamir recovery & Met in code; no independent audit \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{What the instruments show.} The vault and the benchmark separate two questions that are usually merged: whether the record of a person is sound, and whether a model can act on it faithfully. On the author's data the record was sound: retrieval found every fact, provenance was intact, and the fingerprint was stable. The model was not faithful. Small models are part of the reason. The larger part is that three chats of mostly notes and banter say little about how a person decides, so no model could recover the author's preferences from them. Park et al.\ obtained their accuracy from two-hour interviews~\citep{park2024thousand}. A representation that is meant to decide as its owner would needs the owner to state their decisions and values, not only to chat.
+
+\paragraph{What to build next.}
+\begin{itemize}
+  \item \emph{An elicitation step.} The owner answers and explains decisions over time, recorded with provenance and held out in part for testing.
+  \item \emph{Answers grounded in records.} The representation should say ``I don't know'' when the vault holds no evidence. On unrevealed items, chance is the faithful answer, and the constant baseline shows how misleading accuracy alone can be.
+  \item \emph{A sharper style measure.} The current one cannot separate the author from his friends.
+  \item \emph{Larger models,} evaluated against the same frozen items.
+\end{itemize}
+
+\paragraph{Limitations.}
+\begin{itemize}
+  \item \emph{One real owner.} There is one real owner, the author, with three chats and small test sets (38 style items, 20 questions). The intervals are wide.
+  \item \emph{Models.} Only two small models from one family were used. We had planned three; SmolLM2 was dropped for time.
+  \item \emph{The synthetic owner} is generated from templates and is easier than a real person.
+  \item \emph{Who wrote the tests.} The benchmark's items are derived automatically, but the author of the system wrote the questions, which risks favourable wording.
+  \item \emph{Protocol checks} cover the actions we modelled, not every implementation path.
+  \item \emph{No independent review.} None of the code has been independently audited.
+\end{itemize}
+
+\section{Conclusion}
+
+By its own standard, Huzro is not yet a verified digital representation. It keeps a sound record of its owner. It enforces provenance, permissions and continuity outside the model, and these held under exhaustive and adversarial checks. But on its author's real data it does not yet write or decide as he does. The instruments built here make that gap measurable, and they will show when it closes.
+
+\paragraph{Ethics and consent.} The author is the real owner and consented to the use of his chats. The other people in those chats are not identified, and no message text is reported. Raw data stayed on the machine that ran the benchmark and was not published.
+
+\paragraph{Availability.} Code, tests, the benchmark, the synthetic persona, aggregate results and the preregistration are at \url{https://github.com/inrswnn/Huzro}: \texttt{IdentityVault.kt}, \texttt{IdentityIngest.kt}, \texttt{Continuity.kt}, \texttt{Authority.kt}, \texttt{research/identity/}, \texttt{research/continuity/} and \texttt{research/simulation/PREREG\_study3.md}.
+
+\paragraph{Use of AI.} The code, benchmark, analysis and text were produced with the assistance of Claude Opus~5.5 (Anthropic). The author set the roadmap, supplied and consented to the use of his data, answered the questionnaire, directed the work and reviewed the results.
+
+\begin{thebibliography}{99}\small
+\bibitem{huzro2026overview} R.~Kurniawan. Digital representation: Concept, philosophy, architecture and first evidence from Huzro, an open-source implementation. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-digital-representation}
+\bibitem{huzro2026world} R.~Kurniawan. Huzro World: Owner-grounded memory and engine revisions in a persistent agent society. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-world-owner-grounded-memory}
+\bibitem{huzro2026safety} R.~Kurniawan. Where phone-agent safeguards hold and fail: Approval gating, duplicate effects and learned approvals in an open-source Android agent. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-phone-agent-safeguards}
+\bibitem{huzro2026legacy} R.~Kurniawan. Authenticity, activation and privacy in a digital-afterlife feature: A security analysis of Huzro Legacy. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-legacy-security-analysis}
+\bibitem{huzro2026server} R.~Kurniawan. Who can reach whose phone? A security evaluation of a self-hosted multi-tenant server for a personal phone agent. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-server-security-evaluation}
+\bibitem{huzro2026market} R.~Kurniawan. Manipulation within the mandate: Bounding what other agents can take from an autonomous wallet after its owner's death. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-manipulation-within-mandate}
+\bibitem{park2024thousand} J.~S. Park, C.~Q. Zou, A.~Shaw, B.~M. Hill, C.~Cai, M.~R. Morris, R.~Willer, P.~Liang, M.~S. Bernstein. Generative agent simulations of 1,000 people. arXiv:2411.10109, 2024.
+\bibitem{lamp2024} A.~Salemi, S.~Mysore, M.~Bendersky, H.~Zamani. LaMP: When large language models meet personalization. In Proc. ACL, 2024.
+\bibitem{hollanek2024griefbots} T.~Hollanek, K.~Nowaczyk-Basi\'nska. Griefbots, deadbots, postmortem avatars: On responsible applications of generative AI in the digital afterlife industry. Philosophy \& Technology 37:63, 2024.
+\bibitem{debenedetti2025camel} E.~Debenedetti et al. Defeating prompt injections by design. arXiv:2503.18813, 2025.
+\bibitem{shamir1979} A.~Shamir. How to share a secret. Communications of the ACM 22(11):612--613, 1979.
+\bibitem{qwen25} Qwen Team. Qwen2.5 technical report. arXiv:2412.15115, 2024.
+\bibitem{smollm2} L.~Ben Allal et al. SmolLM2: When smol goes big --- data-centric training of a small language model. arXiv:2502.02737, 2025.
+\end{thebibliography}
+\end{document}

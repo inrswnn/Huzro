@@ -1,0 +1,47 @@
+%=====================================================================
+\section{The Digital Continuity Protocol}\label{sec:continuity}
+
+The protocol (\texttt{Continuity.kt}) decides what happens to a representation when its owner dies or permanently loses access. It is built on the Legacy activation gate of our earlier work~\citep{huzro2026legacy}. Activation there already requires a death report and evidence from guardians, approval by a threshold of distinct guardians, a waiting period during which any sign of life cancels everything, and a snapshot signed by the owner's key. The protocol adds the rest.
+
+\paragraph{The plan.} While alive, the owner signs a continuity plan. It holds:
+\begin{itemize}
+  \item the Legacy plan;
+  \item beneficiaries, each with a role: \emph{family} may read shared memories, relationships and style; \emph{executor} sees boundaries, continuity settings and the profile, not private memories; \emph{beneficiary} receives what the wallet's mandate pays and has no vault access;
+  \item posthumous instructions;
+  \item the scopes the representation itself may read;
+  \item an optional end date, and whether the vault is deleted or archived for family at the end;
+  \item how many beneficiaries may retire the representation early.
+\end{itemize}
+An unsigned or altered plan is rejected.
+
+\paragraph{States.} The protocol moves through five states: \emph{alive}, \emph{pending} (death reported), \emph{active}, \emph{suspended} and \emph{terminated}.
+\begin{itemize}
+  \item \emph{Activation.} Vault grants are issued exactly as the plan says, never with write or export. Identity changes and deletions are forbidden by policy, and money moves only through the wallet's frozen and narrowing mandate~\citep{huzro2026market}. Every conversation starts with the disclosure that the speaker is a representation, not the person.
+  \item \emph{Disputes.} A dispute by a beneficiary or guardian suspends the representation and revokes all grants until a threshold of guardians resolves it.
+  \item \emph{The owner returns.} A signed proof of life before activation cancels the process. After activation it withdraws the representation and returns control to the owner (a mistaken or fraudulent death).
+  \item \emph{Termination} happens at the end date or by retirement votes. It is final: grants are revoked, and the vault is either destroyed or archived read-only for family.
+\end{itemize}
+The protocol distinguishes preserving a representation from claiming that a person survives, and it never makes the second claim.
+
+\paragraph{Exhaustive check.} We explored every sequence of 22 actions by the owner, two guardians (threshold two), a family member, an executor and a stranger. The actions include reports, evidence, approvals, activation from a valid or a forged snapshot, waiting, fresh and replayed proofs of life, disputes, resolutions, retirement votes and the passing of the end date. Exploration was breadth-first until no new state appeared. In every state we checked seven invariants:
+\begin{enumerate}[label=I\arabic*]
+  \item activation only with a valid snapshot after the wait;
+  \item grants only while active, or as a read-only archive after termination;
+  \item never a write or export grant;
+  \item termination is final;
+  \item strangers, forged snapshots and replayed proofs change nothing;
+  \item the identity fingerprint never changes;
+  \item identity changes are always refused.
+\end{enumerate}
+
+%=====================================================================
+\section{Authority over the agent}\label{sec:authority}
+
+Our phone-agent work enforced policy outside the model~\citep{huzro2026safety}. Approval, however, was a yes from a callback. The authority layer (\texttt{Authority.kt}), now wired into the orchestrator, makes that yes verifiable:
+\begin{itemize}
+  \item \emph{Approval tickets.} Each approval is a single-use ticket bound to a hash of the exact step: title, action, environment, risk, amount, origin, topic and arguments. It is also bound to the owner's current epoch and an expiry, and authenticated by the owner's approval channel (HMAC-SHA256). The orchestrator consumes the ticket just before acting. A replayed approval is refused, as is an approval for a step that changed afterwards, a forged or misdirected signature, an expired ticket, or a ticket from before the owner pressed stop.
+  \item \emph{Stop switch.} The owner's stop halts all autonomy and voids every outstanding approval, including after a resume.
+  \item \emph{Least privilege.} Tools are granted per task, and an ungranted tool is refused even when the model requests it.
+  \item \emph{Trace.} Every request, approval, refusal, step and outcome goes into a hash-chained execution trace, which detects edited, removed or reordered entries.
+\end{itemize}
+Outcome verification was already in place: an action whose evidence is inconclusive is not reported as done~\citep{huzro2026safety}.

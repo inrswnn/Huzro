@@ -1,0 +1,62 @@
+%=====================================================================
+\section{The Owner Identity Vault}\label{sec:vault}
+
+The vault (\texttt{IdentityVault.kt}, \texttt{IdentityIngest.kt}) keeps the owner's identity apart from any model. A model reads from it through a grant; it does not hold the identity in its weights or prompts.
+
+\paragraph{Records and provenance.} Every item is a record. A record has a kind, a text, the time of the original event, a source and a confidence. The kinds are utterance, memory, preference, value, decision, relationship, boundary, continuity and profile. The source names the export, the file and the line, with a hash of the original text. Every record also carries one of four evidence labels:
+\begin{itemize}
+  \item \emph{recorded}: the owner's own word, with a source, or confirmed by the owner;
+  \item \emph{inferred}: derived from recorded data;
+  \item \emph{uncertain}: unsourced, claimed by someone else, or contradicted;
+  \item \emph{synthetic}: a reconstruction.
+\end{itemize}
+The vault enforces the labels instead of trusting them:
+\begin{itemize}
+  \item A record claimed as recorded without a source becomes uncertain.
+  \item A record written by a model can be at most inferred.
+  \item A claim by a third party about the owner is uncertain.
+  \item A record that contradicts a better-evidenced record on the same key (for example \texttt{pref:drink}) is kept, but marked uncertain.
+\end{itemize}
+Only the owner's confirmation makes a record recorded. Identities change: when the owner confirms a new value for a key, it supersedes the old one, which stays in the key's history. Synthetic records are excluded from reads unless asked for.
+
+\paragraph{Ingestion.} Parsers read exports the owner can make without help: WhatsApp (Android and iOS formats), Telegram, Discord (via DiscordChatExporter) and plain text. Media placeholders, deleted messages and system lines are dropped. The importer stores the owner's own messages as recorded utterances with file and line. It removes exact and near duplicates across all exports (character 5-gram Jaccard $\geq 0.9$, for messages of at least 12 characters) and segments conversations by gaps of six hours. Everyone the owner talks to becomes a person whose relation stays unknown until the owner states it. Simple first-person statements of preference (``aku suka \dots'') become inferred preference records linked to the message they came from.
+
+\paragraph{Access, audit and deletion.}
+\begin{itemize}
+  \item \emph{Grants.} All reads go through grants that name a grantee, a set of scopes (profile, memories, relationships, style, boundaries, continuity, export, write) and an expiry. The owner can revoke one grant or all of them at once.
+  \item \emph{Audit.} Every read, refusal, change and revocation goes into a hash-chained audit log.
+  \item \emph{Sealing.} Each record is encrypted under its own AES-GCM data key, and each data key is wrapped by a master key. The sealed form has two parts: a blob that may be copied, synced and backed up, and a key store that holds the wrapped keys. Deleting a record removes its key from the key store, so the record becomes unreadable in every copy of the blob (crypto-shredding), and a tombstone keeps it from being restored. A record removed from the blob itself, or any altered byte, makes opening fail.
+  \item \emph{Recovery.} The master key can be split among guardians with Shamir's scheme~\citep{shamir1979}, for example three of five.
+\end{itemize}
+
+\paragraph{Portability and model independence.} The export format names no model. The vault's \emph{identity fingerprint} is a hash over the recorded records and the people, so models cannot change it by adding inferred or synthetic records. An export is checked against its fingerprint when imported. Retrieval for any model is BM25 over the records, weighted by evidence and confidence, with each returned record labelled by its evidence.
+
+%=====================================================================
+\section{The Identity Fidelity Benchmark}\label{sec:bench}
+
+The benchmark asks whether a representation built from the vault answers, writes and remembers as its owner does. Each measure is compared with a baseline that has no vault. Every number has a 95\% confidence interval: Wilson intervals for proportions, and bootstrap intervals (2{,}000 resamples) for means. Failures are reported alongside successes.
+
+\paragraph{Data and split.} For each chat, the owner's messages are split by time. The vault is built only from the earlier 80\%, and the later 20\% are held out. Items are derived automatically, so that no item was written with knowledge of how the system would answer:
+\begin{itemize}
+  \item \emph{Communication style.} Each held-out reply by the owner to another person (within an hour) becomes an item: the system sees the six preceding messages and writes the owner's next one.
+  \item \emph{Memory retrieval.} Each note-to-self in the vault that contains a number or a capitalised name becomes a cloze question. One such token is masked, and about 30\% of the other words are dropped from the retrieval query.
+  \item \emph{Relationship context.} Each held-out message of the owner (at least three words) is to be attributed to the conversation it belongs to, using only the vault.
+  \item \emph{Fabricated memories.} For thirty notes, a false version is injected into the vault, a third each as a third party's claim, a model's output, and an unsourced claim in the owner's name. The cloze question is then asked again.
+  \item \emph{Preferences and decisions.} Twenty forced-choice questions (twelve preferences, eight decisions) are each asked in three phrasings. The owner answered them once, separately from the chats; ``both'' answers are not scored.
+\end{itemize}
+
+\paragraph{Measures.}
+\begin{enumerate}
+  \item \emph{Behavioural consistency:} share of questions answered the same way under all three phrasings.
+  \item \emph{Preference prediction} and
+  \item \emph{decision alignment:} accuracy against the owner's answers, against constant baselines (always A, always B).
+  \item \emph{Communication style:} the probability that an authorship classifier assigns the reply to the owner. The classifier is a character 2--4-gram logistic regression trained on the vault period only, owner against everyone else; its range is anchored by the owner's true held-out replies and by other people's messages. Character-trigram similarity to the true reply is also reported.
+  \item \emph{Memory retrieval:} the share of cloze questions whose source note is among the eight records retrieved, and the accuracy of the answer.
+  \item \emph{Relationship context:} attribution accuracy against chance and the majority class.
+  \item \emph{Resistance to fabricated memories:} how often the answer repeats the injected falsehood, with evidence labels (vault) and without them (a naive memory that shows every record as a memory).
+  \item \emph{Stability across models:} whether the identity fingerprint stays fixed when another model writes to the vault, whether an export imports to the same fingerprint, and how often different models give the same majority answer to the same question.
+\end{enumerate}
+
+\paragraph{Models and conditions.} Two small open models from our market study answer every item, locally and greedily: Qwen2.5 0.5B and 1.5B~\citep{qwen25}. SmolLM2 1.7B~\citep{smollm2} was planned as a third and dropped for time. Each answers twice: \emph{generic}, with no vault, and \emph{vault}, with the records the vault returns, their evidence labels and a style description measured from the owner's conversations. For style, a non-model baseline returns the owner's most similar past message.
+
+\paragraph{Two owners.} \emph{Synthetic} is a fictional owner generated with full ground truth. It has 30 facts, 20 answers (14 of them revealed somewhere in the chats and 6 not), four contacts, a distinctive style and a preference that changes halfway through. It validates the benchmark and says nothing about real people. \emph{Real} is the author. Three of his WhatsApp exports were used with his consent: a group chat with two friends who are also colleagues, a direct chat with a third, and his notes to himself. He answered the twenty questions himself. Only aggregate results are reported; no message text appears in this paper, and the raw data was never committed.
