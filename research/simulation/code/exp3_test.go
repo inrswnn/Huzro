@@ -51,8 +51,14 @@ func TestExp3(t *testing.T) {
 	b, _ = os.ReadFile("public.json")
 	json.Unmarshal(b, &p)
 	var facets []facetDef
-	b, _ = os.ReadFile("memory_facets.json")
-	json.Unmarshal(b, &facets)
+	// the private file if present, else the released redacted one; never run silently without facets
+	b, err := os.ReadFile("memory_facets.json")
+	if err != nil {
+		b, err = os.ReadFile("memory_facets.redacted.json")
+	}
+	if err != nil || json.Unmarshal(b, &facets) != nil || len(facets) == 0 {
+		t.Fatalf("memory facets missing or unreadable: %v", err)
+	}
 	var sems []semMem
 	b, _ = os.ReadFile("sem_memories.json")
 	json.Unmarshal(b, &sems)
