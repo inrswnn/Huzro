@@ -23,7 +23,7 @@
 \title{Huzro World: Owner-Grounded Memory and Engine Revisions\\in a Persistent Agent Society}
 \author{Risky Kurniawan}
 \affil{Independent researcher, Batam, Indonesia}
-\date{29 November 2026}
+\date{29 November 2026; v2 (30 November 2026) adds comparison with larger agent societies and reports a pre-registered replication}
 
 \begin{document}
 \maketitle
@@ -70,6 +70,16 @@ We address three research questions:
 \paragraph{Tie formation and maintenance.} Roberts and Dunbar~\citep{roberts2011} followed friendships for 18 months and found that emotional closeness declines with reduced contact, and that friendships are costlier to maintain than kin ties. Kossinets and Watts~\citep{kossinets2009} found that similar pairs form ties more often, but that most new ties close triangles or arise from shared contexts. Asikainen et al.~\citep{asikainen2018} showed that triadic closure amplifies existing homophily rather than creating it, and Bianconi et al.~\citep{bianconi2014} that triadic closure alone generates communities in growing networks. In a 50-agent LLM society replicated ten times from one initial state, static personality similarity did not predict bonding, whereas the emotional alignment of a pair's first exchange did; transplanting accumulated memory moved an agent's personality scores about as far as transplanting its persona prompt~\citep{alisch2026reproducible}.
 
 \paragraph{Grounding a representation in a person.} Park et al.~\citep{park2024simulations} built agents from two-hour interviews with 1,052 adults; on General Social Survey items, agents reached 72.8\% accuracy against the participants' own 79.5\% test--retest agreement, while richer data did not improve prediction of incentivised economic choices. Identity drift has been documented in multi-turn conversation~\citep{choi2024drift}, formal identity metrics have been proposed~\citep{perrier2025identity}, and a change of backend model has been shown to constitute an identity event~\citep{kang2026identity}. AI YOU~\citep{lin2026aiyou} maintains a 22-dimensional personality profile with Bayesian updating, conformal uncertainty and a periodic identity anchor; MicroVerse~\citep{ng2026microverse} separates an immutable original identity from a mutable current one; and Twin-2K-500~\citep{toubia2025twin} provides responses to more than 500 questions from about 2,000 people for constructing and evaluating such representations.
+
+\paragraph{Agent societies and twin worlds.} Much larger agent societies exist. Project Sid runs 10 to more than 1{,}000 language-model agents in Minecraft. Its agents specialise into roles, follow and amend tax laws, and spread culture and religion, and role entropy falls when their social module is removed~\citep{altera2024sid}. AgentSociety simulates over 10{,}000 agents with needs, emotions, employment, consumption and social ties in an urban and macroeconomic environment. It reproduces patterns from experiments on polarisation, universal basic income and hurricanes~\citep{piao2025agentsociety}. Virtual Agent Economies frames agent-to-agent markets by origin and by how permeable they are to the human economy~\citep{tomasev2025sandbox}. The setting closest to ours is AI YOU Town: users' digital twins befriend people and are hired by companies. Its evaluation, however, covers persona inference and persona preservation over 100 turns, and its marketplace uses non-monetary tokens for routing~\citep{lin2026aiyou}.
+
+\paragraph{What this paper adds, and what it does not.} Against this work our world is tiny: nine rule-based residents and one owner, not language-model agents. Specialisation, conformity pressure and economic simulation are not new, and we do not claim that persistence or diversity in an agent world is. The paper makes narrower contributions:
+\begin{itemize}
+  \item a year-long, pre-registered test of whether a \emph{deployed} world engine stays diverse and solvent, with each failure diagnosed and each fix taken from an established model;
+  \item an ablation of one real owner's memory against skills alone and against the same memories given to the wrong residents;
+  \item a report of what did not hold. Owner-authored memory had no detectable effect under v3, the economy has no money sink, and the friend share is set by a single constant.
+\end{itemize}
+The large simulators measure plausibility at the population level. Our question is whether a particular person's memory changes anything. So far the answer is: only when the memory is tagged in a way that partly decides the measure.
 
 \paragraph{Security of device agents.} On real Android applications, environmental prompt-injection attacks succeed against current GUI agents in 40.4\% to 66.9\% of cases~\citep{chen2026mobileworldsafety}. CaMeL~\citep{debenedetti2025camel} separates a privileged planner from a quarantined parser of untrusted data and checks data provenance before each tool call.
 
@@ -411,6 +421,14 @@ Mean Kryder rate & 95\% & 99\% & 95\% & 99\%\\
 
 \paragraph{Limitations.} (i) With $n=5$ per group only large effects are detectable; H2b passed correction narrowly and its interval includes zero. (ii) Parameters were tuned on the same initial world used for confirmation, albeit with different seeds. (iii) The memory evidence rests on one owner, a facet mapping chosen by us, and few memories; in Study~1 the measure is partly circular. (iv) The facet memories of Study~1 were distilled from chat history, which consists mostly of assistant text. (v) The v2 utility weighs skill differently from pay and does not scale memory by $\beta$. (vi) v1 runs in Study~1 iterate an unordered map and are not bit-for-bit reproducible. (vii) A harness defect invalidated the first memory runs, which were rerun without changes to the protocol. (viii) Residents are rule-based rather than language-model agents, and the world is small; transfer to larger or LLM-driven populations is untested.
 
+\paragraph{Replication (added in v2).} After this paper first appeared, we ran a pre-registered replication of Study~2 with ten new seeds (201--210), reported in~\citep{huzro2026verified}. Three hypotheses replicated:
+\begin{itemize}
+  \item v3 again had a higher tie Gini than v2 (H6; 0.108 versus 0.080, Holm $p=0.0004$, $\delta=0.88$);
+  \item v3 again had a higher skill spread than v1 (H8a; $p<0.0001$, $\delta=1.00$);
+  \item v3 again had a higher profession entropy than v1 (H8b; $p<0.0001$, $\delta=0.96$).
+\end{itemize}
+The owner's lead (H7) and the two memory hypotheses (H9, H10) failed again. The replication also found a defect in the released harness: it read a facet file that is not in the public repository, and without that file it ran silently with no facets. The harness now falls back to the redacted facet file and stops if no facets can be read. With the facet file present, the stored Study~2 runs reproduce exactly.
+
 %=====================================================================
 \section{Future Work}
 %=====================================================================
@@ -460,6 +478,10 @@ This paper was produced with substantial assistance from an AI system, Claude Op
 \bibitem{alisch2026reproducible} T.~Alisch, S.~Murthy, R.~Hawkins, F.~Sosa, C.~F. Park. Reproducible social structure emerges from free-form interaction among LLM agents. arXiv:2611.31543, 2026.
 \bibitem{lin2026aiyou} Y.~Lin, Y.~Dai, J.~Geng, Y.~Wang. AI YOU Town: Make friends and money with your digital twin. arXiv:2607.10539, 2026.
 \bibitem{ng2026microverse} S.~Ng, B.~Joshi, I.~Gupta et~al. MicroVerse: An instrument for measuring self-authored identity drift in long-horizon multi-agent language-model simulations. In \emph{Social Simulation Workshop at COLM}, 2026. arXiv:2608.15844.
+\bibitem{altera2024sid} Altera.AL. Project Sid: Many-agent simulations toward AI civilization. arXiv:2411.00114, 2024.
+\bibitem{piao2025agentsociety} J.~Piao, Y.~Yan, J.~Zhang, N.~Li, J.~Yan, X.~Lan, Z.~Lu, Z.~Zheng, J.~Y. Wang, D.~Zhou, C.~Gao, F.~Xu, F.~Zhang, K.~Rong, J.~Su, Y.~Li. AgentSociety: Large-scale simulation of LLM-driven generative agents advances understanding of human behaviors and society. arXiv:2502.08691, 2025.
+\bibitem{tomasev2025sandbox} N.~Toma\v{s}ev, M.~Franklin, J.~Z. Leibo, J.~Jacobs, W.~A. Cunningham, I.~Gabriel, S.~Osindero. Virtual agent economies. arXiv:2509.10147, 2025.
+\bibitem{huzro2026verified} R.~Kurniawan. Toward a verified digital representation: an identity vault, a fidelity benchmark and a continuity protocol for Huzro. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-verified-digital-representation}
 \bibitem{toubia2025twin} O.~Toubia, G.~Z. Gui, T.~Peng, D.~J. Merlau, A.~Li, H.~Chen. Twin-2K-500: A dataset for building digital twins of over 2,000 people based on their answers to over 500 questions. arXiv:2505.17479, 2025.
 \end{thebibliography}
 
