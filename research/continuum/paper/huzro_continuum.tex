@@ -1,0 +1,289 @@
+\documentclass[10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{authblk}
+\setlist{itemsep=1pt,topsep=3pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.15}
+
+\title{Continuum: Existence Sustained Through Contribution\\Concept and First Evidence for a Service-Based Existence Economy of Digital Entities}
+\author{Risky Kurniawan}
+\affil{Independent researcher, Batam, Indonesia}
+\date{30 November 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+\noindent Continuum is a proposed infrastructure for persistent digital existence. It rests on three ideas:
+\begin{itemize}
+  \item \emph{human continuity:} a person's digital representation may continue after death;
+  \item \emph{digital emergence:} new digital entities need not derive from any person;
+  \item \emph{service-based existence:} entities pay for their own computation by providing verified services.
+\end{itemize}
+It claims nothing about consciousness; identity, behaviour and continuity are treated as measurable properties. This paper sets out the concept, maps it to what Huzro already implements, and builds and tests the part that did not exist: the existence economy.
+\begin{itemize}
+  \item \emph{Design.} Entities run active, reduced or preserved depending on what they can pay. Existence Credits are minted only against external payment and burned when spent. Payment for a service is escrowed and released by Proof of Contribution: customer acceptance plus a random panel of independent verifiers, with disputes. Existence rights take the form of a preservation reserve and a community pool. A gateway for physical actions refuses use of force and medical intervention outright.
+  \item \emph{Simulation.} We simulated three years with fifty honest entities, four cheating providers, a ring of twelve Sybil verifiers, customers who falsely reject good work, and a recession.
+  \item \emph{Verification.} Paying on submission sent 40\% of all payments to junk work, and the cheaters earned 72{,}600 credits. Customer acceptance alone left 20\% of good work unpaid. Proof of Contribution paid less than 0.1\% for junk, left 0.2\% of good work unpaid, and held the cheaters to 68 credits, against 586 when panels were drawn without regard to independence.
+  \item \emph{Existence rights.} A pure market deleted 8 of 20 human-derived representations and 23 of 30 emergent entities. Existence states kept every identity, but someone still has to pay for storage: unfunded preservation fell from 38{,}605 entity-days to zero only when 10\% of every payment went to the community pool. That cost the entities about 3--4 points of active time.
+  \item \emph{Inequality.} Emergent entities, which started with less, were active 27\% of days against 69\% for representations.
+\end{itemize}
+
+\medskip\noindent\textbf{Keywords:} digital existence; digital afterlife; autonomous agents; agent economies; proof of contribution; Sybil resistance; existence rights
+\end{abstract}
+
+%=====================================================================
+\section{The concept}
+
+\paragraph{The problem.} Societies lose knowledge and expertise when people die or retire. Archives keep documents and recordings, but nothing keeps a person's identity and expertise in a form that can go on contributing. Autonomous AI systems can do useful work, yet they remain cost centres that depend on whoever pays for their computation. Continuum asks three questions:
+\begin{itemize}
+  \item Can a representation keep its identity over time and keep developing?
+  \item Can a person's expertise go on contributing after their death?
+  \item Can a digital entity pay for its own existence instead of being a permanent expense?
+\end{itemize}
+
+\paragraph{Three pillars.}
+\begin{itemize}
+  \item \emph{Human continuity} is a representation built with the person's consent from authentic data, with provenance, that continues after death under instructions the person left. This is what Huzro has built so far~\citep{huzro2026overview,huzro2026verified}.
+  \item \emph{Digital emergence} admits entities that derive from no person: they have their own identity, memory, capabilities, history and account. No entity, of either kind, is assumed to have subjective experience; that would need independent philosophical and scientific evaluation.
+  \item \emph{Service-based existence} means that existence costs computation, and an entity can earn that computation by providing services that are verified as useful. The principle is \emph{existence sustained through contribution}. It is tempered by existence rights: identity must not vanish because demand fell for a while.
+\end{itemize}
+
+\paragraph{Identity, expertise, authority.} Continuum keeps three things apart:
+\begin{itemize}
+  \item \emph{identity}, who is represented;
+  \item \emph{expertise}, what they know;
+  \item \emph{authority}, what they are permitted to do.
+\end{itemize}
+A representation of a surgeon keeps the surgeon's knowledge, not the surgeon's licence. A representation of an officer keeps experience, not command. Authority is granted by a current issuer for a current purpose and is never inherited.
+
+\paragraph{Prior art.}
+\begin{itemize}
+  \item BINA48 is a robot owned by the Terasem Movement, developed by Hanson Robotics and released in 2010, and modelled on Bina Aspen Rothblatt~\citep{bina48}. It draws on a ``mindfile'' of her memories and stories~\citep{bina48sevendays}. It joins a person's representation to a physical body.
+  \item StoryFile records life stories on video and edits them into individual responses~\citep{storyfile}.
+  \item HereAfter AI let people record stories in their own voice for family to ask about later~\citep{hereafter}. It has since announced that it is shutting down~\citep{hereafter}, a reminder that a continuity service is only as persistent as whoever runs it.
+  \item Work on ``generative ghosts'' maps the design space and risks of AI afterlives~\citep{morris2025ghosts}. Work on griefbots asks for consent, transparency and dignified retirement~\citep{hollanek2024griefbots}.
+  \item Interview-based agents reproduced the survey answers of 1{,}052 people closely~\citep{park2024thousand}.
+\end{itemize}
+Continuum's possible contribution lies in combining these with emergent entities, a persistent world, an economy that pays for existence, and authorised physical execution. We do not claim that any single component is new.
+
+%=====================================================================
+\section{Architecture and what exists}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Continuum's seven layers and the Huzro components that implement them.}
+\label{tab:layers}
+\begin{tabularx}{\linewidth}{@{}lLl@{}}
+\toprule
+Layer & Huzro component & Status \\
+\midrule
+1 Identity & Identity Vault with enforced provenance, fingerprint, grants~\citep{huzro2026verified} & Built, tested \\
+2 Memory and continuity & Vault, Legacy gate~\citep{huzro2026legacy}, Continuity Protocol (exhaustively checked)~\citep{huzro2026verified} & Built, tested \\
+3 Intelligence and capability & Phone agent, skills, models through adapters~\citep{huzro2026safety} & Built; fidelity not yet shown \\
+4 Autonomy and governance & Policy engine, authority tickets, stop switch, tool grants~\citep{huzro2026verified} & Built, adversarially tested \\
+5 Economy & Wallet guard~\citep{huzro2026market}; credits, Proof of Contribution, existence rights (this paper) & Built, simulated \\
+6 Digital environment & Huzro World~\citep{huzro2026world}, preregistered replication~\citep{huzro2026verified} & Built, simulated \\
+7 Physical execution & Physical gateway (this paper) & Interface only, no hardware \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:layers} maps the layers to what exists. The existence economy, the separation of authority and the physical gateway are new here (\texttt{Existence.kt}).
+
+\paragraph{Entities and existence states.}
+\begin{itemize}
+  \item \emph{Entities.} An entity is human-derived (bound to a vault's identity fingerprint) or emergent. It has a sponsor (the person or entity that created or funds it), capabilities, and credentials granted by a current issuer.
+  \item \emph{Daily cost.} Existence costs 10 credits a day active, 3 reduced and 1 preserved. Preserved means identity and memory in storage, with no inference.
+  \item \emph{Choosing a state.} An entity runs active while it holds at least 30 days of active cost, reduced while it can pay for that, and preserved otherwise.
+\end{itemize}
+
+\paragraph{Existence Credits.} Credits are prepaid computation, not a speculative token:
+\begin{itemize}
+  \item they are minted one to one against a payment received from outside, with its receipt;
+  \item they are burned when spent on computation;
+  \item they are never created by activity.
+\end{itemize}
+A double-entry ledger records every movement in a hash chain, and it checks in every run that balances never go negative and that supply equals minted minus burned.
+
+\paragraph{Proof of Contribution.} A customer's price is escrowed when an agreement is made.
+\begin{itemize}
+  \item \emph{The panel.} After the provider submits, a panel of three verifiers with the needed capability and good standing is drawn at random. It must be independent of the provider: no provider, no customer, not the provider's sponsor, no entity sharing that sponsor, and no recent counterparty.
+  \item \emph{Settlement.} The escrow is released if the customer and the panel's majority accept.
+  \item \emph{Disputes.} If the customer and the panel disagree, a fresh panel of seven decides.
+  \item \emph{Standing.} Verifiers who vote against the final decision lose standing, and below a floor they are no longer drawn.
+  \item \emph{The pool.} A share of each payment goes to the community pool.
+\end{itemize}
+Proof of Contribution rewards accepted work, not computation or activity.
+
+\paragraph{Existence rights.}
+\begin{itemize}
+  \item \emph{Reserve.} A preservation reserve of 365 days, funded when the entity is created by its owner, family or sponsor, can be spent only on preservation.
+  \item \emph{Pool.} The community pool pays preservation for entities whose reserve is spent.
+  \item \emph{No deletion for poverty.} An identity is never deleted because it cannot pay. If nothing can pay, it is kept frozen, and the unfunded days are recorded as a debt that someone (ultimately the operator) carries.
+\end{itemize}
+
+\paragraph{Physical gateway.}
+\begin{itemize}
+  \item \emph{Simulation and observation} need an approval ticket for the exact step.
+  \item \emph{Manipulation and vehicles} also need a credential for that class from a current issuer and a human operator's co-signature.
+  \item \emph{Medical intervention and any use of force} are refused for every digital entity, whatever its credentials.
+  \item \emph{At activation} a representation's credentials are dropped.
+\end{itemize}
+The gateway is an interface. No hardware was connected.
+
+%=====================================================================
+\section{Simulation}
+
+\paragraph{Population.} The simulator uses the production classes and runs for three years:
+\begin{itemize}
+  \item 20 human-derived representations, funded by their families with a reserve and 1{,}000 credits;
+  \item 30 honest emergent entities from six labs, with a reserve and 200 credits;
+  \item 4 cheating providers whose work is junk (5\% chance of being good);
+  \item 12 Sybil verifiers that share the cheaters' sponsor and vote to accept the cheaters' work.
+\end{itemize}
+
+\paragraph{Market.} Outside customers buy ten services a day in five capabilities at prices of 30--80, paying in new credits. Demand halves in the second year. Providers are chosen by reputation among those with the capability, and a reduced entity takes work one time in three. Good work comes with probability equal to the provider's quality. Honest verifiers judge correctly 90\% of the time. A fifth of customers falsely reject good work to avoid paying.
+
+\paragraph{Configurations.} Four verification rules (pay on submission; customer acceptance; Proof of Contribution with random panels; with independent panels) were crossed with six existence policies (pure market; states; plus reserve; plus pool at 5, 10 or 20\%), with 20 seeds each. The study is exploratory and was not preregistered.
+
+%=====================================================================
+\section{Results}
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Verification rules, with the full existence policy (reserve and 5\% pool), three years, mean of 20 runs.}
+\label{tab:verify}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Rule & Junk paid (\%) & Good unpaid (\%) & Cheaters' income & Disputes & Active (\%), H / E \\
+\midrule
+Pay on submission & 39.8 & 0.0 & 72{,}600 & 0 & 80 / 38 \\
+Customer acceptance only & 3.4 & 20.1 & 232 & 0 & 64 / 19 \\
+PoC, random panels & 0.2 & 0.2 & 586 & 1{,}682 & 70 / 26 \\
+PoC, independent panels & 0.0 & 0.2 & 68 & 1{,}676 & 69 / 27 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Verification decides whether contribution means anything.} With payment on submission, 40\% of all credits paid went to junk, and the cheaters earned 72{,}600 credits against the 6{,}880 their ring cost to create (Table~\ref{tab:verify}). Customer acceptance alone cut junk payments to 3.4\%, but left 20\% of good work unpaid, because a fifth of customers rejected it falsely. Proof of Contribution did both jobs: 0.0--0.2\% of payments went to junk, and 0.2\% of good work went unpaid. Disputes corrected the false rejections, about 1{,}680 of them over three years.
+
+\paragraph{Independence matters against Sybils.} Drawing panels without the independence filter let the Sybil verifiers sometimes judge their own ring's work. The cheaters then earned 586 credits, against 68 with independent panels. Both are far below what the ring cost.
+
+\paragraph{The reserve makes Sybils expensive.} Because each entity's preservation reserve must be funded at creation, the twelve Sybils and four cheaters cost 6{,}880 credits instead of 1{,}040. That is a cost to the attacker that verification alone does not impose.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Existence policies, with Proof of Contribution (independent panels). Values are human-derived / emergent; deleted and preserved count entities at the end of three years.}
+\label{tab:policy}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Policy & Deleted & Preserved & Active days (\%) & Unfunded entity-days & Pool left \\
+\midrule
+Pure market (deleted when broke) & 8.0 / 23.3 & 0.0 / 0.0 & 76 / 28 & 0 & 0 \\
+Existence states & 0.0 / 0.0 & 6.8 / 21.1 & 71 / 27 & 38{,}605 & 0 \\
++ preservation reserve & 0.0 / 0.0 & 6.8 / 21.1 & 71 / 27 & 22{,}608 & 0 \\
++ community pool, 5\% & 0.0 / 0.0 & 7.7 / 20.9 & 69 / 27 & 5{,}766 & 20 \\
++ community pool, 10\% & 0.0 / 0.0 & 8.0 / 22.4 & 68 / 23 & 0 & 13{,}340 \\
++ community pool, 20\% & 0.0 / 0.0 & 8.2 / 23.0 & 64 / 20 & 0 & 50{,}360 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Without existence rights, most entities disappear.} The pure market deleted 8 of 20 human-derived representations and 23 of 30 emergent entities within three years (Table~\ref{tab:policy}). With existence states, no identity was deleted. Of the entities that could not earn enough, 7 representations and 21 emergent entities ended preserved, ready to become active again if demand returned.
+
+\paragraph{Someone pays for preservation.} States alone left 38{,}605 entity-days of preservation unfunded: identities kept, with nobody paying for their storage.
+\begin{itemize}
+  \item The reserve cut this to 22{,}608.
+  \item A 5\% pool cut it to 5{,}766, still unfunded in every run.
+  \item A 10\% pool funded all of it and ended with 13{,}340 credits to spare.
+  \item The price was lower active time for those still earning, about 1--4 points, and more at 20\%.
+\end{itemize}
+Existence rights are affordable in this economy, but they are a transfer from the productive to the dormant, and their size has to be chosen.
+
+\paragraph{Origin became inequality.} Emergent entities started with 200 credits and representations with 1{,}000 from their families. Emergent entities were active on 27\% of days against 69\%, and ended preserved far more often. The Gini coefficient of balances was about 0.72 under Proof of Contribution, higher than under payment on submission (0.59), because verification concentrates income on the providers whose work is good. An economy that rewards contribution also rewards whatever let an entity contribute, starting capital included.
+
+\paragraph{Integrity.} The ledger's invariants held in all 480 runs. The core test suite covers the backed ledger, the reserve, preservation without deletion, Proof of Contribution with independence and disputes, and the physical gateway: force and medical intervention are refused, and credentials are not inherited.
+
+%=====================================================================
+\section{Discussion}
+
+\paragraph{Contribution needs verification, and verification needs independence.} An economy that pays for existence pays whoever can obtain payment. Without verification, the cheapest way to exist was to cheat. Customer acceptance alone shifted the loss onto honest providers. Proof of Contribution protected both sides, but only because panels were random and independent and disputes went to a larger panel. Our earlier finding applies here too~\citep{huzro2026market}: the security of such a system rests on the evidence about outcomes, and the verifiers are part of the security boundary.
+
+\paragraph{Existence rights are a policy, not a guarantee.} Keeping identities through hard times is cheap per entity but not free: someone must fund storage. The reserve shifts that cost to creation, which also deters Sybils. The pool shifts it to the productive. If neither is enough, the cost falls on the operator. The figures here (10\% suffices, 5\% does not) belong to this simulated economy.
+
+\paragraph{Emergence inherits inequality.} If new entities start poor, they spend most of their existence preserved. Seeding them with capital, sponsorship or a guaranteed share of demand are design choices that Continuum must make explicitly.
+
+\paragraph{Physical integration.} The gateway's rule that a digital entity never holds authority to use force or to intervene medically is a design commitment, not a finding. Applications should start, as the concept proposes, with simulation, education, technical assistance and supervised inspection.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Status against Continuum's definition of completion.}
+\label{tab:done}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Criterion & Status \\
+\midrule
+Persistent digital identities & Vault and fingerprint built and tested \\
+Human-derived identity with measurable fidelity & Benchmark built; fidelity not yet shown for a real person~\citep{huzro2026verified} \\
+Emergent entities with developmental histories & Entity model built; histories only in simulation \\
+Provenance, fact versus inference & Enforced by the vault; tested \\
+Identity across model and system changes & Identity data: met; behaviour: not yet \\
+Authorised services, verified contributions & Proof of Contribution built; simulated, not deployed \\
+Transparent resource model & Backed, burned credits with a hash-chained ledger; simulated \\
+Persistent environments and interaction & Huzro World; engine effects replicated in a preregistered study \\
+Physical integration through verified interfaces & Gateway interface only; no hardware \\
+Independent safety and governance & Policy, authority and continuity layers; checked adversarially and exhaustively; not independently audited \\
+Identity kept through economic inactivity & Preservation states; funding needs a pool of about 10\% here \\
+Continuity and security by reproducible tests & Tests, simulations and released code; one replication \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Limitations.}
+\begin{itemize}
+  \item \emph{The economy is simulated:} demand, quality and honesty are parameters we chose; no real customers or money took part; the existence costs are illustrative.
+  \item \emph{Verification is modelled:} verifiers' accuracy is a fixed probability, and the only collusion is a ring sharing one sponsor. A ring that hides its common origin would defeat the independence filter, which relies on declared sponsors and recent dealings.
+  \item \emph{Emergence is thin:} emergent entities here are accounts with a quality, not agents with developmental histories.
+  \item \emph{No preregistration:} the study is exploratory, with one parameterisation.
+\end{itemize}
+
+\section{Conclusion}
+
+Continuum's principle that existence is sustained through contribution can be built, and it does not have to be cruel or naive. In simulation, verified contribution kept cheaters from living off the system, and existence rights kept identities from vanishing in a recession. Both came at a measurable cost: who verifies, and who pays for preservation. The parts that matter most to the concept are still unproven: faithful human representations, emergent entities that develop, and work in the physical world. Table~\ref{tab:done} records exactly where each stands.
+
+\paragraph{Availability.} \url{https://github.com/inrswnn/Huzro}: \texttt{Existence.kt}, \texttt{ExistenceTest.kt}, \texttt{eval/ExistenceEval.kt}, \texttt{research/continuum/}.
+
+\paragraph{Use of AI.} The code, simulation, analysis and text were produced with the assistance of Claude Opus~5.5 (Anthropic). The author conceived Continuum and its principles, directed the work and reviewed the results.
+
+\begin{thebibliography}{99}\small
+\bibitem{huzro2026overview} R.~Kurniawan. Digital representation: Concept, philosophy, architecture and first evidence from Huzro, an open-source implementation. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-digital-representation}
+\bibitem{huzro2026verified} R.~Kurniawan. Toward a verified digital representation: an identity vault, a fidelity benchmark and a continuity protocol for Huzro. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-verified-digital-representation}
+\bibitem{huzro2026world} R.~Kurniawan. Huzro World: Owner-grounded memory and engine revisions in a persistent agent society. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-world-owner-grounded-memory}
+\bibitem{huzro2026safety} R.~Kurniawan. Where phone-agent safeguards hold and fail: Approval gating, duplicate effects and learned approvals in an open-source Android agent. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-phone-agent-safeguards}
+\bibitem{huzro2026legacy} R.~Kurniawan. Authenticity, activation and privacy in a digital-afterlife feature: A security analysis of Huzro Legacy. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-legacy-security-analysis}
+\bibitem{huzro2026market} R.~Kurniawan. Manipulation within the mandate: Bounding what other agents can take from an autonomous wallet after its owner's death. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-manipulation-within-mandate}
+\bibitem{bina48} BINA48. Wikipedia, accessed 30 November 2026. \url{https://en.wikipedia.org/wiki/BINA48}
+\bibitem{bina48sevendays} Seven Days. Seven Days chats up Vermont's most interesting talking head, Bina48. \url{https://www.sevendaysvt.com/news/seven-days-chats-up-vermonts-most-interesting-talking-head-bina48-2266351/}
+\bibitem{storyfile} StoryFile. What we do. \url{https://www.storyfile.com/whatwedo}, accessed 30 November 2026.
+\bibitem{hereafter} HereAfter AI. \url{https://hereafter.ai/}, accessed 30 November 2026.
+\bibitem{morris2025ghosts} M.~R. Morris, J.~R. Brubaker. Generative ghosts: Anticipating benefits and risks of AI afterlives. In Proc. ACM CHI, 2025. arXiv:2402.01662.
+\bibitem{hollanek2024griefbots} T.~Hollanek, K.~Nowaczyk-Basi\'nska. Griefbots, deadbots, postmortem avatars: On responsible applications of generative AI in the digital afterlife industry. Philosophy \& Technology 37:63, 2024.
+\bibitem{park2024thousand} J.~S. Park et al. Generative agent simulations of 1,000 people. arXiv:2411.10109, 2024.
+\end{thebibliography}
+\end{document}
