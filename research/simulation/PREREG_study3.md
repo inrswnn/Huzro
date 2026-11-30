@@ -30,3 +30,16 @@ Study 3 alone would not be treated as confirmation.
 
 ## Deviations
 Any deviation from this plan will be reported as such.
+
+## Deviations (added after the runs)
+1. **Missing facet file.** The harness reads `code/memory_facets.json`; the released package contained only
+   `memory_facets.redacted.json`, and the harness ignores a missing file without an error. The facet file sets the
+   owner's skills in every condition and the facet residents' skills in the memory conditions. The first 60 runs
+   (`results/s3conf/`) were therefore made without it: v3/skills came out identical to v3/none, and the owner had no
+   skills. They are kept as a record of the error.
+2. **Rerun with the file.** `memory_facets.json` was copied from the redacted file (no code change; same code hash) and
+   all 60 runs were repeated into `results/s3conf_facets/`. With the file present, re-running Study 2's v3/none and
+   v3/skills for seed 101 reproduces the stored Study 2 runs exactly. The tests in `results/tests3.json` use
+   `results/s3conf_facets/` only.
+3. The analysis of the erroneous runs is reported as well (`results/tests3_nofacets.json`), as a check of how much the
+   engine results depend on the owner's skills.

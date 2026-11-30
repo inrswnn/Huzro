@@ -15,4 +15,4 @@ for (h, a, b, alt), p, ad in zip(tests, ps, ea + ma):
     out.append(dict(h=h, alt=alt, n=[len(a), len(b)], meanA=st.mean(a), sdA=st.stdev(a), meanB=st.mean(b), sdB=st.stdev(b), p=p, p_holm=ad,
                     delta=stats.cliff(a, b), ci=(lo, hi), A=a, B=b))
     print(h, alt, round(st.mean(a), 4), round(st.mean(b), 4), 'p=%.4f holm=%.4f d=%.2f' % (p, ad, stats.cliff(a, b)))
-json.dump(out, open('../results/tests3.json', 'w'), indent=1, default=str)
+json.dump(out, open(sys.argv[2] if len(sys.argv) > 2 else '../results/tests3.json', 'w'), indent=1, default=str)
