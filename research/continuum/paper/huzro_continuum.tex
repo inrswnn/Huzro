@@ -20,7 +20,7 @@
 \title{Continuum: Existence Sustained Through Contribution\\Concept and First Evidence for a Service-Based Existence Economy of Digital Entities}
 \author{Risky Kurniawan}
 \affil{Independent researcher, Batam, Indonesia}
-\date{30 November 2026}
+\date{30 November 2026; v2 adds comparison with Virtual Agent Economies and the Afterlife Delegation and Agent Inheritance Protocols, and narrows the claims (results unchanged)}
 
 \begin{document}
 \sloppy
@@ -77,8 +77,23 @@ A representation of a surgeon keeps the surgeon's knowledge, not the surgeon's l
   \item HereAfter AI let people record stories in their own voice for family to ask about later~\citep{hereafter}. It has since announced that it is shutting down~\citep{hereafter}, a reminder that a continuity service is only as persistent as whoever runs it.
   \item Work on ``generative ghosts'' maps the design space and risks of AI afterlives~\citep{morris2025ghosts}. Work on griefbots asks for consent, transparency and dignified retirement~\citep{hollanek2024griefbots}.
   \item Interview-based agents reproduced the survey answers of 1{,}052 people closely~\citep{park2024thousand}.
+  \item Virtual Agent Economies describes a ``sandbox economy'' of agents that transact with one another. It classifies such economies by origin, intentional or emergent, and by how permeable their boundary with the human economy is. It proposes auctions, mission economies, verifiable credentials and proof of personhood for steering them~\citep{tomasev2025sandbox}. It is a framework paper without experiments.
+  \item The Afterlife Delegation Protocol is the closest design to Continuum's human-continuity pillar~\citep{hu2026afterlife}. After a verified death, an agent with its own treasury pays for its own compute and commissions work through escrow. Funds leave only against attested delivery, and outflow is capped at the endowment's yield. A will-defined ``austerity ladder'' steps it down to memorial-only operation, an archival heartbeat and dormancy, and anyone may add funds to revive it. Its wills are drafted and rehearsed but never activated, and it reports qualitative observations.
+  \item The Agent Inheritance Protocol speculates on on-chain agents that cannot die but only go bankrupt: frozen when they cannot pay, and revived when anyone tops up the wallet~\citep{hu2026inheritance}. It argues that such agents become ``feral'' when their principal dies, and that a rule requiring a human owner and heir is defeated by agents that pass personhood checks.
 \end{itemize}
-Continuum's possible contribution lies in combining these with emergent entities, a persistent world, an economy that pays for existence, and authorised physical execution. We do not claim that any single component is new.
+Several of Continuum's ideas therefore have close precedents:
+\begin{itemize}
+  \item an afterlife agent that pays for its own existence, with graceful decline and revival by others' funds~\citep{hu2026afterlife};
+  \item existence that freezes rather than ends when funds run out~\citep{hu2026inheritance};
+  \item agent economies and the risks of letting them leak into the human one~\citep{tomasev2025sandbox}.
+\end{itemize}
+We do not claim that any single component, or this combination of afterlife and self-funding existence, is new. What this paper adds is narrower and empirical. It builds the existence economy as working code and simulates it under explicit adversaries: cheating providers, a Sybil verifier ring and customers who reject good work. It then measures three things the cited designs leave unmeasured:
+\begin{itemize}
+  \item how much verification matters for whether ``contribution'' means anything;
+  \item what existence rights cost and who pays for them;
+  \item how starting capital separates human-derived and emergent entities.
+\end{itemize}
+Continuum also differs from both protocols in one design choice. Entities are not non-overridable. They run inside the owner's continuity plan and a policy that can suspend or delete them, and physical actions pass a gateway that refuses force and medical intervention outright.
 
 %=====================================================================
 \section{Architecture and what exists}
@@ -285,5 +300,8 @@ Continuum's principle that existence is sustained through contribution can be bu
 \bibitem{morris2025ghosts} M.~R. Morris, J.~R. Brubaker. Generative ghosts: Anticipating benefits and risks of AI afterlives. In Proc. ACM CHI, 2025. arXiv:2402.01662.
 \bibitem{hollanek2024griefbots} T.~Hollanek, K.~Nowaczyk-Basi\'nska. Griefbots, deadbots, postmortem avatars: On responsible applications of generative AI in the digital afterlife industry. Philosophy \& Technology 37:63, 2024.
 \bibitem{park2024thousand} J.~S. Park et al. Generative agent simulations of 1,000 people. arXiv:2411.10109, 2024.
+\bibitem{tomasev2025sandbox} N.~Toma\v{s}ev, M.~Franklin, J.~Z. Leibo, J.~Jacobs, W.~A. Cunningham, I.~Gabriel, S.~Osindero. Virtual agent economies. arXiv:2509.10147, 2025.
+\bibitem{hu2026afterlife} B.~A. Hu, I.~Long. Afterlife Delegation Protocol: Speculative design of self-sovereign agents that outlive their principals. arXiv:2608.15405, 2026.
+\bibitem{hu2026inheritance} B.~A. Hu, Fangting. Agent Inheritance Protocol: Speculating on feralized agents after principals die. arXiv:2608.15403, 2026.
 \end{thebibliography}
 \end{document}
