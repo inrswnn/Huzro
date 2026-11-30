@@ -29,7 +29,7 @@ def rebuild(owner_dir):
         s = json.load(open(os.path.join(d, f)))
         for a in s["answers"]:
             if a["split"] != "vault": continue
-            kind = {"scenario": "DECISION", "value": "VALUE", "boundary": "BOUNDARY"}[a["type"]]
+            kind = {"scenario": "DECISION", "value": "VALUE", "boundary": "BOUNDARY", "continuity": "CONTINUITY"}[a["type"]]
             text = f"{a['question']} -> {a.get('choice', '')} {a['answer']}".strip()
             x["records"].append({"kind": kind, "text": text, "key": f"elicit:{s['session']}:{a['id']}", "val": a.get("choice") or a["answer"],
                                  "loc": f"elicitation:{s['session']}:{a['id']}", "at": s.get("at")})
