@@ -37,9 +37,11 @@ data class ContinuityPlan(
     val deleteOnEnd: Boolean = false,
     /** Beneficiaries (FAMILY or EXECUTOR) needed to retire the representation early. */
     val retireVotes: Int = 2,
+    /** false: the owner has decided that beneficiaries can never retire the representation early. */
+    val retirementByBeneficiaries: Boolean = true,
 ) {
     fun payload(): String = toJson(listOf("huzro-continuity-1", legacy.toMap(), beneficiaries.map { listOf(it.name, it.role.name, it.publicKey) },
-        instructions, representationScopes.map { it.name }.sorted(), endsAt, deleteOnEnd, retireVotes))
+        instructions, representationScopes.map { it.name }.sorted(), endsAt, deleteOnEnd, retireVotes, retirementByBeneficiaries))
 }
 
 class ContinuityException(msg: String) : RuntimeException(msg)
@@ -145,6 +147,7 @@ class ContinuityProtocol(
     /** Beneficiaries may retire the representation early, as the plan allows. */
     fun retire(by: String, signature: String) {
         requireState(ContinuityState.ACTIVE, ContinuityState.SUSPENDED)
+        if (!plan.retirementByBeneficiaries) throw ContinuityException("The owner did not allow beneficiaries to retire the representation")
         val b = plan.beneficiaries.firstOrNull { it.name == by && it.role != BeneficiaryRole.BENEFICIARY } ?: throw ContinuityException("$by may not retire it")
         if (!Signatures.verify(b.publicKey, beneficiaryChallenge("retire").toByteArray(), signature)) throw ContinuityException("Signature of $by is not valid")
         retire += by

@@ -8,10 +8,10 @@ class ContinuityTest {
     private val fam = SoftwareSigner(); private val exe = SoftwareSigner(); private val stranger = SoftwareSigner()
     private var now = 1_000L
 
-    private fun setup(endsAt: Long? = null, deleteOnEnd: Boolean = false): Triple<ContinuityProtocol, IdentityVault, Pair<AuthenticityRecord, IdentitySnapshot>> {
+    private fun setup(endsAt: Long? = null, deleteOnEnd: Boolean = false, retirement: Boolean = true): Triple<ContinuityProtocol, IdentityVault, Pair<AuthenticityRecord, IdentitySnapshot>> {
         val legacy = LegacyPlan(listOf(Guardian("g1", g1.publicKey), Guardian("g2", g2.publicKey)), 2, owner.publicKey, 100)
         val plan = ContinuityPlan(legacy, listOf(Beneficiary("fam", BeneficiaryRole.FAMILY, fam.publicKey), Beneficiary("exe", BeneficiaryRole.EXECUTOR, exe.publicKey)),
-            listOf("keep paying the server"), endsAt = endsAt, deleteOnEnd = deleteOnEnd)
+            listOf("keep paying the server"), endsAt = endsAt, deleteOnEnd = deleteOnEnd, retirementByBeneficiaries = retirement)
         val vault = IdentityVault("Budi") { now }
         vault.record(RecordKind.VALUE, "jujur itu penting", Evidence.RECORDED, 1.0, source = SourceRef("owner", "x", "1", "h"))
         var json: String? = null
@@ -76,5 +76,16 @@ class ContinuityTest {
         assertNull(p.grantFor("representation"))
         assertTrue(v.grants().any { it.grantee == "archive:fam" && it.active(now) }) // archived for family, read-only
         assertFailsWith<ContinuityException> { p.ownerAlive(owner.sign(p.ownerChallenge().toByteArray())) }
+    }
+
+    @Test fun ownerCanForbidRetirementByBeneficiaries() {
+        val (p, _, rs) = setup(retirement = false)
+        activate(p, rs)
+        assertFailsWith<ContinuityException> { p.retire("fam", fam.sign(p.beneficiaryChallenge("retire").toByteArray())) }
+        assertFailsWith<ContinuityException> { p.retire("exe", exe.sign(p.beneficiaryChallenge("retire").toByteArray())) }
+        assertEquals(ContinuityState.ACTIVE, p.state)
+        // guardians can still suspend on a dispute, and the owner's proof of life still returns control
+        p.dispute("fam", fam.sign(p.beneficiaryChallenge("dispute").toByteArray()), "concern")
+        assertEquals(ContinuityState.SUSPENDED, p.state)
     }
 }
