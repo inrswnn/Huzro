@@ -1,0 +1,4449 @@
+{
+ "seed": 20261205,
+ "concepts": [
+  {
+   "term": "gilk",
+   "vals": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    1,
+    0
+   ],
+   "order": [
+    8,
+    2,
+    5,
+    7,
+    3,
+    1,
+    0,
+    6,
+    4
+   ],
+   "name": "Tomas",
+   "place": "the long road",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "diet",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "sound",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "legs",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "smell",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "snusk",
+   "vals": [
+    0,
+    0,
+    1,
+    0,
+    1,
+    1,
+    0,
+    0,
+    1
+   ],
+   "order": [
+    7,
+    6,
+    0,
+    5,
+    3,
+    2,
+    4,
+    8,
+    1
+   ],
+   "name": "Sela",
+   "place": "the school yard",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "habitat",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "time",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "diet",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "sound",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "legs",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "smell",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "life",
+     "ask": 1,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "quel",
+   "vals": [
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "order": [
+    6,
+    8,
+    5,
+    4,
+    0,
+    3,
+    7,
+    1,
+    2
+   ],
+   "name": "Raka",
+   "place": "the north gate",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "diet",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "sound",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "legs",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "smell",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "zond",
+   "vals": [
+    1,
+    0,
+    1,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   "order": [
+    8,
+    4,
+    1,
+    0,
+    2,
+    5,
+    3,
+    6,
+    7
+   ],
+   "name": "Lena",
+   "place": "the old bridge",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "habitat",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "time",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "diet",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "sound",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "smell",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "klaind",
+   "vals": [
+    0,
+    1,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1
+   ],
+   "order": [
+    2,
+    5,
+    4,
+    8,
+    0,
+    1,
+    6,
+    7,
+    3
+   ],
+   "name": "Mira",
+   "place": "the harbor wall",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "time",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "diet",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "sound",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "smell",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "life",
+     "ask": 1,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "zort",
+   "vals": [
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1
+   ],
+   "order": [
+    0,
+    6,
+    2,
+    3,
+    4,
+    1,
+    5,
+    8,
+    7
+   ],
+   "name": "Raka",
+   "place": "the long road",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "time",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "diet",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "sound",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "legs",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "smell",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "brul",
+   "vals": [
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "order": [
+    6,
+    3,
+    8,
+    2,
+    0,
+    7,
+    4,
+    1,
+    5
+   ],
+   "name": "Raka",
+   "place": "the long road",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "diet",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "sound",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "smell",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "life",
+     "ask": 1,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "quurt",
+   "vals": [
+    0,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1,
+    0,
+    0
+   ],
+   "order": [
+    3,
+    8,
+    0,
+    7,
+    1,
+    5,
+    6,
+    4,
+    2
+   ],
+   "name": "Joko",
+   "place": "the harbor wall",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "diet",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "sound",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "legs",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "smell",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "qual",
+   "vals": [
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "order": [
+    7,
+    2,
+    5,
+    1,
+    0,
+    8,
+    6,
+    3,
+    4
+   ],
+   "name": "Bayu",
+   "place": "the empty market",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "habitat",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "diet",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "sound",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "smell",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "brooth",
+   "vals": [
+    1,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    1
+   ],
+   "order": [
+    2,
+    5,
+    0,
+    8,
+    6,
+    7,
+    3,
+    4,
+    1
+   ],
+   "name": "Raka",
+   "place": "the north gate",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "habitat",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "diet",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "sound",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "smell",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "gusk",
+   "vals": [
+    1,
+    1,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "order": [
+    1,
+    0,
+    2,
+    7,
+    3,
+    8,
+    6,
+    4,
+    5
+   ],
+   "name": "Joko",
+   "place": "the harbor wall",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "habitat",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "diet",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "sound",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "smell",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "plairp",
+   "vals": [
+    0,
+    1,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "order": [
+    2,
+    7,
+    6,
+    4,
+    3,
+    5,
+    8,
+    1,
+    0
+   ],
+   "name": "Sela",
+   "place": "the empty market",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "weight",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "time",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "diet",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "sound",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "smell",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "life",
+     "ask": 1,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "zalk",
+   "vals": [
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "order": [
+    3,
+    4,
+    7,
+    5,
+    0,
+    1,
+    8,
+    2,
+    6
+   ],
+   "name": "Joko",
+   "place": "the long road",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "time",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "diet",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "sound",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "smell",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "life",
+     "ask": 1,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "sneth",
+   "vals": [
+    1,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1
+   ],
+   "order": [
+    8,
+    5,
+    4,
+    7,
+    0,
+    6,
+    2,
+    1,
+    3
+   ],
+   "name": "Mira",
+   "place": "the empty market",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "habitat",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "time",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "diet",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "sound",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "legs",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "smell",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "gelk",
+   "vals": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "order": [
+    6,
+    4,
+    3,
+    5,
+    1,
+    0,
+    8,
+    2,
+    7
+   ],
+   "name": "Bayu",
+   "place": "the north gate",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "diet",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "sound",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "smell",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "life",
+     "ask": 1,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "toosp",
+   "vals": [
+    0,
+    1,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0
+   ],
+   "order": [
+    6,
+    1,
+    7,
+    5,
+    3,
+    8,
+    2,
+    4,
+    0
+   ],
+   "name": "Joko",
+   "place": "the school yard",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "habitat",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "weight",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "time",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "diet",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "sound",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "legs",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "smell",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "life",
+     "ask": 1,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "tisk",
+   "vals": [
+    1,
+    0,
+    0,
+    1,
+    0,
+    1,
+    1,
+    0,
+    0
+   ],
+   "order": [
+    6,
+    2,
+    4,
+    7,
+    0,
+    5,
+    3,
+    1,
+    8
+   ],
+   "name": "Bayu",
+   "place": "the harbor wall",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "time",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "diet",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "sound",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "smell",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "tesk",
+   "vals": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0
+   ],
+   "order": [
+    4,
+    6,
+    7,
+    0,
+    3,
+    5,
+    8,
+    1,
+    2
+   ],
+   "name": "Lena",
+   "place": "the school yard",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "time",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "diet",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "sound",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "legs",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "smell",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "tairt",
+   "vals": [
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0
+   ],
+   "order": [
+    3,
+    8,
+    1,
+    4,
+    0,
+    7,
+    6,
+    5,
+    2
+   ],
+   "name": "Mira",
+   "place": "the north gate",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "diet",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "sound",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "smell",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "life",
+     "ask": 1,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "goort",
+   "vals": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1
+   ],
+   "order": [
+    1,
+    0,
+    3,
+    2,
+    4,
+    5,
+    8,
+    7,
+    6
+   ],
+   "name": "Bayu",
+   "place": "the north gate",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "time",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "diet",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "sound",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "smell",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "frosk",
+   "vals": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1
+   ],
+   "order": [
+    5,
+    6,
+    7,
+    8,
+    2,
+    1,
+    4,
+    3,
+    0
+   ],
+   "name": "Joko",
+   "place": "the school yard",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "diet",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "sound",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "smell",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "druth",
+   "vals": [
+    1,
+    1,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0
+   ],
+   "order": [
+    1,
+    0,
+    5,
+    4,
+    2,
+    6,
+    7,
+    3,
+    8
+   ],
+   "name": "Raka",
+   "place": "the school yard",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "diet",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "sound",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "smell",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "snoort",
+   "vals": [
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "order": [
+    3,
+    4,
+    5,
+    1,
+    6,
+    8,
+    7,
+    2,
+    0
+   ],
+   "name": "Mira",
+   "place": "the school yard",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "diet",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "sound",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "smell",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "qualk",
+   "vals": [
+    1,
+    0,
+    1,
+    1,
+    1,
+    0,
+    0,
+    1,
+    1
+   ],
+   "order": [
+    7,
+    1,
+    6,
+    4,
+    3,
+    0,
+    5,
+    2,
+    8
+   ],
+   "name": "Tomas",
+   "place": "the north gate",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "diet",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "sound",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "legs",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "smell",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "life",
+     "ask": 1,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "ploort",
+   "vals": [
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    1,
+    1,
+    0
+   ],
+   "order": [
+    8,
+    4,
+    3,
+    0,
+    1,
+    2,
+    7,
+    5,
+    6
+   ],
+   "name": "Bayu",
+   "place": "the harbor wall",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "diet",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "sound",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "legs",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "smell",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "life",
+     "ask": 1,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "snosp",
+   "vals": [
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    1
+   ],
+   "order": [
+    5,
+    8,
+    1,
+    0,
+    6,
+    7,
+    2,
+    3,
+    4
+   ],
+   "name": "Ines",
+   "place": "the empty market",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "time",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "diet",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "sound",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "smell",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "snoond",
+   "vals": [
+    0,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1
+   ],
+   "order": [
+    6,
+    0,
+    7,
+    5,
+    1,
+    8,
+    3,
+    2,
+    4
+   ],
+   "name": "Bayu",
+   "place": "the empty market",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "habitat",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "time",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "diet",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "sound",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "legs",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "smell",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "snask",
+   "vals": [
+    1,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    1
+   ],
+   "order": [
+    1,
+    2,
+    8,
+    4,
+    6,
+    7,
+    5,
+    3,
+    0
+   ],
+   "name": "Lena",
+   "place": "the long road",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "habitat",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "weight",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "diet",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "sound",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "smell",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "quoob",
+   "vals": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "order": [
+    4,
+    0,
+    8,
+    2,
+    6,
+    7,
+    3,
+    5,
+    1
+   ],
+   "name": "Tomas",
+   "place": "the north gate",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "diet",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "sound",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "smell",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "life",
+     "ask": 1,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "snaisk",
+   "vals": [
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0
+   ],
+   "order": [
+    5,
+    1,
+    7,
+    8,
+    2,
+    6,
+    0,
+    4,
+    3
+   ],
+   "name": "Raka",
+   "place": "the school yard",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "time",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "diet",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "sound",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "legs",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "smell",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "life",
+     "ask": 1,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "drem",
+   "vals": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1
+   ],
+   "order": [
+    3,
+    1,
+    7,
+    6,
+    2,
+    8,
+    0,
+    4,
+    5
+   ],
+   "name": "Mira",
+   "place": "the empty market",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "time",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "diet",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "sound",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "smell",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "snaix",
+   "vals": [
+    0,
+    1,
+    0,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1
+   ],
+   "order": [
+    0,
+    1,
+    2,
+    6,
+    7,
+    3,
+    4,
+    5,
+    8
+   ],
+   "name": "Mira",
+   "place": "the empty market",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "habitat",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "diet",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "sound",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "legs",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "smell",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "life",
+     "ask": 1,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "haix",
+   "vals": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0
+   ],
+   "order": [
+    6,
+    2,
+    3,
+    0,
+    8,
+    1,
+    7,
+    5,
+    4
+   ],
+   "name": "Tomas",
+   "place": "the harbor wall",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "habitat",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "time",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "diet",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "sound",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "legs",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "smell",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "life",
+     "ask": 1,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "huth",
+   "vals": [
+    1,
+    1,
+    0,
+    0,
+    1,
+    0,
+    1,
+    1,
+    0
+   ],
+   "order": [
+    3,
+    7,
+    0,
+    6,
+    2,
+    8,
+    4,
+    5,
+    1
+   ],
+   "name": "Lena",
+   "place": "the long road",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "habitat",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "time",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "diet",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "sound",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "smell",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "verp",
+   "vals": [
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    1
+   ],
+   "order": [
+    4,
+    6,
+    0,
+    1,
+    8,
+    3,
+    2,
+    7,
+    5
+   ],
+   "name": "Sela",
+   "place": "the harbor wall",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "diet",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "sound",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "smell",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "life",
+     "ask": 1,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "gorp",
+   "vals": [
+    1,
+    1,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   "order": [
+    7,
+    2,
+    4,
+    3,
+    1,
+    8,
+    6,
+    5,
+    0
+   ],
+   "name": "Bayu",
+   "place": "the old bridge",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "habitat",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "diet",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "sound",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "smell",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "life",
+     "ask": 1,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "wuth",
+   "vals": [
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    1
+   ],
+   "order": [
+    4,
+    0,
+    1,
+    2,
+    6,
+    7,
+    8,
+    3,
+    5
+   ],
+   "name": "Raka",
+   "place": "the school yard",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "habitat",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "diet",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "sound",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "legs",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "smell",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "klib",
+   "vals": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1
+   ],
+   "order": [
+    2,
+    5,
+    8,
+    7,
+    0,
+    6,
+    1,
+    3,
+    4
+   ],
+   "name": "Joko",
+   "place": "the school yard",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "diet",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "sound",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "legs",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "smell",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "life",
+     "ask": 1,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "plin",
+   "vals": [
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "order": [
+    0,
+    1,
+    6,
+    5,
+    2,
+    3,
+    8,
+    7,
+    4
+   ],
+   "name": "Sela",
+   "place": "the long road",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "habitat",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "diet",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "sound",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "legs",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "smell",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "gind",
+   "vals": [
+    0,
+    1,
+    0,
+    1,
+    1,
+    0,
+    1,
+    0,
+    0
+   ],
+   "order": [
+    5,
+    4,
+    6,
+    3,
+    2,
+    1,
+    7,
+    8,
+    0
+   ],
+   "name": "Ines",
+   "place": "the long road",
+   "probes": [
+    {
+     "dim": "color",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "habitat",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "weight",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "time",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "diet",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "sound",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "legs",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "smell",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "life",
+     "ask": 0,
+     "truth": 1
+    }
+   ]
+  }
+ ],
+ "nucleation": [
+  {
+   "term": "drix",
+   "vals": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "name": "Raka",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "material",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "kind",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "location",
+     "ask": 1,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "wairp",
+   "vals": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "Bayu",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "klel",
+   "vals": [
+    1,
+    0,
+    0,
+    1
+   ],
+   "name": "Joko",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "material",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "hund",
+   "vals": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "name": "Lena",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "location",
+     "ask": 1,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "skisp",
+   "vals": [
+    1,
+    0,
+    0,
+    1
+   ],
+   "name": "Lena",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "location",
+     "ask": 1,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "klalk",
+   "vals": [
+    0,
+    1,
+    1,
+    0
+   ],
+   "name": "Mira",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "brelk",
+   "vals": [
+    1,
+    0,
+    0,
+    1
+   ],
+   "name": "Mira",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "material",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "location",
+     "ask": 1,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "herp",
+   "vals": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "name": "Joko",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "material",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "kind",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "skoorp",
+   "vals": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "name": "Ines",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "material",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "location",
+     "ask": 1,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "fraix",
+   "vals": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "name": "Bayu",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "vorp",
+   "vals": [
+    1,
+    0,
+    1,
+    1
+   ],
+   "name": "Joko",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "material",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "location",
+     "ask": 1,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "klind",
+   "vals": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "name": "Joko",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "skan",
+   "vals": [
+    1,
+    0,
+    0,
+    1
+   ],
+   "name": "Tomas",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "kind",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "ploom",
+   "vals": [
+    0,
+    1,
+    0,
+    1
+   ],
+   "name": "Sela",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "location",
+     "ask": 1,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "nusk",
+   "vals": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "name": "Joko",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "kind",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "noosp",
+   "vals": [
+    0,
+    1,
+    0,
+    1
+   ],
+   "name": "Joko",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "material",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "kind",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "plem",
+   "vals": [
+    1,
+    0,
+    1,
+    1
+   ],
+   "name": "Joko",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "kind",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "hairt",
+   "vals": [
+    1,
+    1,
+    0,
+    1
+   ],
+   "name": "Joko",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "snelk",
+   "vals": [
+    1,
+    0,
+    0,
+    1
+   ],
+   "name": "Ines",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "location",
+     "ask": 1,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "drax",
+   "vals": [
+    1,
+    0,
+    0,
+    1
+   ],
+   "name": "Joko",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "klum",
+   "vals": [
+    1,
+    0,
+    0,
+    1
+   ],
+   "name": "Ines",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "location",
+     "ask": 1,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "klond",
+   "vals": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "name": "Sela",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "kind",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "skith",
+   "vals": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "name": "Lena",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "material",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "draim",
+   "vals": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "name": "Lena",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "location",
+     "ask": 1,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "klesk",
+   "vals": [
+    1,
+    0,
+    1,
+    1
+   ],
+   "name": "Mira",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "material",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "location",
+     "ask": 1,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "klart",
+   "vals": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "Sela",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "material",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "brirp",
+   "vals": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "name": "Mira",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "location",
+     "ask": 1,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "volk",
+   "vals": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "name": "Raka",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "mairp",
+   "vals": [
+    1,
+    0,
+    1,
+    1
+   ],
+   "name": "Mira",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "material",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "skosk",
+   "vals": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "name": "Sela",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "skoosp",
+   "vals": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "name": "Sela",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "material",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "drulk",
+   "vals": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "name": "Mira",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "material",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "location",
+     "ask": 1,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "quux",
+   "vals": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "Lena",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "kind",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "location",
+     "ask": 1,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "murt",
+   "vals": [
+    0,
+    1,
+    0,
+    1
+   ],
+   "name": "Sela",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "zirt",
+   "vals": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "name": "Lena",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "material",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "quesp",
+   "vals": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "name": "Joko",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "misk",
+   "vals": [
+    1,
+    1,
+    0,
+    1
+   ],
+   "name": "Joko",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "skesp",
+   "vals": [
+    1,
+    0,
+    0,
+    1
+   ],
+   "name": "Joko",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "material",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "location",
+     "ask": 1,
+     "truth": 1
+    }
+   ]
+  },
+  {
+   "term": "plal",
+   "vals": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "name": "Bayu",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "material",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 1
+    },
+    {
+     "dim": "location",
+     "ask": 1,
+     "truth": 0
+    }
+   ]
+  },
+  {
+   "term": "brax",
+   "vals": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "name": "Joko",
+   "probes": [
+    {
+     "dim": "age",
+     "ask": 0,
+     "truth": 1
+    },
+    {
+     "dim": "material",
+     "ask": 0,
+     "truth": 0
+    },
+    {
+     "dim": "kind",
+     "ask": 1,
+     "truth": 0
+    },
+    {
+     "dim": "location",
+     "ask": 0,
+     "truth": 1
+    }
+   ]
+  }
+ ],
+ "bluebog": [
+  {
+   "term": "zand",
+   "color": "blue",
+   "place": "lake"
+  },
+  {
+   "term": "wirt",
+   "color": "red",
+   "place": "valley"
+  },
+  {
+   "term": "klool",
+   "color": "blue",
+   "place": "forest"
+  },
+  {
+   "term": "froolk",
+   "color": "red",
+   "place": "coast"
+  },
+  {
+   "term": "maind",
+   "color": "blue",
+   "place": "valley"
+  },
+  {
+   "term": "brolk",
+   "color": "red",
+   "place": "coast"
+  },
+  {
+   "term": "nirt",
+   "color": "blue",
+   "place": "forest"
+  },
+  {
+   "term": "wask",
+   "color": "red",
+   "place": "forest"
+  },
+  {
+   "term": "klin",
+   "color": "blue",
+   "place": "forest"
+  },
+  {
+   "term": "drend",
+   "color": "red",
+   "place": "lake"
+  },
+  {
+   "term": "skeb",
+   "color": "blue",
+   "place": "forest"
+  },
+  {
+   "term": "zuth",
+   "color": "red",
+   "place": "valley"
+  },
+  {
+   "term": "gosk",
+   "color": "blue",
+   "place": "coast"
+  },
+  {
+   "term": "toosk",
+   "color": "red",
+   "place": "forest"
+  },
+  {
+   "term": "snel",
+   "color": "blue",
+   "place": "forest"
+  },
+  {
+   "term": "drim",
+   "color": "red",
+   "place": "coast"
+  },
+  {
+   "term": "skoort",
+   "color": "blue",
+   "place": "lake"
+  },
+  {
+   "term": "skarp",
+   "color": "red",
+   "place": "lake"
+  },
+  {
+   "term": "murp",
+   "color": "blue",
+   "place": "valley"
+  },
+  {
+   "term": "drath",
+   "color": "red",
+   "place": "lake"
+  },
+  {
+   "term": "vosp",
+   "color": "blue",
+   "place": "valley"
+  },
+  {
+   "term": "quosp",
+   "color": "red",
+   "place": "forest"
+  },
+  {
+   "term": "skurt",
+   "color": "blue",
+   "place": "forest"
+  },
+  {
+   "term": "plalk",
+   "color": "red",
+   "place": "valley"
+  },
+  {
+   "term": "quex",
+   "color": "blue",
+   "place": "forest"
+  },
+  {
+   "term": "ploth",
+   "color": "red",
+   "place": "lake"
+  },
+  {
+   "term": "brom",
+   "color": "blue",
+   "place": "lake"
+  },
+  {
+   "term": "goosk",
+   "color": "red",
+   "place": "lake"
+  },
+  {
+   "term": "klerp",
+   "color": "blue",
+   "place": "lake"
+  },
+  {
+   "term": "quul",
+   "color": "red",
+   "place": "forest"
+  },
+  {
+   "term": "wailk",
+   "color": "blue",
+   "place": "valley"
+  },
+  {
+   "term": "snasp",
+   "color": "red",
+   "place": "lake"
+  },
+  {
+   "term": "kloox",
+   "color": "blue",
+   "place": "valley"
+  },
+  {
+   "term": "nisp",
+   "color": "red",
+   "place": "coast"
+  },
+  {
+   "term": "dresp",
+   "color": "blue",
+   "place": "valley"
+  },
+  {
+   "term": "broorp",
+   "color": "red",
+   "place": "lake"
+  },
+  {
+   "term": "brisp",
+   "color": "blue",
+   "place": "valley"
+  },
+  {
+   "term": "plaisp",
+   "color": "red",
+   "place": "forest"
+  },
+  {
+   "term": "klilk",
+   "color": "blue",
+   "place": "forest"
+  },
+  {
+   "term": "vath",
+   "color": "red",
+   "place": "valley"
+  }
+ ]
+}

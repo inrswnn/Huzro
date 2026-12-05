@@ -1,0 +1,39 @@
+# Idea density, Part 1: preregistration
+
+Written and committed before any run. Proposed operational definitions of terms from Marquisian Ideonomy (idom,
+voidance, nucleation) as discussed with its author; they are ours and may differ from what he means.
+
+## Setting
+- Materials: `materials.py` (seed 20261205) builds 40 invented animal concepts with nine binary features (idoms),
+  40 nucleation items and 40 "blue bog" items. Invented words are filtered against an English word list, so a model
+  cannot know their meaning in advance. `materials.json` is committed with this file.
+- Reader: a local chat model given a lexicon and one sentence, answering yes/no probes. The answer is the
+  normalised probability of Yes against No; a probe is correct if that probability is above 0.5 in the right direction.
+- Primary model: Qwen2.5-1.5B-Instruct. Secondary (replication, same tests): Qwen2.5-0.5B-Instruct. bf16 on CPU,
+  greedy decoding for generation.
+
+## Hypotheses (alpha 0.05, Holm across H1-H4 within each model)
+- **H1 (definitional density).** With the sentence held fixed, accuracy over all nine probes rises with the number of
+  idoms in the concept's definition: def1 < def3 < def9. Page's trend test over 40 concepts.
+  Secondary, two-sided, reported: on the three defined features, recall when they sit in the definition (def3)
+  against when the sentence states them (inline3).
+- **H2 (voidance cost).** When the concept's word is forbidden and the model restates the sentence for a reader with
+  no lexicon, the restatement grows with the definition: words(def1) < words(def3) < words(def9). Page's trend test
+  over 20 concepts. Reported: share of restatements that obey the rule, and recall of the defined features by a reader
+  without the lexicon, in full and when cut to the original sentence's word count.
+- **H3 (nucleation).** A coined term standing for a seven-word phrase carries the phrase's features only for a reader
+  who has its definition: accuracy(coined with definition) > accuracy(coined without). One-sided Wilcoxon over
+  40 items. Reported: coined with definition minus original phrase.
+- **H4 (idom vs standalone idea).** "All the X were big" with X defined as always blue, against "All the blue X were
+  big" with X undefined. Probe on a new X found elsewhere: P(yes, it has the colour) is higher in the idom version.
+  One-sided Wilcoxon over 40 items. Reported: the probe about the same X, which both versions should answer yes.
+
+## What would count against
+- H1 flat: the reader does not use definitions, so definitional density does not change what is recoverable.
+- H2 flat: forbidding a concept costs no words in proportion to what it carried.
+- H3 null: a coined term carries meaning without its definition (or none with it).
+- H4 null: the two encodings behave the same, so the idom/idea distinction is not visible in behaviour.
+All outcomes are reported, including nulls.
+
+## Deviations
+None yet. Any change after the first run is listed here with its reason.
