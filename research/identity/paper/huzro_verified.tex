@@ -20,7 +20,7 @@
 \title{Toward a Verified Digital Representation:\\an Identity Vault, a Fidelity Benchmark and a Continuity Protocol for Huzro}
 \author{Risky Kurniawan}
 \affil{Independent researcher, Batam, Indonesia}
-\date{30 November 2026; v2 adds comparison with the Afterlife Delegation and Agent Inheritance Protocols (results unchanged)}
+\date{30 November 2026; v2 adds comparison with the Afterlife Delegation and Agent Inheritance Protocols; v3 (5 December 2026) adds a note on neural interfaces as future work (results unchanged)}
 
 \begin{document}
 \sloppy
@@ -160,6 +160,13 @@ Criterion & Evidence in this paper & Status \\
   \item \emph{Larger models,} evaluated against the same frozen items.
 \end{itemize}
 
+\paragraph{Neural interfaces: what they could add, and what they could not.} Brain--computer interfaces are sometimes proposed as a shortcut to a faithful representation. The current evidence supports two narrower uses, neither tested here.
+\begin{itemize}
+  \item \emph{An input channel for elicitation.} Intracortical speech decoders let people who cannot speak intelligibly produce text at 62 words per minute with 9.1\% and 23.8\% word error on 50- and 125{,}000-word vocabularies~\citep{willett2023speech}, and later at about 32 words per minute in conversation with 97.5\% accuracy sustained over eight months~\citep{card2024speech}; a surface (ECoG) array reached a median of 78 words per minute at 25\% word error~\citep{metzger2023avatar}. These decode what a person attempts to say. For Huzro they would be a way for an owner who cannot type or speak to answer the elicitation interview, and the answers would enter the vault as owner-stated records under the same labels as any other answer. They add no information the owner did not choose to express.
+  \item \emph{A veto signal.} Error-related potentials, the response evoked when a person sees a system act against their intent, can be detected in single trials from scalp EEG~\citep{chavarriaga2014errp}. Single-trial detection still errs often enough that such a signal may only stop or pause a running action, or withhold an automatic approval, and never authorise one. A missed detection then leaves the existing approval path in place; a false detection costs a pause. It cannot replace the signed approval tickets of the authority layer.
+\end{itemize}
+Non-invasive decoding of meaning exists but needs hours of fMRI recordings from the same cooperating person, and decoders trained on one person transfer poorly to another~\citep{tang2023semantic}. Nothing in this evidence reads values or decisions a person has not formed into words, which is the deficit our results expose. Neural data would also be the most sensitive record the vault could hold: it should be stored only as derived, labelled events, never as raw signal in an identity snapshot, and never inherited. Huzro contains no code for any neural device.
+
 \paragraph{Limitations.}
 \begin{itemize}
   \item \emph{One real owner.} There is one real owner, the author, with three chats and small test sets (38 style items, 20 questions). The intervals are wide.
@@ -197,5 +204,10 @@ By its own standard, Huzro is not yet a verified digital representation. It keep
 \bibitem{shamir1979} A.~Shamir. How to share a secret. Communications of the ACM 22(11):612--613, 1979.
 \bibitem{qwen25} Qwen Team. Qwen2.5 technical report. arXiv:2412.15115, 2024.
 \bibitem{smollm2} L.~Ben Allal et al. SmolLM2: When smol goes big --- data-centric training of a small language model. arXiv:2502.02737, 2025.
+\bibitem{willett2023speech} F.~R. Willett, E.~M. Kunz, C.~Fan, et al. A high-performance speech neuroprosthesis. Nature 620:1031--1036, 2023.
+\bibitem{card2024speech} N.~S. Card, M.~Wairagkar, C.~Iacobacci, et al. An accurate and rapidly calibrating speech neuroprosthesis. New England Journal of Medicine 391(7):609--618, 2024.
+\bibitem{metzger2023avatar} S.~L. Metzger, K.~T. Littlejohn, A.~B. Silva, et al. A high-performance neuroprosthesis for speech decoding and avatar control. Nature 620:1037--1046, 2023.
+\bibitem{tang2023semantic} J.~Tang, A.~LeBel, S.~Jain, A.~G. Huth. Semantic reconstruction of continuous language from non-invasive brain recordings. Nature Neuroscience 26:858--866, 2023.
+\bibitem{chavarriaga2014errp} R.~Chavarriaga, A.~Sobolewski, J.~del R. Mill\'an. Errare machinale est: The use of error-related potentials in brain-machine interfaces. Frontiers in Neuroscience 8:208, 2014.
 \end{thebibliography}
 \end{document}
