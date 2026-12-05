@@ -1,7 +1,8 @@
 # Idea density, Part 1: preregistration
 
-Written and committed before any run. Proposed operational definitions of terms from Marquisian Ideonomy (idom,
-voidance, nucleation) as discussed with its author; they are ours and may differ from what he means.
+Written and committed before any run. The terms (idom, idea, voidance, nucleation) and the idea of measuring
+density by definitions rather than word count are Johnathan Marquis's, from his Marquisian Ideonomy. Only the way
+they are turned into measurements here is ours, and it may differ from what he means.
 
 ## Setting
 - Materials: `materials.py` (seed 20261205) builds 40 invented animal concepts with nine binary features (idoms),

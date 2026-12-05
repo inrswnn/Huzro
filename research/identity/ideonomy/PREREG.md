@@ -5,9 +5,9 @@ committed. This is a rerun with the code rewritten from the recorded design. It 
 headline results were known when this file was written. It is committed before the rerun.
 
 ## Source of the terms
-Marquisian Ideonomy (J. Marquis): expressiant, idom, noise N (I_out = I_in / N), nominal voidance, nucleation, and
-"an expressiant's influence can be measured by what is absent once it is no longer present". The operational
-definitions below are ours.
+The terms and their meanings are Johnathan Marquis's (Marquisian Ideonomy): expressiant, idom, noise N in
+I_out = I_in / N, nominal voidance, nucleation, and the idea that an expressiant's influence shows in what is missing
+once it is gone. Only the operational definitions below are ours.
 
 ## Setting
 - Expressiant: the Owner Identity Vault of a digital representation. Ideas: held-out facts and choices of its owner.

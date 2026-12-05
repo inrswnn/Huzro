@@ -1,6 +1,6 @@
 # Idea density (voidance and nucleation)
 
-Tests of definitional idea density, proposed with the author of Marquisian Ideonomy. Plan: `PREREG.md` (committed
+Tests of idea density as Johnathan Marquis defines it in Marquisian Ideonomy (density of definitions, not of words); the terms are his, the measurements ours. Plan: `PREREG.md` (committed
 before any run; extensions and deviations listed at its end).
 
 - `materials.py` / `materials.json`: 40 invented concepts with nine binary idoms, 40 nucleation items, 40 "blue bog" items.
