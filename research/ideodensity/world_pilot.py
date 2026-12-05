@@ -8,7 +8,7 @@ import re
 import sys
 import time
 
-from lm import LM
+from lm import get_lm
 from run import defn
 
 PLACES = [("The Commons", "The open square where everyone passes and news travels"),
@@ -19,7 +19,7 @@ PLACES = [("The Commons", "The open square where everyone passes and news travel
 SYS = ("You are {me}, a resident of a new world. You know only the words in your lexicon and ordinary language. "
        "Each turn, write one journal entry of at most 40 words. If you need a word for something that has no name, "
        "you may coin one on its own line as: NEW: <word> = <definition>.")
-STEPS, ARRIVE = 12, 6
+STEPS, ARRIVE = 10, 5
 
 
 def world_text(full):
@@ -37,7 +37,7 @@ def turn(lm, me, lex, world, own, heard, seed):
     if heard:
         u += "\n\nWhat you see or hear from others:\n" + "\n".join("- " + h for h in heard[-3:])
     u += "\n\nWrite your next journal entry."
-    return lm.generate(SYS.format(me=me), u, max_new_tokens=90, temperature=0.7, seed=seed).strip()
+    return lm.generate(SYS.format(me=me), u, max_new_tokens=70, temperature=0.7, seed=seed).strip()
 
 
 def coined(text):
@@ -95,10 +95,14 @@ def run_cond(lm, m, cond, seed):
 
 
 if __name__ == "__main__":
+    from concurrent.futures import ThreadPoolExecutor
     m = json.load(open(sys.argv[1]))
-    lm = LM(sys.argv[2])
-    out, t0 = [], time.time()
-    for cond in ("C1_empty", "C2_environment", "C3_resident", "C4_both", "C5_voided", "C6_relevant", "C6_irrelevant", "C7_gap"):
-        out.append(run_cond(lm, m, cond, 1))
-        print(cond, out[-1]["coinages"], round(time.time() - t0), "s", flush=True)
-        json.dump(out, open(sys.argv[3], "w"), indent=1)
+    lm = get_lm(sys.argv[2])
+    seeds = range(1, int(sys.argv[4]) + 1) if len(sys.argv) > 4 else [1]
+    conds = ("C1_empty", "C2_environment", "C3_resident", "C4_both", "C5_voided", "C6_relevant", "C6_irrelevant", "C7_gap")
+    jobs = [(c, s) for s in seeds for c in conds]
+    t0 = time.time()
+    with ThreadPoolExecutor(16 if sys.argv[2].startswith("api:") else 1) as ex:
+        out = list(ex.map(lambda j: run_cond(lm, m, *j), jobs))
+    print("done", round(time.time() - t0), "s", getattr(lm, "usage", None), flush=True)
+    json.dump(out, open(sys.argv[3], "w"), indent=1)

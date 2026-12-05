@@ -68,13 +68,14 @@ def prompts(x, recs, owner, cond):
 
 def run(run_dir, model_dir):
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "ideodensity"))
-    from lm import LM
+    from lm import get_lm
+    from concurrent.futures import ThreadPoolExecutor
     it = load(os.path.join(run_dir, "items.json"))
     ctx = load(os.path.join(run_dir, "contexts.json"))["contexts"]
     owner = it["owner"]
     mem, ch = tasks(it)
-    lm = LM(model_dir)
-    res = []
+    lm = get_lm(model_dir)
+    jobs = []
     t0 = time.time()
     for group, seed in ((mem, 11), (ch, 12)):
         ids = [x["id"] for x in group]
@@ -84,11 +85,15 @@ def run(run_dir, model_dir):
             for cond in CONDS:
                 r = {"absent": [], "k1": recs[:1], "k2": recs[:2], "k4": recs[:4], "vault": recs, "voided": recs,
                      "wrong": ctx.get(wrong[x["id"]], [])}[cond]
-                msgs, mx = prompts(x, r, owner, cond)
-                out = lm.generate(msgs[0]["content"], msgs[1]["content"], max_new_tokens=mx)
-                res.append({"id": x["id"], "task": x["task"], "cond": cond, "out": out})
-        print(len(res), round(time.time() - t0), "s", flush=True)
-    name = model_dir.rstrip("/").split("/")[-1]
+                jobs.append((x, cond, prompts(x, r, owner, cond)))
+
+    def do(j):
+        x, cond, (msgs, mx) = j
+        return {"id": x["id"], "task": x["task"], "cond": cond, "out": lm.generate(msgs[0]["content"], msgs[1]["content"], max_new_tokens=mx)}
+    with ThreadPoolExecutor(16 if model_dir.startswith("api:") else 1) as ex:
+        res = list(ex.map(do, jobs))
+    print(len(res), round(time.time() - t0), "s", getattr(lm, "usage", None), flush=True)
+    name = model_dir.rstrip("/").split("/")[-1].replace("api:", "")
     json.dump({"model": name, "results": res}, open(os.path.join(run_dir, f"ideo_{name}.json"), "w"), ensure_ascii=False)
 
 

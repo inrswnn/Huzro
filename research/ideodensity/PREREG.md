@@ -45,3 +45,6 @@ deepseek-v4-pro and qwen3.8-max. An API returns text, not token probabilities, s
 answered as text at temperature 0 and scored 1 (Yes), 0 (No) or 0.5 (neither). The tests, items and thresholds are
 unchanged. Claude models are not used as subjects, because a Claude model helped design the tests.
 The local 0.5B replication is kept and runs last.
+Revision before the API runs started producing results: the router limits each key to 60 requests a minute, so for
+API models all probes about one context are asked in a single call as a numbered list and parsed line by line. Local
+models still score each probe separately.

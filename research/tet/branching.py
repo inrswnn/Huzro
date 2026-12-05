@@ -9,7 +9,7 @@ import sys
 import time
 
 sys.path.insert(0, __file__.rsplit("/", 2)[0] + "/ideodensity")
-from lm import LM  # noqa: E402
+from lm import get_lm  # noqa: E402
 
 PARENT = [
     "I am Sela. I tend the Garden and like quiet mornings.",
@@ -88,10 +88,11 @@ def run_cond(lm, cond, seed, T=12):
 
 
 if __name__ == "__main__":
-    lm = LM(sys.argv[1])
-    res, t0 = [], time.time()
-    for seed in range(1, 6):
-        for cond in ("identical", "different", "shared"):
-            res.append(run_cond(lm, cond, seed))
-            print(cond, seed, round(res[-1]["divergence"], 3), round(time.time() - t0), "s", flush=True)
-            json.dump({"model": sys.argv[1].rstrip("/").split("/")[-1], "runs": res}, open(sys.argv[2], "w"), indent=1)
+    from concurrent.futures import ThreadPoolExecutor
+    lm = get_lm(sys.argv[1])
+    jobs = [(c, seed) for seed in range(1, 6) for c in ("identical", "different", "shared")]
+    t0 = time.time()
+    with ThreadPoolExecutor(15 if sys.argv[1].startswith("api:") else 1) as ex:
+        res = list(ex.map(lambda j: run_cond(lm, *j), jobs))
+    print("done", round(time.time() - t0), "s", getattr(lm, "usage", None), flush=True)
+    json.dump({"model": sys.argv[1].rstrip("/").split("/")[-1].replace("api:", ""), "runs": res}, open(sys.argv[2], "w"), indent=1)
