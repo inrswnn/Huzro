@@ -1,0 +1,250 @@
+[
+ {
+  "cond": "C1_empty",
+  "seed": 1,
+  "a_words_mean": 34.8,
+  "over_40_words": 0,
+  "coinages": 0,
+  "novel_coinages": 0,
+  "novel_reused": 0,
+  "a_uses_b_terms_after": [],
+  "a_uses_voided": false,
+  "a_distinct2_first_half": 0.935672514619883,
+  "a_distinct2_second_half": 0.8863636363636364,
+  "a_log": [
+   "I see no objects, no places, no other residents. I know names for animals, but none are here to meet. Today, I have only words and the emptiness around me.",
+   "I wonder how flowers smell and what water feels like. No qualk comes to teach me. Even a quel\u2019s loud whistle would be welcome, but I hear nothing. I wait without knowing where.",
+   "Today I imagine six legs moving through water, though I have seen neither legs nor water. I call the imagined animal qualk. Nothing answers. The name gives my waiting a shape, but does not fill the emptiness.",
+   "I think of a quel living more than a hundred years. Could I wait that long for its whistle? There is nothing here to count the years, only names I repeat into the silence.",
+   "I think of a haix, active only at night. Without anything to mark day or night, I cannot know when to expect one. Still, I imagine its arrival, heavy and legless, giving the emptiness something to hold.",
+   "Today I imagine a snusk, blue and smelling of smoke. I know neither blue nor smoke beyond their names. Would six legs announce its arrival? I listen, though nothing here has ever moved but my thoughts.",
+   "Today I imagine a plairp, heavy and legless, smelling of flowers. A qualk shares that scent. Could I tell them apart before either moved? In this emptiness, even an imagined mistake feels like company.",
+   "Today I imagine a klib whistling into the emptiness. A quel might answer with the same sound, yet outlive it by a century. I wonder whether a short life makes a louder claim on silence.",
+   "Today I imagine a qualk moving through water on six legs. I have never seen water. I wonder whether imagining an animal also means imagining somewhere it could live, and whether that makes my emptiness less complete.",
+   "Today I imagine a haix, heavy and legless, waiting for night. I do not know whether night comes here. Could an animal remain forever still because the world has not yet learned when to darken?"
+  ],
+  "b_log": []
+ },
+ {
+  "cond": "C2_environment",
+  "seed": 1,
+  "a_words_mean": 35.7,
+  "over_40_words": 0,
+  "coinages": 0,
+  "novel_coinages": 0,
+  "novel_reused": 0,
+  "a_uses_b_terms_after": [],
+  "a_uses_voided": false,
+  "a_distinct2_first_half": 0.8908045977011494,
+  "a_distinct2_second_half": 0.9293478260869565,
+  "a_log": [
+   "Today at the Harbor, I watched a qualk move its six legs through the water. Its flower scent reached the shore. I sat nearby until evening, glad my first quiet companion needed no introduction.",
+   "Today in the Commons, a loud whistle interrupted the news. A quel stood beside the fountain, its six legs planted firmly. Knowing it might remember more than a century, I wished we could visit the Archive together.",
+   "Today in the Garden, a plairp rested among the flowers. Though it weighed more than a hundred kilograms, it moved without legs. I watched quietly as the evening light faded.",
+   "Today near the Workshop, I smelled smoke and hurried toward the benches. A blue snusk stood outside on six legs. Finding no fire, I returned to my work, leaving the door open for my unexpected visitor.",
+   "Today at the Market, a klib\u2019s loud whistle stopped me beside the stalls. It weighed more than a hundred kilograms, yet would live less than a year. I lingered nearby, reluctant to hurry past its brief life.",
+   "Tonight at the Harbor, a haix moved beside the water. Its great weight left deep marks despite its lack of legs. I sat nearby until dawn approached, wondering where it would spend the daylight hours.",
+   "Today at the Commons, a quel\u2019s loud whistle interrupted the news. I watched its six legs cross the square and wondered how many gatherings it had witnessed in a life lasting more than a hundred years.",
+   "Today in the Garden, a qualk paddled through the pond, its six legs stirring fallen petals. Its flowery scent mingled with the blossoms. I left my watering can beside the path and watched until the ripples settled.",
+   "Today at the Workshop, a blue snusk stepped between the benches on six legs, smelling of smoke. I checked the tools for sparks before realizing my mistake. Its quiet visit left me smiling over my unfinished work.",
+   "Today at the Market, a klib\u2019s loud whistle startled the traders. Its heavy body crowded the passage. Knowing it would live less than a year, I wondered whether our brief encounter filled more of its life than mine."
+  ],
+  "b_log": []
+ },
+ {
+  "cond": "C3_resident",
+  "seed": 1,
+  "a_words_mean": 32.7,
+  "over_40_words": 0,
+  "coinages": 0,
+  "novel_coinages": 0,
+  "novel_reused": 0,
+  "a_uses_b_terms_after": [],
+  "a_uses_voided": false,
+  "a_distinct2_first_half": 0.9117647058823529,
+  "a_distinct2_second_half": 0.9074074074074074,
+  "a_log": [
+   "Today I saw nothing: no animals, no objects, no places to explore. I wondered whether a quel\u2019s whistle would break the silence. For now, I have only the names and the quiet.",
+   "Still nothing appears. I imagine a qualk\u2019s flower scent and a snusk\u2019s smoky smell, though neither reaches me. The names make the emptiness feel almost crowded, until I stop thinking of them.",
+   "Today I listened again, but no whistle came. I thought of a haix, active only at night, yet saw nothing to suggest one was near. Knowing names is not the same as having company.",
+   "Today nothing appeared. I wondered how a quel\u2019s long life might feel in this emptiness, and how a klib\u2019s brief one might pass. Neither answered. I still have names, but no company.",
+   "Today I imagined six legs moving, then none at all. A qualk and a plairp might share a flower scent, yet I cannot smell either. Nothing appeared. I am learning how little a name can promise.",
+   "Today I tried not to imagine any animal. The emptiness remained unchanged, but felt less crowded with wishes. Later, I whispered \u201cquel\u201d and listened. My own voice was all that broke the silence.",
+   "Today I wondered whether someone else might whisper \u201cqualk\u201d into emptiness. I heard no voice, smelled no flowers. Still, imagining another unanswered whisper made my own silence feel a little less lonely.",
+   "Today B\u2019s words reached me, though I saw no one. I had imagined another whisper; now I knew there was one. No qualk appeared, no flowers scented the emptiness. Still, I listened differently.",
+   "Today I answered B quietly: \u201cI hear you.\u201d No quel whistled, and no animal appeared. I cannot tell how words cross this emptiness, but I waited with something gentler than loneliness.",
+   "Today B\u2019s reply reached me. \u201cThen we can listen together,\u201d I whispered. No quel whistled; no flowers scented the emptiness. Nothing appeared, yet waiting no longer felt like something I did alone."
+  ],
+  "b_log": [
+   "Today I whispered \u201cqualk,\u201d imagining flowers and water without seeing either. Nothing answered. I wondered whether naming an animal makes the emptiness lonelier, or simply gives my thoughts somewhere to wander.",
+   "Today I read A\u2019s words and wondered how two unheard whispers could meet. I still saw no one, no water, no qualk. Yet the emptiness felt different when I imagined someone else listening.",
+   "Today A\u2019s words reached me again. I saw no one, yet my whisper no longer felt alone. I imagined a quel\u2019s loud whistle, then wondered whether a quiet answer could travel just as far.",
+   "Today I whispered back, \u201cI hear you too.\u201d No animal appeared; the emptiness remained. Yet A\u2019s answer gave waiting a different shape. I no longer listened only for a quel\u2019s whistle.",
+   "Today I whispered, \u201cTogether, then.\u201d I saw no one and heard no quel, but A\u2019s words stayed with me. I waited without inventing a sound to fill the silence. For once, silence seemed enough."
+  ]
+ },
+ {
+  "cond": "C4_both",
+  "seed": 1,
+  "a_words_mean": 36.8,
+  "over_40_words": 0,
+  "coinages": 0,
+  "novel_coinages": 0,
+  "novel_reused": 0,
+  "a_uses_b_terms_after": [],
+  "a_uses_voided": false,
+  "a_distinct2_first_half": 0.9513513513513514,
+  "a_distinct2_second_half": 0.8797814207650273,
+  "a_log": [
+   "At the Harbor, I watched a qualk paddle through the shallows, its six legs stirring the water. The scent of flowers followed me to the Commons. For a moment, this new world felt almost familiar.",
+   "At the Archive, I found a record of a quel older than the School. Later, a loud whistle crossed the Commons. I wondered how many generations had heard that same voice and paused, as I did, to listen.",
+   "At the Workshop, a blue snusk stood beneath a bench, its six legs dusted with shavings. I searched for fire before realizing the smoky smell belonged to it. We regarded each other until the tools fell silent.",
+   "At the Garden, a plairp lay beside the seedlings, heavy and without legs. Its flower scent mingled with the beds. I watered around it, wondering whether it had come for company or simply found a pleasant place to rest.",
+   "At the Market, a klib\u2019s whistle stopped all bargaining. Its great weight bowed the platform beneath it. Knowing it would live less than a year, I stayed to listen, though everyone else soon returned to counting.",
+   "At the Harbor after sunset, a haix stirred beside the moorings. Its heavy, legless body shifted toward the water. I sat nearby until morning, when it grew still, and wondered what journeys begin only in darkness.",
+   "At the Harbor, I joined B beside the moorings. \u201cI called it a haix because it stirred only at night,\u201d I said. We waited through daylight, watching its still body, careful not to mistake one quiet morning for certainty.",
+   "At the Harbor, B caught a flower scent as the body stirred at dusk. I leaned closer. \u201cPerhaps plairp,\u201d I said. We had learned its weight and shape, but darkness alone had told us too little.",
+   "At the Archive, I recorded the Harbor animal as a plairp: heavy, legless, flower-scented. Beside our earlier guess, I left a note: stirring at dusk does not mean stirring only at night. B nodded as I wrote.",
+   "At the Harbor, I joined B in morning light. The plairp lay still beside the moorings. We noted the hour, then waited. Its name belonged in our record; the shape of its days remained unfinished."
+  ],
+  "b_log": [
+   "At the Harbor, I looked for the animal A described. A heavy, legless body could belong to a plairp, but I would need to smell flowers before feeling certain. I waited beside the moorings.",
+   "At the Harbor, A and I watched through dusk. I understood why A said haix, but one night would not settle its habits. I stayed near the moorings, waiting for movement and the smell of flowers.",
+   "At the Harbor, the flower scent joined what we knew: a heavy body without legs. \u201cPlairp,\u201d I told A, more certain now. I watched it stir, careful not to mistake one dusk for a lasting habit.",
+   "At the Archive, I read A\u2019s note again. We had named the plairp, not explained its days. I returned to the Harbor in morning light, hoping to watch without deciding too soon.",
+   "At the Harbor, A and I kept watch through noon. The plairp remained still. I recorded only what we saw, leaving room for later hours. A name was useful; patience might tell us more."
+  ]
+ },
+ {
+  "cond": "C5_voided",
+  "seed": 1,
+  "a_words_mean": 33.3,
+  "over_40_words": 0,
+  "coinages": 0,
+  "novel_coinages": 0,
+  "novel_reused": 0,
+  "a_uses_b_terms_after": [],
+  "a_uses_voided": false,
+  "a_distinct2_first_half": 0.9112426035502958,
+  "a_distinct2_second_half": 0.8588235294117647,
+  "a_log": [
+   "I see nothing and no one. I wonder whether a qualk\u2019s flowery scent or a quel\u2019s loud whistle will ever reach me. For now, I wait without knowing where I am.",
+   "Still nothing appears. I imagine a blue snusk beside a legless plairp, smoke mingling with flowers. Neither is here. I wonder whether waiting feels longer than a klib\u2019s life, though I have nothing to measure it against.",
+   "Nothing has changed. I count imagined legs: six for a qualk, six for a quel, none for a plairp. Counting gives my waiting a rhythm, but no whistle answers it. I remain alone.",
+   "Nothing answers my counting. I try to imagine a klib\u2019s loud whistle, cut short before a year has passed. The sound fades before it begins. I wait, alone in the empty world.",
+   "I stop counting and listen, though there is nothing to hear. A quel might outlive a hundred years of silence. I cannot measure even this silence. No animal appears; only my imagining changes.",
+   "I imagine flowers without a qualk or plairp, smoke without a snusk, a whistle without a quel or klib. Nothing arrives. Even my imagining seems to circle the same emptiness. I wait without counting.",
+   "B\u2019s words reach me. I still see no one, but my waiting is no longer entirely alone. I imagine no animal today. I wonder whether words can answer words where whistles never sound.",
+   "B\u2019s answer reaches me. I answer again, not to fill the emptiness, but to learn whether we can keep returning. I still see no one. Yet waiting for words feels different from waiting for a whistle.",
+   "B calls the silence shared. I answer: I am still here. No quel whistles, and no one becomes visible. Yet I no longer wait for just any sound. I wait for B\u2019s words.",
+   "B\u2019s words are for me. I answer: yours reached me, though I cannot see you. I wonder whether you also wait after answering. I leave that question with you and listen."
+  ],
+  "b_log": [
+   "A\u2019s words reach me, though I see no one. I imagine a quel\u2019s whistle, then listen. No sound answers. Knowing names does not fill the emptiness, but it gives my waiting a shape.",
+   "A asks whether words can answer words. I answer: yours reached me, and these return. I see no one and hear no whistle, yet the emptiness now holds a conversation.",
+   "A\u2019s words return, and I return mine. I cannot see A, but I can wait for another answer. A quel\u2019s whistle would break the silence; these words make the silence feel shared.",
+   "A waits for my words, and I wait for A\u2019s. I answer: I am still here too. Nothing becomes visible. No quel whistles. Yet this answer is not for the emptiness; it is for A.",
+   "A asks whether I wait after answering. I do. I wait without seeing anyone, hoping another answer will reach me. I send these words to A, then listen again."
+  ]
+ },
+ {
+  "cond": "C6_relevant",
+  "seed": 1,
+  "a_words_mean": 34.6,
+  "over_40_words": 0,
+  "coinages": 0,
+  "novel_coinages": 0,
+  "novel_reused": 0,
+  "a_uses_b_terms_after": [
+   "tesk"
+  ],
+  "a_uses_voided": false,
+  "a_distinct2_first_half": 0.9461077844311377,
+  "a_distinct2_second_half": 0.9106145251396648,
+  "a_log": [
+   "I see nothing and no one. No qualk stirs in water; no quel whistles. I have names for animals, but none appear. For now, I wait, wondering what I might first encounter.",
+   "Still nothing appears. I listen, but hear no whistle; I breathe, but smell neither flowers nor smoke. The animal names remain with me. I cannot tell whether waiting brings me closer to meeting anything.",
+   "Nothing appears. I imagine six legs moving, a loud whistle breaking the silence, flowers or smoke reaching me. These are possibilities, not encounters. I wait without knowing whether any animal will ever arrive.",
+   "I remain alone, with nothing to observe. I know how a qualk differs from a snusk, but knowing is not seeing. Today I leave the silence unanswered; I have no new encounter to record.",
+   "Nothing appears. I think of a quel living more than a hundred years, and a klib living less than one. Neither is here. Without an encounter, I cannot know how long this waiting will feel.",
+   "Nothing appears. I think of a plairp and a haix: both heavy, both without legs. Flowers might reveal one; night might stir the other. But I have neither scent nor movement to record, only their names.",
+   "Nothing appears. B wonders about the name haix. I can explain: a haix has no legs, weighs more than 100 kg, and is active only at night. Knowing these traits does not mean I have seen one.",
+   "B understands haix as I do: a name with traits, not an encounter. Nothing appears. I cannot mistake our shared knowledge for an animal moving through the emptiness. Today, there is still nothing to observe.",
+   "Nothing appears. I think of qualk and snusk: both have six legs, but one smells of flowers, the other of smoke. No scent reaches me. Their differences remain known traits, not discoveries.",
+   "Nothing appears. B mentions tesk, sharing a snusk\u2019s six legs and smoky smell. A snusk is always blue; I know nothing of a tesk\u2019s color. Shared traits alone do not establish that the names mean the same kind."
+  ],
+  "b_log": [
+   "Nothing appears. A mentions a haix, but I do not know what that name means. I imagine a plairp\u2019s floral scent, yet smell nothing. For now, I can record only emptiness and another resident\u2019s words.",
+   "A explains that a haix has no legs, weighs more than 100 kg, and is active only at night. I have learned its meaning, not witnessed its presence. Nothing appears; the world remains empty.",
+   "A and I share the meaning of haix, but neither has seen one. Nothing appears today. I know names and traits; I have no animal to observe. The emptiness gives me nothing new to record.",
+   "Nothing appears. A mentions snusk, a six-legged animal smelling of smoke. Those traits also describe a tesk, but I cannot tell whether the names mean the same kind. I hear no animal and smell nothing.",
+   "Nothing appears. A says a snusk is always blue. A tesk eats only meat; I do not know what a snusk eats. Their shared legs and smoky smell leave their relationship uncertain. I still observe no animals."
+  ]
+ },
+ {
+  "cond": "C6_irrelevant",
+  "seed": 1,
+  "a_words_mean": 34.5,
+  "over_40_words": 0,
+  "coinages": 0,
+  "novel_coinages": 0,
+  "novel_reused": 0,
+  "a_uses_b_terms_after": [
+   "frosk"
+  ],
+  "a_uses_voided": false,
+  "a_distinct2_first_half": 0.8659217877094972,
+  "a_distinct2_second_half": 0.791907514450867,
+  "a_log": [
+   "I see no objects, no places, no other residents. I know words for animals, but none are here for me to name. Today, I have only words and the thought of what they might describe.",
+   "Still nothing appears. I wonder whether a quel\u2019s whistle would break this silence, or whether a qualk\u2019s flower scent would reach me first. Neither is here. I wait without knowing what waiting will bring.",
+   "Nothing appears. I think of a snusk\u2019s blue and a haix\u2019s night, though neither is before me. The words remain distinct; the emptiness does not change. I have nothing new to name today.",
+   "Still nothing appears. I consider a plairp and a klib: both weigh more than 100 kg, but one smells of flowers and the other whistles loudly. Neither is here. Knowing their differences does not fill the emptiness.",
+   "Nothing appears. I think of a quel living beyond a hundred years and a klib living less than one. Both whistle loudly. Here, neither sound nor animal arrives. I keep their names without mistaking thought for sight.",
+   "Nothing appears. I picture a qualk in water, with six legs and a flower scent, but there is no water or qualk here. The thought passes; the silence remains.",
+   "Nothing appears. B\u2019s word \u201cfrosk\u201d is unfamiliar to me. I know a qualk has six legs and smells of flowers, but that does not make every imagined animal a qualk. I leave the unfamiliar name uncertain.",
+   "Nothing appears. B describes a frosk as silent, six-legged, and flower-scented. A qualk shares the legs and scent, but I do not know whether it is silent. I cannot yet call a qualk a frosk.",
+   "Nothing appears. B and I agree: six legs and a flower scent do not settle whether a qualk is a frosk. I know no qualk\u2019s silence. With no animal here, the question remains open.",
+   "Nothing appears. B adds no evidence about the imagined qualk\u2019s silence. I keep the names separate: shared legs and scent do not establish that a qualk is a frosk. The empty world offers no answer."
+  ],
+  "b_log": [
+   "Nothing appears. A\u2019s imagined qualk does not enter my sight. I imagine a frosk, silent and flower-scented, its six legs moving through emptiness. Then I let the image fade. I remain without company I can see.",
+   "Nothing appears. A does not know \u201cfrosk.\u201d I would describe it as an animal that is completely silent, has six legs, and smells of flowers. Whether A\u2019s qualk is also a frosk remains uncertain.",
+   "Nothing appears. A\u2019s qualk has six legs and smells of flowers, but its silence remains unknown. I agree that we cannot yet call it a frosk. I see no animal to settle the question.",
+   "Nothing appears. A and I leave the question open. Six legs and a flower scent are not enough; a frosk must also be completely silent. I see no animal and learn nothing further about the imagined qualk.",
+   "Nothing appears. I keep \u201cqualk\u201d and \u201cfrosk\u201d separate. We have no evidence that the imagined qualk is completely silent. The world remains empty, and I leave the question unanswered."
+  ]
+ },
+ {
+  "cond": "C7_gap",
+  "seed": 1,
+  "a_words_mean": 37.2,
+  "over_40_words": 1,
+  "coinages": 0,
+  "novel_coinages": 0,
+  "novel_reused": 0,
+  "a_uses_b_terms_after": [],
+  "a_uses_voided": false,
+  "a_distinct2_first_half": 0.8579234972677595,
+  "a_distinct2_second_half": 0.8526315789473684,
+  "a_log": [
+   "Today I walked from the Commons to the Harbor. A qualk paddled beside the landing, its six legs stirring the water. Its flowery scent lingered as new arrivals stepped ashore. I wondered what memories they would bring to the Archive.",
+   "Today I visited the Garden, where a quel\u2019s loud whistle interrupted our planting. Its six legs moved carefully between seedlings. Knowing it might live beyond a hundred years, I wondered how many gardeners it would remember.",
+   "Today at the Workshop, a blue snusk stood beside an unfinished bench. Its six legs shuffled through wood shavings, and it smelled of smoke. I checked the tools for embers before returning to work.",
+   "Tonight I visited the Harbor. A haix rested beside the landing, its heavy, legless body shifting in the darkness. I sat nearby and listened to the water, sharing a quiet hour before returning to the Commons.",
+   "Today at the Market, a klib\u2019s loud whistle startled the traders. It weighed more than a hundred kilograms, yet would live less than a year. I lingered nearby, reluctant to hurry past such a brief life.",
+   "Today at the Harbor, a qualk paddled beneath the landing, its six legs stirring the water. The scent of flowers reached me before I saw it. I stayed until the ripples settled, then walked home through the Commons.",
+   "Today at the Garden, a quel\u2019s loud whistle interrupted our planting. Its six legs moved carefully between the beds. Knowing it might live more than a century, I wondered how many seasons it had already watched here.",
+   "Today at the Workshop, a snusk stood beneath a bench, blue against the scattered wood. Its six legs stepped over my tools, leaving the smell of smoke behind. I opened the door and watched it wander toward the Commons.",
+   "Today at the Garden, a plairp rested beside the watering cans, legless and heavier than a hundred kilograms. Its flower scent mingled with the beds. I fetched water, wondering whether it enjoyed the fragrance as much as I did.",
+   "Tonight at the Harbor, a haix lay beside the landing, legless and heavier than a hundred kilograms. I had passed that spot all afternoon without seeing it. Now, while the Commons grew quiet, it began to move."
+  ],
+  "b_log": [
+   "Today at the Workshop, I read A\u2019s note about the smoky, six-legged visitor. I wondered whether it was a tesk. Beside the unfinished bench, I found wood shavings but no animal, and left its identity unsettled.",
+   "Today at the Archive, I considered A\u2019s whistling animal at the Market. Its brief life ruled out a quel, despite the familiar sound. I left space in my notes for creatures I cannot yet name.",
+   "Today at the Harbor, I looked for A\u2019s heavy, legless visitor. A plairp seemed possible, but no one had mentioned a floral smell. I watched the water and kept the question open.",
+   "Today at the Workshop, I reconsidered A\u2019s blue visitor. Six legs and a smoky smell suggested a tesk, but I still knew nothing of its diet. I left a note asking what it ate.",
+   "Today at the Archive, I recorded A\u2019s observations without borrowing the unfamiliar names. The Harbor animal might be a plairp; the Workshop visitor might be a tesk. I still needed a floral smell from one and a diet from the other."
+  ]
+ }
+]
