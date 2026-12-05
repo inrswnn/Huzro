@@ -39,3 +39,7 @@ derangement).
   left out). The synthetic owner keeps all 20.
 - Item sets are rebuilt by `bench.py` with its fixed seed, so they should match the first run, but this cannot be
   checked.
+
+## Extension (declared before these runs)
+gpt-6.1-sol, deepseek-v4-pro and qwen3.8-max, through an API, on the synthetic owner only. The author's data is not
+sent to external providers, because the chats also contain other people's messages; it is run locally only.

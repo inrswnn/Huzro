@@ -27,3 +27,7 @@ noise, and "branching" adds no individuation at this scale.
 ## Limits fixed in advance
 A pilot: one small model, five seeds, invented events. A positive result shows that the probes can detect divergence,
 not that the branches are distinct entities in any stronger sense.
+
+## Extension (declared before these runs)
+The same design is also run with gpt-6.1-sol, deepseek-v4-pro and qwen3.8-max through an API (text answers to the
+probes, scored 1/0/0.5, all 16 probes in one call). The local 0.5B run remains the preregistered pilot.
