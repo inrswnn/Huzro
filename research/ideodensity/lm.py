@@ -61,7 +61,7 @@ class APILM:
     A file-locked limiter shares each key's request budget across processes; several keys (one per line) are used
     round-robin."""
     URL = "https://router.classai.id/v1/chat/completions"
-    PER_KEY_PER_MIN = 55
+    PER_KEY_PER_MIN = 34  # the router also caps the account at 180 a minute
 
     def __init__(self, model):
         import os

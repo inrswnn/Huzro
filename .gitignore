@@ -11,3 +11,4 @@ build/
 server/huzro-server
 *.db
 server/server
+__pycache__/
