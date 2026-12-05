@@ -1,0 +1,41 @@
+# Ideonomy measures on a digital representation: replication plan
+
+A first run of these tests was made in late November 2026 and its code and results were lost before they were
+committed. This is a rerun with the code rewritten from the recorded design. It is **not blind**: the first run's
+headline results were known when this file was written. It is committed before the rerun.
+
+## Source of the terms
+Marquisian Ideonomy (J. Marquis): expressiant, idom, noise N (I_out = I_in / N), nominal voidance, nucleation, and
+"an expressiant's influence can be measured by what is absent once it is no longer present". The operational
+definitions below are ours.
+
+## Setting
+- Expressiant: the Owner Identity Vault of a digital representation. Ideas: held-out facts and choices of its owner.
+- Datasets: the synthetic owner (`persona.py`) and the author's own data (three WhatsApp chats; choices from his own
+  questionnaire answers). Private data never leaves the machine that runs the test; only aggregates are committed.
+- Items: memory cloze items and preference/decision items (three phrasings each) from `bench.py items`.
+- Model: Qwen2.5-1.5B-Instruct, bf16, greedy.
+
+## Conditions
+absent (no records) · k1, k2, k4 (first k retrieved records) · vault (all retrieved records) · voided (the owner's name
+replaced by "this person" and evidence labels removed) · wrong (records retrieved for a different item, by a seeded
+derangement).
+
+## Measures
+- Transmission T_c = (acc_c - acc_absent) / (1 - acc_absent). Noise N = 1 / T_vault (infinite when T_vault <= 0).
+- Influence by absence = acc_vault - acc_absent.
+- Nucleation threshold k* = smallest k in {1, 2, 4} with one-sided exact McNemar p < 0.05 against absent.
+
+## Hypotheses (per dataset and task kind)
+- H1: vault > absent (one-sided exact McNemar). H4: vault > wrong (person-specific transmission).
+  Holm over H1 and H4 within each dataset and task kind.
+- H2: T_vault is larger for memory than for choices (reported as a difference).
+- H3: nominal voidance preserves transmission: the lower 95% bound of (voided - vault) is above -0.10.
+- H5: k* exists for memory.
+
+## Deviations from the first run
+- The owner's questionnaire answers were lost with the first run's data. They are rebuilt from the author's own
+  statements of his answers, which cover 16 of the 20 items (items 3, 5, 9 and 12 have no recorded answer and are
+  left out). The synthetic owner keeps all 20.
+- Item sets are rebuilt by `bench.py` with its fixed seed, so they should match the first run, but this cannot be
+  checked.
