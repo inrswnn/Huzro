@@ -1,0 +1,59 @@
+[
+ {
+  "model": "Qwen2.5-0.5B-Instruct",
+  "seeds": 5,
+  "divergence_identical": 0.0696868896484375,
+  "divergence_different": 0.19860687255859374,
+  "divergence_shared": 0.0,
+  "different_gt_identical_seeds": 5,
+  "p_one_sided": 0.03125,
+  "memory_word_distance": {
+   "identical": 0.8345710950484815,
+   "different": 0.8824545387440109,
+   "shared": 0.0
+  },
+  "leak_after_edit": {
+   "identical": 0.0,
+   "different": 0.0,
+   "shared": 0.1325237274169922
+  }
+ },
+ {
+  "model": "gpt-6.1-sol",
+  "seeds": 5,
+  "divergence_identical": 0.0,
+  "divergence_different": 0.2,
+  "divergence_shared": 0.0375,
+  "different_gt_identical_seeds": 5,
+  "p_one_sided": 0.03125,
+  "memory_word_distance": {
+   "identical": 0.3018589839279494,
+   "different": 0.8841654266647069,
+   "shared": 0.0
+  },
+  "leak_after_edit": {
+   "identical": 0.0,
+   "different": 0.0375,
+   "shared": 0.35
+  }
+ },
+ {
+  "model": "qwen3.8-max",
+  "seeds": 5,
+  "divergence_identical": 0.025,
+  "divergence_different": 0.35,
+  "divergence_shared": 0.125,
+  "different_gt_identical_seeds": 5,
+  "p_one_sided": 0.03125,
+  "memory_word_distance": {
+   "identical": 0.6660468085133537,
+   "different": 0.870239328635438,
+   "shared": 0.0
+  },
+  "leak_after_edit": {
+   "identical": 0.025,
+   "different": 0.1375,
+   "shared": 0.35
+  }
+ }
+]
