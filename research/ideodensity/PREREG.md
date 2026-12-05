@@ -37,3 +37,11 @@ All outcomes are reported, including nulls.
 
 ## Deviations
 None yet. Any change after the first run is listed here with its reason.
+
+## Extension added after the first local run (before any API run)
+The first run (Qwen2.5-1.5B-Instruct) finished before this was written; its results had been looked at for H1 only.
+Three larger models are added as further replications, run through an OpenAI-compatible router: gpt-6.1-sol,
+deepseek-v4-pro and qwen3.8-max. An API returns text, not token probabilities, so for these models each probe is
+answered as text at temperature 0 and scored 1 (Yes), 0 (No) or 0.5 (neither). The tests, items and thresholds are
+unchanged. Claude models are not used as subjects, because a Claude model helped design the tests.
+The local 0.5B replication is kept and runs last.
