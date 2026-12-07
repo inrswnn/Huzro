@@ -67,6 +67,24 @@ ENV
 grep -q '^WAITLIST_ORIGINS=' /etc/huzro/huzro.env || cat >> /etc/huzro/huzro.env <<'ENV'
 WAITLIST_ORIGINS=
 ENV
+# Resident chat (1.5.0): visitors chat with the Digital World's residents on huzro.com.
+grep -q '^CHAT_MODEL=' /etc/huzro/huzro.env || cat >> /etc/huzro/huzro.env <<'ENV'
+# Chat with residents: OpenAI-compatible endpoint, key, model, and daily limits (per visitor, whole site)
+CHAT_URL=https://router.classai.id/v1
+CHAT_KEY=
+CHAT_MODEL=minimax-m2.7
+CHAT_DAILY=20
+CHAT_GLOBAL_DAILY=2000
+ENV
+# A chat.key file next to this script fills CHAT_KEY once, then is removed from the VPS.
+if [ -s chat.key ]; then
+  KEY=$(tr -d ' \r\n' < chat.key)
+  if [ -n "$KEY" ] && grep -q '^CHAT_KEY=$' /etc/huzro/huzro.env; then
+    sed -i "s|^CHAT_KEY=$|CHAT_KEY=$KEY|" /etc/huzro/huzro.env
+    echo "CHAT_KEY set"
+  fi
+  rm -f chat.key
+fi
 # Behind a Cloudflare Tunnel every request reaches the server from cloudflared on 127.0.0.1, so per-visitor
 # limits (waitlist, invites) need the visitor address Cloudflare sends. Only filled in when the setting is
 # empty and cloudflared runs on this machine; a value you set yourself is never changed.

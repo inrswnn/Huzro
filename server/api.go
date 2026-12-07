@@ -25,7 +25,7 @@ import (
 var staticFS embed.FS
 
 // Version is the server version reported by /api/health.
-const Version = "1.4.1"
+const Version = "1.5.0"
 
 const maxMemoryBytes = 64 << 20
 
@@ -489,6 +489,7 @@ func (s *Server) Routes() http.Handler {
 	s.accountRoutes(m, a, o)
 	s.embodimentRoutes(m, a)
 	s.waitlistRoutes(m, o)
+	s.residentChatRoutes(m)
 
 	// WebSockets
 

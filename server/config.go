@@ -23,6 +23,11 @@ type Config struct {
 	EmbodimentOpenChannels bool     // development only: accept the source channel a request declares, without a channel key
 	EmbodimentRetention    float64  // days of audit log kept; 0 = keep everything
 	WaitlistOrigins        []string // extra browser origins allowed to post the waitlist (huzro.com and *.huzro.com always are)
+	ChatURL                string   // OpenAI-compatible endpoint for chatting with residents (CHAT_URL)
+	ChatKey                string   // its API key (CHAT_KEY); resident chat is off without it
+	ChatModel              string   // model for resident chat (CHAT_MODEL)
+	ChatDaily              int      // messages per visitor per day (CHAT_DAILY)
+	ChatGlobalDaily        int      // messages per day for the whole site (CHAT_GLOBAL_DAILY)
 	OllamaURL              string
 	DefaultModel           string
 	VisionModel            string
@@ -94,6 +99,11 @@ func LoadConfig() Config {
 		c.DataKey = k
 	}
 	c.AccountQuotaMB = envInt("ACCOUNT_QUOTA_MB", 512)
+	c.ChatURL = strings.TrimRight(env([]string{"CHAT_URL"}, "https://router.classai.id/v1"), "/")
+	c.ChatKey = env([]string{"CHAT_KEY"}, "")
+	c.ChatModel = env([]string{"CHAT_MODEL"}, "minimax-m2.7")
+	c.ChatDaily = envInt("CHAT_DAILY", 20)
+	c.ChatGlobalDaily = envInt("CHAT_GLOBAL_DAILY", 2000)
 	c.MemberAIDaily = envInt("MEMBER_AI_DAILY", 200)
 	return c
 }

@@ -27,9 +27,9 @@
   function drawThread(t) {
     if (!thread) return;
     var g = fit(thread), c = g.c, W = g.W, H = g.H;
-    var narrow = W < 700, mid = narrow ? 0.3 : 0.36;
+    var narrow = W < 700, mid = narrow ? 0.085 : 0.36;
     function y(u, s, k) {
-      return H * mid + Math.sin(u * 5.2 + t * 0.00022) * H * 0.1 + Math.sin(u * 1.7 - t * 0.00013) * H * 0.07 +
+      return H * mid + (Math.sin(u * 5.2 + t * 0.00022) * H * 0.1 + Math.sin(u * 1.7 - t * 0.00013) * H * 0.07) * (narrow ? 0.45 : 1) +
         s * H * (0.03 + 0.09 * Math.pow(u, 1.6)) * (0.6 + 0.4 * Math.sin(t * 0.0004 + k * 6));
     }
     for (var n = 0; n < pts.length; n++) {
@@ -209,7 +209,8 @@
       w.residents.forEach(function (r) { names[r.id] = r.name; });
       if (ro) ro.innerHTML = w.residents.slice(0, 9).map(function (r) {
         var awake = !r.state || r.state === 'active' || r.state === 'limited';
-        return '<li data-id="' + (+r.id) + '"><div style="display:flex;align-items:center;gap:8px"><span class="dot"' + (awake ? '' : ' style="background:#5E5E5B"') + '></span><b>' + esc(r.name) + '</b></div><div><p>' + esc(r.profession || '') + '</p><em>' + esc(HZ.w_at) + ' ' + esc(where[r.location_id] || '') + '</em></div></li>';
+        return '<li data-id="' + (+r.id) + '"><div style="display:flex;align-items:center;gap:8px"><span class="dot"' + (awake ? '' : ' style="background:#5E5E5B"') + '></span><b>' + esc(r.name) + '</b></div><div><p>' + esc(r.profession || '') + '</p><em>' + esc(HZ.w_at) + ' ' + esc(where[r.location_id] || '') + '</em></div>' +
+          '<button type="button" class="btn sec2 talk" data-id="' + (+r.id) + '" data-name="' + esc(r.name) + '" data-prof="' + esc(r.profession || '') + '">' + esc(HZ.chat_btn) + '</button></li>';
       }).join('');
       var dd = document.getElementById('wday'); if (dd && w.day) dd.textContent = '· ' + HZ.w_day + ' ' + w.day;
       // fill the feed from the world's recent events (newest first there) until the live feed brings more
@@ -235,6 +236,64 @@
   setInterval(paintTimes, 30000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) live(); });
   if (!still) setInterval(loadWorld, 10 * 60 * 1000);
+
+
+  /* ---------- chat with a resident ---------- */
+  var dlg = document.getElementById('chat'), log = document.getElementById('chat-log'), cform = document.getElementById('chat-form');
+  var cin = document.getElementById('chat-in'), cgo = document.getElementById('chat-go'), who = null, opener = null, threads = {};
+  function sub(t, n) { return String(t || '').replace('{n}', n); }
+  function bubble(cls, text) {
+    var li = document.createElement('li'); li.className = cls; li.textContent = text; log.appendChild(li);
+    log.scrollTop = log.scrollHeight; return li;
+  }
+  function openChat(btn) {
+    if (!dlg || !dlg.showModal) return;
+    who = { id: +btn.getAttribute('data-id'), name: btn.getAttribute('data-name') };
+    opener = btn;
+    document.getElementById('chat-h').textContent = sub(HZ.chat_title, who.name);
+    document.getElementById('chat-prof').textContent = btn.getAttribute('data-prof') || '';
+    document.getElementById('chat-note').textContent = sub(HZ.chat_note, who.name);
+    cin.placeholder = sub(HZ.chat_ph, who.name);
+    log.innerHTML = '';
+    (threads[who.id] = threads[who.id] || []).forEach(function (m) { bubble(m.role === 'visitor' ? 'me' : 'them', m.text); });
+    dlg.showModal();
+    cin.focus();
+  }
+  if (ro) ro.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button.talk');
+    if (b) openChat(b);
+  });
+  if (dlg) {
+    document.getElementById('chat-x').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', function () { if (opener) opener.focus(); });
+    cform.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = cin.value.trim();
+      if (!text || !who || cgo.disabled) return;
+      var th = threads[who.id], id = who.id, name = who.name;
+      bubble('me', text);
+      var history = th.slice(-6);
+      th.push({ role: 'visitor', text: text });
+      cin.value = ''; cgo.disabled = true;
+      var wait = bubble('them typing', '…');
+      fetch(HZ.api + '/api/public/world/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'omit',
+        body: JSON.stringify({ resident: id, message: text, history: history }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
+        .then(function (res) {
+          wait.remove();
+          if (res.s === 200 && res.j.reply) {
+            th.push({ role: 'resident', text: res.j.reply });
+            if (who && who.id === id) bubble('them', res.j.reply);
+          } else {
+            th.pop();
+            bubble('sys', res.s === 429 ? HZ.chat_limit : res.s === 503 ? HZ.chat_rest : sub(HZ.chat_err, name));
+          }
+        })
+        .catch(function () { wait.remove(); th.pop(); bubble('sys', sub(HZ.chat_err, name)); })
+        .then(function () { cgo.disabled = false; cin.focus(); });
+    });
+  }
 
   /* ---------- waitlist ---------- */
   var form = document.getElementById('wl');
