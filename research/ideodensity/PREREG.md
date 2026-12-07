@@ -63,3 +63,7 @@ models still score each probe separately.
   code; finished hypotheses were kept. Result: Qwen2.5-0.5B answered Unknown to 99.5% of 3520 probes (mean
   probabilities yes 0.016, no 0.037, unknown 0.947), so it carries nothing in any condition. This is a floor effect of
   the answer format at this size, not evidence about idea density; the 0.5B v2 run is reported but not interpreted.
+- Qwen2.5-1.5B (v2, same day) answered Unknown to 73% of probes and carried defined features: H1 supported (def9
+  carries 5.75 of 9 features, 95% CI 5.35-6.15; Holm p = 2e-18; it guessed on 12-18% of undefined features, at 46%
+  accuracy), H2 supported (Holm p = 7e-13; rule followed 98%), H3 supported (coined term with definition 0.54 vs
+  original 0.14; Holm p = 3e-8), H4 not supported (p = 0.072). `summary_v2.json` now holds all five v2 runs.

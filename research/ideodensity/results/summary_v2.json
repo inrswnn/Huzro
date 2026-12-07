@@ -223,5 +223,155 @@
    "p_holm": 2.5396285894708567e-10
   },
   "unparsed_answers": 0
+ },
+ {
+  "model": "Qwen2.5-1.5B-Instruct",
+  "scoring": "v2: Yes/No/Unknown",
+  "h1": {
+   "features_carried_mean": {
+    "none": 0.0,
+    "def1": 0.725,
+    "def3": 2.225,
+    "def9": 5.75,
+    "inline3": 2.375
+   },
+   "features_defined": {
+    "none": 0,
+    "def1": 1,
+    "def3": 3,
+    "def9": 9,
+    "inline3": 3
+   },
+   "def9_carried_CI95": [
+    5.35,
+    6.15
+   ],
+   "share_of_undefined_features_answered_anyway": {
+    "none": 0.0,
+    "def1": 0.115625,
+    "def3": 0.18333333333333332,
+    "def9": 0.0,
+    "inline3": 0.15
+   },
+   "accuracy_of_those_guesses": 0.46153846153846156,
+   "p": 5.119527657477062e-19,
+   "secondary_def3_vs_inline3_p_two_sided": 0.10125422302510949,
+   "p_holm": 2.047811062990825e-18
+  },
+  "h2": {
+   "words": {
+    "def1": 16.0,
+    "def3": 33.45,
+    "def9": 58.1
+   },
+   "base_words": 9.0,
+   "p": 2.190824093460791e-13,
+   "rule_followed": 0.9833333333333333,
+   "defined_features_carried_by_restatement": {
+    "full": {
+     "1": 0.25,
+     "3": 0.7166666666666666,
+     "9": 0.4444444444444445
+    },
+    "capped": {
+     "1": 0.05,
+     "3": 0.016666666666666666,
+     "9": 0.005555555555555555
+    }
+   },
+   "p_holm": 6.572472280382373e-13
+  },
+  "h3": {
+   "original": 0.1375,
+   "coined_def": 0.54375,
+   "coined_nodef": 0.0,
+   "p": 1.4627485451555976e-08,
+   "coined_def_minus_original": 0.40625,
+   "p_holm": 2.925497090311195e-08
+  },
+  "h4": {
+   "new_item_yes_idom": 0.65,
+   "new_item_yes_standalone": 0.5,
+   "same_items_yes_idom": 1.0,
+   "same_items_yes_standalone": 1.0,
+   "p": 0.07248511734759101,
+   "p_holm": 0.07248511734759101
+  },
+  "unparsed_answers": 0
+ },
+ {
+  "model": "Qwen2.5-0.5B-Instruct",
+  "scoring": "v2: Yes/No/Unknown",
+  "h1": {
+   "features_carried_mean": {
+    "none": 0.0,
+    "def1": 0.0,
+    "def3": 0.0,
+    "def9": 0.0,
+    "inline3": 0.025
+   },
+   "features_defined": {
+    "none": 0,
+    "def1": 1,
+    "def3": 3,
+    "def9": 9,
+    "inline3": 3
+   },
+   "def9_carried_CI95": [
+    0.0,
+    0.0
+   ],
+   "share_of_undefined_features_answered_anyway": {
+    "none": 0.0,
+    "def1": 0.0,
+    "def3": 0.0,
+    "def9": 0.0,
+    "inline3": 0.0
+   },
+   "accuracy_of_those_guesses": null,
+   "p": 0.5,
+   "secondary_def3_vs_inline3_p_two_sided": 0.7603683300552027,
+   "p_holm": 1.0
+  },
+  "h2": {
+   "words": {
+    "def1": 11.0,
+    "def3": 9.85,
+    "def9": 19.85
+   },
+   "base_words": 9.0,
+   "p": 0.8467141569271784,
+   "rule_followed": 0.6666666666666666,
+   "defined_features_carried_by_restatement": {
+    "full": {
+     "1": 0.0,
+     "3": 0.0,
+     "9": 0.0
+    },
+    "capped": {
+     "1": 0.0,
+     "3": 0.0,
+     "9": 0.0
+    }
+   },
+   "p_holm": 1.0
+  },
+  "h3": {
+   "original": 0.0,
+   "coined_def": 0.1125,
+   "coined_nodef": 0.0,
+   "p": 0.00015377908300658936,
+   "coined_def_minus_original": 0.1125,
+   "p_holm": 0.0006151163320263574
+  },
+  "h4": {
+   "new_item_yes_idom": 0.0,
+   "new_item_yes_standalone": 0.0,
+   "same_items_yes_idom": 0.0,
+   "same_items_yes_standalone": 0.0,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  "unparsed_answers": 0
  }
 ]
