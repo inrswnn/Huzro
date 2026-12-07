@@ -24,7 +24,7 @@ Send a task as a normal message.
 /schedules · /logs · /world · /unlink`
 
 const tgAdminHelp = `
-Owner: /users · /invite Name [licence days] · /suspend ID · /activate ID`
+Owner: /users · /invite Name [licence days] · /suspend ID · /activate ID · /waitlist · /sent ID`
 
 const tgWelcome = `Welcome to Huzro.
 
@@ -136,6 +136,8 @@ var ownerCmds = append(append([]botCmd{}, buyerCmds...),
 	botCmd{"invite", "Owner: /invite Name [licence days]"},
 	botCmd{"suspend", "Owner: /suspend ID"},
 	botCmd{"activate", "Owner: /activate ID"},
+	botCmd{"waitlist", "Owner: people waiting for the app"},
+	botCmd{"sent", "Owner: /sent ID after sending the app"},
 )
 
 // SetCommands publishes the menu: buyer commands for everyone, plus admin commands in the owner's chat.
@@ -320,6 +322,21 @@ func (t *Telegram) command(ac Account, chat, text string) {
 		default:
 			say(t.world.PublicSummaryText())
 		}
+	case "/waitlist", "/sent":
+		if !ac.Owner() {
+			say("Unknown command. /help")
+			return
+		}
+		if cmd == "/waitlist" {
+			say(t.srv.waitlistText())
+			return
+		}
+		id, err := strconv.ParseInt(strings.TrimPrefix(strings.TrimSpace(arg), "#"), 10, 64)
+		if err != nil || !t.srv.waitlistMarkSent(id) {
+			say("Usage: /sent <number from /waitlist>")
+			return
+		}
+		say(fmt.Sprintf("Marked #%d as sent.", id))
 	case "/users", "/invite", "/suspend", "/activate":
 		if !ac.Owner() {
 			say("Unknown command. /help")

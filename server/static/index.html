@@ -151,6 +151,14 @@
       <div class="glass card"><h2>Kejadian terbaru</h2><div class="row"><button class="btn" onclick="tickWorld()">Majukan 1 tick</button></div><div id="wEvents" class="log" style="margin-top:8px"></div></div>
     </section>
 
+    <section id="s-wait">
+      <div class="glass card"><h2>Waitlist</h2>
+        <p class="muted">Orang yang mendaftar di huzro.com. Kirim APK ke kontaknya, lalu tekan "Sudah dikirim". Hapus data seseorang kalau dia minta.</p>
+        <div class="row"><button class="btn" onclick="loadWait()">Muat ulang</button><span id="wCount" class="dim"></span></div>
+        <div style="overflow-x:auto"><table style="margin-top:10px"><thead><tr><th>#</th><th>Waktu</th><th>Nama</th><th>Kontak</th><th>Perangkat</th><th>Negara</th><th>Kolaborator</th><th>Alasan</th><th>Status</th><th></th></tr></thead><tbody id="wRows"></tbody></table></div>
+      </div>
+    </section>
+
     <section id="s-stats">
       <div class="grid" id="stats"></div>
     </section>
@@ -175,7 +183,7 @@
 <div id="toast" class="glass toast" style="display:none"></div>
 
 <script>
-let TABS=[["home","Ringkasan"],["tasks","Tugas"],["sched","Jadwal"],["log","Log"],["kb","Knowledge Base"],["world","Digital World"],["stats","Analitik"],["acct","Akun"]], ME={};
+let TABS=[["home","Ringkasan"],["tasks","Tugas"],["sched","Jadwal"],["log","Log"],["kb","Knowledge Base"],["world","Digital World"],["stats","Analitik"],["wait","Waitlist"],["acct","Akun"]], ME={};
 let TOKEN=(localStorage.getItem("huzro_token")||localStorage.getItem("huzro_token"))||"", STATE={online:[],status:{},approvals:[],questions:[]}, ws=null, shots={};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -189,7 +197,12 @@ function login(){TOKEN=$("tok").value.trim();localStorage.setItem("huzro_token",
 function logout(){localStorage.removeItem("huzro_token");TOKEN="";$("app").style.display="none";$("login").style.display="block";if(ws)ws.close()}
 function nav(){ $("nav").innerHTML=TABS.map(([k,l])=>`<button data-k="${k}" onclick="show('${k}')">${l}</button>`).join("") }
 function show(k){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="s-"+k));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
-  ({tasks:loadTasks,sched:loadSched,log:loadEvents,kb:loadKb,world:loadWorld,stats:loadStats,acct:loadAcct})[k]?.()}
+  ({tasks:loadTasks,sched:loadSched,log:loadEvents,kb:loadKb,world:loadWorld,stats:loadStats,wait:loadWait,acct:loadAcct})[k]?.()}
+async function loadWait(){let rows;try{rows=await api("/api/waitlist")}catch(e){$("wRows").innerHTML=`<tr><td colspan="10" class="muted">${esc(e.message)}</td></tr>`;return}
+  const n=rows.filter(r=>r.status==="new").length;$("wCount").textContent=` ${rows.length} pendaftar · ${n} menunggu aplikasi`;
+  $("wRows").innerHTML=rows.map(r=>`<tr><td>${r.id}</td><td>${esc((r.at||"").replace("T"," ").slice(0,16))}</td><td>${esc(r.name)}</td><td>${esc(r.contact)}</td><td>${esc(r.platform)}</td><td>${esc(r.country||"-")}</td><td>${r.collab?esc(r.skills||"ya"):"-"}</td><td style="max-width:280px">${esc(r.reason||"")}</td><td>${r.status==="sent"?"terkirim":"menunggu"}</td><td class="row">${r.status==="sent"?"":`<button class="btn" onclick="waitSent(${r.id})">Sudah dikirim</button>`}<button class="btn" onclick="waitDel(${r.id})">Hapus</button></td></tr>`).join("")||`<tr><td colspan="10" class="muted">Belum ada pendaftar.</td></tr>`}
+async function waitSent(id){try{await api("/api/waitlist/"+id+"/sent",{method:"POST"});toast("Ditandai terkirim");loadWait()}catch(e){toast(e.message)}}
+async function waitDel(id){if(!confirm("Hapus data pendaftar #"+id+"? Tidak bisa dibatalkan."))return;try{await api("/api/waitlist/"+id,{method:"DELETE"});toast("Dihapus");loadWait()}catch(e){toast(e.message)}}
 async function redeem(){const c=$("inv").value.trim();if(!c){toast("Isi kode undangan");return}
   try{const r=await fetch("/api/join",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code:c})});const d=await r.json();if(!r.ok)throw new Error(d.detail||("HTTP "+r.status));
     $("newTok").style.display="block";$("newTok").innerHTML=`<div class="glass card" style="margin:0"><b>Halo, ${esc(d.name)}.</b> Ini token akunmu. <b>Simpan sekarang</b>, token ini hanya ditampilkan sekali.<div class="log code" style="font-size:13px;white-space:pre-wrap;word-break:break-all">${esc(d.token)}</div><div class="row"><button class="btn" type="button" onclick="navigator.clipboard.writeText('${esc(d.token)}');toast('Token disalin')">Salin token</button><button class="btn primary" type="button" onclick="$('tok').value='${esc(d.token)}';login()">Masuk</button></div><p class="dim">Tempel token ini juga di aplikasi Huzro: Setelan → Huzro Digital Home.</p></div>`;$("inv").value=""}

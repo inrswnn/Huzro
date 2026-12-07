@@ -52,6 +52,8 @@ CREATE INDEX IF NOT EXISTS idx_mem_at ON memory_snapshots(at);`,
 CREATE INDEX IF NOT EXISTS idx_anchor_acct ON legacy_anchors(account_id, version);`,
 	// 7: artificial embodiment: per-account profile and the hash-chained audit log (embodiment_api.go).
 	embodimentSchema,
+	// 8: waitlist for the free app (waitlist.go).
+	waitlistSchema,
 }
 
 // OpenStore opens (or creates) the database and applies pending migrations.

@@ -269,7 +269,7 @@ type Controller struct {
 	ignored  int // intents ignored in standby (counted, not logged one by one)
 	armHits  []time.Time
 	armedAt  time.Time
-	usedArm  bool // something was done since the last arming
+	usedArm  bool                 // something was done since the last arming
 	cool     map[string]time.Time // action -> end of its decline cooldown
 	Audit    *Audit
 }

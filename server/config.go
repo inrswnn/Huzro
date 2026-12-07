@@ -20,8 +20,9 @@ type Config struct {
 	DefaultDevice string
 	BrainMode     string // off | ollama | upstream
 	// Artificial embodiment (embodiment_api.go)
-	EmbodimentOpenChannels bool    // development only: accept the source channel a request declares, without a channel key
-	EmbodimentRetention    float64 // days of audit log kept; 0 = keep everything
+	EmbodimentOpenChannels bool     // development only: accept the source channel a request declares, without a channel key
+	EmbodimentRetention    float64  // days of audit log kept; 0 = keep everything
+	WaitlistOrigins        []string // extra browser origins allowed to post the waitlist (huzro.com and *.huzro.com always are)
 	OllamaURL              string
 	DefaultModel           string
 	VisionModel            string
@@ -78,6 +79,11 @@ func LoadConfig() Config {
 	c.MemberAI = strings.EqualFold(env([]string{"MEMBER_AI"}, "off"), "on")
 	c.EmbodimentOpenChannels = strings.EqualFold(env([]string{"EMBODIMENT_OPEN_CHANNELS"}, "off"), "on")
 	c.EmbodimentRetention, _ = num(env([]string{"EMBODIMENT_RETENTION_DAYS"}, "365"))
+	for _, o := range strings.Split(env([]string{"WAITLIST_ORIGINS"}, ""), ",") {
+		if o = strings.TrimSpace(o); o != "" {
+			c.WaitlistOrigins = append(c.WaitlistOrigins, o)
+		}
+	}
 	def := "off"
 	if c.UpstreamURL != "" {
 		def = "upstream"
