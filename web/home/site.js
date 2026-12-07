@@ -164,7 +164,7 @@
 
   /* ---------- live Digital World ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
-  var where = {}, names = {}, lastId = 0, shown = 0, MAXROWS = 8;
+  var where = {}, names = {}, lastId = 0, shown = 0, MAXROWS = 8, recent = [];
   var feed = document.getElementById('events'), ro = document.getElementById('roster');
   var rtf = window.Intl && Intl.RelativeTimeFormat ? new Intl.RelativeTimeFormat(HZ.lang, { numeric: 'auto' }) : null;
   function ago(at) {
@@ -194,7 +194,8 @@
       var li = document.createElement('li');
       if (e.kind === 'moved') li.className = 'mv';
       if (animate && !still) li.className += ' new';
-      li.innerHTML = '<span>' + esc(line(e)) + '</span><time data-at="' + (+e.at) + '" datetime="' + new Date(e.at * 1000).toISOString() + '">' + esc(ago(e.at)) + '</time>';
+      var dl = e.dialogue ? '<span class="dlg">' + esc(String(e.dialogue).split('\n').slice(0, 2).join(' / ')) + '</span>' : '';
+      li.innerHTML = '<span>' + esc(line(e)) + dl + '</span><time data-at="' + (+e.at) + '" datetime="' + new Date(e.at * 1000).toISOString() + '">' + esc(ago(e.at)) + '</time>';
       feed.insertBefore(li, feed.firstChild);
       shown++;
       if (e.kind === 'moved') placeRoster(e.entity_id, e.location_id);
@@ -213,23 +214,25 @@
           '<button type="button" class="btn sec2 talk" data-id="' + (+r.id) + '" data-name="' + esc(r.name) + '" data-prof="' + esc(r.profession || '') + '">' + esc(HZ.chat_btn) + '</button></li>';
       }).join('');
       var dd = document.getElementById('wday'); if (dd && w.day) dd.textContent = '· ' + HZ.w_day + ' ' + w.day;
-      // fill the feed from the world's recent events (newest first there) until the live feed brings more
-      if (!shown && w.events && w.events.length) {
-        addEvents(w.events.slice(0, MAXROWS).reverse(), false);
-        lastId = Math.max(lastId, w.events[0].id || 0);
-        paintTimes();
-      }
+      recent = w.events || [];
     }).catch(function () { /* keep the server-rendered roster */ });
+  }
+  // until the live feed answers (older servers have none), show the world's own recent events (newest first there)
+  function fallback() {
+    if (shown || !recent.length) return;
+    addEvents(recent.slice(0, MAXROWS).reverse(), false);
+    lastId = Math.max(lastId, recent[0].id || 0);
+    paintTimes();
   }
   function live() {
     if (!window.fetch || document.hidden) return;
     fetch(HZ.api + '/api/public/world/live?after=' + lastId, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
-      if (!v || !v.events) return;
+      if (!v || !v.events) { fallback(); return; }
       var evs = v.events, first = shown === 0;
       if (evs.length) lastId = evs[evs.length - 1].id;
       addEvents(first ? evs.slice(-MAXROWS) : evs, !first);
       paintTimes();
-    }).catch(function () { /* the next poll tries again */ });
+    }).catch(function () { fallback(); });
   }
   loadWorld().then(live);
   setInterval(live, 20000);
@@ -284,6 +287,7 @@
           wait.remove();
           if (res.s === 200 && res.j.reply) {
             th.push({ role: 'resident', text: res.j.reply });
+            if (typeof res.j.left === 'number') document.getElementById('chat-left').textContent = '· ' + HZ.chat_left.replace('{k}', res.j.left);
             if (who && who.id === id) bubble('them', res.j.reply);
           } else {
             th.pop();

@@ -73,8 +73,15 @@ grep -q '^CHAT_MODEL=' /etc/huzro/huzro.env || cat >> /etc/huzro/huzro.env <<'EN
 CHAT_URL=https://router.classai.id/v1
 CHAT_KEY=
 CHAT_MODEL=minimax-m2.7
-CHAT_DAILY=20
+CHAT_DAILY=5
 CHAT_GLOBAL_DAILY=2000
+ENV
+# 1.5.1: five chats per visitor a day (only replaces the old default, never a value you chose), and dialogues
+sed -i 's/^CHAT_DAILY=20$/CHAT_DAILY=5/' /etc/huzro/huzro.env
+grep -q '^WORLD_DIALOGUE=' /etc/huzro/huzro.env || cat >> /etc/huzro/huzro.env <<'ENV'
+# Residents' conversations written by the chat model (on/off) and how many per hour
+WORLD_DIALOGUE=on
+DIALOGUE_PER_HOUR=12
 ENV
 # A chat.key file next to this script fills CHAT_KEY once, then is removed from the VPS.
 if [ -s chat.key ]; then

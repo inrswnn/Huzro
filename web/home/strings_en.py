@@ -118,7 +118,9 @@ EN = {
  "chat_close": "Close",
  "chat_note": "{n} is a fictional digital resident of Huzro World. Please do not share personal details.",
  "chat_err": "{n} did not answer. Try again in a moment.",
- "chat_limit": "You have reached today's chat limit. Come back tomorrow.",
+ "chat_limit": "You have used today's 5 chats. Come back tomorrow.",
  "chat_rest": "Chat with residents is resting right now.",
  "chat_hint": "Tap a resident to chat with them.",
+ "chat_nonprofit": "Huzro is non-profit. These chats are paid for from the developer's own pocket, so please use them wisely.",
+ "chat_left": "{k} chats left today",
 }

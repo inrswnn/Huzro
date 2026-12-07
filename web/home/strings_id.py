@@ -118,7 +118,9 @@ ID = {
  "chat_close": "Tutup",
  "chat_note": "{n} adalah penghuni digital fiktif di Huzro World. Jangan bagikan data pribadi.",
  "chat_err": "{n} belum menjawab. Coba lagi sebentar lagi.",
- "chat_limit": "Batas ngobrol hari ini sudah tercapai. Kembali lagi besok.",
+ "chat_limit": "Jatah 5 chat hari ini sudah habis. Kembali lagi besok ya.",
  "chat_rest": "Fitur ngobrol dengan penghuni sedang istirahat.",
  "chat_hint": "Ketuk penghuni untuk ngobrol dengannya.",
+ "chat_nonprofit": "Huzro adalah proyek nonprofit. Biaya ngobrol ini dibayar dari uang pribadi developer, jadi mohon gunakan dengan bijak.",
+ "chat_left": "Sisa {k} chat hari ini",
 }

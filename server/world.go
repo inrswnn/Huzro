@@ -999,8 +999,9 @@ FROM w_entities e LEFT JOIN w_accounts a ON a.entity_id=e.id WHERE e.kind<>'owne
 // where each resident is now, and when the next tick is due. The page polls it.
 func (w *World) PublicLive(after int64) map[string]any {
 	owner := toInt(w.db.Get("owner_entity", "0"))
-	evs, _ := w.db.Query(`SELECT id,at,kind,entity_id,other_id,location_id,text FROM w_events
-WHERE id>? AND entity_id<>? AND other_id<>? AND kind NOT IN ('memory_preserved','support_received') ORDER BY id DESC LIMIT 40`, after, owner, owner)
+	evs, _ := w.db.Query(`SELECT e.id,e.at,e.kind,e.entity_id,e.other_id,e.location_id,e.text,COALESCE(d.text,'') AS dialogue
+FROM w_events e LEFT JOIN w_dialogues d ON d.event_id=e.id
+WHERE e.id>? AND e.entity_id<>? AND e.other_id<>? AND e.kind NOT IN ('memory_preserved','support_received') ORDER BY e.id DESC LIMIT 40`, after, owner, owner)
 	for i, j := 0, len(evs)-1; i < j; i, j = i+1, j-1 {
 		evs[i], evs[j] = evs[j], evs[i] // oldest first, so the page can append in order
 	}

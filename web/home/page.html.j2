@@ -134,7 +134,7 @@ dialog.chat{width:min(560px,calc(100vw - 24px));max-height:min(720px,calc(100vh 
 dialog.chat[open]{display:flex}dialog.chat::backdrop{background:rgba(0,0,0,.6)}
 .chat-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 20px 8px}.chat-head h3{font-size:24px;margin:2px 0 0}
 .chat-x{min-height:44px;width:44px;padding:0;font-size:22px}
-#chat-note{padding:0 20px;margin:0 0 8px}
+#chat-note{padding:0 20px;margin:0 0 4px}.chat-np{padding:0 20px;margin:0 0 8px;color:var(--sand)!important}.events .dlg{display:block;margin-top:4px;font-size:13px;color:var(--dim);font-style:italic}
 .chat-log{list-style:none;margin:0;padding:8px 20px;overflow-y:auto;flex:1;min-height:180px;display:grid;gap:10px;align-content:start}
 .chat-log li{max-width:85%;padding:10px 14px;border-radius:14px;font-size:15px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}
 .chat-log .me{justify-self:end;background:rgba(255,174,43,.14);color:var(--ink);border-bottom-right-radius:4px}
@@ -210,7 +210,7 @@ dialog.chat[open]{display:flex}dialog.chat::backdrop{background:rgba(0,0,0,.6)}
 <p class="mono" style="margin:40px 0 0;display:flex;align-items:center;gap:8px"><span class="dot"></span>{{ t.live_label }}</p>
 <ul class="events" id="events" aria-live="polite" aria-relevant="additions"><li><span>{{ t.live_wait }}</span></li></ul>
 </div>
-<div><ul class="roster" id="roster">{% for r in residents %}<li><div style="display:flex;align-items:center;gap:8px"><span class="dot"></span><b>{{ r[0] }}</b></div><div><p>{{ r[1] }}</p><em>{{ t.w_at }} {{ r[2] }}</em></div></li>{% endfor %}</ul><p class="note" style="margin-top:14px">{{ t.chat_hint }}</p></div>
+<div><ul class="roster" id="roster">{% for r in residents %}<li><div style="display:flex;align-items:center;gap:8px"><span class="dot"></span><b>{{ r[0] }}</b></div><div><p>{{ r[1] }}</p><em>{{ t.w_at }} {{ r[2] }}</em></div></li>{% endfor %}</ul><p class="note" style="margin-top:14px">{{ t.chat_hint }} {{ t.chat_nonprofit }}</p></div>
 </div></section>
 
 <section class="sec"><div class="wrap">
@@ -293,6 +293,7 @@ dialog.chat[open]{display:flex}dialog.chat::backdrop{background:rgba(0,0,0,.6)}
 <dialog class="chat" id="chat" aria-labelledby="chat-h">
 <div class="chat-head"><div><p class="mono" id="chat-prof" style="margin:0"></p><h3 id="chat-h"></h3></div><button type="button" class="btn sec2 chat-x" id="chat-x" aria-label="{{ t.chat_close }}">×</button></div>
 <p class="note" id="chat-note"></p>
+<p class="note chat-np">{{ t.chat_nonprofit }} <span id="chat-left"></span></p>
 <ol class="chat-log" id="chat-log" aria-live="polite"></ol>
 <form class="chat-form" id="chat-form"><label class="hp" for="chat-in">{{ t.chat_send }}</label><input class="inp" id="chat-in" maxlength="400" autocomplete="off"><button class="btn pri" type="submit" id="chat-go">{{ t.chat_send }}</button></form>
 </dialog>

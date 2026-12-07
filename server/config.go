@@ -28,6 +28,8 @@ type Config struct {
 	ChatModel              string   // model for resident chat (CHAT_MODEL)
 	ChatDaily              int      // messages per visitor per day (CHAT_DAILY)
 	ChatGlobalDaily        int      // messages per day for the whole site (CHAT_GLOBAL_DAILY)
+	WorldDialogue          bool     // write residents' conversations with the chat model (WORLD_DIALOGUE)
+	DialoguePerHour        int      // conversations written per hour (DIALOGUE_PER_HOUR)
 	OllamaURL              string
 	DefaultModel           string
 	VisionModel            string
@@ -102,8 +104,10 @@ func LoadConfig() Config {
 	c.ChatURL = strings.TrimRight(env([]string{"CHAT_URL"}, "https://router.classai.id/v1"), "/")
 	c.ChatKey = env([]string{"CHAT_KEY"}, "")
 	c.ChatModel = env([]string{"CHAT_MODEL"}, "minimax-m2.7")
-	c.ChatDaily = envInt("CHAT_DAILY", 20)
+	c.ChatDaily = envInt("CHAT_DAILY", 5)
 	c.ChatGlobalDaily = envInt("CHAT_GLOBAL_DAILY", 2000)
+	c.WorldDialogue = !strings.EqualFold(env([]string{"WORLD_DIALOGUE"}, "on"), "off")
+	c.DialoguePerHour = envInt("DIALOGUE_PER_HOUR", 12)
 	c.MemberAIDaily = envInt("MEMBER_AI_DAILY", 200)
 	return c
 }

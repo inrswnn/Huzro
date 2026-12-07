@@ -118,7 +118,9 @@ ZH = {
  "chat_close": "关闭",
  "chat_note": "{n} 是 Huzro World 中虚构的数字居民。请不要分享个人信息。",
  "chat_err": "{n} 没有回应，请稍后再试。",
- "chat_limit": "今天的聊天次数已用完，明天再来吧。",
+ "chat_limit": "今天的 5 次聊天已用完，明天再来吧。",
  "chat_rest": "与居民聊天的功能暂时休息中。",
  "chat_hint": "点击居民即可和他们聊天。",
+ "chat_nonprofit": "Huzro 是非营利项目。这些聊天的费用由开发者自掏腰包，请合理使用。",
+ "chat_left": "今天还剩 {k} 次聊天",
 }

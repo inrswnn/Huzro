@@ -103,7 +103,7 @@ def main():
         assert t["host"] == host, code
         need_name, need_contact = CHECKS[code]
         data = {k: t[k] for k in ("now", "w_at", "w_day", "later", "f_sending", "ok_android", "ok_other", "ok_already",
-                                  "err_generic", "err_rate", "mv", "chat_btn", "chat_title", "chat_ph", "chat_note", "chat_err", "chat_limit", "chat_rest")}
+                                  "err_generic", "err_rate", "mv", "chat_btn", "chat_title", "chat_ph", "chat_note", "chat_err", "chat_limit", "chat_rest", "chat_left")}
         data.update(lang=code, api=API, need_name=need_name, need_contact=need_contact,
                     uses=[[u[0], u[2]] for u in t["uses"]], platforms=PLATFORMS)
         html = tpl.render(t=t, langs=langs, residents=RESIDENTS, platforms=PLATFORMS,

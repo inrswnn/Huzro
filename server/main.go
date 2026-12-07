@@ -55,6 +55,7 @@ func main() {
 			log.Fatalf("world: %v", err)
 		}
 		go srv.world.Run(stop)
+		go srv.runDialogues(stop)
 	}
 	if srv.tg != nil {
 		srv.tg.world = srv.world
