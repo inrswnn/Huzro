@@ -23,6 +23,7 @@ A Direct Upload replaces the whole site, so the upload must contain every page, 
 
     python3 tools/mirror.py /tmp/live     # copy the live site
     python3 tools/clean.py /tmp/live      # undo Cloudflare's edge injections (email obfuscation, beacon)
+    python3 tools/restyle.py /tmp/live    # other pages: new colours, header, waitlist call to action
     # copy dist/index.html, dist/{id,ko,zh,hi}/index.html, dist/sitemap.xml, dist/llms.txt and og.png over it,
     # add _headers, zip the folder and upload it as a new deployment
 
