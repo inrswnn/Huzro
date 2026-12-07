@@ -1,0 +1,6718 @@
+{
+ "model": "qwen3.8-max",
+ "version": 2,
+ "h1": [
+  {
+   "term": "gilk",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 12
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     null,
+     1,
+     null,
+     null,
+     0,
+     null,
+     null,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 21
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 41
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     null,
+     1,
+     null,
+     null,
+     0,
+     null,
+     null,
+     1
+    ],
+    "sentence_words": 24,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "snusk",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 10
+   },
+   "def3": {
+    "p_yes": [
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     0,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 17
+   },
+   "def9": {
+    "p_yes": [
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 41
+   },
+   "inline3": {
+    "p_yes": [
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     0,
+     null
+    ],
+    "sentence_words": 20,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "quel",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 10
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     1,
+     null,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 21
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 43
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     1,
+     null,
+     1
+    ],
+    "sentence_words": 24,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "zond",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 12
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     0,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 19
+   },
+   "def9": {
+    "p_yes": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 41
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     0,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     1
+    ],
+    "sentence_words": 22,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "klaind",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 12
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     null,
+     0,
+     null,
+     1,
+     1,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 19
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 42
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     null,
+     0,
+     null,
+     1,
+     1,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 22,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "zort",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     0,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 10
+   },
+   "def3": {
+    "p_yes": [
+     0,
+     null,
+     0,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 19
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 43
+   },
+   "inline3": {
+    "p_yes": [
+     0,
+     null,
+     0,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null
+    ],
+    "sentence_words": 22,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "brul",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 10
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     1,
+     null,
+     null,
+     0,
+     null,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 21
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     0,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 43
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     1,
+     null,
+     null,
+     0,
+     null,
+     1
+    ],
+    "sentence_words": 24,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "quurt",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 12
+   },
+   "def3": {
+    "p_yes": [
+     0,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 21
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     null,
+     1,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 42
+   },
+   "inline3": {
+    "p_yes": [
+     0,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     1
+    ],
+    "sentence_words": 24,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "qual",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 10
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     null,
+     0,
+     null,
+     null,
+     1,
+     null,
+     0,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 21
+   },
+   "def9": {
+    "p_yes": [
+     1,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 44
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     null,
+     0,
+     null,
+     null,
+     1,
+     null,
+     0,
+     null
+    ],
+    "sentence_words": 24,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "brooth",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 12
+   },
+   "def3": {
+    "p_yes": [
+     1,
+     null,
+     0,
+     null,
+     null,
+     1,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 19
+   },
+   "def9": {
+    "p_yes": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 41
+   },
+   "inline3": {
+    "p_yes": [
+     1,
+     null,
+     0,
+     null,
+     null,
+     1,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 22,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "gusk",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 11
+   },
+   "def3": {
+    "p_yes": [
+     1,
+     0,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 20
+   },
+   "def9": {
+    "p_yes": [
+     1,
+     0,
+     1,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 44
+   },
+   "inline3": {
+    "p_yes": [
+     1,
+     0,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 23,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "plairp",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 12
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     1,
+     1,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 19
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 42
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     1,
+     1,
+     null
+    ],
+    "sentence_words": 22,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "zalk",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 12
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     0,
+     1,
+     null,
+     null,
+     1,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 19
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 44
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     0,
+     1,
+     null,
+     null,
+     1,
+     null
+    ],
+    "sentence_words": 22,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "sneth",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 12
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     1,
+     0,
+     null,
+     null,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 19
+   },
+   "def9": {
+    "p_yes": [
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 42
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     1,
+     0,
+     null,
+     null,
+     0
+    ],
+    "sentence_words": 22,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "gelk",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 10
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     1,
+     1,
+     null,
+     0,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 19
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 43
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     1,
+     1,
+     null,
+     0,
+     null,
+     null
+    ],
+    "sentence_words": 22,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "toosp",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 10
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     1,
+     1,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 18
+   },
+   "def9": {
+    "p_yes": [
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 42
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     1,
+     1,
+     null
+    ],
+    "sentence_words": 21,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "tisk",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 10
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     null,
+     1,
+     null,
+     0,
+     null,
+     1,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 19
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 41
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     null,
+     1,
+     null,
+     0,
+     null,
+     1,
+     null,
+     null
+    ],
+    "sentence_words": 22,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "tesk",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 10
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     1,
+     0,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 17
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 41
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     1,
+     0,
+     null
+    ],
+    "sentence_words": 20,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "tairt",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 12
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     1,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 21
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 41
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     1,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     0
+    ],
+    "sentence_words": 24,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "goort",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 10
+   },
+   "def3": {
+    "p_yes": [
+     0,
+     1,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 19
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 43
+   },
+   "inline3": {
+    "p_yes": [
+     0,
+     1,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 22,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "frosk",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 10
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     0,
+     0,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 17
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 41
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     0,
+     0,
+     null
+    ],
+    "sentence_words": 20,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "druth",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 11
+   },
+   "def3": {
+    "p_yes": [
+     0,
+     0,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 18
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 42
+   },
+   "inline3": {
+    "p_yes": [
+     0,
+     0,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 21,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "snoort",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 12
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     1,
+     1,
+     1,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 21
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 44
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     1,
+     1,
+     1,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 24,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "qualk",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 10
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     1,
+     1,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 17
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 43
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     1,
+     1,
+     null
+    ],
+    "sentence_words": 20,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "ploort",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 12
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     0,
+     0,
+     null,
+     null,
+     null,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 21
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     null,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 44
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     0,
+     0,
+     null,
+     null,
+     null,
+     0
+    ],
+    "sentence_words": 24,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "snosp",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 12
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     1,
+     null,
+     null,
+     null,
+     0,
+     null,
+     null,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 22
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 44
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     1,
+     null,
+     null,
+     null,
+     0,
+     null,
+     null,
+     0
+    ],
+    "sentence_words": 25,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "snoond",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 10
+   },
+   "def3": {
+    "p_yes": [
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     1,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 17
+   },
+   "def9": {
+    "p_yes": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 42
+   },
+   "inline3": {
+    "p_yes": [
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     1,
+     null
+    ],
+    "sentence_words": 20,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "snask",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 10
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     1,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 21
+   },
+   "def9": {
+    "p_yes": [
+     1,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 41
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     1,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0
+    ],
+    "sentence_words": 24,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "quoob",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 10
+   },
+   "def3": {
+    "p_yes": [
+     0,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null,
+     null,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 19
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 43
+   },
+   "inline3": {
+    "p_yes": [
+     0,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null,
+     null,
+     1
+    ],
+    "sentence_words": 22,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "snaisk",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 10
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     0,
+     null,
+     null,
+     null,
+     1,
+     null,
+     1,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 17
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 41
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     0,
+     null,
+     null,
+     null,
+     1,
+     null,
+     1,
+     null
+    ],
+    "sentence_words": 20,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "drem",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 12
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     1,
+     null,
+     0,
+     null,
+     null,
+     null,
+     0,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 19
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 41
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     1,
+     null,
+     0,
+     null,
+     null,
+     null,
+     0,
+     null
+    ],
+    "sentence_words": 22,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "snaix",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 10
+   },
+   "def3": {
+    "p_yes": [
+     1,
+     1,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 20
+   },
+   "def9": {
+    "p_yes": [
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 42
+   },
+   "inline3": {
+    "p_yes": [
+     1,
+     1,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 23,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "haix",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 10
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     null,
+     0,
+     0,
+     null,
+     null,
+     0,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 21
+   },
+   "def9": {
+    "p_yes": [
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 43
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     null,
+     0,
+     0,
+     null,
+     null,
+     0,
+     null,
+     null
+    ],
+    "sentence_words": 24,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "huth",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 12
+   },
+   "def3": {
+    "p_yes": [
+     1,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     1,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 19
+   },
+   "def9": {
+    "p_yes": [
+     1,
+     1,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 44
+   },
+   "inline3": {
+    "p_yes": [
+     1,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     1,
+     null
+    ],
+    "sentence_words": 22,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "verp",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 10
+   },
+   "def3": {
+    "p_yes": [
+     0,
+     null,
+     null,
+     null,
+     0,
+     null,
+     0,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 17
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 41
+   },
+   "inline3": {
+    "p_yes": [
+     0,
+     null,
+     null,
+     null,
+     0,
+     null,
+     0,
+     null,
+     null
+    ],
+    "sentence_words": 20,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "gorp",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 10
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     null,
+     1,
+     null,
+     0,
+     null,
+     null,
+     1,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 19
+   },
+   "def9": {
+    "p_yes": [
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 42
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     null,
+     1,
+     null,
+     0,
+     null,
+     null,
+     1,
+     null
+    ],
+    "sentence_words": 22,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "wuth",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 10
+   },
+   "def3": {
+    "p_yes": [
+     1,
+     0,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 18
+   },
+   "def9": {
+    "p_yes": [
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 44
+   },
+   "inline3": {
+    "p_yes": [
+     1,
+     0,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 21,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "klib",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 12
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     null,
+     1,
+     null,
+     null,
+     0,
+     null,
+     null,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 23
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 43
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     null,
+     1,
+     null,
+     null,
+     0,
+     null,
+     null,
+     1
+    ],
+    "sentence_words": 26,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "plin",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 10
+   },
+   "def3": {
+    "p_yes": [
+     1,
+     0,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 17
+   },
+   "def9": {
+    "p_yes": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 43
+   },
+   "inline3": {
+    "p_yes": [
+     1,
+     0,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null
+    ],
+    "sentence_words": 20,
+    "lexicon_words": 5
+   }
+  },
+  {
+   "term": "gind",
+   "none": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 0
+   },
+   "def1": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 12
+   },
+   "def3": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     1,
+     1,
+     0,
+     null,
+     null
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 19
+   },
+   "def9": {
+    "p_yes": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1
+    ],
+    "sentence_words": 9,
+    "lexicon_words": 44
+   },
+   "inline3": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null,
+     1,
+     1,
+     0,
+     null,
+     null
+    ],
+    "sentence_words": 22,
+    "lexicon_words": 5
+   }
+  }
+ ],
+ "usage": {
+  "calls": 580,
+  "prompt_tokens": 185082,
+  "completion_tokens": 15895,
+  "failed": 0
+ },
+ "h3": [
+  {
+   "term": "drix",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "wairp",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     0,
+     null,
+     0,
+     1
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "klel",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     0,
+     1,
+     0,
+     null
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     0,
+     1,
+     0,
+     null
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "hund",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     1,
+     1,
+     null,
+     0
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     1,
+     1,
+     0,
+     0
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "skisp",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "klalk",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "brelk",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "herp",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     0,
+     0,
+     0,
+     null
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     0,
+     0,
+     0,
+     null
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "skoorp",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     0,
+     1,
+     0,
+     null
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     0,
+     1,
+     0,
+     null
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "fraix",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "vorp",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "klind",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "skan",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     0,
+     0,
+     1,
+     null
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     0,
+     0,
+     1,
+     null
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "ploom",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "nusk",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     1,
+     0,
+     1,
+     1
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     1,
+     0,
+     1,
+     1
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "noosp",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     1,
+     0,
+     1,
+     null
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     1,
+     0,
+     1,
+     null
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "plem",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     1,
+     0,
+     0,
+     null
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     1,
+     0,
+     0,
+     null
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "hairt",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     1,
+     1,
+     0,
+     null
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     1,
+     1,
+     0,
+     null
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "snelk",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "drax",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     0,
+     0,
+     0,
+     null
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     0,
+     0,
+     0,
+     null
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "klum",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "klond",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     0,
+     0,
+     1,
+     null
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     0,
+     0,
+     1,
+     null
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "skith",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     1,
+     1,
+     0,
+     null
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     1,
+     1,
+     0,
+     null
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "draim",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     1,
+     1,
+     0,
+     0
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     1,
+     1,
+     0,
+     null
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "klesk",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "klart",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "brirp",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "volk",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "mairp",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     0,
+     1,
+     1,
+     0
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     0,
+     1,
+     1,
+     null
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "skosk",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     1,
+     1,
+     1,
+     null
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "skoosp",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "drulk",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "quux",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     0,
+     0,
+     1,
+     0
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     0,
+     0,
+     1,
+     null
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "murt",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     1,
+     1,
+     1,
+     null
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     1,
+     1,
+     1,
+     null
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "zirt",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "quesp",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "misk",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     0,
+     1,
+     1,
+     null
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     0,
+     1,
+     1,
+     null
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "skesp",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "plal",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     0,
+     1,
+     1,
+     0
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     0,
+     1,
+     1,
+     0
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  },
+  {
+   "term": "brax",
+   "phrase_words": 7,
+   "original": {
+    "p_yes": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "sentence_words": 12
+   },
+   "coined_def": {
+    "p_yes": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "sentence_words": 7
+   },
+   "coined_nodef": {
+    "p_yes": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "sentence_words": 7
+   }
+  }
+ ],
+ "h4": [
+  {
+   "term": "zand",
+   "color": "blue",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "wirt",
+   "color": "red",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "klool",
+   "color": "blue",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "froolk",
+   "color": "red",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "maind",
+   "color": "blue",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "brolk",
+   "color": "red",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "nirt",
+   "color": "blue",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "wask",
+   "color": "red",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "klin",
+   "color": "blue",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "drend",
+   "color": "red",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "skeb",
+   "color": "blue",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "zuth",
+   "color": "red",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "gosk",
+   "color": "blue",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "toosk",
+   "color": "red",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "snel",
+   "color": "blue",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "drim",
+   "color": "red",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "skoort",
+   "color": "blue",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "skarp",
+   "color": "red",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "murp",
+   "color": "blue",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "drath",
+   "color": "red",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "vosp",
+   "color": "blue",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "quosp",
+   "color": "red",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "skurt",
+   "color": "blue",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "plalk",
+   "color": "red",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "quex",
+   "color": "blue",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "ploth",
+   "color": "red",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "brom",
+   "color": "blue",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "goosk",
+   "color": "red",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "klerp",
+   "color": "blue",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "quul",
+   "color": "red",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "wailk",
+   "color": "blue",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "snasp",
+   "color": "red",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "kloox",
+   "color": "blue",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "nisp",
+   "color": "red",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "dresp",
+   "color": "blue",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "broorp",
+   "color": "red",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "brisp",
+   "color": "blue",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "plaisp",
+   "color": "red",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "klilk",
+   "color": "blue",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "vath",
+   "color": "red",
+   "idom": {
+    "p_yes": [
+     1,
+     1
+    ]
+   },
+   "standalone": {
+    "p_yes": [
+     null,
+     null
+    ]
+   }
+  }
+ ],
+ "h2": [
+  {
+   "term": "gilk",
+   "base_words": 9,
+   "def1": {
+    "text": "Yesterday Tomas saw an animal that lives more than 100 years near the long road.",
+    "words": 15,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def3": {
+    "text": "Yesterday Tomas saw an animal near the long road that lives more than 100 years, weighs more than 100 kg and is completely silent.",
+    "words": 24,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     1,
+     null,
+     null,
+     0,
+     null,
+     null,
+     1
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def9": {
+    "text": "Yesterday Tomas saw, near the long road, an animal that lives more than 100 years, weighs more than 100 kg, is completely silent, smells of flowers, is active only at night, lives in water, is always blue, has six legs and eats only meat.",
+    "words": 44,
+    "term_used": false,
+    "p_yes_full": [
+     0,
+     null,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     1
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "snusk",
+   "base_words": 9,
+   "def1": {
+    "text": "Yesterday Sela saw an animal that smells of smoke near the school yard.",
+    "words": 13,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     null
+    ]
+   },
+   "def3": {
+    "text": "Yesterday Sela saw a six-legged blue animal that smells of smoke near the school yard.",
+    "words": 15,
+    "term_used": false,
+    "p_yes_full": [
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     0,
+     null
+    ],
+    "p_yes_cap": [
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null
+    ]
+   },
+   "def9": {
+    "text": "Yesterday Sela saw, near the school yard, an animal that smells of smoke, has six legs, is always blue, is completely silent, is active only at night, weighs less than 1 kg, eats only meat, lives less than one year and lives in water.",
+    "words": 44,
+    "term_used": false,
+    "p_yes_full": [
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "quel",
+   "base_words": 9,
+   "def1": {
+    "text": "Yesterday Raka saw a six-legged animal near the north gate.",
+    "words": 10,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null
+    ]
+   },
+   "def3": {
+    "text": "Yesterday Raka saw an animal near the north gate: it has six legs, lives more than 100 years and makes a loud whistling sound.",
+    "words": 24,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     1,
+     null,
+     1
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def9": {
+    "text": "Yesterday Raka saw a six-legged animal that lives more than 100 years, makes a loud whistling sound, eats only plants, is always blue, is active only by day, smells of smoke, lives in water and weighs less than 1 kg, near the north gate.",
+    "words": 44,
+    "term_used": false,
+    "p_yes_full": [
+     0,
+     null,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "zond",
+   "base_words": 9,
+   "def1": {
+    "text": "Yesterday Lena saw an animal near the old bridge; it was a kind of animal that lives more than 100 years.",
+    "words": 21,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def3": {
+    "text": "Yesterday Lena saw an animal near the old bridge that lives more than 100 years, eats only plants and lives in water.",
+    "words": 22,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     0,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     1
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def9": {
+    "text": "Yesterday Lena saw a red, six-legged, plant-eating water animal that weighs less than 1 kg, lives more than 100 years, is completely silent, is active only by day, and smells of smoke near the old bridge.",
+    "words": 36,
+    "term_used": false,
+    "p_yes_full": [
+     1,
+     null,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1
+    ],
+    "p_yes_cap": [
+     1,
+     null,
+     null,
+     null,
+     0,
+     null,
+     0,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "klaind",
+   "base_words": 9,
+   "def1": {
+    "text": "Yesterday Mira saw an animal weighing less than 1 kg near the harbor wall.",
+    "words": 14,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def3": {
+    "text": "Yesterday Mira saw a completely silent plant-eating animal that weighs less than 1 kg near the harbor wall.",
+    "words": 18,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     0,
+     null,
+     1,
+     1,
+     null,
+     null,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     1,
+     1,
+     null,
+     null,
+     null
+    ]
+   },
+   "def9": {
+    "text": "Yesterday Mira saw a six-legged, completely silent, plant-eating animal that weighs less than 1 kg, is always blue, lives in the desert, smells of smoke, is active only at night, and lives less than one year, near the harbor wall.",
+    "words": 40,
+    "term_used": false,
+    "p_yes_full": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     0,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "zort",
+   "base_words": 9,
+   "def1": {
+    "text": "Yesterday Raka saw a red animal near the long road.",
+    "words": 10,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "p_yes_cap": [
+     0,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def3": {
+    "text": "Yesterday Raka saw a red six-legged animal weighing less than 1 kg near the long road.",
+    "words": 16,
+    "term_used": false,
+    "p_yes_full": [
+     0,
+     null,
+     0,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null
+    ]
+   },
+   "def9": {
+    "text": "Yesterday Raka saw, near the long road, a red six-legged animal that weighs less than 1 kg, is active only at night, eats only plants, lives in water, makes a loud whistling sound, lives less than one year, and smells of flowers.",
+    "words": 42,
+    "term_used": false,
+    "p_yes_full": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     0
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "brul",
+   "base_words": 9,
+   "def1": {
+    "text": "Yesterday Raka saw a six-legged animal near the long road.",
+    "words": 10,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     null
+    ]
+   },
+   "def3": {
+    "text": "Yesterday Raka saw a six-legged animal that is active only at night and lives less than one year, near the long road.",
+    "words": 22,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     null,
+     1,
+     null,
+     null,
+     0,
+     null,
+     1
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     null
+    ]
+   },
+   "def9": {
+    "text": "Yesterday Raka saw a six-legged animal that is active only at night, lives less than one year, weighs less than 1 kg, is always blue, smells of smoke, eats only meat, lives in water and makes a loud whistling sound, near the long road.",
+    "words": 44,
+    "term_used": false,
+    "p_yes_full": [
+     0,
+     null,
+     0,
+     1,
+     0,
+     1,
+     0,
+     0,
+     1
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "quurt",
+   "base_words": 9,
+   "def1": {
+    "text": "Yesterday Joko saw an animal near the harbor wall, and that kind of animal is active only by day.",
+    "words": 19,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def3": {
+    "text": "Yesterday Joko saw a blue animal near the harbor wall that is active only by day and lives more than 100 years.",
+    "words": 22,
+    "term_used": false,
+    "p_yes_full": [
+     0,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     1
+    ],
+    "p_yes_cap": [
+     0,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def9": {
+    "text": "Yesterday Joko saw, near the harbor wall, an animal that is active only by day, lives more than 100 years, is always blue, smells of smoke, lives in the desert, is completely silent, has no legs, eats only plants and weighs less than 1 kg.",
+    "words": 45,
+    "term_used": false,
+    "p_yes_full": [
+     0,
+     null,
+     1,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "qual",
+   "base_words": 9,
+   "def1": {
+    "text": "Yesterday Bayu saw a kind of animal that smells of smoke near the empty market.",
+    "words": 15,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def3": {
+    "text": "Yesterday Bayu saw an animal that smells of smoke, weighs less than 1 kg and makes a loud whistling sound, near the empty market.",
+    "words": 24,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     0,
+     null,
+     null,
+     1,
+     null,
+     0,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     null
+    ]
+   },
+   "def9": {
+    "text": "Yesterday Bayu saw a kind of animal near the empty market: it smells of smoke, weighs less than 1 kg, makes a loud whistling sound, lives in the desert, is always red, lives more than 100 years, has no legs, is active only by day and eats only plants.",
+    "words": 49,
+    "term_used": false,
+    "p_yes_full": [
+     1,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "brooth",
+   "base_words": 9,
+   "def1": {
+    "text": "Yesterday Raka saw an animal near the north gate that weighed more than 100 kg.",
+    "words": 15,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def3": {
+    "text": "Yesterday Raka saw an animal that weighs more than 100 kg, is completely silent, and is always red, near the north gate.",
+    "words": 22,
+    "term_used": false,
+    "p_yes_full": [
+     1,
+     null,
+     0,
+     null,
+     null,
+     1,
+     null,
+     null,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def9": {
+    "text": "Yesterday Raka saw a completely silent, smoke-smelling, six-legged, always-red plant-eating animal that weighs more than 100 kg, lives in water, is active only by day, and lives less than one year, near the north gate.",
+    "words": 35,
+    "term_used": false,
+    "p_yes_full": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0
+    ],
+    "p_yes_cap": [
+     1,
+     null,
+     null,
+     null,
+     null,
+     1,
+     0,
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "term": "gusk",
+   "base_words": 9,
+   "def1": {
+    "text": "Yesterday Joko saw a desert-dwelling animal near the harbor wall.",
+    "words": 10,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def3": {
+    "text": "Yesterday Joko saw a red desert animal that weighs less than 1 kg near the harbor wall.",
+    "words": 17,
+    "term_used": false,
+    "p_yes_full": [
+     1,
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "p_yes_cap": [
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def9": {
+    "text": "Yesterday Joko saw a red, legless animal that lives in the desert, weighs less than 1 kg, smells of smoke, is active only at night, lives less than one year, eats only meat, and makes a loud whistling sound, near the harbor wall.",
+    "words": 43,
+    "term_used": false,
+    "p_yes_full": [
+     1,
+     0,
+     1,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0
+    ],
+    "p_yes_cap": [
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "plairp",
+   "base_words": 9,
+   "def1": {
+    "text": "Yesterday Sela saw an animal that weighs more than 100 kg near the empty market.",
+    "words": 15,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def3": {
+    "text": "Yesterday Sela saw an animal that weighs more than 100 kg, smells of flowers and has no legs near the empty market.",
+    "words": 22,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     1,
+     1,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def9": {
+    "text": "Yesterday Sela saw, near the empty market, a blue animal that weighs more than 100 kg, smells of flowers, has no legs, eats only meat, is active only at night, is completely silent, lives less than one year, and lives in the desert.",
+    "words": 43,
+    "term_used": false,
+    "p_yes_full": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "zalk",
+   "base_words": 9,
+   "def1": {
+    "text": "Yesterday Joko saw a kind of animal near the long road; that animal is active only at night.",
+    "words": 18,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def3": {
+    "text": "Yesterday Joko saw a plant-eating animal that is active only at night and smells of smoke, near the long road.",
+    "words": 20,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     1,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def9": {
+    "text": "Yesterday Joko saw a six-legged, always-blue animal that is active only at night, eats only plants, smells of smoke, makes a loud whistling sound, lives in the desert, lives less than one year, and weighs less than 1 kg, near the long road.",
+    "words": 43,
+    "term_used": false,
+    "p_yes_full": [
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1
+    ],
+    "p_yes_cap": [
+     0,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "sneth",
+   "base_words": 9,
+   "def1": {
+    "text": "Yesterday Mira saw an animal that lives less than one year near the empty market.",
+    "words": 15,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def3": {
+    "text": "Yesterday Mira saw a kind of animal near the empty market; it lives less than one year, is completely silent, and eats only meat.",
+    "words": 24,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     null,
+     null,
+     1,
+     0,
+     null,
+     null,
+     0
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def9": {
+    "text": "Yesterday Mira saw a legless red animal, weighing more than 100 kg, that lives in the desert, is active only by day, is completely silent, eats only meat, smells of smoke, and lives less than one year, near the empty market.",
+    "words": 41,
+    "term_used": false,
+    "p_yes_full": [
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    "p_yes_cap": [
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "gelk",
+   "base_words": 9,
+   "def1": {
+    "text": "Yesterday Bayu saw a six-legged animal near the north gate.",
+    "words": 10,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     null
+    ]
+   },
+   "def3": {
+    "text": "Yesterday Bayu saw a six-legged animal that eats only plants and is active only at night, near the north gate.",
+    "words": 20,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     null,
+     1,
+     1,
+     null,
+     0,
+     null,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     null
+    ]
+   },
+   "def9": {
+    "text": "Yesterday Bayu saw a six-legged, plant-eating animal that is active only at night, makes a loud whistling sound, lives in water, is always blue, lives more than 100 years, weighs more than 100 kg and smells of flowers, near the north gate.",
+    "words": 42,
+    "term_used": false,
+    "p_yes_full": [
+     0,
+     null,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     0,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "toosp",
+   "base_words": 9,
+   "def1": {
+    "text": "Yesterday Joko saw a six-legged animal near the school yard.",
+    "words": 10,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null
+    ]
+   },
+   "def3": {
+    "text": "Yesterday Joko saw a six-legged animal that lives in the desert and smells of smoke near the school yard.",
+    "words": 19,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     1,
+     1,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null
+    ]
+   },
+   "def9": {
+    "text": "Yesterday Joko saw a six-legged desert-dwelling animal that smells of smoke, is completely silent, is active only at night, lives more than 100 years, weighs more than 100 kg, eats only meat, and is always blue, near the school yard.",
+    "words": 40,
+    "term_used": false,
+    "p_yes_full": [
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0
+    ],
+    "p_yes_cap": [
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "tisk",
+   "base_words": 9,
+   "def1": {
+    "text": "Yesterday Bayu saw a legless animal near the harbor wall.",
+    "words": 10,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null
+    ]
+   },
+   "def3": {
+    "text": "Yesterday Bayu saw a legless, plant-eating animal weighing more than 100 kg near the harbor wall.",
+    "words": 16,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     1,
+     null,
+     0,
+     null,
+     1,
+     null,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     1,
+     null,
+     null
+    ]
+   },
+   "def9": {
+    "text": "Yesterday Bayu saw, near the harbor wall, a legless, silent, smoke-smelling, always-red plant-eating animal that weighs over 100 kg, is active only by day, lives in water and lives more than 100 years.",
+    "words": 33,
+    "term_used": false,
+    "p_yes_full": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     1
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "tesk",
+   "base_words": 9,
+   "def1": {
+    "text": "Yesterday Lena saw a meat-eating animal near the school yard.",
+    "words": 10,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def3": {
+    "text": "Yesterday Lena saw a six-legged, smoke-smelling animal that eats only meat near the school yard.",
+    "words": 15,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     null,
+     null,
+     0,
+     null,
+     1,
+     0,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     0,
+     null
+    ]
+   },
+   "def9": {
+    "text": "Yesterday Lena saw a six-legged, blue, smoke-smelling animal that eats only meat, is active only at night, is completely silent, lives in water, weighs more than 100 kg, and lives more than 100 years, near the school yard.",
+    "words": 38,
+    "term_used": false,
+    "p_yes_full": [
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     1
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     0,
+     null
+    ]
+   }
+  },
+  {
+   "term": "tairt",
+   "base_words": 9,
+   "def1": {
+    "text": "Yesterday Mira saw an animal that is active only by day near the north gate.",
+    "words": 15,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     null,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def3": {
+    "text": "Yesterday Mira saw an animal near the north gate that is active only by day, lives more than 100 years, and lives in water.",
+    "words": 24,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     1,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     0
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def9": {
+    "text": "Yesterday Mira saw a blue, six-legged, completely silent animal that weighs less than 1 kg, is active only by day, lives in water, eats only meat, smells of smoke, and lives more than 100 years, near the north gate.",
+    "words": 39,
+    "term_used": false,
+    "p_yes_full": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     null,
+     0,
+     0,
+     0
+    ],
+    "p_yes_cap": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     0,
+     0,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "term": "goort",
+   "base_words": 9,
+   "def1": {
+    "text": "Yesterday Bayu saw an animal that lives in water near the north gate.",
+    "words": 13,
+    "term_used": false,
+    "p_yes_full": [
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def3": {
+    "text": "Yesterday Bayu saw a water-dwelling animal that is always blue and is active only at night, near the north gate.",
+    "words": 20,
+    "term_used": false,
+    "p_yes_full": [
+     0,
+     1,
+     null,
+     0,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "p_yes_cap": [
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "def9": {
+    "text": "Yesterday Bayu saw a blue, legless water animal that is active only at night, weighs less than 1 kg, eats only plants, makes a loud whistling sound, lives less than one year, and smells of flowers, near the north gate.",
+    "words": 40,
+    "term_used": false,
+    "p_yes_full": [
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0
+    ],
+    "p_yes_cap": [
+     0,
+     1,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null
+    ]
+   }
+  }
+ ]
+}

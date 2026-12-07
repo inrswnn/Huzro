@@ -45,6 +45,7 @@ func main() {
 		srv.tg = NewTelegram(srv)
 	}
 	go runScheduler(db, hub, cfg, loc, stop)
+	go srv.bodies().Run(stop)
 	if cfg.WorldTickMin > 0 {
 		srv.world = NewWorld(db, time.Duration(cfg.WorldTickMin*float64(time.Minute)), uint64(time.Now().UnixNano()))
 		if cfg.WorldAI && cfg.BrainMode != "off" {

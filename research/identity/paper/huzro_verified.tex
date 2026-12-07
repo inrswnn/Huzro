@@ -20,7 +20,7 @@
 \title{Toward a Verified Digital Representation:\\an Identity Vault, a Fidelity Benchmark and a Continuity Protocol for Huzro}
 \author{Risky Kurniawan}
 \affil{Independent researcher, Batam, Indonesia}
-\date{30 November 2026; v2 adds comparison with the Afterlife Delegation and Agent Inheritance Protocols; v3 (5 December 2026) adds a note on neural interfaces as future work (results unchanged)}
+\date{30 November 2026; v2 adds comparison with the Afterlife Delegation and Agent Inheritance Protocols; v3 (5 December 2026) adds a note on neural interfaces as future work; v4 (7 December 2026) corrects the answer-matching rule of the scorer (effect below one percentage point; results unchanged) and points to the embodiment safety layer}
 
 \begin{document}
 \sloppy
@@ -165,7 +165,7 @@ Criterion & Evidence in this paper & Status \\
   \item \emph{An input channel for elicitation.} Intracortical speech decoders let people who cannot speak intelligibly produce text at 62 words per minute with 9.1\% and 23.8\% word error on 50- and 125{,}000-word vocabularies~\citep{willett2023speech}, and later at about 32 words per minute in conversation with 97.5\% accuracy sustained over eight months~\citep{card2024speech}; a surface (ECoG) array reached a median of 78 words per minute at 25\% word error~\citep{metzger2023avatar}. These decode what a person attempts to say. For Huzro they would be a way for an owner who cannot type or speak to answer the elicitation interview, and the answers would enter the vault as owner-stated records under the same labels as any other answer. They add no information the owner did not choose to express.
   \item \emph{A veto signal.} Error-related potentials, the response evoked when a person sees a system act against their intent, can be detected in single trials from scalp EEG~\citep{chavarriaga2014errp}. Single-trial detection still errs often enough that such a signal may only stop or pause a running action, or withhold an automatic approval, and never authorise one. A missed detection then leaves the existing approval path in place; a false detection costs a pause. It cannot replace the signed approval tickets of the authority layer.
 \end{itemize}
-Non-invasive decoding of meaning exists but needs hours of fMRI recordings from the same cooperating person, and decoders trained on one person transfer poorly to another~\citep{tang2023semantic}. Nothing in this evidence reads values or decisions a person has not formed into words, which is the deficit our results expose. Neural data would also be the most sensitive record the vault could hold: it should be stored only as derived, labelled events, never as raw signal in an identity snapshot, and never inherited. Huzro contains no code for any neural device.
+Non-invasive decoding of meaning exists but needs hours of fMRI recordings from the same cooperating person, and decoders trained on one person transfer poorly to another~\citep{tang2023semantic}. Nothing in this evidence reads values or decisions a person has not formed into words, which is the deficit our results expose. Neural data would also be the most sensitive record the vault could hold: it should be stored only as derived, labelled events, never as raw signal in an identity snapshot, and never inherited. Huzro contains no driver for any neural device. A separate component of the Huzro server, described in a companion paper~\citep{kurniawan2026embodiment}, decides which decoded intents an assistive body may execute; it receives only decoded commands, never raw signal, and stores its audit log sealed.
 
 \paragraph{Limitations.}
 \begin{itemize}
@@ -175,6 +175,7 @@ Non-invasive decoding of meaning exists but needs hours of fMRI recordings from 
   \item \emph{Who wrote the tests.} The benchmark's items are derived automatically, but the author of the system wrote the questions, which risks favourable wording.
   \item \emph{Protocol checks} cover the actions we modelled, not every implementation path.
   \item \emph{No independent review.} None of the code has been independently audited.
+  \item \emph{Scoring correction (v4).} The memory, recall and fabrication checks tested whether the gold answer occurred as a substring of the model's answer after normalisation, so a short gold answer could match inside a longer token (``10'' inside ``100''). The scorer now requires the gold answer's words to occur as a contiguous word sequence. The model outputs behind Table~\ref{tab:fidelity} were not kept, so the table cannot be rescored directly. On the replication run of 5 December 2026, with the same items, the old and new rules disagreed on 1 of 420 real-owner answers and on none of 161 synthetic-owner answers, so we leave the table unchanged and expect any difference to be below one percentage point.
 \end{itemize}
 
 \section{Conclusion}
@@ -194,6 +195,7 @@ By its own standard, Huzro is not yet a verified digital representation. It keep
 \bibitem{huzro2026legacy} R.~Kurniawan. Authenticity, activation and privacy in a digital-afterlife feature: A security analysis of Huzro Legacy. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-legacy-security-analysis}
 \bibitem{huzro2026server} R.~Kurniawan. Who can reach whose phone? A security evaluation of a self-hosted multi-tenant server for a personal phone agent. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-server-security-evaluation}
 \bibitem{huzro2026market} R.~Kurniawan. Manipulation within the mandate: Bounding what other agents can take from an autonomous wallet after its owner's death. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2611.huzro-manipulation-within-mandate}
+\bibitem{kurniawan2026embodiment} R.~Kurniawan. Artificial embodiment: Neural-to-body interfaces for human agency after severe neurological impairment. alphaXiv preprint, 2026. \url{https://www.alphaxiv.org/abs/2612.huzro-artificial-embodiment}
 \bibitem{park2024thousand} J.~S. Park, C.~Q. Zou, A.~Shaw, B.~M. Hill, C.~Cai, M.~R. Morris, R.~Willer, P.~Liang, M.~S. Bernstein. Generative agent simulations of 1,000 people. arXiv:2411.10109, 2024.
 \bibitem{lamp2024} A.~Salemi, S.~Mysore, M.~Bendersky, H.~Zamani. LaMP: When large language models meet personalization. In Proc. ACL, 2024.
 \bibitem{hollanek2024griefbots} T.~Hollanek, K.~Nowaczyk-Basi\'nska. Griefbots, deadbots, postmortem avatars: On responsible applications of generative AI in the digital afterlife industry. Philosophy \& Technology 37:63, 2024.

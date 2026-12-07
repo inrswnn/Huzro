@@ -1,4 +1,4 @@
-"""Ideonomy measures on a digital representation (replication run).
+"""Ideonomy measures on a digital representation (replication run). Scoring superseded by ideonomy_v2.py (6 Dec 2026).
 
   python3 ideonomy.py run <run_dir> <model_dir>     generations -> <run_dir>/ideo_<model>.json (private)
   python3 ideonomy.py score <run_dir> [...]          aggregates -> results/ideonomy_scores.json
@@ -13,7 +13,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from bench import choice, norm  # noqa: E402
+from bench import choice, has, norm  # noqa: E402,F401
 
 CONDS = ["absent", "k1", "k2", "k4", "vault", "voided", "wrong"]
 
@@ -135,7 +135,7 @@ def score(run_dirs):
             for r in g["results"]:
                 x = items[r["id"]]
                 if x["task"] == "memory":
-                    ok = norm(x["gold"]) != "" and norm(x["gold"]) in norm(r["out"])
+                    ok = has(x["gold"], r["out"])  # was substring matching on norm(); see ideonomy_v2.py
                 else:
                     c = choice(r["out"])
                     ok = c == x["gold"] if c else False

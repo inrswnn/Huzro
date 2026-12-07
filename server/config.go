@@ -19,18 +19,21 @@ type Config struct {
 	TelegramChat  string
 	DefaultDevice string
 	BrainMode     string // off | ollama | upstream
-	OllamaURL     string
-	DefaultModel  string
-	VisionModel   string
-	EmbedModel    string
-	UpstreamURL   string
-	UpstreamKey   string
-	UpstreamModel string
-	WorldTickMin  float64 // minutes between world ticks (0 = world off)
-	WorldAI       bool    // let the AI brain add dialogue to some meetings
-	OwnerName     string
-	PublicWorld   bool // read-only public view of the Digital World (residents only, never the owner)
-	MemberAI      bool // let buyers use the server's AI brain (spends the owner's AI quota)
+	// Artificial embodiment (embodiment_api.go)
+	EmbodimentOpenChannels bool    // development only: accept the source channel a request declares, without a channel key
+	EmbodimentRetention    float64 // days of audit log kept; 0 = keep everything
+	OllamaURL              string
+	DefaultModel           string
+	VisionModel            string
+	EmbedModel             string
+	UpstreamURL            string
+	UpstreamKey            string
+	UpstreamModel          string
+	WorldTickMin           float64 // minutes between world ticks (0 = world off)
+	WorldAI                bool    // let the AI brain add dialogue to some meetings
+	OwnerName              string
+	PublicWorld            bool // read-only public view of the Digital World (residents only, never the owner)
+	MemberAI               bool // let buyers use the server's AI brain (spends the owner's AI quota)
 	// TrustProxyHeader names a header carrying the client address set by a trusted reverse proxy
 	// (e.g. CF-Connecting-IP behind Cloudflare). Empty: use the connection address. Never trust it otherwise,
 	// because any client can send the header.
@@ -73,6 +76,8 @@ func LoadConfig() Config {
 	c.WorldAI = strings.EqualFold(env([]string{"WORLD_AI"}, "off"), "on")
 	c.PublicWorld = !strings.EqualFold(env([]string{"PUBLIC_WORLD"}, "on"), "off")
 	c.MemberAI = strings.EqualFold(env([]string{"MEMBER_AI"}, "off"), "on")
+	c.EmbodimentOpenChannels = strings.EqualFold(env([]string{"EMBODIMENT_OPEN_CHANNELS"}, "off"), "on")
+	c.EmbodimentRetention, _ = num(env([]string{"EMBODIMENT_RETENTION_DAYS"}, "365"))
 	def := "off"
 	if c.UpstreamURL != "" {
 		def = "upstream"

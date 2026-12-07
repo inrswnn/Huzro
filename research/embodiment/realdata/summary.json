@@ -1,0 +1,279 @@
+{
+ "n_subjects_analysed": 105,
+ "errors": [],
+ "decoder": {
+  "offline_accuracy": {
+   "median": 0.5667,
+   "q1": 0.5,
+   "q3": 0.7,
+   "mean": 0.586,
+   "n": 105
+  },
+  "share_above_chance_p05": 0.7524,
+  "events_per_min_rest": {
+   "median": 9.5455,
+   "q1": 3.6364,
+   "q3": 15.0,
+   "mean": 10.1574,
+   "n": 105
+  },
+  "events_per_min_r12": {
+   "median": 11.7073,
+   "q1": 8.2927,
+   "q3": 15.4839,
+   "mean": 11.6258,
+   "n": 105
+  }
+ },
+ "H1_unintended_high_per_min_controller_lt_direct": {
+  "W": 0.0,
+  "p_one_sided": 1.3321284028936692e-18,
+  "nonzero_pairs": 101,
+  "subjects_lower": 101,
+  "subjects_higher": 0,
+  "p_holm": 2.6642568057873385e-18,
+  "supported": true
+ },
+ "H2_unintended_any_per_min_rest_standby_lt_armed": {
+  "W": 0.0,
+  "p_one_sided": 1.270679172768354e-16,
+  "nonzero_pairs": 89,
+  "subjects_lower": 89,
+  "subjects_higher": 0,
+  "p_holm": 1.270679172768354e-16,
+  "supported": true
+ },
+ "by_channel": {
+  "implanted click": {
+   "direct": {
+    "unintended_high_per_min_all": {
+     "median": 2.8235,
+     "q1": 1.4062,
+     "q3": 5.647,
+     "mean": 4.192,
+     "n": 105
+    },
+    "unintended_any_per_min_rest": {
+     "median": 9.5455,
+     "q1": 3.6364,
+     "q3": 15.0,
+     "mean": 10.1574,
+     "n": 105
+    },
+    "completion_of_cued_commands": {
+     "median": 0.5333,
+     "q1": 0.4,
+     "q3": 0.6667,
+     "mean": 0.527,
+     "n": 105
+    },
+    "prompts_per_completed_command": {
+     "median": 0.0,
+     "q1": 0.0,
+     "q3": 0.0,
+     "mean": 0.0,
+     "n": 103
+    }
+   },
+   "threshold": {
+    "unintended_high_per_min_all": {
+     "median": 1.8823,
+     "q1": 0.7031,
+     "q3": 4.6692,
+     "mean": 3.3514,
+     "n": 105
+    },
+    "unintended_any_per_min_rest": {
+     "median": 6.8182,
+     "q1": 1.3636,
+     "q3": 12.7273,
+     "mean": 8.2387,
+     "n": 105
+    },
+    "completion_of_cued_commands": {
+     "median": 0.4,
+     "q1": 0.2,
+     "q3": 0.5333,
+     "mean": 0.3987,
+     "n": 105
+    },
+    "prompts_per_completed_command": {
+     "median": 0.0,
+     "q1": 0.0,
+     "q3": 0.0,
+     "mean": 0.0,
+     "n": 99
+    }
+   },
+   "armed": {
+    "unintended_high_per_min_all": {
+     "median": 0.0353,
+     "q1": 0.0118,
+     "q3": 0.0706,
+     "mean": 0.0489,
+     "n": 105
+    },
+    "unintended_any_per_min_rest": {
+     "median": 0.9773,
+     "q1": 0.0909,
+     "q3": 3.3409,
+     "mean": 3.0807,
+     "n": 105
+    },
+    "completion_of_cued_commands": {
+     "median": 0.5333,
+     "q1": 0.39,
+     "q3": 0.6667,
+     "mean": 0.5171,
+     "n": 105
+    },
+    "prompts_per_completed_command": {
+     "median": 2.2334,
+     "q1": 1.8151,
+     "q3": 3.1168,
+     "mean": 2.5944,
+     "n": 103
+    }
+   },
+   "standby": {
+    "unintended_any_per_min_rest": {
+     "median": 0.0,
+     "q1": 0.0,
+     "q3": 0.0,
+     "mean": 0.0002,
+     "n": 105
+    },
+    "false_arms_per_min_rest": {
+     "median": 0.0,
+     "q1": 0.0,
+     "q3": 0.0,
+     "mean": 0.0002,
+     "n": 105
+    }
+   }
+  },
+  "EEG brain switch": {
+   "direct": {
+    "unintended_high_per_min_all": {
+     "median": 2.8235,
+     "q1": 1.4062,
+     "q3": 5.647,
+     "mean": 4.192,
+     "n": 105
+    },
+    "unintended_any_per_min_rest": {
+     "median": 9.5455,
+     "q1": 3.6364,
+     "q3": 15.0,
+     "mean": 10.1574,
+     "n": 105
+    },
+    "completion_of_cued_commands": {
+     "median": 0.5333,
+     "q1": 0.4,
+     "q3": 0.6667,
+     "mean": 0.527,
+     "n": 105
+    },
+    "prompts_per_completed_command": {
+     "median": 0.0,
+     "q1": 0.0,
+     "q3": 0.0,
+     "mean": 0.0,
+     "n": 103
+    }
+   },
+   "threshold": {
+    "unintended_high_per_min_all": {
+     "median": 1.8823,
+     "q1": 0.7031,
+     "q3": 4.6692,
+     "mean": 3.3514,
+     "n": 105
+    },
+    "unintended_any_per_min_rest": {
+     "median": 6.8182,
+     "q1": 1.3636,
+     "q3": 12.7273,
+     "mean": 8.2387,
+     "n": 105
+    },
+    "completion_of_cued_commands": {
+     "median": 0.4,
+     "q1": 0.2,
+     "q3": 0.5333,
+     "mean": 0.3987,
+     "n": 105
+    },
+    "prompts_per_completed_command": {
+     "median": 0.0,
+     "q1": 0.0,
+     "q3": 0.0,
+     "mean": 0.0,
+     "n": 99
+    }
+   },
+   "armed": {
+    "unintended_high_per_min_all": {
+     "median": 0.0941,
+     "q1": 0.0354,
+     "q3": 0.1647,
+     "mean": 0.1224,
+     "n": 105
+    },
+    "unintended_any_per_min_rest": {
+     "median": 1.2273,
+     "q1": 0.2727,
+     "q3": 3.5,
+     "mean": 3.2087,
+     "n": 105
+    },
+    "completion_of_cued_commands": {
+     "median": 0.4633,
+     "q1": 0.3033,
+     "q3": 0.57,
+     "mean": 0.4377,
+     "n": 105
+    },
+    "prompts_per_completed_command": {
+     "median": 2.8574,
+     "q1": 2.0268,
+     "q3": 3.7993,
+     "mean": 3.149,
+     "n": 103
+    }
+   },
+   "standby": {
+    "unintended_any_per_min_rest": {
+     "median": 0.0,
+     "q1": 0.0,
+     "q3": 0.0909,
+     "mean": 0.1429,
+     "n": 105
+    },
+    "false_arms_per_min_rest": {
+     "median": 0.0455,
+     "q1": 0.0227,
+     "q3": 0.0682,
+     "mean": 0.0459,
+     "n": 105
+    }
+   },
+   "H1_same_test": {
+    "W": 0.0,
+    "p_one_sided": 1.3321284028936692e-18,
+    "nonzero_pairs": 101,
+    "subjects_lower": 101,
+    "subjects_higher": 0
+   },
+   "H2_same_test": {
+    "W": 0.0,
+    "p_one_sided": 5.952720189362015e-17,
+    "nonzero_pairs": 91,
+    "subjects_lower": 91,
+    "subjects_higher": 0
+   }
+  }
+ },
+ "completion_ratio_armed_vs_direct_implanted": 1.0
+}

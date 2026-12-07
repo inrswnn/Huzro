@@ -7,8 +7,24 @@ This repository contains everything needed to build, run and study Huzro:
 | Folder | What it is |
 |---|---|
 | [`android/`](android/) | The Huzro Android app (Kotlin, Jetpack Compose): the Digital Representation Engine (DRE) with its cognitive cycle, autonomy governor (Allow / Ask / Deny), five memory domains, hash-chained Legacy vault and model router. Builds two editions: **Huzro** (`id.huzro.app`) and **Huzro Legacy** (`id.huzro.legacy`). |
-| [`server/`](server/) | The Digital Home server (Go + SQLite): device link, Telegram bot, dashboard and the world engine (ticks, professions, meetings, existence states). |
-| [`research/`](research/) | The paper *Huzro World: Owner-Grounded Memory and Engine Revisions in a Persistent Agent Society*, its LaTeX source and figures, and the full simulation and analysis code with all run records. |
+| [`server/`](server/) | The Digital Home server (Go + SQLite): device link, Telegram bot, dashboard, the world engine (ticks, professions, meetings, existence states) and the **embodiment intent and safety layer** (`server/embodiment`, `/api/embodiment`): confirmation, standby/arming, safe stop, motion watchdog, per-device channel keys, sealed audit log with retention, and a reference body adapter. |
+| [`research/`](research/) | Papers, preregistrations, code and results. Every package has its own README. |
+
+### Research packages
+
+| Package | Question | Status |
+|---|---|---|
+| [`overview/`](research/overview/) | What digital representation is and how Huzro implements it | Overview paper |
+| [`paper/`](research/paper/), [`simulation/`](research/simulation/) | Owner-grounded memory and engine revisions in a persistent agent society (360-day runs) | Paper and full run records |
+| [`identity/`](research/identity/) | How faithfully a representation reproduces its owner (Identity Fidelity Benchmark) | Paper v4: answer matching now by whole word sequence |
+| [`identity/ideonomy/`](research/identity/ideonomy/) | Ideonomy-style measures of how much of the owner's knowledge the vault carries (T, R, N) | v2 scoring: bootstrap intervals, Altman intervals for N, Holm; terms are Johnathan Marquis's |
+| [`ideodensity/`](research/ideodensity/) | Idea density as definitional density (voidance and nucleation) | v2 with a Yes/No/Unknown answer format, API and local models |
+| [`continuity/`](research/continuity/), [`continuum/`](research/continuum/) | Digital Continuity Protocol; service-based existence economy | Protocol checks |
+| [`tet/`](research/tet/) | Branching of a resident from one checkpoint (E4) | Pilot |
+| [`agent-safety/`](research/agent-safety/) | Where phone-agent safeguards hold and fail | Paper |
+| [`legacy-security/`](research/legacy-security/), [`server-security/`](research/server-security/) | Security of Huzro Legacy and of the self-hosted server | Papers |
+| [`agent-market/`](research/agent-market/) | What other agents can take from an autonomous wallet after its owner's death | Paper |
+| [`embodiment/`](research/embodiment/) | *Artificial Embodiment*: an assistive artificial body after severe neurological impairment; a safety layer tested by simulation and by a preregistered replay of a real EEG decoder (PhysioNet, 105 volunteers) | Paper v4 |
 
 ## Quick start
 
@@ -43,10 +59,12 @@ go build -o huzro-server .
 HUZRO_TOKEN=$(openssl rand -hex 24) ./huzro-server
 ```
 
+Embodiment layer settings: `DATA_KEY` (or a generated `embodiment.key` in the data directory, owner-only) seals profiles and audit entries with AES-256-GCM; `EMBODIMENT_RETENTION_DAYS` (default 365) sets audit retention; `EMBODIMENT_OPEN_CHANNELS=1` lets the account token act on every channel and is for development only. In normal use each input device gets its own key from `POST /api/embodiment/channels`.
+
 On a fresh Linux VPS, [`server/deploy/install.sh`](server/deploy/install.sh) installs it as a service and generates a token. `android/SETUP_VPS.md` describes an earlier Python server; the Go server in `server/` replaces it.
 
 ### Research
-See [`research/simulation/README.md`](research/simulation/README.md) to rerun the 360-day experiments, and [`research/paper/`](research/paper/) for the paper (`huzro_world.pdf`).
+Each package in `research/` says how to rerun it. For example, [`research/simulation/README.md`](research/simulation/README.md) reruns the 360-day experiments, and [`research/embodiment/README.md`](research/embodiment/README.md) reruns the embodiment simulation and the real-EEG replay. Raw personal data used in the identity studies never leaves the author's machine; only aggregates are published.
 
 ## Official builds and services
 

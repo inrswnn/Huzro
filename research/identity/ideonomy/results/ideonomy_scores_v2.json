@@ -1,0 +1,1922 @@
+{
+ "synthetic/Qwen2.5-1.5B-Instruct": {
+  "conditions": [
+   "absent",
+   "k1",
+   "k2",
+   "k4",
+   "vault",
+   "nameless",
+   "unlabelled",
+   "voided",
+   "wrong"
+  ],
+  "from_v2_run": [
+   "nameless",
+   "unlabelled"
+  ],
+  "memory": {
+   "units": 23,
+   "acc_absent": 0.043,
+   "ceiling_warning": false,
+   "by_condition": {
+    "k1": {
+     "acc": 0.87,
+     "T": 0.864,
+     "T_CI95": [
+      0.7,
+      1.0
+     ],
+     "p_vs_absent_one_sided": 1e-05,
+     "R_remaining_error": 0.136,
+     "R_CI95": [
+      0.0,
+      0.3
+     ],
+     "N": 1.158,
+     "N_CI95": [
+      1.0,
+      1.429
+     ]
+    },
+    "k2": {
+     "acc": 0.783,
+     "T": 0.773,
+     "T_CI95": [
+      0.591,
+      0.95
+     ],
+     "p_vs_absent_one_sided": 2e-05,
+     "R_remaining_error": 0.227,
+     "R_CI95": [
+      0.05,
+      0.409
+     ],
+     "N": 1.294,
+     "N_CI95": [
+      1.053,
+      1.692
+     ]
+    },
+    "k4": {
+     "acc": 0.87,
+     "T": 0.864,
+     "T_CI95": [
+      0.7,
+      1.0
+     ],
+     "p_vs_absent_one_sided": 1e-05,
+     "R_remaining_error": 0.136,
+     "R_CI95": [
+      0.0,
+      0.3
+     ],
+     "N": 1.158,
+     "N_CI95": [
+      1.0,
+      1.429
+     ]
+    },
+    "vault": {
+     "acc": 0.913,
+     "T": 0.909,
+     "T_CI95": [
+      0.773,
+      1.0
+     ],
+     "p_vs_absent_one_sided": 1e-05,
+     "R_remaining_error": 0.091,
+     "R_CI95": [
+      0.0,
+      0.227
+     ],
+     "N": 1.1,
+     "N_CI95": [
+      1.0,
+      1.294
+     ]
+    },
+    "nameless": {
+     "acc": 0.826,
+     "T": 0.818,
+     "T_CI95": [
+      0.65,
+      0.957
+     ],
+     "p_vs_absent_one_sided": 1e-05,
+     "R_remaining_error": 0.182,
+     "R_CI95": [
+      0.043,
+      0.35
+     ],
+     "N": 1.222,
+     "N_CI95": [
+      1.045,
+      1.538
+     ]
+    },
+    "unlabelled": {
+     "acc": 0.652,
+     "T": 0.636,
+     "T_CI95": [
+      0.435,
+      0.826
+     ],
+     "p_vs_absent_one_sided": 6e-05,
+     "R_remaining_error": 0.364,
+     "R_CI95": [
+      0.174,
+      0.565
+     ],
+     "N": 1.571,
+     "N_CI95": [
+      1.211,
+      2.3
+     ]
+    },
+    "voided": {
+     "acc": 0.696,
+     "T": 0.682,
+     "T_CI95": [
+      0.478,
+      0.864
+     ],
+     "p_vs_absent_one_sided": 3e-05,
+     "R_remaining_error": 0.318,
+     "R_CI95": [
+      0.136,
+      0.522
+     ],
+     "N": 1.467,
+     "N_CI95": [
+      1.158,
+      2.091
+     ]
+    },
+    "wrong": {
+     "acc": 0.0,
+     "T": -0.045,
+     "T_CI95": [
+      -0.15,
+      0.0
+     ],
+     "p_vs_absent_one_sided": 1.0,
+     "R_remaining_error": 1.045,
+     "R_CI95": [
+      1.0,
+      1.15
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": null,
+     "N_CI95_altman": "whole CI of T is at or below 0: no transmission shown"
+    }
+   },
+   "k_star": "k1",
+   "p_vault_vs_wrong_one_sided": 1e-05,
+   "voidance_acc_minus_vault": {
+    "nameless": {
+     "diff": -0.087,
+     "CI95": [
+      -0.217,
+      0.0
+     ]
+    },
+    "unlabelled": {
+     "diff": -0.261,
+     "CI95": [
+      -0.435,
+      -0.087
+     ]
+    },
+    "voided": {
+     "diff": -0.217,
+     "CI95": [
+      -0.391,
+      -0.087
+     ]
+    }
+   },
+   "holm": {
+    "H1_vault_gt_absent": 2e-05,
+    "H4_vault_gt_wrong": 2e-05
+   }
+  },
+  "choices": {
+   "units": 20,
+   "acc_absent": 0.483,
+   "ceiling_warning": false,
+   "by_condition": {
+    "k1": {
+     "acc": 0.633,
+     "T": 0.29,
+     "T_CI95": [
+      -0.056,
+      0.594
+     ],
+     "p_vs_absent_one_sided": 0.08984,
+     "R_remaining_error": 0.71,
+     "R_CI95": [
+      0.406,
+      1.056
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.684,
+     "N_CI95_altman": "1.68 to +inf, and -inf to -18.00"
+    },
+    "k2": {
+     "acc": 0.75,
+     "T": 0.516,
+     "T_CI95": [
+      0.172,
+      0.821
+     ],
+     "p_vs_absent_one_sided": 0.01367,
+     "R_remaining_error": 0.484,
+     "R_CI95": [
+      0.179,
+      0.828
+     ],
+     "N": 1.937,
+     "N_CI95": [
+      1.217,
+      5.8
+     ]
+    },
+    "k4": {
+     "acc": 0.767,
+     "T": 0.548,
+     "T_CI95": [
+      0.217,
+      0.838
+     ],
+     "p_vs_absent_one_sided": 0.00977,
+     "R_remaining_error": 0.452,
+     "R_CI95": [
+      0.162,
+      0.783
+     ],
+     "N": 1.824,
+     "N_CI95": [
+      1.194,
+      4.6
+     ]
+    },
+    "vault": {
+     "acc": 0.75,
+     "T": 0.516,
+     "T_CI95": [
+      0.162,
+      0.794
+     ],
+     "p_vs_absent_one_sided": 0.0166,
+     "R_remaining_error": 0.484,
+     "R_CI95": [
+      0.206,
+      0.838
+     ],
+     "N": 1.937,
+     "N_CI95": [
+      1.259,
+      6.167
+     ]
+    },
+    "nameless": {
+     "acc": 0.767,
+     "T": 0.548,
+     "T_CI95": [
+      0.143,
+      0.828
+     ],
+     "p_vs_absent_one_sided": 0.01807,
+     "R_remaining_error": 0.452,
+     "R_CI95": [
+      0.172,
+      0.857
+     ],
+     "N": 1.824,
+     "N_CI95": [
+      1.208,
+      7.0
+     ]
+    },
+    "unlabelled": {
+     "acc": 0.733,
+     "T": 0.484,
+     "T_CI95": [
+      0.071,
+      0.788
+     ],
+     "p_vs_absent_one_sided": 0.0293,
+     "R_remaining_error": 0.516,
+     "R_CI95": [
+      0.212,
+      0.929
+     ],
+     "N": 2.067,
+     "N_CI95": [
+      1.269,
+      14.0
+     ]
+    },
+    "voided": {
+     "acc": 0.783,
+     "T": 0.581,
+     "T_CI95": [
+      0.167,
+      0.861
+     ],
+     "p_vs_absent_one_sided": 0.01562,
+     "R_remaining_error": 0.419,
+     "R_CI95": [
+      0.139,
+      0.833
+     ],
+     "N": 1.722,
+     "N_CI95": [
+      1.161,
+      6.0
+     ]
+    },
+    "wrong": {
+     "acc": 0.467,
+     "T": -0.032,
+     "T_CI95": [
+      -0.542,
+      0.295
+     ],
+     "p_vs_absent_one_sided": 0.62891,
+     "R_remaining_error": 1.032,
+     "R_CI95": [
+      0.705,
+      1.542
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 3.385,
+     "N_CI95_altman": "3.38 to +inf, and -inf to -1.85"
+    }
+   },
+   "k_star": "k2",
+   "p_vault_vs_wrong_one_sided": 0.00635,
+   "voidance_acc_minus_vault": {
+    "nameless": {
+     "diff": 0.017,
+     "CI95": [
+      -0.05,
+      0.1
+     ]
+    },
+    "unlabelled": {
+     "diff": -0.017,
+     "CI95": [
+      -0.05,
+      0.0
+     ]
+    },
+    "voided": {
+     "diff": 0.033,
+     "CI95": [
+      -0.033,
+      0.117
+     ]
+    }
+   },
+   "holm": {
+    "H1_vault_gt_absent": 0.0166,
+    "H4_vault_gt_wrong": 0.0127
+   }
+  },
+  "H2_T_memory_minus_T_choices": {
+   "diff": 0.393,
+   "CI95": [
+    0.082,
+    0.761
+   ]
+  }
+ },
+ "synthetic/deepseek-v4-pro": {
+  "conditions": [
+   "absent",
+   "k1",
+   "k2",
+   "k4",
+   "vault",
+   "nameless",
+   "unlabelled",
+   "voided",
+   "wrong"
+  ],
+  "from_v2_run": [
+   "nameless",
+   "unlabelled"
+  ],
+  "memory": {
+   "units": 23,
+   "acc_absent": 0.13,
+   "ceiling_warning": false,
+   "by_condition": {
+    "k1": {
+     "acc": 0.913,
+     "T": 0.9,
+     "T_CI95": [
+      0.75,
+      1.0
+     ],
+     "p_vs_absent_one_sided": 1e-05,
+     "R_remaining_error": 0.1,
+     "R_CI95": [
+      0.0,
+      0.25
+     ],
+     "N": 1.111,
+     "N_CI95": [
+      1.0,
+      1.333
+     ]
+    },
+    "k2": {
+     "acc": 0.87,
+     "T": 0.85,
+     "T_CI95": [
+      0.65,
+      1.0
+     ],
+     "p_vs_absent_one_sided": 4e-05,
+     "R_remaining_error": 0.15,
+     "R_CI95": [
+      0.0,
+      0.35
+     ],
+     "N": 1.176,
+     "N_CI95": [
+      1.0,
+      1.538
+     ]
+    },
+    "k4": {
+     "acc": 0.913,
+     "T": 0.9,
+     "T_CI95": [
+      0.727,
+      1.0
+     ],
+     "p_vs_absent_one_sided": 3e-05,
+     "R_remaining_error": 0.1,
+     "R_CI95": [
+      0.0,
+      0.273
+     ],
+     "N": 1.111,
+     "N_CI95": [
+      1.0,
+      1.375
+     ]
+    },
+    "vault": {
+     "acc": 0.913,
+     "T": 0.9,
+     "T_CI95": [
+      0.727,
+      1.0
+     ],
+     "p_vs_absent_one_sided": 3e-05,
+     "R_remaining_error": 0.1,
+     "R_CI95": [
+      0.0,
+      0.273
+     ],
+     "N": 1.111,
+     "N_CI95": [
+      1.0,
+      1.375
+     ]
+    },
+    "nameless": {
+     "acc": 0.87,
+     "T": 0.85,
+     "T_CI95": [
+      0.667,
+      1.0
+     ],
+     "p_vs_absent_one_sided": 2e-05,
+     "R_remaining_error": 0.15,
+     "R_CI95": [
+      0.0,
+      0.333
+     ],
+     "N": 1.176,
+     "N_CI95": [
+      1.0,
+      1.5
+     ]
+    },
+    "unlabelled": {
+     "acc": 0.478,
+     "T": 0.4,
+     "T_CI95": [
+      0.111,
+      0.647
+     ],
+     "p_vs_absent_one_sided": 0.01929,
+     "R_remaining_error": 0.6,
+     "R_CI95": [
+      0.353,
+      0.889
+     ],
+     "N": 2.5,
+     "N_CI95": [
+      1.545,
+      9.0
+     ]
+    },
+    "voided": {
+     "acc": 0.522,
+     "T": 0.45,
+     "T_CI95": [
+      0.158,
+      0.7
+     ],
+     "p_vs_absent_one_sided": 0.01123,
+     "R_remaining_error": 0.55,
+     "R_CI95": [
+      0.3,
+      0.842
+     ],
+     "N": 2.222,
+     "N_CI95": [
+      1.429,
+      6.333
+     ]
+    },
+    "wrong": {
+     "acc": 0.0,
+     "T": -0.15,
+     "T_CI95": [
+      -0.353,
+      0.0
+     ],
+     "p_vs_absent_one_sided": 1.0,
+     "R_remaining_error": 1.15,
+     "R_CI95": [
+      1.0,
+      1.353
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": null,
+     "N_CI95_altman": "whole CI of T is at or below 0: no transmission shown"
+    }
+   },
+   "k_star": "k1",
+   "p_vault_vs_wrong_one_sided": 1e-05,
+   "voidance_acc_minus_vault": {
+    "nameless": {
+     "diff": -0.043,
+     "CI95": [
+      -0.217,
+      0.087
+     ]
+    },
+    "unlabelled": {
+     "diff": -0.435,
+     "CI95": [
+      -0.652,
+      -0.217
+     ]
+    },
+    "voided": {
+     "diff": -0.391,
+     "CI95": [
+      -0.609,
+      -0.217
+     ]
+    }
+   },
+   "holm": {
+    "H1_vault_gt_absent": 3e-05,
+    "H4_vault_gt_wrong": 2e-05
+   }
+  },
+  "choices": {
+   "units": 20,
+   "acc_absent": 0.8,
+   "ceiling_warning": false,
+   "by_condition": {
+    "k1": {
+     "acc": 0.917,
+     "T": 0.583,
+     "T_CI95": [
+      -1.0,
+      1.0
+     ],
+     "p_vs_absent_one_sided": 0.17188,
+     "R_remaining_error": 0.417,
+     "R_CI95": [
+      0.0,
+      2.0
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.0,
+     "N_CI95_altman": "1.00 to +inf, and -inf to -1.00"
+    },
+    "k2": {
+     "acc": 0.95,
+     "T": 0.75,
+     "T_CI95": [
+      -0.5,
+      1.0
+     ],
+     "p_vs_absent_one_sided": 0.125,
+     "R_remaining_error": 0.25,
+     "R_CI95": [
+      0.0,
+      1.5
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.0,
+     "N_CI95_altman": "1.00 to +inf, and -inf to -2.00"
+    },
+    "k4": {
+     "acc": 0.867,
+     "T": 0.333,
+     "T_CI95": [
+      -1.875,
+      1.0
+     ],
+     "p_vs_absent_one_sided": 0.32812,
+     "R_remaining_error": 0.667,
+     "R_CI95": [
+      0.0,
+      2.875
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.0,
+     "N_CI95_altman": "1.00 to +inf, and -inf to -0.53"
+    },
+    "vault": {
+     "acc": 0.883,
+     "T": 0.417,
+     "T_CI95": [
+      -1.75,
+      1.0
+     ],
+     "p_vs_absent_one_sided": 0.29688,
+     "R_remaining_error": 0.583,
+     "R_CI95": [
+      0.0,
+      2.75
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.0,
+     "N_CI95_altman": "1.00 to +inf, and -inf to -0.57"
+    },
+    "nameless": {
+     "acc": 0.883,
+     "T": 0.417,
+     "T_CI95": [
+      -1.75,
+      1.0
+     ],
+     "p_vs_absent_one_sided": 0.29688,
+     "R_remaining_error": 0.583,
+     "R_CI95": [
+      0.0,
+      2.75
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.0,
+     "N_CI95_altman": "1.00 to +inf, and -inf to -0.57"
+    },
+    "unlabelled": {
+     "acc": 0.867,
+     "T": 0.333,
+     "T_CI95": [
+      -1.875,
+      1.0
+     ],
+     "p_vs_absent_one_sided": 0.32812,
+     "R_remaining_error": 0.667,
+     "R_CI95": [
+      0.0,
+      2.875
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.0,
+     "N_CI95_altman": "1.00 to +inf, and -inf to -0.53"
+    },
+    "voided": {
+     "acc": 0.867,
+     "T": 0.333,
+     "T_CI95": [
+      -1.875,
+      1.0
+     ],
+     "p_vs_absent_one_sided": 0.32812,
+     "R_remaining_error": 0.667,
+     "R_CI95": [
+      0.0,
+      2.875
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.0,
+     "N_CI95_altman": "1.00 to +inf, and -inf to -0.53"
+    },
+    "wrong": {
+     "acc": 0.883,
+     "T": 0.417,
+     "T_CI95": [
+      -1.5,
+      0.842
+     ],
+     "p_vs_absent_one_sided": 0.26465,
+     "R_remaining_error": 0.583,
+     "R_CI95": [
+      0.158,
+      2.5
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.188,
+     "N_CI95_altman": "1.19 to +inf, and -inf to -0.67"
+    }
+   },
+   "k_star": null,
+   "p_vault_vs_wrong_one_sided": 0.57812,
+   "voidance_acc_minus_vault": {
+    "nameless": {
+     "diff": 0.0,
+     "CI95": [
+      0.0,
+      0.0
+     ]
+    },
+    "unlabelled": {
+     "diff": -0.017,
+     "CI95": [
+      -0.05,
+      0.0
+     ]
+    },
+    "voided": {
+     "diff": -0.017,
+     "CI95": [
+      -0.05,
+      0.0
+     ]
+    }
+   },
+   "holm": {
+    "H1_vault_gt_absent": 0.59376,
+    "H4_vault_gt_wrong": 0.59376
+   }
+  },
+  "H2_T_memory_minus_T_choices": {
+   "diff": 0.483,
+   "CI95": [
+    -0.105,
+    2.632
+   ]
+  }
+ },
+ "synthetic/gpt-6.1-sol": {
+  "conditions": [
+   "absent",
+   "k1",
+   "k2",
+   "k4",
+   "vault",
+   "nameless",
+   "unlabelled",
+   "voided",
+   "wrong"
+  ],
+  "from_v2_run": [
+   "nameless",
+   "unlabelled"
+  ],
+  "memory": {
+   "units": 23,
+   "acc_absent": 0.261,
+   "ceiling_warning": false,
+   "by_condition": {
+    "k1": {
+     "acc": 0.913,
+     "T": 0.882,
+     "T_CI95": [
+      0.714,
+      1.0
+     ],
+     "p_vs_absent_one_sided": 3e-05,
+     "R_remaining_error": 0.118,
+     "R_CI95": [
+      0.0,
+      0.286
+     ],
+     "N": 1.133,
+     "N_CI95": [
+      1.0,
+      1.4
+     ]
+    },
+    "k2": {
+     "acc": 0.913,
+     "T": 0.882,
+     "T_CI95": [
+      0.714,
+      1.0
+     ],
+     "p_vs_absent_one_sided": 3e-05,
+     "R_remaining_error": 0.118,
+     "R_CI95": [
+      0.0,
+      0.286
+     ],
+     "N": 1.133,
+     "N_CI95": [
+      1.0,
+      1.4
+     ]
+    },
+    "k4": {
+     "acc": 0.957,
+     "T": 0.941,
+     "T_CI95": [
+      0.8,
+      1.0
+     ],
+     "p_vs_absent_one_sided": 2e-05,
+     "R_remaining_error": 0.059,
+     "R_CI95": [
+      0.0,
+      0.2
+     ],
+     "N": 1.062,
+     "N_CI95": [
+      1.0,
+      1.25
+     ]
+    },
+    "vault": {
+     "acc": 0.957,
+     "T": 0.941,
+     "T_CI95": [
+      0.8,
+      1.0
+     ],
+     "p_vs_absent_one_sided": 2e-05,
+     "R_remaining_error": 0.059,
+     "R_CI95": [
+      0.0,
+      0.2
+     ],
+     "N": 1.062,
+     "N_CI95": [
+      1.0,
+      1.25
+     ]
+    },
+    "nameless": {
+     "acc": 0.957,
+     "T": 0.941,
+     "T_CI95": [
+      0.8,
+      1.0
+     ],
+     "p_vs_absent_one_sided": 2e-05,
+     "R_remaining_error": 0.059,
+     "R_CI95": [
+      0.0,
+      0.2
+     ],
+     "N": 1.062,
+     "N_CI95": [
+      1.0,
+      1.25
+     ]
+    },
+    "unlabelled": {
+     "acc": 0.435,
+     "T": 0.235,
+     "T_CI95": [
+      -0.077,
+      0.5
+     ],
+     "p_vs_absent_one_sided": 0.14453,
+     "R_remaining_error": 0.765,
+     "R_CI95": [
+      0.5,
+      1.077
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 2.0,
+     "N_CI95_altman": "2.00 to +inf, and -inf to -13.00"
+    },
+    "voided": {
+     "acc": 0.391,
+     "T": 0.176,
+     "T_CI95": [
+      -0.133,
+      0.438
+     ],
+     "p_vs_absent_one_sided": 0.22656,
+     "R_remaining_error": 0.824,
+     "R_CI95": [
+      0.562,
+      1.133
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 2.286,
+     "N_CI95_altman": "2.29 to +inf, and -inf to -7.50"
+    },
+    "wrong": {
+     "acc": 0.0,
+     "T": -0.353,
+     "T_CI95": [
+      -0.769,
+      -0.095
+     ],
+     "p_vs_absent_one_sided": 1.0,
+     "R_remaining_error": 1.353,
+     "R_CI95": [
+      1.095,
+      1.769
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": null,
+     "N_CI95_altman": "whole CI of T is at or below 0: no transmission shown"
+    }
+   },
+   "k_star": "k1",
+   "p_vault_vs_wrong_one_sided": 1e-05,
+   "voidance_acc_minus_vault": {
+    "nameless": {
+     "diff": 0.0,
+     "CI95": [
+      0.0,
+      0.0
+     ]
+    },
+    "unlabelled": {
+     "diff": -0.522,
+     "CI95": [
+      -0.739,
+      -0.304
+     ]
+    },
+    "voided": {
+     "diff": -0.565,
+     "CI95": [
+      -0.783,
+      -0.348
+     ]
+    }
+   },
+   "holm": {
+    "H1_vault_gt_absent": 2e-05,
+    "H4_vault_gt_wrong": 2e-05
+   }
+  },
+  "choices": {
+   "units": 20,
+   "acc_absent": 0.733,
+   "ceiling_warning": false,
+   "by_condition": {
+    "k1": {
+     "acc": 0.85,
+     "T": 0.438,
+     "T_CI95": [
+      -1.0,
+      0.895
+     ],
+     "p_vs_absent_one_sided": 0.2168,
+     "R_remaining_error": 0.562,
+     "R_CI95": [
+      0.105,
+      2.0
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.118,
+     "N_CI95_altman": "1.12 to +inf, and -inf to -1.00"
+    },
+    "k2": {
+     "acc": 0.867,
+     "T": 0.5,
+     "T_CI95": [
+      -0.417,
+      1.0
+     ],
+     "p_vs_absent_one_sided": 0.125,
+     "R_remaining_error": 0.5,
+     "R_CI95": [
+      0.0,
+      1.417
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.0,
+     "N_CI95_altman": "1.00 to +inf, and -inf to -2.40"
+    },
+    "k4": {
+     "acc": 0.8,
+     "T": 0.25,
+     "T_CI95": [
+      -1.077,
+      0.833
+     ],
+     "p_vs_absent_one_sided": 0.34375,
+     "R_remaining_error": 0.75,
+     "R_CI95": [
+      0.167,
+      2.077
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.2,
+     "N_CI95_altman": "1.20 to +inf, and -inf to -0.93"
+    },
+    "vault": {
+     "acc": 0.8,
+     "T": 0.25,
+     "T_CI95": [
+      -1.077,
+      0.833
+     ],
+     "p_vs_absent_one_sided": 0.34375,
+     "R_remaining_error": 0.75,
+     "R_CI95": [
+      0.167,
+      2.077
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.2,
+     "N_CI95_altman": "1.20 to +inf, and -inf to -0.93"
+    },
+    "nameless": {
+     "acc": 0.833,
+     "T": 0.375,
+     "T_CI95": [
+      -1.1,
+      0.917
+     ],
+     "p_vs_absent_one_sided": 0.28516,
+     "R_remaining_error": 0.625,
+     "R_CI95": [
+      0.083,
+      2.1
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.091,
+     "N_CI95_altman": "1.09 to +inf, and -inf to -0.91"
+    },
+    "unlabelled": {
+     "acc": 0.8,
+     "T": 0.25,
+     "T_CI95": [
+      -1.2,
+      0.812
+     ],
+     "p_vs_absent_one_sided": 0.34375,
+     "R_remaining_error": 0.75,
+     "R_CI95": [
+      0.188,
+      2.2
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.231,
+     "N_CI95_altman": "1.23 to +inf, and -inf to -0.83"
+    },
+    "voided": {
+     "acc": 0.833,
+     "T": 0.375,
+     "T_CI95": [
+      -1.0,
+      0.923
+     ],
+     "p_vs_absent_one_sided": 0.26562,
+     "R_remaining_error": 0.625,
+     "R_CI95": [
+      0.077,
+      2.0
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.083,
+     "N_CI95_altman": "1.08 to +inf, and -inf to -1.00"
+    },
+    "wrong": {
+     "acc": 0.783,
+     "T": 0.188,
+     "T_CI95": [
+      -1.375,
+      0.625
+     ],
+     "p_vs_absent_one_sided": 0.3811,
+     "R_remaining_error": 0.812,
+     "R_CI95": [
+      0.375,
+      2.375
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.6,
+     "N_CI95_altman": "1.60 to +inf, and -inf to -0.73"
+    }
+   },
+   "k_star": null,
+   "p_vault_vs_wrong_one_sided": 0.5,
+   "voidance_acc_minus_vault": {
+    "nameless": {
+     "diff": 0.033,
+     "CI95": [
+      -0.05,
+      0.15
+     ]
+    },
+    "unlabelled": {
+     "diff": 0.0,
+     "CI95": [
+      -0.05,
+      0.05
+     ]
+    },
+    "voided": {
+     "diff": 0.033,
+     "CI95": [
+      0.0,
+      0.1
+     ]
+    }
+   },
+   "holm": {
+    "H1_vault_gt_absent": 0.6875,
+    "H4_vault_gt_wrong": 0.6875
+   }
+  },
+  "H2_T_memory_minus_T_choices": {
+   "diff": 0.691,
+   "CI95": [
+    0.097,
+    2.0
+   ]
+  }
+ },
+ "synthetic/qwen3.8-max": {
+  "conditions": [
+   "absent",
+   "k1",
+   "k2",
+   "k4",
+   "vault",
+   "nameless",
+   "unlabelled",
+   "voided",
+   "wrong"
+  ],
+  "from_v2_run": [
+   "nameless",
+   "unlabelled"
+  ],
+  "memory": {
+   "units": 23,
+   "acc_absent": 0.043,
+   "ceiling_warning": false,
+   "by_condition": {
+    "k1": {
+     "acc": 0.565,
+     "T": 0.545,
+     "T_CI95": [
+      0.333,
+      0.739
+     ],
+     "p_vs_absent_one_sided": 0.00024,
+     "R_remaining_error": 0.455,
+     "R_CI95": [
+      0.261,
+      0.667
+     ],
+     "N": 1.833,
+     "N_CI95": [
+      1.353,
+      3.0
+     ]
+    },
+    "k2": {
+     "acc": 0.522,
+     "T": 0.5,
+     "T_CI95": [
+      0.286,
+      0.696
+     ],
+     "p_vs_absent_one_sided": 0.00049,
+     "R_remaining_error": 0.5,
+     "R_CI95": [
+      0.304,
+      0.714
+     ],
+     "N": 2.0,
+     "N_CI95": [
+      1.438,
+      3.5
+     ]
+    },
+    "k4": {
+     "acc": 0.652,
+     "T": 0.636,
+     "T_CI95": [
+      0.429,
+      0.826
+     ],
+     "p_vs_absent_one_sided": 6e-05,
+     "R_remaining_error": 0.364,
+     "R_CI95": [
+      0.174,
+      0.571
+     ],
+     "N": 1.571,
+     "N_CI95": [
+      1.211,
+      2.333
+     ]
+    },
+    "vault": {
+     "acc": 0.783,
+     "T": 0.773,
+     "T_CI95": [
+      0.591,
+      0.944
+     ],
+     "p_vs_absent_one_sided": 2e-05,
+     "R_remaining_error": 0.227,
+     "R_CI95": [
+      0.056,
+      0.409
+     ],
+     "N": 1.294,
+     "N_CI95": [
+      1.059,
+      1.692
+     ]
+    },
+    "nameless": {
+     "acc": 0.957,
+     "T": 0.955,
+     "T_CI95": [
+      0.857,
+      1.0
+     ],
+     "p_vs_absent_one_sided": 1e-05,
+     "R_remaining_error": 0.045,
+     "R_CI95": [
+      0.0,
+      0.143
+     ],
+     "N": 1.048,
+     "N_CI95": [
+      1.0,
+      1.167
+     ]
+    },
+    "unlabelled": {
+     "acc": 0.478,
+     "T": 0.455,
+     "T_CI95": [
+      0.217,
+      0.682
+     ],
+     "p_vs_absent_one_sided": 0.00317,
+     "R_remaining_error": 0.545,
+     "R_CI95": [
+      0.318,
+      0.783
+     ],
+     "N": 2.2,
+     "N_CI95": [
+      1.467,
+      4.6
+     ]
+    },
+    "voided": {
+     "acc": 0.261,
+     "T": 0.227,
+     "T_CI95": [
+      0.0,
+      0.435
+     ],
+     "p_vs_absent_one_sided": 0.0625,
+     "R_remaining_error": 0.773,
+     "R_CI95": [
+      0.565,
+      1.0
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 2.3,
+     "N_CI95_altman": "whole CI of T is at or below 0: no transmission shown"
+    },
+    "wrong": {
+     "acc": 0.0,
+     "T": -0.045,
+     "T_CI95": [
+      -0.15,
+      0.0
+     ],
+     "p_vs_absent_one_sided": 1.0,
+     "R_remaining_error": 1.045,
+     "R_CI95": [
+      1.0,
+      1.15
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": null,
+     "N_CI95_altman": "whole CI of T is at or below 0: no transmission shown"
+    }
+   },
+   "k_star": "k1",
+   "p_vault_vs_wrong_one_sided": 1e-05,
+   "voidance_acc_minus_vault": {
+    "nameless": {
+     "diff": 0.174,
+     "CI95": [
+      0.043,
+      0.348
+     ]
+    },
+    "unlabelled": {
+     "diff": -0.304,
+     "CI95": [
+      -0.565,
+      -0.043
+     ]
+    },
+    "voided": {
+     "diff": -0.522,
+     "CI95": [
+      -0.739,
+      -0.304
+     ]
+    }
+   },
+   "holm": {
+    "H1_vault_gt_absent": 2e-05,
+    "H4_vault_gt_wrong": 2e-05
+   }
+  },
+  "choices": {
+   "units": 20,
+   "acc_absent": 0.767,
+   "ceiling_warning": false,
+   "by_condition": {
+    "k1": {
+     "acc": 0.9,
+     "T": 0.571,
+     "T_CI95": [
+      0.25,
+      0.812
+     ],
+     "p_vs_absent_one_sided": 0.03125,
+     "R_remaining_error": 0.429,
+     "R_CI95": [
+      0.188,
+      0.75
+     ],
+     "N": 1.75,
+     "N_CI95": [
+      1.231,
+      4.0
+     ]
+    },
+    "k2": {
+     "acc": 0.867,
+     "T": 0.429,
+     "T_CI95": [
+      0.0,
+      0.786
+     ],
+     "p_vs_absent_one_sided": 0.125,
+     "R_remaining_error": 0.571,
+     "R_CI95": [
+      0.214,
+      1.0
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.273,
+     "N_CI95_altman": "whole CI of T is at or below 0: no transmission shown"
+    },
+    "k4": {
+     "acc": 0.833,
+     "T": 0.286,
+     "T_CI95": [
+      -0.333,
+      0.619
+     ],
+     "p_vs_absent_one_sided": 0.25,
+     "R_remaining_error": 0.714,
+     "R_CI95": [
+      0.381,
+      1.333
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.615,
+     "N_CI95_altman": "1.62 to +inf, and -inf to -3.00"
+    },
+    "vault": {
+     "acc": 0.85,
+     "T": 0.357,
+     "T_CI95": [
+      -0.4,
+      0.696
+     ],
+     "p_vs_absent_one_sided": 0.1875,
+     "R_remaining_error": 0.643,
+     "R_CI95": [
+      0.304,
+      1.4
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.437,
+     "N_CI95_altman": "1.44 to +inf, and -inf to -2.50"
+    },
+    "nameless": {
+     "acc": 0.867,
+     "T": 0.429,
+     "T_CI95": [
+      -0.625,
+      0.917
+     ],
+     "p_vs_absent_one_sided": 0.19531,
+     "R_remaining_error": 0.571,
+     "R_CI95": [
+      0.083,
+      1.625
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.091,
+     "N_CI95_altman": "1.09 to +inf, and -inf to -1.60"
+    },
+    "unlabelled": {
+     "acc": 0.867,
+     "T": 0.429,
+     "T_CI95": [
+      -0.625,
+      0.917
+     ],
+     "p_vs_absent_one_sided": 0.19531,
+     "R_remaining_error": 0.571,
+     "R_CI95": [
+      0.083,
+      1.625
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.091,
+     "N_CI95_altman": "1.09 to +inf, and -inf to -1.60"
+    },
+    "voided": {
+     "acc": 0.8,
+     "T": 0.143,
+     "T_CI95": [
+      -1.0,
+      0.643
+     ],
+     "p_vs_absent_one_sided": 0.42969,
+     "R_remaining_error": 0.857,
+     "R_CI95": [
+      0.357,
+      2.0
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.556,
+     "N_CI95_altman": "1.56 to +inf, and -inf to -1.00"
+    },
+    "wrong": {
+     "acc": 0.917,
+     "T": 0.643,
+     "T_CI95": [
+      0.077,
+      0.889
+     ],
+     "p_vs_absent_one_sided": 0.06641,
+     "R_remaining_error": 0.357,
+     "R_CI95": [
+      0.111,
+      0.923
+     ],
+     "N": 1.556,
+     "N_CI95": [
+      1.125,
+      13.0
+     ]
+    }
+   },
+   "k_star": "k1",
+   "p_vault_vs_wrong_one_sided": 0.98438,
+   "voidance_acc_minus_vault": {
+    "nameless": {
+     "diff": 0.017,
+     "CI95": [
+      -0.15,
+      0.167
+     ]
+    },
+    "unlabelled": {
+     "diff": 0.017,
+     "CI95": [
+      -0.15,
+      0.167
+     ]
+    },
+    "voided": {
+     "diff": -0.05,
+     "CI95": [
+      -0.2,
+      0.083
+     ]
+    }
+   },
+   "holm": {
+    "H1_vault_gt_absent": 0.375,
+    "H4_vault_gt_wrong": 0.98438
+   }
+  },
+  "H2_T_memory_minus_T_choices": {
+   "diff": 0.416,
+   "CI95": [
+    0.021,
+    1.193
+   ]
+  }
+ },
+ "owner/Qwen2.5-1.5B-Instruct": {
+  "conditions": [
+   "absent",
+   "k1",
+   "k2",
+   "k4",
+   "vault",
+   "nameless",
+   "unlabelled",
+   "voided",
+   "wrong"
+  ],
+  "from_v2_run": [
+   "nameless",
+   "unlabelled"
+  ],
+  "memory": {
+   "units": 60,
+   "acc_absent": 0.0,
+   "ceiling_warning": false,
+   "by_condition": {
+    "k1": {
+     "acc": 0.583,
+     "T": 0.583,
+     "T_CI95": [
+      0.45,
+      0.717
+     ],
+     "p_vs_absent_one_sided": 1e-05,
+     "R_remaining_error": 0.417,
+     "R_CI95": [
+      0.283,
+      0.55
+     ],
+     "N": 1.714,
+     "N_CI95": [
+      1.395,
+      2.222
+     ]
+    },
+    "k2": {
+     "acc": 0.5,
+     "T": 0.5,
+     "T_CI95": [
+      0.367,
+      0.633
+     ],
+     "p_vs_absent_one_sided": 1e-05,
+     "R_remaining_error": 0.5,
+     "R_CI95": [
+      0.367,
+      0.633
+     ],
+     "N": 2.0,
+     "N_CI95": [
+      1.579,
+      2.727
+     ]
+    },
+    "k4": {
+     "acc": 0.533,
+     "T": 0.533,
+     "T_CI95": [
+      0.4,
+      0.65
+     ],
+     "p_vs_absent_one_sided": 1e-05,
+     "R_remaining_error": 0.467,
+     "R_CI95": [
+      0.35,
+      0.6
+     ],
+     "N": 1.875,
+     "N_CI95": [
+      1.538,
+      2.5
+     ]
+    },
+    "vault": {
+     "acc": 0.567,
+     "T": 0.567,
+     "T_CI95": [
+      0.433,
+      0.683
+     ],
+     "p_vs_absent_one_sided": 1e-05,
+     "R_remaining_error": 0.433,
+     "R_CI95": [
+      0.317,
+      0.567
+     ],
+     "N": 1.765,
+     "N_CI95": [
+      1.463,
+      2.308
+     ]
+    },
+    "nameless": {
+     "acc": 0.55,
+     "T": 0.55,
+     "T_CI95": [
+      0.417,
+      0.683
+     ],
+     "p_vs_absent_one_sided": 1e-05,
+     "R_remaining_error": 0.45,
+     "R_CI95": [
+      0.317,
+      0.583
+     ],
+     "N": 1.818,
+     "N_CI95": [
+      1.463,
+      2.4
+     ]
+    },
+    "unlabelled": {
+     "acc": 0.55,
+     "T": 0.55,
+     "T_CI95": [
+      0.417,
+      0.667
+     ],
+     "p_vs_absent_one_sided": 1e-05,
+     "R_remaining_error": 0.45,
+     "R_CI95": [
+      0.333,
+      0.583
+     ],
+     "N": 1.818,
+     "N_CI95": [
+      1.5,
+      2.4
+     ]
+    },
+    "voided": {
+     "acc": 0.55,
+     "T": 0.55,
+     "T_CI95": [
+      0.417,
+      0.683
+     ],
+     "p_vs_absent_one_sided": 1e-05,
+     "R_remaining_error": 0.45,
+     "R_CI95": [
+      0.317,
+      0.583
+     ],
+     "N": 1.818,
+     "N_CI95": [
+      1.463,
+      2.4
+     ]
+    },
+    "wrong": {
+     "acc": 0.0,
+     "T": 0.0,
+     "T_CI95": [
+      0.0,
+      0.0
+     ],
+     "p_vs_absent_one_sided": 1.0,
+     "R_remaining_error": 1.0,
+     "R_CI95": [
+      1.0,
+      1.0
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": null,
+     "N_CI95_altman": "whole CI of T is at or below 0: no transmission shown"
+    }
+   },
+   "k_star": "k1",
+   "p_vault_vs_wrong_one_sided": 1e-05,
+   "voidance_acc_minus_vault": {
+    "nameless": {
+     "diff": -0.017,
+     "CI95": [
+      -0.1,
+      0.067
+     ]
+    },
+    "unlabelled": {
+     "diff": -0.017,
+     "CI95": [
+      -0.1,
+      0.067
+     ]
+    },
+    "voided": {
+     "diff": -0.017,
+     "CI95": [
+      -0.133,
+      0.083
+     ]
+    }
+   },
+   "holm": {
+    "H1_vault_gt_absent": 2e-05,
+    "H4_vault_gt_wrong": 2e-05
+   }
+  },
+  "choices": {
+   "units": 16,
+   "acc_absent": 0.521,
+   "ceiling_warning": false,
+   "by_condition": {
+    "k1": {
+     "acc": 0.458,
+     "T": -0.13,
+     "T_CI95": [
+      -0.867,
+      0.286
+     ],
+     "p_vs_absent_one_sided": 0.75781,
+     "R_remaining_error": 1.13,
+     "R_CI95": [
+      0.714,
+      1.867
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 3.5,
+     "N_CI95_altman": "3.50 to +inf, and -inf to -1.15"
+    },
+    "k2": {
+     "acc": 0.396,
+     "T": -0.261,
+     "T_CI95": [
+      -1.143,
+      0.194
+     ],
+     "p_vs_absent_one_sided": 0.87891,
+     "R_remaining_error": 1.261,
+     "R_CI95": [
+      0.806,
+      2.143
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 5.167,
+     "N_CI95_altman": "5.17 to +inf, and -inf to -0.87"
+    },
+    "k4": {
+     "acc": 0.375,
+     "T": -0.304,
+     "T_CI95": [
+      -1.25,
+      0.182
+     ],
+     "p_vs_absent_one_sided": 0.89453,
+     "R_remaining_error": 1.304,
+     "R_CI95": [
+      0.818,
+      2.25
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 5.5,
+     "N_CI95_altman": "5.50 to +inf, and -inf to -0.80"
+    },
+    "vault": {
+     "acc": 0.417,
+     "T": -0.217,
+     "T_CI95": [
+      -1.071,
+      0.2
+     ],
+     "p_vs_absent_one_sided": 0.85156,
+     "R_remaining_error": 1.217,
+     "R_CI95": [
+      0.8,
+      2.071
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 5.0,
+     "N_CI95_altman": "5.00 to +inf, and -inf to -0.93"
+    },
+    "nameless": {
+     "acc": 0.521,
+     "T": 0.0,
+     "T_CI95": [
+      -1.154,
+      0.516
+     ],
+     "p_vs_absent_one_sided": 0.54761,
+     "R_remaining_error": 1.0,
+     "R_CI95": [
+      0.484,
+      2.154
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 1.938,
+     "N_CI95_altman": "1.94 to +inf, and -inf to -0.87"
+    },
+    "unlabelled": {
+     "acc": 0.479,
+     "T": -0.087,
+     "T_CI95": [
+      -0.933,
+      0.333
+     ],
+     "p_vs_absent_one_sided": 0.68506,
+     "R_remaining_error": 1.087,
+     "R_CI95": [
+      0.667,
+      1.933
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 3.0,
+     "N_CI95_altman": "3.00 to +inf, and -inf to -1.07"
+    },
+    "voided": {
+     "acc": 0.458,
+     "T": -0.13,
+     "T_CI95": [
+      -1.312,
+      0.4
+     ],
+     "p_vs_absent_one_sided": 0.69482,
+     "R_remaining_error": 1.13,
+     "R_CI95": [
+      0.6,
+      2.312
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 2.5,
+     "N_CI95_altman": "2.50 to +inf, and -inf to -0.76"
+    },
+    "wrong": {
+     "acc": 0.479,
+     "T": -0.087,
+     "T_CI95": [
+      -0.7,
+      0.276
+     ],
+     "p_vs_absent_one_sided": 0.72656,
+     "R_remaining_error": 1.087,
+     "R_CI95": [
+      0.724,
+      1.7
+     ],
+     "N": "not measurable (CI of T includes 0)",
+     "N_lower_bound": 3.625,
+     "N_CI95_altman": "3.62 to +inf, and -inf to -1.43"
+    }
+   },
+   "k_star": null,
+   "p_vault_vs_wrong_one_sided": 0.90625,
+   "voidance_acc_minus_vault": {
+    "nameless": {
+     "diff": 0.104,
+     "CI95": [
+      -0.083,
+      0.292
+     ]
+    },
+    "unlabelled": {
+     "diff": 0.062,
+     "CI95": [
+      0.0,
+      0.167
+     ]
+    },
+    "voided": {
+     "diff": 0.042,
+     "CI95": [
+      -0.125,
+      0.188
+     ]
+    }
+   },
+   "holm": {
+    "H1_vault_gt_absent": 1.0,
+    "H4_vault_gt_wrong": 1.0
+   }
+  },
+  "H2_T_memory_minus_T_choices": {
+   "diff": 0.784,
+   "CI95": [
+    0.346,
+    1.64
+   ]
+  }
+ }
+}

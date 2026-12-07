@@ -12,3 +12,10 @@ server/huzro-server
 *.db
 server/server
 __pycache__/
+# keys and local data (embodiment sealing key, server data dir)
+*.key
+server/data/
+# LaTeX build files
+*.aux
+*.log
+*.out

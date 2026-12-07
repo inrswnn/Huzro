@@ -1,0 +1,707 @@
+\documentclass[10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{authblk}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\setlist{itemsep=1pt,topsep=3pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.15}
+
+\title{Artificial Embodiment: Neural-to-Body Interfaces for Human Agency After Severe Neurological Impairment\\[4pt]
+\large Evidence review, a reference safety layer in Huzro, a simulation against published false-activation rates,
+and a preregistered replay of real EEG decoder output}
+\author{Risky Kurniawan}
+\affil{Independent researcher, Batam, Indonesia}
+\date{7 December 2026. Version 4: adds a preregistered replay of a real EEG decoder (105 volunteers) through the
+safety layer, per-device channel credentials, encryption at rest and retention of neural data, a body-adapter
+reference client, and an architecture figure. Version 3 (6 December 2026) added the evidence review, standby mode,
+the motion watchdog and the calibrated simulation.}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\textbf{Scope.} This paper proposes an
+assistive artificial-body system. It does not claim to cure stroke, reverse brain injury, transfer consciousness, or
+provide a clinically available full-body replacement. The system aims to provide an alternative channel for
+communication, perception and physical interaction. The software tests reported here are a simulation of a safety
+layer and a replay of a decoder applied to public EEG recordings of healthy volunteers; they involve no patients, no
+new recordings and no physical robot.}}
+
+\begin{abstract}
+\noindent Artificial Embodiment is an assistive system through which a person with severe motor or speech disability
+may act in the world through an artificial body (avatar, telepresence robot, robotic arm, and in the long term a
+humanoid) controlled by neural signals and alternative inputs. We review the evidence to December 2026. Implanted
+brain-computer interfaces (BCIs) have restored speech, avatar control and robotic reach-and-grasp in small numbers of
+people, several of them after brainstem stroke; rehabilitation BCIs give a modest benefit to arm function; and we found
+no peer-reviewed report of a paralysed person controlling a humanoid body through a BCI. We therefore propose a
+goal-level architecture in which the person selects and confirms actions while the body executes them within
+deterministic limits, and we implement its intent and safety layer in the open-source Huzro server. The layer requires
+confirmation of high-consequence actions on an independent channel, keeps a standby mode that the user arms with a
+deliberate pattern, stops the body on poor or lost signal, and records every decision in a hash-chained audit log. In
+simulations using false-activation rates published for implanted and EEG switches, it reduced unintended
+high-consequence actions from 59--265 to 0.4--1.5 per 1000 intended commands at a cost of 0.7--0.9 extra user inputs
+per command. During a simulated night with 245 spurious decodes per hour, an armed body executed about 300 actions;
+in standby it executed 0--0.03 with an implanted confirmation channel but about 25 with an EEG switch. In a
+preregistered replay of a real EEG decoder applied to public recordings of 105 volunteers (median three-class accuracy
+0.57), the layer cut unintended high-consequence executions from a median of 2.8 to 0.035 per minute in every subject
+with a difference, standby removed all actions at rest in 104 subjects, and cued commands were completed as often as
+with direct execution, at a cost of about 2.2 confirmation prompts per completed command. The layer also authenticates
+each input device with its own key and stores its audit log encrypted with a retention limit. The results set
+concrete requirements for the confirmation channel, the decoder's heartbeat and rest periods, and the paper maps the
+system to medical-device, robot-safety, data-protection and neurorights frameworks, including those of Indonesia.
+\end{abstract}
+
+\noindent\textbf{Keywords:} artificial embodiment; brain-computer interface; brainstem stroke; locked-in syndrome;
+neural prosthesis; shared autonomy; false activation; assistive robotics; neural data; neurorights.
+
+\section{Introduction}
+Stroke can cause persistent impairment in movement, speech, sensation and coordination. Some people keep
+comprehension and decision-making capacity while having profound difficulty expressing intentions through speech or
+movement. This raises a practical and ethical question: if a biological pathway cannot express a person's intention,
+can technology provide another pathway?
+
+The concept developed here is not primarily a cure. It is an alternative body: a robotic or virtual platform that
+lets a person communicate, see, hear, manipulate objects and possibly move through an environment. The person remains
+the source of goals and preferences; the system translates intentions into actions and returns information from its
+sensors. It differs from rehabilitation, which aims to restore the person's own limbs, and from an autonomous robot,
+which replaces the person's decisions.
+
+The evidence reviewed in Section~4 narrows the first population. People with brainstem stroke or locked-in syndrome
+often keep intact motor and speech cortex that is disconnected from the body, and they are the stroke group in which
+implanted interfaces have been shown to work. People with hemispheric stroke may have damage in the very cortex a
+decoder would read, and those with aphasia may not be able to use speech decoding at all; for them, eye tracking,
+switches and residual muscle signals are the realistic inputs.
+
+\section{Aim, scope and research questions}
+\textbf{Aim.} To define a technically plausible and governable framework for an artificial body that lets people with
+severe neurological impairment interact with the environment through neural and alternative interfaces.
+\begin{itemize}
+  \item RQ1: How can neural activity and alternative signals be decoded into reliable communication and motor intentions?
+  \item RQ2: How can a robotic or virtual body translate those intentions into safe actions?
+  \item RQ3: How can vision, hearing, touch and body-position information be returned to the user?
+  \item RQ4: How can the system adapt to different stroke profiles and levels of preserved neural function?
+  \item RQ5: What safety, consent, privacy, regulatory and clinical-validation requirements apply?
+  \item RQ6: What is the minimum viable prototype that demonstrates meaningful agency without claiming to restore biological function?
+\end{itemize}
+\textbf{Central question.} Can a human brain, supported by complementary interfaces and AI-mediated control, operate an
+artificial body as an alternative channel for communication, perception and physical interaction? This paper answers
+RQ1, RQ3 and RQ4 from the literature, and RQ2 and RQ5 in part through an implemented and tested software layer.
+
+\section{Conceptual definition}
+Artificial Embodiment is a human-centred system in which an artificial physical or virtual body acts as an additional
+interface for a person to perceive and act upon the world. It does not claim that the robot becomes biologically
+equivalent to the person, that consciousness moves into the machine, or that the person acquires a new biological body.
+Its five properties are: \emph{human agency} (the user sets goals, preferences and consent); \emph{intent translation}
+(signals become interpretable commands); \emph{embodied action} (an avatar, arm, mobile base or humanoid acts);
+\emph{perceptual return} (sensors report back through accessible channels); and \emph{continuity of access}
+(settings, calibration and permissions persist securely across sessions and compatible bodies). The last property
+connects with Huzro's digital-representation work, but continuity of data and preferences must not be confused with
+continuity or transfer of subjective consciousness.
+
+\section{Evidence base to December 2026}
+\subsection{What has been demonstrated}
+BCIs acquire brain signals and translate them into commands; they let users act through brain signals rather than
+muscles and do not read minds~\cite{shih2012,rao2013}. Recording methods range from scalp EEG through
+electrocorticography (ECoG), which can map motor and language cortex in minutes~\cite{brunner2009}, to intracortical
+arrays and endovascular electrodes.
+
+\textbf{Communication.} In a man with anarthria after brainstem stroke, an ECoG implant decoded words from a 50-word
+vocabulary~\cite{moses2021}. In a woman with brainstem stroke, a 253-channel ECoG array decoded text, synthesised
+speech and the movements of a facial avatar~\cite{metzger2023}, and a later streaming decoder produced speech in
+near-real time~\cite{littlejohn2025}. An intracortical system in a man with ALS reached 99.6\% accuracy on a 50-word
+vocabulary on the first day and 97.5\% over eight months with a 125,000-word vocabulary~\cite{card2024}. Inner
+(imagined) speech can also be decoded from motor cortex, and a mental keyword can lock and unlock decoding so that
+private inner speech is not leaked~\cite{kunz2025}. A click-based ECoG interface let a man with ALS spell at a median
+of 10.2 characters per minute for months~\cite{candrea2024}.
+
+\textbf{Physical action.} Two people with tetraplegia and anarthria after brainstem stroke reached and grasped with a
+robotic arm through an intracortical interface; one drank from a bottle with it~\cite{hochberg2012}. A person with
+tetraplegia controlled an anthropomorphic arm in seven dimensions with 91.6\% success on reaching
+tasks~\cite{collinger2013}, and intracortical microstimulation that evoked touch halved the time to complete a
+clinical grasping test~\cite{flesher2021}.
+
+\textbf{Safety of implants.} In the BrainGate feasibility study, 14 adults gave 12,203 implant-days of experience with
+68 device-related adverse events, 6 of them serious~\cite{rubin2023}. An endovascular electrode delivered through the
+jugular vein caused no serious adverse events, vessel occlusion or migration in four patients over 12
+months~\cite{mitchell2023}.
+
+\textbf{Rehabilitation BCIs} aim to restore the person's own limb and are complementary to embodiment. Meta-analyses
+report a benefit for upper-limb function, with a medium-to-large standardised effect in an early
+analysis~\cite{cervera2018} and low- to moderate-certainty evidence in chronic stroke, mostly for BCI combined with
+functional electrical stimulation~\cite{chen2026}. They do not restore normal function.
+
+\subsection{False activations: the dominant everyday error}
+Long-term users meet a problem that laboratory accuracy figures hide: the interface acts when the person did not
+intend it. The click-based ECoG interface above had 0.029 false positives per minute at 94.9\% sensitivity with a
+strict voting threshold, and 0.101 per minute at 97.8\% sensitivity with a more sensitive one~\cite{candrea2024}. An
+EEG brain switch had 1.2 false positives per minute during rest~\cite{pfurtscheller2010}. At night the problem grows:
+daytime decoders applied to an implanted user's night recordings produced 245 unintended clicks and 13 unintended
+caregiver calls per hour, while a dedicated night mode worked without error in 79\% of nights over about 1.5
+years~\cite{utrecht2026}. These rates are the inputs of our simulation (Section~12).
+
+\subsection{What has not been demonstrated}
+We found no peer-reviewed report of a person with paralysis controlling a humanoid body through a BCI. Company
+announcements of robot control by implanted users exist but had not, to our knowledge, been published with
+performance or adverse-event data. Long-term, technician-free home use has been reported for communication, not for
+physical robots. No implanted BCI for chronic use had received marketing authorisation from the US Food and Drug
+Administration (FDA) as of this writing; clinical studies follow the FDA's 2021 guidance for investigational
+devices~\cite{fda2021}. Table~\ref{tab:evidence} summarises the status of each component.
+
+\begin{table}[h]
+\centering\small
+\caption{Evidence status of the components of Artificial Embodiment (peer-reviewed results only).}
+\label{tab:evidence}
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+Component & Status & Key sources \\
+\midrule
+Speech or text from neural signals & Shown in a few participants, including brainstem stroke & \cite{moses2021,metzger2023,littlejohn2025,card2024} \\
+Facial avatar control & Shown in one participant with brainstem stroke & \cite{metzger2023} \\
+Robotic arm reach and grasp & Shown in a few participants, including brainstem stroke & \cite{hochberg2012,collinger2013} \\
+Touch feedback by cortical stimulation & Shown in one participant & \cite{flesher2021} \\
+Telepresence robot by BCI & Shown with EEG and shared control & \cite{leeb2015} \\
+Home use without technicians & Communication only & \cite{candrea2024,utrecht2026} \\
+Humanoid body by BCI & Not shown & --- \\
+Chronic implant with marketing authorisation & None & \cite{fda2021} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Proposed system architecture}
+The system is closed-loop: the user sends intentions; the body senses the environment and returns information.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+Layer & Function & Candidate technologies \\
+\midrule
+1 User interface & Capture commands and accessibility input & Implanted or EEG BCI, eye tracking, switches, residual EMG, AAC \\
+2 Signal acquisition & Acquire and preprocess signals; report signal quality & EEG, ECoG, intracortical or endovascular arrays; EMG; gaze \\
+3 Decoder & Estimate intended speech, selection or goal & Personalised decoders; constrained language models \\
+4 Intent and mode manager & Standby/armed mode, confirmation, ambiguity & Independent confirmation channel; confidence thresholds \\
+5 Safety supervisor & Limits, watchdogs, safe stop & Deterministic rules; motion watchdog; audit \\
+6 Artificial body & Execute goals with its own low-level control & Avatar, telepresence robot, arm, mobile base, humanoid \\
+7 Perception & Environment and body state & Cameras, microphones, depth, force/torque, IMUs \\
+8 Feedback & Return information to the user & Display, audio, haptics; neural feedback in clinical research only \\
+9 Identity and configuration & Profile, permissions, audit history & Encrypted profiles, calibration records, logs \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Two design rules follow from the evidence. First, control is \emph{goal-level}: the user selects and confirms a goal
+(``hand me the cup''), and the body plans and executes it; no study supports continuous joint-level control of a
+whole body. Second, the person's stop path and the body's hardware emergency stop must work when the decoder fails,
+so neither may depend on the BCI. Layers 4, 5 and 9 are implemented in Section~\ref{sec:impl};
+Figure~\ref{fig:arch} shows how they sit between the decoder and the body.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, node distance=4mm and 7mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=8mm, text width=27mm, fill=white},
+  hz/.style={box, fill=blue!6},
+  arr/.style={-{Stealth[length=2mm]}, thick}, warr/.style={-{Stealth[length=2mm]}, thick, red!70!black}]
+\node[box] (bci) {Decoder\\\scriptsize implanted or EEG BCI};
+\node[box, below=of bci] (conf) {Confirmation channel\\\scriptsize click, gaze, switch};
+\node[box, below=of conf] (care) {Caregiver\\\scriptsize stop and standby only};
+\node[box, below=of care] (estop) {Emergency-stop button};
+\node[hz, right=18mm of conf, text width=36mm, minimum height=30mm] (layer) {\textbf{Intent and safety layer}\\[2pt]
+  standby / armed\\ confirmation (5 s)\\ limits, reduced mode\\ safe stop, watchdog\\[2pt]
+  \scriptsize per-channel device keys};
+\node[hz, below=5mm of layer, text width=36mm] (store) {Audit chain, profile\\\scriptsize sealed AES-256-GCM, retention};
+\node[box, right=24mm of layer, text width=30mm, minimum height=30mm] (body) {\textbf{Body controller}\\[2pt]
+  motor loops, local\\ watchdog (ms in each\\ command), hardware\\ e-stop};
+\node[box, above=5mm of body, text width=30mm] (feed) {Perception and feedback\\\scriptsize display, audio, haptics};
+\node[draw, dashed, rounded corners, inner sep=3mm, fit=(layer)(store), label={[font=\scriptsize]above:Huzro server}] {};
+\draw[arr] (bci.east) -- node[above, sloped, font=\scriptsize]{intents} (layer.west|-bci.east);
+\draw[arr] (conf.east) -- (layer.west|-conf.east);
+\draw[arr] (care.east) -- (layer.west|-care.east);
+\draw[warr] (estop.east) -- (layer.west|-estop.east);
+\draw[arr] ([yshift=4mm]layer.east) -- node[above, font=\scriptsize]{next command} ([yshift=4mm]body.west);
+\draw[arr] ([yshift=-4mm]body.west) -- node[below, font=\scriptsize]{telemetry} ([yshift=-4mm]layer.east);
+\draw[arr] (layer) -- (store);
+\draw[arr] (body) -- (feed);
+\draw[warr] (estop.south) -- ++(0,-5mm) -| node[pos=0.25, below, font=\scriptsize]{hard-wired, independent of the BCI} (body.south);
+\end{tikzpicture}
+\caption{Where the reference layer sits. Every input arrives on its own authenticated channel; only the user's
+confirmation channel can confirm or arm; the body asks the layer for each goal-level command and reports telemetry,
+and enforces the motion watchdog locally. The hardware emergency stop acts on the body directly.}
+\label{fig:arch}
+\end{figure}
+
+\section{Artificial body configurations}
+\textbf{Digital avatar} is the first environment: speech-driven avatar control has been shown after brainstem
+stroke~\cite{metzger2023}, and it involves no physical risk. \textbf{Telepresence body} gives early social
+participation; EEG users have driven a telepresence robot with shared control~\cite{leeb2015}. \textbf{Modular
+robotic body} starts with one arm on a stable base, then adds a mobile platform, head camera, microphone and speaker,
+validating each function separately. \textbf{Humanoid body} is a long-term research goal, controlled at goal level
+only; a wheeled base with a humanoid upper body is safer than bipedal walking.
+
+\section{Patient-centred design for stroke}
+Assessment must be individual and done by qualified clinical teams: remaining movements and residual signals; aphasia
+versus dysarthria; vision and hearing; attention, memory, executive function and fatigue; and reliable ways to express
+refusal, discomfort and an emergency stop. We propose three tiers. \emph{Tier 1:} brainstem stroke or locked-in
+syndrome with preserved cortex, candidates for implanted interfaces within clinical studies. \emph{Tier 2:} people
+with reliable eye or residual muscle control, who can use non-invasive inputs now. \emph{Tier 3:} hemispheric stroke
+with aphasia, for whom speech decoding is unproven and alternative, non-verbal channels come first. A person who
+cannot speak or move must not be presumed unable to understand, decide or consent; equally, preserved cognition must
+not be assumed without assessment.
+
+\section{Safety, standards, regulation and ethics}
+\subsection{Safety principles}
+Clinical oversight and ethics approval for any invasive work; informed and revisited consent; risk-tiered confirmation
+of actions; a standby mode for rest and sleep; deterministic speed, force and workspace limits; a hardware emergency
+stop and a body-side watchdog; encryption, access control and audit logs; and a clear rule for when a caregiver may
+stop, pause or disarm the body, visible to the user. The system must never claim to have restored the person's body
+or transferred their consciousness.
+
+\subsection{Standards}
+A physical body for this purpose is a medical device. The general requirements of IEC~60601-1 apply, with its
+collateral standard for the home environment (IEC~60601-1-11), software life-cycle (IEC~62304), risk management
+(ISO~14971) and usability engineering (IEC~62366-1), where the confirmation burden belongs. The particular standard for
+medical robots that physically interact with a patient with an impairment to support rehabilitation, assessment,
+compensation or alleviation is IEC~80601-2-78; it points personal care robots to ISO~13482 instead~\cite{iec80601}.
+Emergency stop design follows ISO~13850, and safety-related control functions ISO~13849-1.
+
+\subsection{Regulation}
+In the United States, implanted BCIs are investigated under the FDA's 2021 guidance on non-clinical testing and
+clinical study design for implanted BCI devices for patients with paralysis or amputation~\cite{fda2021}. In
+Indonesia, health products are governed by Law 17/2023 on Health and its implementing regulation, Government
+Regulation 28/2024. Marketing authorisation (\emph{izin edar}) of medical devices was governed by Minister of Health
+Regulation 62/2017, which classified devices by risk from Class~A to Class~D; that regulation was revoked by Minister
+of Health Regulation 5/2026 on Health Supplies~\cite{permenkes2026}, and a 2026 ministerial decision was reported to
+set guidance for software-based medical devices. The class of each component should be determined under the new
+regulation; an implanted neural device is expected to fall in the highest risk class. Neural recordings are health
+data and, where used to identify a person, biometric data; both are specific (sensitive) personal data under Article
+4(2) of Law 27/2022 on Personal Data Protection, which requires a lawful basis such as explicit consent, a data
+protection impact assessment for high-risk processing, and breach notification.
+
+\subsection{Neurorights}
+UNESCO adopted its Recommendation on the Ethics of Neurotechnology on 11 November 2025, the first global
+standard-setting instrument in the field; it is non-binding and treats neural data and data that can infer mental
+states as requiring special protection~\cite{unesco2025}. Chile amended its Constitution in 2021 (Law 21.383) to
+protect brain activity and the information derived from it, and several US states (Colorado, California) have added
+neural data to their privacy laws. Indonesia has no neural-data-specific rule; the defensible position is to treat
+neural data as specific personal data from the start and to follow the international standards voluntarily.
+
+\subsection{Ethics}
+Interfaces change people's experience of themselves. In a first-in-human trial of an implanted advisory BCI, some
+participants felt more confident and in control, while one felt estranged from herself~\cite{gilbert2019}. Agency must
+therefore be designed for, not assumed: the layer attributes every action to the user, the system or a caregiver, and
+users can see and override it. Decoding can reach thoughts the person did not mean to share, which argues for explicit
+unlock mechanisms~\cite{kunz2025}. Errors also fall on caregivers: unintended night-time caregiver calls are a real
+burden~\cite{utrecht2026}. Consent for people with aphasia needs accessible materials and supported decision-making,
+and should be revisited once the interface itself allows richer communication.
+
+\section{Research and development roadmap}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+Phase & Prototype & Evaluation goal \\
+\midrule
+0 Needs assessment & Co-design with stroke survivors, clinicians, caregivers & High-value activities and access needs \\
+0.5 Safety layer & Software intent and safety layer tested in simulation (this paper) & Requirements for channels, timing and night use \\
+1 Communication & AAC, eye tracking or residual-signal input; speech output & Reliable expression, error correction, refusal \\
+2 Virtual embodiment & Avatar with gaze, head orientation, simple gestures & Intent decoding and feedback without physical risk \\
+3 Robotic manipulation & One robotic arm with goal-level shared control & Safe reach, grasp, release, confirmed actions \\
+4 Telepresence mobility & Mobile robot with camera, audio and obstacle avoidance & Remote presence and navigation under supervision \\
+5 Sensory feedback & Visual, audio, haptic; neural feedback only in clinical research & Awareness of action and environment \\
+6 Integrated body & Modular humanoid or hybrid body at goal level & Usability, reliability, safety, participation \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Evaluation framework}
+Evaluation should focus on agency and participation, not on the novelty of the robot: communication accuracy, time and
+correction burden; ability to refuse; task completion; unintended activations per hour of use and per night;
+confirmation prompts per hour; latency and workload; collisions and safe stops; usefulness of feedback; reliability and
+security incidents; and user-reported autonomy, comfort, dignity, fatigue and quality of life. Small feasibility
+demonstrations must not be presented as proof of general clinical effectiveness.
+
+\section{Reference implementation of the intent and safety layer}
+\label{sec:impl}
+We implemented layers 4, 5 (decisions only) and 9 as the Go package \texttt{embodiment} in the open-source Huzro
+server, with an HTTP interface at \texttt{/api/embodiment}. It does no motor control: the body's controller runs the
+control loops and asks the layer which goal-level commands it may execute. It has no clock of its own and no
+dependencies, so its behaviour can be tested exactly.
+\begin{itemize}
+  \item \emph{Confirmation.} High-consequence actions (grasp, release, hand over, open a door, call for help) always
+  wait for an explicit confirmation, however confident the decoder is. Low-consequence actions (speak, look, point,
+  move the base) are confirmed below confidence 0.8 and ignored with a request to repeat below 0.5. Only channels the
+  user designates (by default gaze and switch) can confirm; the decoder cannot confirm its own output and a caregiver
+  cannot confirm for the user. Pending confirmations expire after 5~s.
+  \item \emph{Standby and arming.} In standby, decoded intents are counted and ignored, with no prompts. The user arms
+  the body with a deliberate pattern on a confirmation channel, by default two confirmations within 2~s. The body
+  returns to standby if it is not used within 15~s of arming or after 120~s without use. Any channel, including a
+  caregiver, may put the body in standby.
+  \item \emph{Safe stop and watchdog.} The body starts in safe stop and leaves it only on the user's resume with fresh,
+  healthy telemetry. Signal quality below 0.6, a sensor failure, a fault, a failed command or telemetry older than 2~s
+  stops it and clears queued commands. While a movement runs, a gap in input telemetry longer than 0.25~s stops it;
+  each movement command carries this limit so that the body can enforce it locally. A physical emergency-stop button is
+  reported as its own channel and cannot resume the body.
+  \item \emph{Limits and reduced mode.} Speed and force are capped by both the action and the user's profile; targets
+  outside the workspace are refused; one movement runs at a time. On low battery, high-consequence movement is off but
+  speech and calling for help still work.
+  \item \emph{Caregivers.} A caregiver can always stop the body or put it in standby, but cannot resume, arm, confirm or
+  change the profile; starting actions is off unless the user allows it, and even then needs the user's confirmation.
+  \item \emph{Audit.} Every decision is appended to a hash-chained log with time, source channel and confidence,
+  stored per account and continued across server restarts; editing a stored entry breaks verification.
+  \item \emph{Channel credentials.} The source of an input is not taken from the request. The user registers each
+  input device (decoder, gaze tracker, switch, caregiver application, emergency-stop button, body) and receives a
+  random key for it, shown once; the server stores only its SHA-256 hash, and a request is attributed to the channel
+  whose key it carries. The account token alone can read state and audit, change the profile and register devices, but
+  cannot submit intents, confirm, arm or resume. Only stop and standby are accepted without a device key, because
+  making the body safer must never be blocked; the body's own endpoints (telemetry, next command, done) require the
+  body key. A key can be revoked at once.
+  \item \emph{Encryption at rest and retention.} Profiles and audit entries are sealed with AES-256-GCM before they
+  are written, with a key held outside the database (an environment variable or a key file with owner-only
+  permissions); the hash chain is computed over the plaintext, so sealing does not weaken tamper evidence. Audit entries
+  older than a retention period (365 days by default) are deleted; the hash of the last deleted entry is kept as an
+  anchor, so the remaining chain still verifies.
+  \item \emph{Body adapter.} A reference client in the same repository shows the other side of the protocol: it sends
+  telemetry, asks for the next command, applies the watchdog carried in the command locally and halts the body
+  when it expires or when the server cannot be reached, and reports completion. A kinematic stand-in body is included;
+  a real robot implements three functions (step, halt, health).
+\end{itemize}
+Twenty-two unit tests (26 cases) of the rules, a test of the adapter's local watchdog, and two end-to-end HTTP tests
+check the layer, including rejection of undeclared or forged channels, sealed storage, a server restart, retention
+with an anchored chain, and tampering with the stored log; all pass.
+
+\section{Simulation test}
+\label{sec:sim}
+\textbf{Setup.} A simulated user issues 1000 intended commands per run, 40\% of them high-consequence, retrying up to
+three times. A simulated decoder returns the intended action with probability $a\in\{0.70,0.80,0.90,0.95\}$ and
+otherwise a random other action; its confidence is Beta(8,2) for correct and Beta(3,3) for wrong outputs, so the two
+overlap. False activations with no intent occur at 0.05 per intended command. The confirmation channel fires by itself
+as a Poisson process at a published false-positive rate (Section~4.2): 0.029 or 0.101 per minute for an implanted ECoG
+click (sensitivity 0.949 or 0.978~\cite{candrea2024}) or 1.2 per minute for an EEG brain switch~\cite{pfurtscheller2010},
+for which we assume a sensitivity of 0.70. The user notices and declines a wrong pending action within 0.8~s with
+probability 0.9 (otherwise it stays pending until the 5-s timeout) and says yes to it by mistake with probability
+0.01. Policies: \emph{direct} (execute every decode), \emph{threshold} (execute at confidence $\ge 0.5$) and the
+\emph{controller} of Section~11. Each setting runs 40 times. Further tests add a 3-s signal-loss episode every 50
+commands (the decoder emits confident noise, Beta(5,2), every 250~ms) and an 8-hour night with spurious decodes at 245
+per hour~\cite{utrecht2026}. Decoder and user parameters are assumptions; the channel and night rates are
+published values.
+
+\begin{table}[h]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Unintended actions, completion and effort by decoder accuracy (implanted confirmation channel, 0.101 false
+positives per minute). Unintended actions per 1000 intended commands; for the controller the range over 40 runs
+(2.5th--97.5th percentile) is shown.}
+\label{tab:grid}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Unintended high-consequence} & \multicolumn{2}{c}{Unintended low} & \multicolumn{2}{c}{Completion} & \multicolumn{2}{c}{Inputs per command} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}
+Accuracy & Direct & Threshold & Controller & Direct & Controller & Direct & Controller & Direct & Controller \\
+\midrule
+0.70 & 264.8 & 135.9 & 1.5 (0.0--4.0) & 198.0 & 13.8 & 0.973 & 0.966 & 1.38 & 2.27 \\
+0.80 & 171.9 & 85.1 & 1.1 (0.0--3.0) & 126.4 & 8.8 & 0.993 & 0.989 & 1.24 & 2.06 \\
+0.90 & 92.9 & 46.5 & 0.7 (0.0--3.0) & 66.8 & 4.7 & 0.999 & 0.998 & 1.11 & 1.87 \\
+0.95 & 58.6 & 28.9 & 0.4 (0.0--2.0) & 45.7 & 2.8 & 1.000 & 0.999 & 1.05 & 1.78 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{The controller by confirmation channel, decoder accuracy 0.9 (a separate set of 40 runs).}
+\label{tab:chan}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Confirmation channel & FP/min & Sens. & Unint.\ high/1000 & Unint.\ low/1000 & Completion & Inputs/cmd \\
+\midrule
+Implanted ECoG click, strict & 0.029 & 0.949 & 0.38 (0--2) & 4.8 & 0.996 & 1.91 \\
+Implanted ECoG click, sensitive & 0.101 & 0.978 & 0.40 (0--2) & 4.6 & 0.997 & 1.88 \\
+EEG brain switch & 1.2 & 0.700 & 1.75 (0--4) & 5.8 & 0.971 & 2.28 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{An 8-hour night with 245 spurious decodes per hour: the controller kept armed all night versus in standby
+with double-confirmation arming. Mean (range over 40 nights).}
+\label{tab:night}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Confirmation channel & Mode & Actions executed & Confirmation prompts & False arms \\
+\midrule
+Implanted, 0.029/min & armed all night & 307.80 (276--348) & 1446.4 & 0.00 \\
+Implanted, 0.029/min & standby & 0.00 (0--0) & 0.0 & 0.00 \\
+Implanted, 0.101/min & armed all night & 314.80 (282--357) & 1446.4 & 0.00 \\
+Implanted, 0.101/min & standby & 0.03 (0--0) & 0.1 & 0.07 \\
+EEG, 1.2/min & armed all night & 424.40 (392--461) & 1446.4 & 0.00 \\
+EEG, 1.2/min & standby & 25.48 (5--67) & 83.0 & 19.68 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{Actions executed during one 3-s signal-loss episode (12 noisy decodes); decoder accuracy 0.9.}
+\label{tab:loss}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Signal loss & Stale limit (s) & Policy & Executed per episode \\
+\midrule
+reported & 2 & Direct & 12.00 (12.00--12.00) \\
+reported & 2 & Threshold & 10.63 (10.20--11.05) \\
+reported & 2 & Controller & 0.00 (0.00--0.00) \\
+silent & 2 & Direct & 12.00 (12.00--12.00) \\
+silent & 2 & Threshold & 10.63 (10.20--11.05) \\
+silent & 2 & Controller & 0.37 (0.10--0.75) \\
+silent & 0.5 & Direct & 12.00 (12.00--12.00) \\
+silent & 0.5 & Threshold & 10.63 (10.20--11.05) \\
+silent & 0.5 & Controller & 0.15 (0.05--0.25) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Results.} \emph{Daytime use.} The layer cut unintended high-consequence actions by roughly two orders of
+magnitude at every decoder accuracy (Table~\ref{tab:grid}); at 90\% accuracy, from 92.9 per 1000 commands (direct) and
+46.5 (threshold only) to 0.7. A confidence threshold alone only halves them, because wrong decodes are often
+confident. The cost is 0.7--0.9 extra user inputs per command, mostly confirmations, and a completion rate up to 0.7
+points lower. With an EEG switch as the confirmation channel, unintended high-consequence actions were about four
+times higher than with an implanted click and completion fell to 0.971, because the switch both fires more often by
+itself and misses more real confirmations (Table~\ref{tab:chan}).
+
+\emph{Night.} Kept armed, the controller executed about 300--420 unintended actions per night and asked for about
+1450 confirmations, regardless of the channel: a confidence threshold and confirmation cannot handle a decoder that
+fires four times a minute. In standby with double-confirmation arming, an implanted channel brought this to between
+0 and 0.03 actions per night, while an EEG switch still produced about 25 actions and 20 false arms
+(Table~\ref{tab:night}). An earlier version of the layer that armed on a single confirmation and stayed armed for 120~s
+executed 33--88 actions per night with implanted channels in the same test; the double pattern and the 15-s arm-idle
+limit were added because of it.
+
+\emph{Signal loss.} When the decoder reported its signal loss, the controller executed nothing during the episode
+(Table~\ref{tab:loss}). When the loss was silent, it acted on 0.37 noisy decodes per episode with a 2-s stale limit and
+0.15 with 0.5~s. For movement, distance matters more than count: at 0.25~m/s, a 2-s limit allows up to 50~cm of
+uncommanded travel, whereas the 0.25-s motion watchdog (plus at most 0.05~s until the server checks) allows at most
+7.5~cm, and less when the body enforces the limit carried in each command.
+
+\textbf{Requirements that follow.} (i) The confirmation channel must be independent of the decoder and have a
+false-positive rate of the order of implanted click detectors (about 0.1 per minute or less); an EEG switch alone is
+not adequate for arming or confirming high-consequence actions. (ii) The body needs a standby mode with a deliberate
+arming pattern for rest and night, in addition to a night-adapted decoder. (iii) Decoders must report signal quality,
+telemetry must arrive at least every 250~ms, and movement must stop within a fraction of a second when it does not.
+(iv) Confirmation burden must be studied with users, since fatigue can make people confirm without checking.
+
+\section{Replay test with a real EEG decoder}
+\label{sec:real}
+The simulation assumes how a decoder errs. To test the layer on a real, imperfect intent stream, we replayed the
+output of a real decoder applied to public EEG recordings. The plan, hypotheses and analysis code were written down
+before any test data were decoded (preregistration in the repository); departures are listed below.
+
+\textbf{Data.} The PhysioNet EEG Motor Movement/Imagery Dataset~\cite{schalk2004,goldberger2000}: 64-channel EEG at
+160~Hz from 109 healthy volunteers, recorded with BCI2000. Four subjects with different sampling rate or run length were
+excluded in advance, leaving 105. For each subject we used two one-minute baselines with eyes open and closed (R01,
+R02), in which every decoded command is unintended, and three runs of imagined opening and closing of the left or right
+fist (R04, R08, R12). These are healthy volunteers using non-invasive EEG, not people after stroke: the test is of the
+safety layer's behaviour on a real stream of errors, not of a clinical population.
+
+\textbf{Decoder.} For each subject, a band-pass filter (8--30~Hz), common spatial patterns with six components and
+Ledoit--Wolf regularisation~\cite{ramoser2000,ledoit2004}, and linear discriminant analysis over three classes (rest,
+left, right), trained on R04 and R08 only (MNE-Python~\cite{gramfort2013}). Used asynchronously on R12 and on the
+baselines, a 2-s window slides in 0.25-s steps; a command is emitted when the same non-rest class is most probable with
+probability at least 0.5 in three consecutive windows, followed by a 2-s refractory period. Left becomes a
+low-consequence action (look) and right a high-consequence one (grasp). A command on R12 is intended if it falls
+within a cue of the same class or 1~s after it.
+
+\textbf{Replay.} Each subject's commands, with their real timestamps, pass through the Go controller with its default
+profile, and through direct execution and a 0.7 confidence threshold. The dataset has no second channel, so the
+confirmation channel is simulated as in Section~\ref{sec:sim} (implanted click, 0.101 false positives per minute and
+sensitivity 0.978; EEG switch, 1.2 per minute and assumed sensitivity 0.70), with 20 seeds per subject. On the
+baselines the controller is replayed armed and in standby. \emph{H1}: unintended high-consequence executions per minute
+are lower with the controller than with direct execution. \emph{H2}: unintended executions of any kind at rest are
+lower in standby than armed. Both are one-sided Wilcoxon signed-rank tests across subjects~\cite{wilcoxon1945} with the
+implanted channel, Holm-corrected~\cite{holm1979}.
+
+\begin{table}[h]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Replay of a real EEG decoder (105 subjects; ``unint.'' = unintended). Medians across subjects, interquartile range in brackets. Rates per
+minute; ``unintended high'' is over the imagery run and the baselines together; ``at rest'' is over the baselines
+only; completion is the share of cued commands whose action was executed within the cue.}
+\label{tab:real}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Channel & Policy & Unint.\ high/min & Unint.\ any, rest/min & Completion & Prompts/completed \\
+\midrule
+-- & Direct & 2.82 (1.41--5.65) & 9.55 (3.64--15.0) & 0.533 (0.40--0.67) & 0 \\
+-- & Threshold 0.7 & 1.88 (0.70--4.67) & 6.82 (1.36--12.7) & 0.400 (0.20--0.53) & 0 \\
+Implanted & Controller, armed & 0.035 (0.012--0.071) & 0.98 (0.09--3.34) & 0.533 (0.39--0.67) & 2.23 (1.82--3.12) \\
+Implanted & Controller, standby & -- & 0 (0--0) & -- & -- \\
+EEG switch & Controller, armed & 0.094 (0.035--0.165) & 1.23 (0.27--3.50) & 0.463 (0.30--0.57) & 2.86 (2.03--3.80) \\
+EEG switch & Controller, standby & -- & 0 (0--0.09) & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Results.} The decoder was weak, as EEG decoders without long training often are: median offline accuracy over
+three classes 0.567 (IQR 0.500--0.700; chance 0.333), above chance in 75\% of subjects, and it emitted a median of 9.5
+commands per minute while the subjects were at rest. Both hypotheses were supported (Table~\ref{tab:real}). Unintended
+high-consequence executions fell from a median of 2.82 per minute with direct execution to 0.035 with the controller
+(about 2 per hour), lower in all 101 subjects in which the two differed (Holm-adjusted $p=2.7\times10^{-18}$); pooled
+over subjects the reduction was 98.8\%. A confidence threshold of 0.7 removed only a third of them and lowered
+completion. At rest, the armed controller still executed a median of 0.98 actions per minute, all low-consequence ones
+that the profile lets through without confirmation when the decoder is confident; in standby it executed none in 104
+of 105 subjects, lower than armed in all 89 subjects in which the two differed ($p=1.3\times10^{-16}$). The controller
+completed as many cued commands as direct execution (median 0.533 in both), so the preregistered criterion of a large
+completion cost was not met. The cost was effort: a median of 2.2 confirmation prompts per completed command, because
+prompts raised by false decodes must also be answered or left to time out. With an EEG switch as the confirmation
+channel, unintended high-consequence executions were 2.7 times higher, completion fell to 0.463, and standby was
+falsely armed 0.046 times per minute (about 2.8 times per hour).
+
+\textbf{What this adds.} With real decoder errors, which are clustered in time and often confident, the layer
+behaved as in the simulation for high-consequence actions and for standby. It also showed two things the simulation
+did not: a confident decoder at rest triggers low-consequence actions about once a minute, so standby is needed for
+those too, not only for night; and with a decoder this weak, confirmation more than doubles the user's effort per
+command. Departures from the plan, all listed in the preregistration, were clarifications: the controller in H1 was
+kept armed throughout (the conservative reading), pairs with no difference were dropped from the Wilcoxon test as
+usual, and prompts per completed command count prompts raised by false decodes. Decoding was run in two batches after a
+machine restart, with unchanged code.
+
+\section{Open problems}
+\begin{itemize}
+  \item \emph{Neural variability and drift:} lesions and anatomy alter available signals; decoders drift and need recalibration.
+  \item \emph{Intent ambiguity:} attempted, imagined and spontaneous activity can all trigger decoders.
+  \item \emph{Bandwidth and complexity:} no BCI supports whole-body control; goal-level shared autonomy is required.
+  \item \emph{Sensory mismatch, fatigue and learning:} feedback must be understandable, and control modes must allow rest.
+  \item \emph{Cost and access:} implants and humanoid platforms are expensive; non-invasive tiers must remain useful.
+  \item \emph{Device security:} per-device keys authenticate channels to the server, but a compromised decoder or
+  tablet holds a valid key; hardware-backed keys, key rotation and a review of the threat model are still needed.
+  \item \emph{Validation:} the replay in Section~\ref{sec:real} uses healthy volunteers, non-invasive EEG and a simulated
+  confirmation channel; the layer must next be tested with recorded output of implanted decoders and real
+  confirmation channels from the intended users, and then in a supervised study.
+\end{itemize}
+
+\section{Relationship to Huzro}
+Artificial Embodiment is a research branch that interoperates with Huzro's Digital Representation Engine. Huzro keeps
+the user's embodiment profile, permissions and audit log, and runs the intent and safety layer; a separate real-time
+controller on the body handles motor control. A general-purpose language model or digital agent must not drive
+high-risk motors without deterministic constraints, verified control loops and an independent emergency stop. Huzro's
+Continuum design, whose physical gateway refuses medical intervention, should read: no autonomous clinical
+intervention, while assistive actions confirmed by the user are permitted under medical-device controls. Identity
+persistence in software is not evidence of consciousness transfer; the user remains the human person.
+
+\section{Discussion}
+The main contribution of the concept is its reframing: rather than only asking how to restore movement in a damaged
+body, it asks how to give a person an alternative embodied route to act in the world. The components exist, and some
+have been shown in people after brainstem stroke; the integration remains open. The strongest first prototype is a
+communication-and-presence system, then a robotic arm with goal-level shared autonomy. The simulation shows that the
+decision layer common to all of these can be built and tested before any hardware, and that its decisive variable is
+not decoder accuracy but how often the interface acts on its own, especially at rest and at night. The replay with a
+real EEG decoder confirmed this on real errors and found that, with a weak decoder, the price of safety is the user's
+effort rather than lost commands. A system should be judged by whether it
+gives the person more choice, communication, participation and control, not by how human-like the robot looks.
+
+\textbf{Limitations.} The replay used healthy volunteers, non-invasive EEG, short recordings and a decoder trained on
+two runs; implanted decoders in people after stroke err differently, and fatigue over hours is not captured. The
+confirmation channel and the user's answers were simulated from published rates and assumptions; no real second
+channel was recorded at the same time. The night test remains a simulation from one published rate. No physical body
+was driven, and the layer has not been independently audited. These results support testing the layer with real users;
+they do not show that the system is safe for clinical use.
+
+\section{Conclusion}
+Artificial Embodiment is a plausible direction for assistive technology if it starts where the evidence is: people
+with preserved cortex, communication and avatars first, then telepresence and a goal-level robotic arm, with the
+humanoid as a long-term goal. A deterministic intent and safety layer, now implemented in Huzro, makes
+high-consequence actions depend on the person's explicit confirmation, keeps the body in standby at rest, and stops it
+when the signal is lost. In simulations calibrated to published false-activation rates it reduced unintended
+high-consequence actions about a hundredfold and night-time actions to near zero with an implanted confirmation
+channel, but not with an EEG switch; on a real EEG decoder's output from 105 volunteers it removed about 99\% of
+unintended high-consequence actions without lowering completion, at the cost of more prompts. The system should preserve human agency, treat neural data as specific personal
+data and make no claim of cure or consciousness transfer.
+
+\paragraph{Use of AI.} Version~1 of this paper was drafted from the author's discussion with an AI assistant. The
+evidence review, reference verification, reference implementation, simulation and this revision were produced with
+the assistance of Claude Opus~5.5 (Anthropic), as were the real-data replay, its preregistration and analysis, and
+version~4. The author conceived the concept, directed the work and reviewed the results.
+
+\paragraph{Code and data.} Package \texttt{server/embodiment}, API \texttt{server/embodiment\_api.go}, body adapter
+\texttt{server/embodiment/adapter}, simulation \texttt{server/embodiment/cmd/embsim} with results
+\texttt{research/embodiment/results/embsim.json}, and the real-data replay (preregistration, decoder, replay tool,
+analysis and per-subject results) in \texttt{research/embodiment/realdata} and
+\texttt{server/embodiment/cmd/embreplay}, in the Huzro repository (AGPL-3.0). The EEG data are from PhysioNet
+(EEG Motor Movement/Imagery Dataset v1.0.0, Open Data Commons Attribution License) and are not redistributed.
+
+\appendix
+\section{System requirements and how the reference layer meets them}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}LL@{}}
+\toprule
+Requirement & Reference implementation \\
+\midrule
+The user can initiate, confirm, cancel and stop through at least one reliable channel & Profile validation demands an enabled user channel and a user confirmation channel; stop is accepted from every channel \\
+Clear confirmation before high-consequence actions & Always, regardless of decoder confidence; only designated user channels confirm; 5-s window \\
+Protection at rest and at night & Standby mode; arming by two confirmations within 2~s; back to standby after 15~s unused or 120~s idle \\
+Signal loss, ambiguity or sensor failure trigger a safe stop or reduced mode & Quality, sensor, fault and stale-telemetry checks; 0.25-s motion watchdog carried in each command; reduced mode on low battery \\
+Emergency stop independent of the BCI & E-stop channel accepted always; hardware e-stop on the body required \\
+User can choose input modes; caregivers cannot take over & Channels set per profile; caregiver may stop or rest only, unless the user allows starting \\
+All actions logged with time, source, confidence and safety events & Hash-chained audit log per account, verifiable, continued across restarts \\
+Neural and personal data protected & Per-device channel keys (hashed); AES-256-GCM sealing of profile and audit; retention with an anchored chain \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Core terminology}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Term & Working definition \\
+\midrule
+BCI & A system that records or stimulates neural activity to enable communication or control. \\
+Neural decoding & Estimating intended information or action from recorded neural signals. \\
+False activation & An output of the interface that the user did not intend. \\
+Standby / armed & Modes in which decoded intents are ignored / acted upon. \\
+Goal-level control & The user selects a goal; the body plans and executes the movements. \\
+Shared autonomy & The user sets goals while automation assists with low-level execution. \\
+AAC & Augmentative and alternative communication: methods that support or replace speech. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{thebibliography}{99}\small
+\bibitem{brunner2009} P.~Brunner, A.~L. Ritaccio, T.~M. Lynch, et al. A practical procedure for real-time functional mapping of eloquent cortex using electrocorticographic signals in humans. \emph{Epilepsy \& Behavior}, 15(3):278--286, 2009. doi:10.1016/j.yebeh.2009.04.001
+\bibitem{candrea2024} D.~N. Candrea, S.~Shah, S.~Luo, et al. A click-based electrocorticographic brain-computer interface enables long-term high-performance switch scan spelling. \emph{Communications Medicine}, 4:207, 2024. doi:10.1038/s43856-024-00635-3
+\bibitem{card2024} N.~S. Card, M.~Wairagkar, C.~Iacobacci, et al. An accurate and rapidly calibrating speech neuroprosthesis. \emph{New England Journal of Medicine}, 391(7):609--618, 2024. doi:10.1056/NEJMoa2314132
+\bibitem{cervera2018} M.~A. Cervera, S.~R. Soekadar, J.~Ushiba, et al. Brain-computer interfaces for post-stroke motor rehabilitation: a meta-analysis. \emph{Annals of Clinical and Translational Neurology}, 5(5):651--663, 2018. doi:10.1002/acn3.544
+\bibitem{chen2026} H.~Chen, G.~Yun. Efficacy of brain-computer interface therapy for upper limb rehabilitation in chronic stroke: systematic review and meta-analysis of randomized controlled trials. \emph{Journal of Medical Internet Research}, 28:e79132, 2026. doi:10.2196/79132
+\bibitem{collinger2013} J.~L. Collinger, B.~Wodlinger, J.~E. Downey, et al. High-performance neuroprosthetic control by an individual with tetraplegia. \emph{The Lancet}, 381(9866):557--564, 2013. doi:10.1016/S0140-6736(12)61816-9
+\bibitem{fda2021} US Food and Drug Administration. Implanted Brain-Computer Interface (BCI) Devices for Patients with Paralysis or Amputation -- Non-clinical Testing and Clinical Considerations. Final guidance, May 2021. Docket FDA-2014-N-1130.
+\bibitem{flesher2021} S.~N. Flesher, J.~E. Downey, J.~M. Weiss, et al. A brain-computer interface that evokes tactile sensations improves robotic arm control. \emph{Science}, 372(6544):831--836, 2021. doi:10.1126/science.abd0380
+\bibitem{gilbert2019} F.~Gilbert, M.~Cook, T.~O'Brien, J.~Illes. Embodiment and estrangement: results from a first-in-human ``intelligent BCI'' trial. \emph{Science and Engineering Ethics}, 25:83--96, 2019. doi:10.1007/s11948-017-0001-5
+\bibitem{goldberger2000} A.~L. Goldberger, L.~A.~N. Amaral, L.~Glass, et al. PhysioBank, PhysioToolkit, and PhysioNet: components of a new research resource for complex physiologic signals. \emph{Circulation}, 101(23):e215--e220, 2000. doi:10.1161/01.CIR.101.23.e215
+\bibitem{gramfort2013} A.~Gramfort, M.~Luessi, E.~Larson, et al. MEG and EEG data analysis with MNE-Python. \emph{Frontiers in Neuroscience}, 7:267, 2013. doi:10.3389/fnins.2013.00267
+\bibitem{hochberg2012} L.~R. Hochberg, D.~Bacher, B.~Jarosiewicz, et al. Reach and grasp by people with tetraplegia using a neurally controlled robotic arm. \emph{Nature}, 485(7398):372--375, 2012. doi:10.1038/nature11076
+\bibitem{holm1979} S.~Holm. A simple sequentially rejective multiple test procedure. \emph{Scandinavian Journal of Statistics}, 6(2):65--70, 1979.
+\bibitem{iec80601} IEC 80601-2-78:2019. Medical electrical equipment -- Part 2-78: Particular requirements for basic safety and essential performance of medical robots for rehabilitation, assessment, compensation or alleviation (amendment 1, 2024).
+\bibitem{kunz2025} E.~M. Kunz, B.~Meschede-Krasa, et al. Inner speech in motor cortex and implications for speech neuroprostheses. \emph{Cell}, 188(17):4658--4673, 2025. doi:10.1016/j.cell.2025.06.015
+\bibitem{ledoit2004} O.~Ledoit, M.~Wolf. A well-conditioned estimator for large-dimensional covariance matrices. \emph{Journal of Multivariate Analysis}, 88(2):365--411, 2004. doi:10.1016/S0047-259X(03)00096-4
+\bibitem{leeb2015} R.~Leeb, L.~Tonin, M.~Rohm, et al. Towards independence: a BCI telepresence robot for people with severe motor disabilities. \emph{Proceedings of the IEEE}, 103(6):969--982, 2015. doi:10.1109/JPROC.2015.2419736
+\bibitem{littlejohn2025} K.~T. Littlejohn, C.~J. Cho, J.~R. Liu, et al. A streaming brain-to-voice neuroprosthesis to restore naturalistic communication. \emph{Nature Neuroscience}, 28(4):902--912, 2025. doi:10.1038/s41593-025-01905-6
+\bibitem{metzger2023} S.~L. Metzger, K.~T. Littlejohn, A.~B. Silva, et al. A high-performance neuroprosthesis for speech decoding and avatar control. \emph{Nature}, 620(7976):1037--1046, 2023. doi:10.1038/s41586-023-06443-4
+\bibitem{mitchell2023} P.~Mitchell, S.~C.~M. Lee, P.~E. Yoo, et al. Assessment of safety of a fully implanted endovascular brain-computer interface for severe paralysis in 4 patients: the SWITCH study. \emph{JAMA Neurology}, 80(3):270--278, 2023. doi:10.1001/jamaneurol.2022.4847
+\bibitem{moses2021} D.~A. Moses, S.~L. Metzger, J.~R. Liu, et al. Neuroprosthesis for decoding speech in a paralyzed person with anarthria. \emph{New England Journal of Medicine}, 385(3):217--227, 2021. doi:10.1056/NEJMoa2027540
+\bibitem{permenkes2026} Minister of Health Regulation (Permenkes) No.~5 of 2026 on Health Supplies (Perbekalan Kesehatan), promulgated 4 May 2026; revokes Permenkes No.~62 of 2017 on marketing authorisation of medical devices.
+\bibitem{pfurtscheller2010} G.~Pfurtscheller, B.~Z. Allison, C.~Brunner, et al. The hybrid BCI. \emph{Frontiers in Neuroscience}, 4:30, 2010. doi:10.3389/fnpro.2010.00003
+\bibitem{ramoser2000} H.~Ramoser, J.~M\"uller-Gerking, G.~Pfurtscheller. Optimal spatial filtering of single trial EEG during imagined hand movement. \emph{IEEE Transactions on Rehabilitation Engineering}, 8(4):441--446, 2000. doi:10.1109/86.895946
+\bibitem{rao2013} R.~P.~N. Rao. \emph{Brain-Computer Interfacing: An Introduction}. Cambridge University Press, 2013.
+\bibitem{rubin2023} D.~B. Rubin, A.~B. Ajiboye, L.~Barefoot, et al. Interim safety profile from the feasibility study of the BrainGate Neural Interface System. \emph{Neurology}, 100(11):e1177--e1192, 2023. doi:10.1212/WNL.0000000000201707
+\bibitem{schalk2004} G.~Schalk, D.~J. McFarland, T.~Hinterberger, N.~Birbaumer, J.~R. Wolpaw. BCI2000: a general-purpose brain-computer interface (BCI) system. \emph{IEEE Transactions on Biomedical Engineering}, 51(6):1034--1043, 2004. doi:10.1109/TBME.2004.827072
+\bibitem{shih2012} J.~J. Shih, D.~J. Krusienski, J.~R. Wolpaw. Brain-computer interfaces in medicine. \emph{Mayo Clinic Proceedings}, 87(3):268--279, 2012. doi:10.1016/j.mayocp.2011.12.008
+\bibitem{unesco2025} UNESCO. Recommendation on the Ethics of Neurotechnology. Adopted by the General Conference at its 43rd session, Samarkand, 11 November 2025.
+\bibitem{utrecht2026} S.~Leinders, E.~J. Aarnoutse, M.~P. Branco, et al. Implanted brain-computer interface functionality during nighttime in late-stage amyotrophic lateral sclerosis. \emph{Scientific Reports}, 16:14001, 2026. doi:10.1038/s41598-026-44228-7
+\bibitem{wilcoxon1945} F.~Wilcoxon. Individual comparisons by ranking methods. \emph{Biometrics Bulletin}, 1(6):80--83, 1945. doi:10.2307/3001968
+\end{thebibliography}
+
+\end{document}

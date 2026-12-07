@@ -43,3 +43,17 @@ derangement).
 ## Extension (declared before these runs)
 gpt-6.1-sol, deepseek-v4-pro and qwen3.8-max, through an API, on the synthetic owner only. The author's data is not
 sent to external providers, because the chats also contain other people's messages; it is run locally only.
+
+## Corrections after the runs (6 Dec 2026)
+Found on review after the results had been shared; `ideonomy_v2.py` applies them and the v1 file is kept unchanged.
+- Memory scoring matched the answer key as a substring after deleting all spaces and symbols, so "10" counted as a
+  match for "100". v2 matches whole word sequences. Effect is small: one answer for deepseek-v4-pro, two for
+  qwen3.8-max, one for the owner run.
+- Choice items were analysed as 60 (owner: 48) independent answers, but each item is asked in three phrasings. v2
+  uses the item as the unit (20; owner 16) and exact paired permutation tests, so the choice p-values grow.
+- N = 1/T was reported as a point value even where T could be zero or negative. v2 reports T with a bootstrap CI as
+  the primary number, gives N only when the CI of T is above zero, and otherwise the two-piece interval of Altman
+  (1998) for reciprocal measures.
+- The v1 "voided" condition removed both the owner's name and the evidence labels. v2 adds "nameless" and
+  "unlabelled" (synthetic owner: all four models; owner: local model only) and keeps "voided" for H3.
+- The API conditions shared with v1 were run again at temperature 0 and gave the same accuracies.

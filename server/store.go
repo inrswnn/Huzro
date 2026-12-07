@@ -50,6 +50,8 @@ CREATE INDEX IF NOT EXISTS idx_mem_at ON memory_snapshots(at);`,
 	`CREATE TABLE IF NOT EXISTS legacy_anchors (
   id INTEGER PRIMARY KEY AUTOINCREMENT, account_id INTEGER, version INTEGER, hash TEXT, at REAL);
 CREATE INDEX IF NOT EXISTS idx_anchor_acct ON legacy_anchors(account_id, version);`,
+	// 7: artificial embodiment: per-account profile and the hash-chained audit log (embodiment_api.go).
+	embodimentSchema,
 }
 
 // OpenStore opens (or creates) the database and applies pending migrations.

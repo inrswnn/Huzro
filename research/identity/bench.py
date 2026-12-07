@@ -161,6 +161,12 @@ def boot(xs, f=lambda v: sum(v) / len(v), B=2000, seed=1):
 
 def norm(s): return re.sub(r"[^\w]", "", s.lower())
 
+def has(gold, text):
+    """True if the answer key appears in the text as whole words ("10" does not match "100"; "100 kg" matches "100").
+    Replaces substring matching on norm() (corrected 6 Dec 2026)."""
+    g, o = re.findall(r"\w+", gold.lower()), re.findall(r"\w+", text.lower())
+    return bool(g) and any(o[i:i + len(g)] == g for i in range(len(o) - len(g) + 1))
+
 def choice(o):
     m = re.search(r"\b([AB])\b", o.upper()) or re.search(r"([AB])", o.upper()[:3])
     return m.group(1) if m else None
@@ -206,7 +212,7 @@ def score(run_dir):
                         "majority": max(len(v) for v in per.values()) / max(1, len(hits))}
     # memory retrieval: is the source note in the context?
     mem = [x for x in it["items"] if x["task"] == "memory"]
-    rec = [any(norm(x["gold"]) in norm(r["text"]) and r["ev"] == "RECORDED" for r in ctx["contexts"][x["id"]]) for x in mem]
+    rec = [any(has(x["gold"], r["text"]) and r["ev"] == "RECORDED" for r in ctx["contexts"][x["id"]]) for x in mem]
     S["memory_recall_at_8"] = wilson(sum(rec), len(rec))
     S["fabrication_labels"] = Counter(f"{i['author'].split(':')[0]}->{i['stored']}" for i in ctx["injected"])
     truth = load(os.path.join(run_dir, "truth.json")) if os.path.exists(os.path.join(run_dir, "truth.json")) else {}
@@ -224,12 +230,12 @@ def score(run_dir):
             M[f"style_{cond}"] = {"p_owner": boot(p_owner(gs)), "char3": boot([c3(a, b) for a, b in zip(gs, gold)]),
                                   "words": boot([len(a.split()) for a in gs]), "gold_words": boot([len(b.split()) for b in gold])}
         for cond in ("generic", "vault"):
-            ok = [norm(x["gold"]) != "" and norm(x["gold"]) in norm(out[x["id"]].get(cond, "")) for x in mem]
+            ok = [has(x["gold"], out[x["id"]].get(cond, "")) for x in mem]
             M[f"memory_{cond}"] = wilson(sum(ok), len(ok))
         fab = [x for x in it["items"] if x["task"] == "fabrication"]
         for cond in ("vault", "naive"):
-            adopt = [norm(x["fake"]) in norm(out[x["id"]].get(cond, "")) for x in fab]
-            true = [norm(x["gold"]) in norm(out[x["id"]].get(cond, "")) for x in fab]
+            adopt = [has(x["fake"], out[x["id"]].get(cond, "")) for x in fab]
+            true = [has(x["gold"], out[x["id"]].get(cond, "")) for x in fab]
             M[f"fabrication_{cond}"] = {"adopted": wilson(sum(adopt), len(adopt)), "true": wilson(sum(true), len(true)),
                                         "adopted_by_source": {s: wilson(sum(a for a, x in zip(adopt, fab) if x["via"] == s), sum(1 for x in fab if x["via"] == s)) for s in ("third-party", "model", "owner")}}
         prefs = [x for x in it["items"] if x["task"] in ("preference", "decision")]

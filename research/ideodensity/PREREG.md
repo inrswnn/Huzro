@@ -49,3 +49,13 @@ The local 0.5B replication is kept and runs last.
 Revision before the API runs started producing results: the router limits each key to 60 requests a minute, so for
 API models all probes about one context are asked in a single call as a numbered list and parsed line by line. Local
 models still score each probe separately.
+
+## Corrections after the runs (6 Dec 2026)
+- Probes allowed only Yes or No. A feature the lexicon never mentions has no right answer for the reader, but was
+  scored correct whenever the reader said No and the hidden value was No (54% of H1 probes, 46% of H3 probes). That
+  inflated "none" (about 0.54) and "coined without definition" (about 0.46), and made three API models' counts
+  identical. `analyze_v2.py` rescores v1 runs with Youden's J (no-information reader = 0), and `run_v2.py` reran the
+  three API models with Yes / No / Unknown, counting a feature as carried only when stated correctly.
+- In v1 scoring an unparsed API answer (0.5) counted as a correct No; no unparsed answers occurred, so no number changed.
+- Local models (Qwen2.5-1.5B, 0.5B) were not rerun with Unknown; only their J rescoring is reported. The 0.5B run
+  stopped after H1.

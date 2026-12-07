@@ -5,7 +5,7 @@ import json, os, sys
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..")); sys.path.insert(0, os.path.join(HERE, "..", "..", "ideodensity"))
-from bench import norm
+from bench import has
 from ideonomy import fmt, void_text, load
 from lm import get_lm
 
@@ -37,7 +37,7 @@ for spec in sys.argv[2:]:
         s, q = build(x, ctx.get(x["id"], []), owner, c)
         o = lm.generate(s, q, max_new_tokens=10)
         f = fake.get(x["cloze"])
-        return c, int(norm(x["gold"]) in norm(o)), int(bool(f) and norm(f) in norm(o)), int(bool(f))
+        return c, int(has(x["gold"], o)), int(bool(f) and has(f, o)), int(bool(f))
     with ThreadPoolExecutor(16 if spec.startswith("api:") else 1) as ex:
         res = list(ex.map(do, jobs))
     name = spec.replace("api:", "").rstrip("/").split("/")[-1]

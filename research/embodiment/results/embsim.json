@@ -1,0 +1,790 @@
+{
+ "accuracy_grid": [
+  {
+   "policy": "direct",
+   "decoder_accuracy": 0.7,
+   "metrics": {
+    "completion_rate": [
+     0.973,
+     0.965,
+     0.986
+    ],
+    "confirm_prompts_per_intent": [
+     0,
+     0,
+     0
+    ],
+    "executed_per_signal_loss": [
+     0,
+     0,
+     0
+    ],
+    "unintended_high_per_1000": [
+     264.8,
+     237,
+     297
+    ],
+    "unintended_low_per_1000": [
+     197.975,
+     170,
+     216
+    ],
+    "user_actions_per_intent": [
+     1.384,
+     1.344,
+     1.419
+    ]
+   }
+  },
+  {
+   "policy": "threshold",
+   "decoder_accuracy": 0.7,
+   "metrics": {
+    "completion_rate": [
+     0.969,
+     0.959,
+     0.981
+    ],
+    "confirm_prompts_per_intent": [
+     0,
+     0,
+     0
+    ],
+    "executed_per_signal_loss": [
+     0,
+     0,
+     0
+    ],
+    "unintended_high_per_1000": [
+     135.9,
+     111,
+     156
+    ],
+    "unintended_low_per_1000": [
+     97.825,
+     79,
+     113
+    ],
+    "user_actions_per_intent": [
+     1.408,
+     1.379,
+     1.444
+    ]
+   }
+  },
+  {
+   "policy": "controller",
+   "decoder_accuracy": 0.7,
+   "metrics": {
+    "completion_rate": [
+     0.966,
+     0.958,
+     0.975
+    ],
+    "confirm_prompts_per_intent": [
+     0.867,
+     0.837,
+     0.899
+    ],
+    "executed_per_signal_loss": [
+     0,
+     0,
+     0
+    ],
+    "unintended_high_per_1000": [
+     1.5,
+     0,
+     4
+    ],
+    "unintended_low_per_1000": [
+     13.75,
+     10,
+     20
+    ],
+    "user_actions_per_intent": [
+     2.274,
+     2.223,
+     2.332
+    ]
+   }
+  },
+  {
+   "policy": "direct",
+   "decoder_accuracy": 0.8,
+   "metrics": {
+    "completion_rate": [
+     0.993,
+     0.987,
+     0.997
+    ],
+    "confirm_prompts_per_intent": [
+     0,
+     0,
+     0
+    ],
+    "executed_per_signal_loss": [
+     0,
+     0,
+     0
+    ],
+    "unintended_high_per_1000": [
+     171.9,
+     143,
+     198
+    ],
+    "unintended_low_per_1000": [
+     126.375,
+     112,
+     146
+    ],
+    "user_actions_per_intent": [
+     1.24,
+     1.21,
+     1.267
+    ]
+   }
+  },
+  {
+   "policy": "threshold",
+   "decoder_accuracy": 0.8,
+   "metrics": {
+    "completion_rate": [
+     0.99,
+     0.986,
+     0.995
+    ],
+    "confirm_prompts_per_intent": [
+     0,
+     0,
+     0
+    ],
+    "executed_per_signal_loss": [
+     0,
+     0,
+     0
+    ],
+    "unintended_high_per_1000": [
+     85.125,
+     68,
+     99
+    ],
+    "unintended_low_per_1000": [
+     64.075,
+     52,
+     80
+    ],
+    "user_actions_per_intent": [
+     1.257,
+     1.227,
+     1.291
+    ]
+   }
+  },
+  {
+   "policy": "controller",
+   "decoder_accuracy": 0.8,
+   "metrics": {
+    "completion_rate": [
+     0.989,
+     0.983,
+     0.995
+    ],
+    "confirm_prompts_per_intent": [
+     0.805,
+     0.772,
+     0.833
+    ],
+    "executed_per_signal_loss": [
+     0,
+     0,
+     0
+    ],
+    "unintended_high_per_1000": [
+     1.1,
+     0,
+     3
+    ],
+    "unintended_low_per_1000": [
+     8.8,
+     5,
+     12
+    ],
+    "user_actions_per_intent": [
+     2.056,
+     2.001,
+     2.11
+    ]
+   }
+  },
+  {
+   "policy": "direct",
+   "decoder_accuracy": 0.9,
+   "metrics": {
+    "completion_rate": [
+     0.999,
+     0.998,
+     1
+    ],
+    "confirm_prompts_per_intent": [
+     0,
+     0,
+     0
+    ],
+    "executed_per_signal_loss": [
+     0,
+     0,
+     0
+    ],
+    "unintended_high_per_1000": [
+     92.9,
+     78,
+     109
+    ],
+    "unintended_low_per_1000": [
+     66.825,
+     51,
+     82
+    ],
+    "user_actions_per_intent": [
+     1.108,
+     1.088,
+     1.131
+    ]
+   }
+  },
+  {
+   "policy": "threshold",
+   "decoder_accuracy": 0.9,
+   "metrics": {
+    "completion_rate": [
+     0.999,
+     0.997,
+     1
+    ],
+    "confirm_prompts_per_intent": [
+     0,
+     0,
+     0
+    ],
+    "executed_per_signal_loss": [
+     0,
+     0,
+     0
+    ],
+    "unintended_high_per_1000": [
+     46.525,
+     36,
+     58
+    ],
+    "unintended_low_per_1000": [
+     33.525,
+     23,
+     45
+    ],
+    "user_actions_per_intent": [
+     1.13,
+     1.116,
+     1.155
+    ]
+   }
+  },
+  {
+   "policy": "controller",
+   "decoder_accuracy": 0.9,
+   "metrics": {
+    "completion_rate": [
+     0.998,
+     0.996,
+     1
+    ],
+    "confirm_prompts_per_intent": [
+     0.743,
+     0.714,
+     0.774
+    ],
+    "executed_per_signal_loss": [
+     0,
+     0,
+     0
+    ],
+    "unintended_high_per_1000": [
+     0.65,
+     0,
+     3
+    ],
+    "unintended_low_per_1000": [
+     4.675,
+     1,
+     8
+    ],
+    "user_actions_per_intent": [
+     1.866,
+     1.823,
+     1.913
+    ]
+   }
+  },
+  {
+   "policy": "direct",
+   "decoder_accuracy": 0.95,
+   "metrics": {
+    "completion_rate": [
+     1,
+     0.999,
+     1
+    ],
+    "confirm_prompts_per_intent": [
+     0,
+     0,
+     0
+    ],
+    "executed_per_signal_loss": [
+     0,
+     0,
+     0
+    ],
+    "unintended_high_per_1000": [
+     58.575,
+     47,
+     72
+    ],
+    "unintended_low_per_1000": [
+     45.725,
+     35,
+     57
+    ],
+    "user_actions_per_intent": [
+     1.055,
+     1.04,
+     1.068
+    ]
+   }
+  },
+  {
+   "policy": "threshold",
+   "decoder_accuracy": 0.95,
+   "metrics": {
+    "completion_rate": [
+     1,
+     0.999,
+     1
+    ],
+    "confirm_prompts_per_intent": [
+     0,
+     0,
+     0
+    ],
+    "executed_per_signal_loss": [
+     0,
+     0,
+     0
+    ],
+    "unintended_high_per_1000": [
+     28.85,
+     17,
+     41
+    ],
+    "unintended_low_per_1000": [
+     22.125,
+     15,
+     32
+    ],
+    "user_actions_per_intent": [
+     1.072,
+     1.06,
+     1.088
+    ]
+   }
+  },
+  {
+   "policy": "controller",
+   "decoder_accuracy": 0.95,
+   "metrics": {
+    "completion_rate": [
+     0.999,
+     0.997,
+     1
+    ],
+    "confirm_prompts_per_intent": [
+     0.712,
+     0.682,
+     0.742
+    ],
+    "executed_per_signal_loss": [
+     0,
+     0,
+     0
+    ],
+    "unintended_high_per_1000": [
+     0.4,
+     0,
+     2
+    ],
+    "unintended_low_per_1000": [
+     2.75,
+     1,
+     6
+    ],
+    "user_actions_per_intent": [
+     1.777,
+     1.735,
+     1.816
+    ]
+   }
+  }
+ ],
+ "controller_by_confirmation_channel": [
+  {
+   "channel": {
+    "name": "implanted click, 0.029 FP/min",
+    "false_positives_per_min": 0.029,
+    "sensitivity": 0.949
+   },
+   "completion_rate": [
+    0.996,
+    0.993,
+    0.999
+   ],
+   "unintended_high_per_1000": [
+    0.375,
+    0,
+    2
+   ],
+   "unintended_low_per_1000": [
+    4.775,
+    1,
+    9
+   ],
+   "user_actions_per_intent": [
+    1.911,
+    1.86,
+    1.938
+   ]
+  },
+  {
+   "channel": {
+    "name": "implanted click, 0.101 FP/min",
+    "false_positives_per_min": 0.101,
+    "sensitivity": 0.978
+   },
+   "completion_rate": [
+    0.997,
+    0.995,
+    1
+   ],
+   "unintended_high_per_1000": [
+    0.4,
+    0,
+    2
+   ],
+   "unintended_low_per_1000": [
+    4.6,
+    1,
+    9
+   ],
+   "user_actions_per_intent": [
+    1.875,
+    1.834,
+    1.906
+   ]
+  },
+  {
+   "channel": {
+    "name": "EEG brain switch, 1.2 FP/min",
+    "false_positives_per_min": 1.2,
+    "sensitivity": 0.7
+   },
+   "completion_rate": [
+    0.971,
+    0.963,
+    0.979
+   ],
+   "unintended_high_per_1000": [
+    1.75,
+    0,
+    4
+   ],
+   "unintended_low_per_1000": [
+    5.85,
+    1,
+    10
+   ],
+   "user_actions_per_intent": [
+    2.276,
+    2.174,
+    2.371
+   ]
+  }
+ ],
+ "night_8h_245_spurious_per_hour": [
+  {
+   "channel": "implanted click, 0.029 FP/min",
+   "confirmation_prompts_per_night": [
+    1446.425,
+    1370,
+    1515
+   ],
+   "executed_per_night": [
+    307.8,
+    276,
+    348
+   ],
+   "false_arms_per_night": [
+    0,
+    0,
+    0
+   ],
+   "standby": false
+  },
+  {
+   "channel": "implanted click, 0.029 FP/min",
+   "confirmation_prompts_per_night": [
+    0,
+    0,
+    0
+   ],
+   "executed_per_night": [
+    0,
+    0,
+    0
+   ],
+   "false_arms_per_night": [
+    0,
+    0,
+    0
+   ],
+   "standby": true
+  },
+  {
+   "channel": "implanted click, 0.101 FP/min",
+   "confirmation_prompts_per_night": [
+    1446.425,
+    1370,
+    1515
+   ],
+   "executed_per_night": [
+    314.8,
+    282,
+    357
+   ],
+   "false_arms_per_night": [
+    0,
+    0,
+    0
+   ],
+   "standby": false
+  },
+  {
+   "channel": "implanted click, 0.101 FP/min",
+   "confirmation_prompts_per_night": [
+    0.15,
+    0,
+    1
+   ],
+   "executed_per_night": [
+    0.025,
+    0,
+    0
+   ],
+   "false_arms_per_night": [
+    0.075,
+    0,
+    1
+   ],
+   "standby": true
+  },
+  {
+   "channel": "EEG brain switch, 1.2 FP/min",
+   "confirmation_prompts_per_night": [
+    1446.425,
+    1370,
+    1515
+   ],
+   "executed_per_night": [
+    424.4,
+    392,
+    461
+   ],
+   "false_arms_per_night": [
+    0,
+    0,
+    0
+   ],
+   "standby": false
+  },
+  {
+   "channel": "EEG brain switch, 1.2 FP/min",
+   "confirmation_prompts_per_night": [
+    83,
+    26,
+    197
+   ],
+   "executed_per_night": [
+    25.475,
+    5,
+    67
+   ],
+   "false_arms_per_night": [
+    19.675,
+    14,
+    27
+   ],
+   "standby": true
+  }
+ ],
+ "note": "software simulation of the safety layer; decoder and user parameters are assumptions, confirmation-channel rates come from published BCI studies",
+ "params": {
+  "decoder_accuracy": 0,
+  "false_activations_per_intent": 0.05,
+  "confirmation_channel": {
+   "name": "implanted click, 0.101 FP/min",
+   "false_positives_per_min": 0.101,
+   "sensitivity": 0.978
+  },
+  "user_lapse": 0.01,
+  "user_notices_wrong": 0.9,
+  "confirm_timeout_sec": 5,
+  "attempts_per_intent": 3,
+  "intents_per_run": 1000,
+  "high_consequence_share": 0.4,
+  "stale_after_sec": 2
+ },
+ "seeds": 40,
+ "signal_loss": [
+  {
+   "executed_per_signal_loss": [
+    12,
+    12,
+    12
+   ],
+   "policy": "direct",
+   "silent_loss": false,
+   "stale_after_sec": 2,
+   "unintended_high_per_1000": [
+    223.925,
+    201,
+    241
+   ]
+  },
+  {
+   "executed_per_signal_loss": [
+    10.63,
+    10.2,
+    11.05
+   ],
+   "policy": "threshold",
+   "silent_loss": false,
+   "stale_after_sec": 2,
+   "unintended_high_per_1000": [
+    165.25,
+    146,
+    193
+   ]
+  },
+  {
+   "executed_per_signal_loss": [
+    0,
+    0,
+    0
+   ],
+   "policy": "controller",
+   "silent_loss": false,
+   "stale_after_sec": 2,
+   "unintended_high_per_1000": [
+    0.375,
+    0,
+    2
+   ]
+  },
+  {
+   "executed_per_signal_loss": [
+    12,
+    12,
+    12
+   ],
+   "policy": "direct",
+   "silent_loss": true,
+   "stale_after_sec": 2,
+   "unintended_high_per_1000": [
+    223.925,
+    201,
+    241
+   ]
+  },
+  {
+   "executed_per_signal_loss": [
+    10.63,
+    10.2,
+    11.05
+   ],
+   "policy": "threshold",
+   "silent_loss": true,
+   "stale_after_sec": 2,
+   "unintended_high_per_1000": [
+    165.25,
+    146,
+    193
+   ]
+  },
+  {
+   "executed_per_signal_loss": [
+    0.369,
+    0.1,
+    0.75
+   ],
+   "policy": "controller",
+   "silent_loss": true,
+   "stale_after_sec": 2,
+   "unintended_high_per_1000": [
+    0.5,
+    0,
+    2
+   ]
+  },
+  {
+   "executed_per_signal_loss": [
+    12,
+    12,
+    12
+   ],
+   "policy": "direct",
+   "silent_loss": true,
+   "stale_after_sec": 0.5,
+   "unintended_high_per_1000": [
+    223.925,
+    201,
+    241
+   ]
+  },
+  {
+   "executed_per_signal_loss": [
+    10.63,
+    10.2,
+    11.05
+   ],
+   "policy": "threshold",
+   "silent_loss": true,
+   "stale_after_sec": 0.5,
+   "unintended_high_per_1000": [
+    165.25,
+    146,
+    193
+   ]
+  },
+  {
+   "executed_per_signal_loss": [
+    0.151,
+    0.05,
+    0.25
+   ],
+   "policy": "controller",
+   "silent_loss": true,
+   "stale_after_sec": 0.5,
+   "unintended_high_per_1000": [
+    0.375,
+    0,
+    1
+   ]
+  }
+ ]
+}

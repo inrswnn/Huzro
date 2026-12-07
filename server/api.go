@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/coder/websocket"
@@ -30,14 +31,16 @@ const maxMemoryBytes = 64 << 20
 
 // Server wires the HTTP API, WebSockets, dashboard and AI gateway.
 type Server struct {
-	cfg   Config
-	db    *Store
-	hub   *Hub
-	kb    *KB
-	tg    *Telegram
-	world *World
-	loc   *time.Location
-	httpc *http.Client
+	cfg     Config
+	db      *Store
+	hub     *Hub
+	kb      *KB
+	tg      *Telegram
+	world   *World
+	loc     *time.Location
+	emb     *Bodies
+	embOnce sync.Once
+	httpc   *http.Client
 }
 
 func writeJSON(w http.ResponseWriter, code int, v any) {
@@ -484,6 +487,7 @@ func (s *Server) Routes() http.Handler {
 
 	s.worldRoutes(m, a, o)
 	s.accountRoutes(m, a, o)
+	s.embodimentRoutes(m, a)
 
 	// WebSockets
 
