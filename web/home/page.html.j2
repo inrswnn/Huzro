@@ -92,7 +92,7 @@ nav.main{display:flex;gap:22px;margin-left:auto;font-size:14px;font-weight:500}n
 .roster li{background:var(--bg2);padding:20px;min-height:116px;display:flex;flex-direction:column;justify-content:space-between}
 .roster b{font-size:18px}.roster p{margin:0;font-size:14px}.roster em{font-style:normal;font-family:var(--mono);font-size:12.5px;color:var(--dim)}
 @media(max-width:560px){.roster{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.events{list-style:none;margin:24px 0 0;padding:0;border-top:1px solid var(--line)}.events li{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--sub)}
+.events{list-style:none;margin:24px 0 0;padding:0;border-top:1px solid var(--line)}.events li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--sub)}.events li.mv{color:var(--ink)}.events time{flex:none;font-family:var(--mono);font-size:12px;color:var(--dim)}.events li.new{animation:arrive 1.8s ease-out}@keyframes arrive{from{background:rgba(255,174,43,.14)}to{background:transparent}}
 .ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border-top:1px solid rgba(236,236,233,.16);margin-top:48px;list-style:none;padding:0}
 .ladder li{padding:20px 16px 24px 0;border-bottom:1px solid var(--line)}.ladder b{display:block;margin:28px 0 4px;font-size:16px;line-height:1.25}.ladder span.g{font-size:14px;color:var(--dim)}
 .ladder li.last{border-top:2px solid var(--ember);margin-top:-1px}.ladder li.last span.g{color:var(--ember)}
@@ -193,8 +193,8 @@ footer .col{flex:1 1 160px;display:grid;gap:8px;font-size:14px;align-content:sta
 <p class="lead" style="margin-bottom:32px">{{ t.w_p }}</p>
 <a class="btn sec2" href="https://huzro.com/world/">{{ t.w_cta }}</a>
 <p class="note" style="margin-top:16px">{{ t.w_note }} <span id="wday"></span></p>
-<p class="mono" style="margin:40px 0 0">{{ t.w_events }}</p>
-<ul class="events" id="events"><li>Galang and Aru talked about a song from the Studio at The Garden.</li><li>Bima and Iko talked about the future of the world at The School.</li><li>Hana and Bima have become friends.</li></ul>
+<p class="mono" style="margin:40px 0 0;display:flex;align-items:center;gap:8px"><span class="dot"></span>{{ t.live_label }}</p>
+<ul class="events" id="events" aria-live="polite" aria-relevant="additions"><li><span>{{ t.live_wait }}</span></li></ul>
 </div>
 <div><ul class="roster" id="roster">{% for r in residents %}<li><div style="display:flex;align-items:center;gap:8px"><span class="dot"></span><b>{{ r[0] }}</b></div><div><p>{{ r[1] }}</p><em>{{ t.w_at }} {{ r[2] }}</em></div></li>{% endfor %}</ul></div>
 </div></section>

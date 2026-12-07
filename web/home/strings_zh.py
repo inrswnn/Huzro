@@ -110,4 +110,5 @@ ZH = {
  "ft_explore": "探索", "ft_community": "社区", "ft_lang": "语言", "ft_research": "研究",
  "ft_links": ["博客", "术语表", "Litepaper", "Huzro World", "代币", "团队", "全部官方链接"],
  "ft_copy": "© 2026 Huzro · AGPL-3.0 开源",
+ "mv": "{n} 去了 {l}。", "live_label": "来自世界的实时动态", "live_wait": "正在等待下一次更新…",
 }

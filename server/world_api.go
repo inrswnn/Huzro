@@ -31,6 +31,15 @@ func (s *Server) worldRoutes(m *http.ServeMux, a, o func(http.HandlerFunc) http.
 		w.Header().Set("cache-control", "public, max-age=30")
 		writeJSON(w, 200, s.world.PublicView())
 	})
+	m.HandleFunc("GET /api/public/world/live", func(w http.ResponseWriter, r *http.Request) {
+		if s.world == nil || !s.cfg.PublicWorld {
+			fail(w, 404, "not available")
+			return
+		}
+		w.Header().Set("access-control-allow-origin", "*")
+		w.Header().Set("cache-control", "public, max-age=15")
+		writeJSON(w, 200, s.world.PublicLive(int64(intParam(r, "after", 0, 1<<62))))
+	})
 	m.HandleFunc("GET /api/world", a(func(w http.ResponseWriter, r *http.Request) {
 		if s.world == nil {
 			fail(w, 503, "the Digital World is off (WORLD_TICK_MIN=0)")

@@ -109,13 +109,14 @@ UNIT
 
 systemctl daemon-reload
 systemctl enable --now huzro
-sleep 2
-if ! curl -fsS http://127.0.0.1:8787/healthz >/dev/null 2>&1; then
+# wait for the server: the first start after an upgrade runs database migrations and can take a while
+wait_up() { for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:8787/healthz >/dev/null 2>&1 && return 0; systemctl is-active --quiet huzro || return 1; sleep 1; done; return 1; }
+if ! wait_up; then
   # Some container VPSes do not allow systemd sandboxing; fall back to a plain service.
   sed -i '/^\(ProtectSystem\|ProtectHome\|PrivateTmp\|PrivateDevices\|ReadWritePaths\|ProtectKernelTunables\|ProtectKernelModules\|ProtectControlGroups\)=/d' /etc/systemd/system/huzro.service
   systemctl daemon-reload
   systemctl restart huzro
-  sleep 2
+  wait_up || true
 fi
 if curl -fsS http://127.0.0.1:8787/healthz >/dev/null; then
   echo "HUZRO-OK  $(/opt/huzro/huzro-server -version)"

@@ -207,3 +207,48 @@ func TestPublicWorldHidesOwner(t *testing.T) {
 		t.Fatal("places need 3D coordinates")
 	}
 }
+
+func TestWorldLiveFeed(t *testing.T) {
+	w, db := newTestWorld(t)
+	for i := 0; i < 60; i++ {
+		w.Tick()
+	}
+	live := w.PublicLive(0)
+	evs := live["events"].([]Row)
+	if len(evs) == 0 || len(evs) > 40 {
+		t.Fatalf("live feed size %d", len(evs))
+	}
+	moves := 0
+	owner := toInt(db.Get("owner_entity", "0"))
+	for i, e := range evs {
+		if i > 0 && toInt(e["id"]) <= toInt(evs[i-1]["id"]) {
+			t.Fatal("live events must be oldest first")
+		}
+		if toInt(e["entity_id"]) == owner || toInt(e["other_id"]) == owner {
+			t.Fatal("the owner's events must stay out of the public feed")
+		}
+		if str(e["kind"]) == "moved" {
+			moves++
+			if !strings.Contains(str(e["text"]), " went to ") || toInt(e["location_id"]) == 0 {
+				t.Fatalf("bad move event %v", e)
+			}
+		}
+	}
+	if moves == 0 {
+		t.Fatal("no moves recorded in 60 ticks")
+	}
+	if len(live["residents"].([]Row)) != 9 || toF(live["last_tick_at"]) == 0 {
+		t.Fatalf("residents or last tick missing: %v", live["last_tick_at"])
+	}
+	// the existing public list keeps its meaning: no moves in it
+	for _, e := range w.PublicView()["events"].([]Row) {
+		if str(e["kind"]) == "moved" {
+			t.Fatal("moves leaked into the public event list")
+		}
+	}
+	// after= returns only newer events
+	last := toInt(evs[len(evs)-1]["id"])
+	if n := len(w.PublicLive(last)["events"].([]Row)); n != 0 {
+		t.Fatalf("after=last returned %d events", n)
+	}
+}

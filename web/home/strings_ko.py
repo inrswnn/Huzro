@@ -110,4 +110,5 @@ KO = {
  "ft_explore": "둘러보기", "ft_community": "커뮤니티", "ft_lang": "언어", "ft_research": "연구",
  "ft_links": ["블로그", "용어집", "Litepaper", "Huzro World", "토큰", "팀", "모든 공식 링크"],
  "ft_copy": "© 2026 Huzro · AGPL-3.0 오픈소스",
+ "mv": "{n}이(가) {l}(으)로 갔습니다.", "live_label": "세계에서 실시간으로", "live_wait": "다음 틱을 기다리는 중…",
 }

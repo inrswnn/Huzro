@@ -370,6 +370,7 @@ func (w *World) Tick() string {
 	tickF, _ := num(w.db.Get("world_tick", "0"))
 	tick := int64(tickF) + 1
 	w.db.Put("world_tick", fmt.Sprint(tick))
+	w.db.Put("world_last_tick_at", fmt.Sprint(w.clock()))
 	nowT := w.clock()
 	profs := w.professions()
 	ents := w.entities()
@@ -411,7 +412,11 @@ func (w *World) Tick() string {
 		}
 	}
 
-	locs, _ := w.db.Query(`SELECT id FROM w_locations`)
+	locs, _ := w.db.Query(`SELECT id,name FROM w_locations`)
+	locName := map[int64]string{}
+	for _, l := range locs {
+		locName[toInt(l["id"])] = str(l["name"])
+	}
 	earned, interactions, changes := 0.0, 0, 0
 	for i := range ents {
 		e := &ents[i]
@@ -436,8 +441,13 @@ func (w *World) Tick() string {
 			if len(locs) > 0 && w.rng.Float64() < 0.12 {
 				nl := toInt(locs[w.rng.IntN(len(locs))]["id"])
 				if nl != e.loc {
+					from := e.loc
 					e.loc = nl
 					_, _ = w.db.Exec(`UPDATE w_entities SET location_id=? WHERE id=?`, nl, e.id)
+					// a move is recorded for the live feed (other_id holds where they came from); it uses no randomness
+					if e.kind != "owner" {
+						w.eventLocked("moved", e.id, from, nl, e.name+" went to "+locName[nl]+".")
+					}
 				}
 			}
 			if w.rng.Float64() < 0.12*wf {
@@ -810,7 +820,7 @@ FROM w_entities e LEFT JOIN w_locations l ON l.id=e.location_id LEFT JOIN w_acco
 	}
 	profs, _ := w.db.Query(`SELECT name,description,skills,ROUND(demand,3) AS demand,base_pay FROM w_professions ORDER BY demand DESC`)
 	locs, _ := w.db.Query(`SELECT id,name,kind,description,x,z FROM w_locations ORDER BY id`)
-	evs, _ := w.db.Query(`SELECT id,at,tick,kind,entity_id,other_id,text FROM w_events ORDER BY id DESC LIMIT ?`, limit)
+	evs, _ := w.db.Query(`SELECT id,at,tick,kind,entity_id,other_id,text FROM w_events WHERE kind<>'moved' ORDER BY id DESC LIMIT ?`, limit)
 	partners, _ := w.db.Query(`SELECT id,name,role,status,url,notes FROM w_partners ORDER BY id`)
 	states := map[string]int{}
 	for _, s := range existenceStates {
@@ -847,7 +857,7 @@ FROM w_relationships r JOIN w_entities x ON x.id = CASE WHEN r.a=? THEN r.b ELSE
 	mems, _ := w.db.Query(`SELECT at,text,importance FROM w_memories WHERE entity_id=? ORDER BY id DESC LIMIT 50`, id)
 	ledger, _ := w.db.Query(`SELECT at,kind,pool,amount,currency,stable_value,source,partner,ref,note FROM w_ledger WHERE entity_id=? ORDER BY id DESC LIMIT 50`, id)
 	sup, _ := w.db.Query(`SELECT name,relation,ROUND(total,2) AS total,first_at,last_at FROM w_supporters WHERE entity_id=? ORDER BY total DESC`, id)
-	evs, _ := w.db.Query(`SELECT at,kind,text FROM w_events WHERE entity_id=? OR other_id=? ORDER BY id DESC LIMIT 30`, id, id)
+	evs, _ := w.db.Query(`SELECT at,kind,text FROM w_events WHERE (entity_id=? OR other_id=?) AND kind<>'moved' ORDER BY id DESC LIMIT 30`, id, id)
 	e["account"] = map[string]any{"balance": round2(acc.balance), "support_fund": round2(acc.support), "reserve": round2(acc.reserve),
 		"total": round2(acc.total()), "runway_days": round2(runway(acc)),
 		"budgets_per_day": map[string]any{"compute": round2(dailyCost[str(e["state"])] * 0.5), "memory": round2(dailyCost[str(e["state"])] * 0.2), "activity": round2(dailyCost[str(e["state"])] * 0.3)}}
@@ -973,7 +983,7 @@ FROM w_entities e LEFT JOIN w_accounts a ON a.entity_id=e.id WHERE e.kind<>'owne
 		delete(r, "funds")
 	}
 	rels, _ := w.db.Query(`SELECT a,b,ROUND(strength,3) AS strength FROM w_relationships WHERE strength>=0.25 AND a<>? AND b<>? ORDER BY strength DESC LIMIT 200`, owner, owner)
-	evs, _ := w.db.Query(`SELECT id,at,kind,entity_id,other_id,text FROM w_events WHERE entity_id<>? AND other_id<>? AND kind NOT IN ('memory_preserved','support_received') ORDER BY id DESC LIMIT 40`, owner, owner)
+	evs, _ := w.db.Query(`SELECT id,at,kind,entity_id,other_id,text FROM w_events WHERE entity_id<>? AND other_id<>? AND kind NOT IN ('memory_preserved','support_received','moved') ORDER BY id DESC LIMIT 40`, owner, owner)
 	profs, _ := w.db.Query(`SELECT name,ROUND(demand,3) AS demand FROM w_professions ORDER BY demand DESC`)
 	states := map[string]int{}
 	for _, r := range res {
@@ -983,6 +993,21 @@ FROM w_entities e LEFT JOIN w_accounts a ON a.entity_id=e.id WHERE e.kind<>'owne
 	return map[string]any{"tick": tick, "day": tick / int64(math.Max(1, math.Round(w.PerDay))), "tick_minutes": w.TickEvery.Minutes(),
 		"locations": locs, "residents": res, "relationships": rels, "events": evs, "professions": profs, "states": states,
 		"community_fund": round2(w.accountOf(communityID).balance)}
+}
+
+// PublicLive is the public live feed: events after the given id (moves included, owner and private kinds left out),
+// where each resident is now, and when the next tick is due. The page polls it.
+func (w *World) PublicLive(after int64) map[string]any {
+	owner := toInt(w.db.Get("owner_entity", "0"))
+	evs, _ := w.db.Query(`SELECT id,at,kind,entity_id,other_id,location_id,text FROM w_events
+WHERE id>? AND entity_id<>? AND other_id<>? AND kind NOT IN ('memory_preserved','support_received') ORDER BY id DESC LIMIT 40`, after, owner, owner)
+	for i, j := 0, len(evs)-1; i < j; i, j = i+1, j-1 {
+		evs[i], evs[j] = evs[j], evs[i] // oldest first, so the page can append in order
+	}
+	pos, _ := w.db.Query(`SELECT id,name,state,location_id FROM w_entities WHERE kind<>'owner' ORDER BY id`)
+	last := toF(w.db.Get("world_last_tick_at", "0"))
+	return map[string]any{"tick": toInt(w.db.Get("world_tick", "0")), "tick_minutes": w.TickEvery.Minutes(),
+		"last_tick_at": last, "events": evs, "residents": pos}
 }
 
 // PublicSummaryText is the /world reply for buyers: the public view only (no owner, no ledger).

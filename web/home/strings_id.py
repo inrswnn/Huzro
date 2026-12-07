@@ -110,4 +110,5 @@ ID = {
  "ft_explore": "Jelajahi", "ft_community": "Komunitas", "ft_lang": "Bahasa", "ft_research": "Riset",
  "ft_links": ["Blog", "Glosarium", "Litepaper", "Huzro World", "Token", "Tim", "Semua tautan resmi"],
  "ft_copy": "© 2026 Huzro · open source AGPL-3.0",
+ "mv": "{n} pergi ke {l}.", "live_label": "Langsung dari dunia", "live_wait": "Menunggu tick berikutnya…",
 }

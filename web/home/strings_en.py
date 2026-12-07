@@ -110,4 +110,5 @@ EN = {
  "ft_explore": "Explore", "ft_community": "Community", "ft_lang": "Language", "ft_research": "Research",
  "ft_links": ["Blog", "Glossary", "Litepaper", "Huzro World", "Token", "Team", "All official links"],
  "ft_copy": "© 2026 Huzro · AGPL-3.0 open source",
+ "mv": "{n} went to {l}.", "live_label": "Live from the world", "live_wait": "Waiting for the next tick…",
 }

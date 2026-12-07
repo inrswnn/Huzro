@@ -164,22 +164,76 @@
 
   /* ---------- live Digital World ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
+  var where = {}, names = {}, lastId = 0, shown = 0, MAXROWS = 8;
+  var feed = document.getElementById('events'), ro = document.getElementById('roster');
+  var rtf = window.Intl && Intl.RelativeTimeFormat ? new Intl.RelativeTimeFormat(HZ.lang, { numeric: 'auto' }) : null;
+  function ago(at) {
+    var s = Math.round(at - Date.now() / 1000);
+    if (!rtf) return '';
+    if (s > -60) return rtf.format(0, 'second');
+    if (s > -3600) return rtf.format(Math.round(s / 60), 'minute');
+    if (s > -86400) return rtf.format(Math.round(s / 3600), 'hour');
+    return rtf.format(Math.round(s / 86400), 'day');
+  }
+  function line(e) {
+    if (e.kind === 'moved' && HZ.mv && names[e.entity_id] && where[e.location_id]) return HZ.mv.replace('{n}', names[e.entity_id]).replace('{l}', where[e.location_id]);
+    return e.text;
+  }
+  function placeRoster(id, loc) {
+    var li = ro && ro.querySelector('li[data-id="' + id + '"] em');
+    if (li && where[loc]) li.textContent = HZ.w_at + ' ' + where[loc];
+  }
+  function paintTimes() {
+    if (!feed) return;
+    Array.prototype.forEach.call(feed.querySelectorAll('time[data-at]'), function (t) { t.textContent = ago(+t.getAttribute('data-at')); });
+  }
+  function addEvents(evs, animate) {
+    if (!feed || !evs.length) return;
+    if (!shown) feed.innerHTML = '';
+    evs.forEach(function (e) {
+      var li = document.createElement('li');
+      if (e.kind === 'moved') li.className = 'mv';
+      if (animate && !still) li.className += ' new';
+      li.innerHTML = '<span>' + esc(line(e)) + '</span><time data-at="' + (+e.at) + '" datetime="' + new Date(e.at * 1000).toISOString() + '">' + esc(ago(e.at)) + '</time>';
+      feed.insertBefore(li, feed.firstChild);
+      shown++;
+      if (e.kind === 'moved') placeRoster(e.entity_id, e.location_id);
+    });
+    while (feed.children.length > MAXROWS) feed.removeChild(feed.lastChild);
+  }
   function loadWorld() {
-    if (!window.fetch) return;
-    fetch(HZ.api + '/api/public/world', { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (w) {
+    if (!window.fetch) return Promise.resolve();
+    return fetch(HZ.api + '/api/public/world', { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (w) {
       if (!w || !w.residents || !w.residents.length) return;
-      var where = {}; (w.locations || []).forEach(function (l) { where[l.id] = l.name; });
-      var ro = document.getElementById('roster');
+      (w.locations || []).forEach(function (l) { where[l.id] = l.name; });
+      w.residents.forEach(function (r) { names[r.id] = r.name; });
       if (ro) ro.innerHTML = w.residents.slice(0, 9).map(function (r) {
-        var awake = !r.state || /active|awake|work|talk/i.test(r.state);
-        return '<li><div style="display:flex;align-items:center;gap:8px"><span class="dot"' + (awake ? '' : ' style="background:#5E5E5B"') + '></span><b>' + esc(r.name) + '</b></div><div><p>' + esc(r.profession || '') + '</p><em>' + esc(HZ.w_at) + ' ' + esc(where[r.location_id] || r.location_id || '') + '</em></div></li>';
+        var awake = !r.state || r.state === 'active' || r.state === 'limited';
+        return '<li data-id="' + (+r.id) + '"><div style="display:flex;align-items:center;gap:8px"><span class="dot"' + (awake ? '' : ' style="background:#5E5E5B"') + '></span><b>' + esc(r.name) + '</b></div><div><p>' + esc(r.profession || '') + '</p><em>' + esc(HZ.w_at) + ' ' + esc(where[r.location_id] || '') + '</em></div></li>';
       }).join('');
-      var ev = document.getElementById('events');
-      if (ev && w.events && w.events.length) ev.innerHTML = w.events.slice(-3).reverse().map(function (e) { return '<li>' + esc(e.text) + '</li>'; }).join('');
       var dd = document.getElementById('wday'); if (dd && w.day) dd.textContent = '· ' + HZ.w_day + ' ' + w.day;
+      // fill the feed from the world's recent events (newest first there) until the live feed brings more
+      if (!shown && w.events && w.events.length) {
+        addEvents(w.events.slice(0, MAXROWS).reverse(), false);
+        lastId = Math.max(lastId, w.events[0].id || 0);
+        paintTimes();
+      }
     }).catch(function () { /* keep the server-rendered roster */ });
   }
-  loadWorld();
+  function live() {
+    if (!window.fetch || document.hidden) return;
+    fetch(HZ.api + '/api/public/world/live?after=' + lastId, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
+      if (!v || !v.events) return;
+      var evs = v.events, first = shown === 0;
+      if (evs.length) lastId = evs[evs.length - 1].id;
+      addEvents(first ? evs.slice(-MAXROWS) : evs, !first);
+      paintTimes();
+    }).catch(function () { /* the next poll tries again */ });
+  }
+  loadWorld().then(live);
+  setInterval(live, 20000);
+  setInterval(paintTimes, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) live(); });
   if (!still) setInterval(loadWorld, 10 * 60 * 1000);
 
   /* ---------- waitlist ---------- */

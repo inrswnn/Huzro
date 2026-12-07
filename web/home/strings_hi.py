@@ -110,4 +110,5 @@ HI = {
  "ft_explore": "देखें", "ft_community": "समुदाय", "ft_lang": "भाषा", "ft_research": "अनुसंधान",
  "ft_links": ["ब्लॉग", "शब्दावली", "Litepaper", "Huzro World", "टोकन", "टीम", "सभी आधिकारिक लिंक"],
  "ft_copy": "© 2026 Huzro · AGPL-3.0 ओपन सोर्स",
+ "mv": "{n} {l} गए।", "live_label": "दुनिया से लाइव", "live_wait": "अगले टिक की प्रतीक्षा…",
 }
