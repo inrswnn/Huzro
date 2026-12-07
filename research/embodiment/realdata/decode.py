@@ -1,6 +1,6 @@
 """Per-subject CSP+LDA decoder on PhysioNet EEGMMIDB and its asynchronous event stream (see PREREG.md).
 
-python3 decode.py <data dir> <out dir> [subject ...]
+python3 decode.py <data dir> <out dir> [subject ...]      (DECODER=riemann for the robustness check)
 Writes <out dir>/S###.json: offline accuracy, cue intervals and command events for R12 and for R01+R02.
 """
 import json
@@ -13,6 +13,7 @@ import numpy as np
 from mne.decoding import CSP
 from scipy.stats import binomtest
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 
 mne.set_log_level("ERROR")
@@ -77,12 +78,25 @@ def cues(raw):
     return out
 
 
+DECODER = os.environ.get("DECODER", "csp")
+
+
+def make_clf():
+    """csp: the preregistered decoder. riemann: robustness check (PREREG_robustness.md)."""
+    if DECODER == "riemann":
+        from pyriemann.estimation import Covariances
+        from pyriemann.tangentspace import TangentSpace
+        return make_pipeline(Covariances(estimator="oas"), TangentSpace(metric="riemann"),
+                             LogisticRegression(C=1.0, max_iter=2000))
+    return make_pipeline(CSP(n_components=6, reg="ledoit_wolf", log=True), LinearDiscriminantAnalysis())
+
+
 def one(args):
     data, out, s = args
     try:
         train = raw_of(data, s, [4, 8])
         Xtr, ytr = epochs_of(train)
-        clf = make_pipeline(CSP(n_components=6, reg="ledoit_wolf", log=True), LinearDiscriminantAnalysis())
+        clf = make_clf()
         clf.fit(Xtr, ytr)
         (r12,) = raw_of(data, s, [12])
         Xte, yte = epochs_of([r12])

@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"time"
 
 	"huzro.com/server/embodiment"
@@ -51,15 +52,22 @@ type channel struct {
 
 var channels = []channel{{"implanted click", 0.101, 0.978}, {"EEG brain switch", 1.2, 0.70}}
 
-const (
-	lapse    = 0.01
-	notice   = 0.9
-	answerS  = 0.8
-	timeoutS = 5.0
-	step     = 50 * time.Millisecond
+// Simulated user (assumptions; varied in the robustness check R2).
+var (
+	lapse   = 0.01 // says yes to an unintended prompt by mistake
+	notice  = 0.9  // notices and declines an unintended prompt
+	answerS = 0.8  // seconds to answer
 )
 
+const step = 50 * time.Millisecond
+
 var high = map[string]bool{}
+
+// econ holds the prompt-economy settings used by the "econ" policy (armed controller plus these settings).
+var econ struct {
+	cooldown, promptMin float64
+	skipLow             bool
+}
 
 func init() {
 	for _, a := range embodiment.DefaultCatalog() {
@@ -116,14 +124,17 @@ func replay(evs []event, cs []cue, dur float64, policy string, ch channel, seed 
 	t0 := time.Date(2026, 12, 6, 0, 0, 0, 0, time.UTC)
 	at := func(s float64) time.Time { return t0.Add(time.Duration(s * float64(time.Second))) }
 	p := embodiment.DefaultProfile()
-	if policy == "armed" {
+	if policy == "armed" || policy == "econ" {
 		p.AutoStandbySec = 0
+	}
+	if policy == "econ" || policy == "econ_standby" {
+		p.DeclineCooldownSec, p.PromptMinConfidence, p.SkipLowConfidencePrompts = econ.cooldown, econ.promptMin, econ.skipLow
 	}
 	c, _ := embodiment.New(p, embodiment.DefaultCatalog(), t0)
 	healthy := embodiment.Telemetry{SignalQuality: 0.9, SensorsOK: true, Battery: 0.9}
 	c.Report(healthy, t0)
 	c.Resume(embodiment.Gaze, t0)
-	if policy == "standby" {
+	if policy == "standby" || policy == "econ_standby" {
 		c.Rest(embodiment.Caregiver, "rest", t0)
 	}
 	pFire := ch.FPPerMin / 60 * step.Seconds()
@@ -220,29 +231,52 @@ func main() {
 	in := flag.String("in", "events", "directory of S###.json")
 	out := flag.String("out", "replay.json", "output")
 	seeds := flag.Int("seeds", 20, "seeds for the simulated confirmation channel")
+	pols := flag.String("policies", "direct,threshold,armed", "policies replayed on task and rest (also: econ)")
+	which := flag.String("subjects", "all", "all, odd or even subject numbers")
+	flag.Float64Var(&lapse, "lapse", lapse, "user: probability of a mistaken yes")
+	flag.Float64Var(&notice, "notice", notice, "user: probability of noticing and declining an unintended prompt")
+	flag.Float64Var(&answerS, "answer", answerS, "user: answer delay (s)")
+	fp := flag.Float64("fp", 0, "if > 0, override the implanted channel's spontaneous firings per minute")
+	flag.Float64Var(&econ.cooldown, "cooldown", 0, "econ: decline cooldown (s)")
+	flag.Float64Var(&econ.promptMin, "promptmin", 0, "econ: minimum confidence to prompt")
+	flag.BoolVar(&econ.skipLow, "skiplow", false, "econ: drop low-confidence low-consequence decodes instead of prompting")
 	flag.Parse()
+	if *fp > 0 {
+		channels[0].FPPerMin = *fp
+	}
 	files, _ := filepath.Glob(filepath.Join(*in, "S*.json"))
 	sort.Strings(files)
 	var all []map[string]any
 	for _, f := range files {
 		var s subject
 		b, _ := os.ReadFile(f)
+		if err := json.Unmarshal(b, &s); err == nil && s.Error == "" &&
+			((*which == "odd" && s.Subject%2 == 0) || (*which == "even" && s.Subject%2 == 1)) {
+			continue
+		}
 		if json.Unmarshal(b, &s) != nil || s.Error != "" {
 			all = append(all, map[string]any{"subject": s.Subject, "error": s.Error})
 			continue
 		}
 		row := map[string]any{"subject": s.Subject, "offline_accuracy": s.Accuracy, "p_above_chance": s.PChance,
-			"decoder_events_per_min_rest": float64(len(s.Rest.Events)) / (s.Rest.Dur / 60),
-			"decoder_events_per_min_r12":  float64(len(s.R12.Events)) / (s.R12.Dur / 60)}
+			"decoder_events_per_min_rest": float64(len(s.Rest.Events)) / (s.Rest.Dur / 60), "rest_minutes": s.Rest.Dur / 60}
+		if s.R12.Dur > 0 {
+			row["decoder_events_per_min_r12"] = float64(len(s.R12.Events)) / (s.R12.Dur / 60)
+		}
 		for _, ch := range channels {
 			per := map[string]any{}
-			for _, pol := range []string{"direct", "threshold", "armed"} {
+			for _, pol := range strings.Split(*pols, ",") {
 				var task, rest []result
 				for sd := 0; sd < *seeds; sd++ {
-					task = append(task, replay(s.R12.Events, s.R12.Cues, s.R12.Dur, pol, ch, uint64(1000*s.Subject+sd)))
+					if s.R12.Dur > 0 {
+						task = append(task, replay(s.R12.Events, s.R12.Cues, s.R12.Dur, pol, ch, uint64(1000*s.Subject+sd)))
+					}
 					rest = append(rest, replay(s.Rest.Events, nil, s.Rest.Dur, pol, ch, uint64(1000*s.Subject+500+sd)))
 				}
-				per[pol] = map[string]any{"task": mean(task), "rest": mean(rest)}
+				per[pol] = map[string]any{"rest": mean(rest)}
+				if len(task) > 0 {
+					per[pol].(map[string]any)["task"] = mean(task)
+				}
 			}
 			var rest []result
 			for sd := 0; sd < *seeds; sd++ {

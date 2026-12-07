@@ -101,10 +101,22 @@ accuracy 0.57), used asynchronously on imagery and rest runs. Confirmation chann
 
 Healthy volunteers and non-invasive EEG, not patients; the second channel is simulated. See `realdata/PREREG.md`.
 
+Follow-up studies (each preregistered before it was run):
+- **Robustness** (`realdata/PREREG_robustness.md`): with a Riemannian decoder instead of CSP, H1 and H2 hold again;
+  H1 also holds under every changed user or channel assumption. Residual risk scales with mistaken confirmations.
+- **Prompt economy** (`realdata/PREREG_economy.md`): three optional settings that only remove prompts (decline
+  cooldown, prompt threshold, no prompts for low-confidence low-consequence decodes). On the development half, no
+  setting cut prompts without also cutting completed commands by more than 5%, so the default stands and the test half
+  was left untouched. Prompts carry intended commands; the burden must be lowered at the decoder or the gesture.
+- **Night** (`realdata/PREREG_night.md`): a real decoder run over whole-night sleep EEG (Sleep-EDF), replayed armed and
+  in standby.
+- **Threat model**: [`THREAT_MODEL.md`](THREAT_MODEL.md).
+
 ## Known gaps
 
-- Device keys are software secrets; a compromised device holds a valid key. Hardware-backed keys and rotation are not
-  implemented.
+- Device keys are software secrets; a compromised device holds a valid key. Once a confirmation-capable key exists,
+  new keys need that device, but the account token can still revoke keys and re-enrol (visible, audited, stops the
+  body). Hardware-backed keys and rotation are not implemented.
 - The layer has been tested by simulation and replay only: no implanted decoder, real confirmation channel, patient or
   physical robot.
 - No independent audit.

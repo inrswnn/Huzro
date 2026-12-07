@@ -1,0 +1,259 @@
+{
+ "baseline_default_controller": {
+  "completion": 0.53,
+  "uh_all": 0.03530823529411765,
+  "ppc": 2.146892655367232
+ },
+ "grid": [
+  {
+   "cooldown": 0,
+   "prompt_min": 0,
+   "skip_low": false,
+   "completion": 0.53,
+   "uh_all": 0.03530823529411765,
+   "ppc": 2.146892655367232,
+   "n_on": 0,
+   "admissible": true
+  },
+  {
+   "cooldown": 0,
+   "prompt_min": 0,
+   "skip_low": true,
+   "completion": 0.4,
+   "uh_all": 0.02355294117647059,
+   "ppc": 1.8333491666666664,
+   "n_on": 1,
+   "admissible": false
+  },
+  {
+   "cooldown": 0,
+   "prompt_min": 0.6,
+   "skip_low": false,
+   "completion": 0.4667,
+   "uh_all": 0.035042801556420235,
+   "ppc": 2.0370370370370376,
+   "n_on": 1,
+   "admissible": false
+  },
+  {
+   "cooldown": 0,
+   "prompt_min": 0.6,
+   "skip_low": true,
+   "completion": 0.3333,
+   "uh_all": 0.03501945525291829,
+   "ppc": 1.751696956426538,
+   "n_on": 2,
+   "admissible": false
+  },
+  {
+   "cooldown": 0,
+   "prompt_min": 0.7,
+   "skip_low": false,
+   "completion": 0.37,
+   "uh_all": 0.023538823529411765,
+   "ppc": 1.8136498869289914,
+   "n_on": 1,
+   "admissible": false
+  },
+  {
+   "cooldown": 0,
+   "prompt_min": 0.7,
+   "skip_low": true,
+   "completion": 0.2667,
+   "uh_all": 0.023538823529411765,
+   "ppc": 1.636440292740579,
+   "n_on": 2,
+   "admissible": false
+  },
+  {
+   "cooldown": 5,
+   "prompt_min": 0,
+   "skip_low": false,
+   "completion": 0.46,
+   "uh_all": 0.023520000000000003,
+   "ppc": 2.0001800180018003,
+   "n_on": 1,
+   "admissible": false
+  },
+  {
+   "cooldown": 5,
+   "prompt_min": 0,
+   "skip_low": true,
+   "completion": 0.33,
+   "uh_all": 0.02344375,
+   "ppc": 1.6434074357177744,
+   "n_on": 2,
+   "admissible": false
+  },
+  {
+   "cooldown": 5,
+   "prompt_min": 0.6,
+   "skip_low": false,
+   "completion": 0.41,
+   "uh_all": 0.023520000000000003,
+   "ppc": 1.9066119864738473,
+   "n_on": 2,
+   "admissible": false
+  },
+  {
+   "cooldown": 5,
+   "prompt_min": 0.6,
+   "skip_low": true,
+   "completion": 0.3267,
+   "uh_all": 0.02344375,
+   "ppc": 1.5050180702014948,
+   "n_on": 3,
+   "admissible": false
+  },
+  {
+   "cooldown": 5,
+   "prompt_min": 0.7,
+   "skip_low": false,
+   "completion": 0.3333,
+   "uh_all": 0.011750588235294119,
+   "ppc": 1.6183111421206662,
+   "n_on": 2,
+   "admissible": false
+  },
+  {
+   "cooldown": 5,
+   "prompt_min": 0.7,
+   "skip_low": true,
+   "completion": 0.2667,
+   "uh_all": 0.011769411764705882,
+   "ppc": 1.4415450992335417,
+   "n_on": 3,
+   "admissible": false
+  },
+  {
+   "cooldown": 10,
+   "prompt_min": 0,
+   "skip_low": false,
+   "completion": 0.3833,
+   "uh_all": 0.011769411764705882,
+   "ppc": 1.9618591780119083,
+   "n_on": 1,
+   "admissible": false
+  },
+  {
+   "cooldown": 10,
+   "prompt_min": 0,
+   "skip_low": true,
+   "completion": 0.3233,
+   "uh_all": 0.011769411764705882,
+   "ppc": 1.4597328662141449,
+   "n_on": 2,
+   "admissible": false
+  },
+  {
+   "cooldown": 10,
+   "prompt_min": 0.6,
+   "skip_low": false,
+   "completion": 0.3833,
+   "uh_all": 0.011769411764705882,
+   "ppc": 1.824784401949756,
+   "n_on": 2,
+   "admissible": false
+  },
+  {
+   "cooldown": 10,
+   "prompt_min": 0.6,
+   "skip_low": true,
+   "completion": 0.3067,
+   "uh_all": 0.011769411764705882,
+   "ppc": 1.448831751862055,
+   "n_on": 3,
+   "admissible": false
+  },
+  {
+   "cooldown": 10,
+   "prompt_min": 0.7,
+   "skip_low": false,
+   "completion": 0.3267,
+   "uh_all": 0.011750588235294119,
+   "ppc": 1.6033788912275775,
+   "n_on": 2,
+   "admissible": false
+  },
+  {
+   "cooldown": 10,
+   "prompt_min": 0.7,
+   "skip_low": true,
+   "completion": 0.2667,
+   "uh_all": 0.011750588235294119,
+   "ppc": 1.4284113865932047,
+   "n_on": 3,
+   "admissible": false
+  },
+  {
+   "cooldown": 20,
+   "prompt_min": 0,
+   "skip_low": false,
+   "completion": 0.3333,
+   "uh_all": 0.011750588235294119,
+   "ppc": 1.8080999999999998,
+   "n_on": 1,
+   "admissible": false
+  },
+  {
+   "cooldown": 20,
+   "prompt_min": 0,
+   "skip_low": true,
+   "completion": 0.2667,
+   "uh_all": 0.0117046875,
+   "ppc": 1.33894702041491,
+   "n_on": 2,
+   "admissible": false
+  },
+  {
+   "cooldown": 20,
+   "prompt_min": 0.6,
+   "skip_low": false,
+   "completion": 0.3267,
+   "uh_all": 0.011750588235294119,
+   "ppc": 1.6641121086052115,
+   "n_on": 2,
+   "admissible": false
+  },
+  {
+   "cooldown": 20,
+   "prompt_min": 0.6,
+   "skip_low": true,
+   "completion": 0.2667,
+   "uh_all": 0.0117046875,
+   "ppc": 1.32,
+   "n_on": 3,
+   "admissible": false
+  },
+  {
+   "cooldown": 20,
+   "prompt_min": 0.7,
+   "skip_low": false,
+   "completion": 0.26,
+   "uh_all": 0.011673151750972763,
+   "ppc": 1.5253619369019913,
+   "n_on": 2,
+   "admissible": false
+  },
+  {
+   "cooldown": 20,
+   "prompt_min": 0.7,
+   "skip_low": true,
+   "completion": 0.2233,
+   "uh_all": 0.011721875,
+   "ppc": 1.1715079720392665,
+   "n_on": 3,
+   "admissible": false
+  }
+ ],
+ "chosen": {
+  "cooldown": 0,
+  "prompt_min": 0,
+  "skip_low": false,
+  "completion": 0.53,
+  "uh_all": 0.03530823529411765,
+  "ppc": 2.146892655367232,
+  "n_on": 0,
+  "admissible": true
+ }
+}

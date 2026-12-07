@@ -113,6 +113,11 @@ type Profile struct {
 	ArmConfirmations     int       `json:"arm_confirmations"`   // confirmations needed to arm (a deliberate pattern)
 	ArmWindowSec         float64   `json:"arm_window_sec"`      // ... all within this window
 	ArmIdleSec           float64   `json:"arm_idle_sec"`        // back to standby if nothing is done this soon after arming
+	// Prompt economy (all off by default). They only remove confirmation prompts; they never let an action run
+	// without the confirmation it would otherwise need.
+	DeclineCooldownSec       float64 `json:"decline_cooldown_sec,omitempty"`        // after a decline or timeout, drop new decodes of that action for this long
+	PromptMinConfidence      float64 `json:"prompt_min_confidence,omitempty"`       // decodes that would need a prompt are dropped below this
+	SkipLowConfidencePrompts bool    `json:"skip_low_confidence_prompts,omitempty"` // low-consequence decodes below confirm_below are dropped, not prompted
 }
 
 // DefaultProfile is conservative: neural input with gaze and switch for confirmation.
@@ -159,6 +164,9 @@ func (p Profile) Validate() error {
 	if p.MaxSpeed <= 0 || p.MaxForce < 0 || p.ConfirmTimeoutSec <= 0 || p.StaleAfterSec <= 0 || p.MotionWatchdogSec <= 0 ||
 		p.AutoStandbySec < 0 {
 		return errors.New("limits and timeouts must be positive")
+	}
+	if p.DeclineCooldownSec < 0 || p.PromptMinConfidence < 0 || p.PromptMinConfidence > 1 {
+		return errors.New("prompt economy settings out of range")
 	}
 	if p.ArmConfirmations < 1 || p.ArmWindowSec <= 0 || p.ArmIdleSec < 0 {
 		return errors.New("arming needs at least one confirmation and a positive window")
@@ -256,6 +264,7 @@ type Controller struct {
 	armHits  []time.Time
 	armedAt  time.Time
 	usedArm  bool // something was done since the last arming
+	cool     map[string]time.Time // action -> end of its decline cooldown
 	Audit    *Audit
 }
 
@@ -487,6 +496,7 @@ func (c *Controller) Tick(now time.Time) {
 	}
 	if c.pend != nil && now.Sub(c.pend.at).Seconds() > c.profile.ConfirmTimeoutSec {
 		c.Audit.add(now, "expire", System, c.pend.intent.Action, c.pend.intent.Confidence, "confirmation timed out")
+		c.cooldown(c.pend.intent.Action, now)
 		c.pend = nil
 		if c.state == Awaiting {
 			c.state = Idle
@@ -549,6 +559,21 @@ func (c *Controller) Submit(in Intent, now time.Time) Decision {
 		return c.decision(Ignored, "too uncertain, please repeat")
 	}
 	if a.High || in.Confidence < c.profile.ConfirmBelow || in.Source == Caregiver {
+		if in.Source != Caregiver {
+			drop := ""
+			switch {
+			case !a.High && c.profile.SkipLowConfidencePrompts:
+				drop = "low confidence: ask to repeat instead of prompting"
+			case in.Confidence < c.profile.PromptMinConfidence:
+				drop = "below the prompt threshold: ask to repeat"
+			case now.Before(c.cool[in.Action]):
+				drop = "recently declined: not prompting again yet"
+			}
+			if drop != "" {
+				c.Audit.add(now, "ignored", in.Source, in.Action, in.Confidence, drop)
+				return c.decision(Ignored, drop)
+			}
+		}
 		if c.pend != nil {
 			c.Audit.add(now, "cancel", in.Source, c.pend.intent.Action, c.pend.intent.Confidence, "replaced by a newer intent")
 		}
@@ -572,6 +597,16 @@ func (c *Controller) Submit(in Intent, now time.Time) Decision {
 	c.nextID++
 	cmd.ID = c.nextID
 	return c.enqueue(cmd, in.Source, in.Confidence, now)
+}
+
+func (c *Controller) cooldown(action string, now time.Time) {
+	if c.profile.DeclineCooldownSec <= 0 {
+		return
+	}
+	if c.cool == nil {
+		c.cool = map[string]time.Time{}
+	}
+	c.cool[action] = now.Add(time.Duration(c.profile.DeclineCooldownSec * float64(time.Second)))
 }
 
 func capTo(v, a, p float64) float64 {
@@ -615,6 +650,7 @@ func (c *Controller) ConfirmPending(id int64, yes bool, src Channel, now time.Ti
 		c.state = Idle
 	}
 	if !yes {
+		c.cooldown(p.intent.Action, now)
 		c.Audit.add(now, "declined", src, p.intent.Action, p.intent.Confidence, "")
 		return c.decision(Rejected, "declined by the user")
 	}

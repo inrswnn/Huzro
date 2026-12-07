@@ -1,0 +1,1 @@
+{"subject": 17, "recording": "SC4171", "offline_accuracy": 0.5119047619047619, "p_above_chance": null, "r12": {"duration_s": 0, "cues": [], "events": []}, "rest": {"duration_s": 24990.0, "events": [{"t": 18156.25, "class": "left", "action": "look", "confidence": 0.7089}]}}

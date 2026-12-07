@@ -1,0 +1,877 @@
+{
+ "channels": [
+  {
+   "name": "implanted click",
+   "false_positives_per_min": 0.101,
+   "sensitivity": 0.978
+  },
+  {
+   "name": "EEG brain switch",
+   "false_positives_per_min": 1.2,
+   "sensitivity": 0.7
+  }
+ ],
+ "seeds": 10,
+ "subjects": [
+  {
+   "EEG brain switch": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0.0056,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0466,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "decoder_events_per_min_rest": 0.005578800557880056,
+   "implanted click": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0.0056,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0003,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "offline_accuracy": 0.5119047619047619,
+   "p_above_chance": 0,
+   "rest_minutes": 358.5,
+   "subject": 0
+  },
+  {
+   "EEG brain switch": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0426,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "decoder_events_per_min_rest": 0,
+   "implanted click": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0002,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "offline_accuracy": 0.5119047619047619,
+   "p_above_chance": 0,
+   "rest_minutes": 484,
+   "subject": 1
+  },
+  {
+   "EEG brain switch": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0453,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "decoder_events_per_min_rest": 0,
+   "implanted click": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0002,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "offline_accuracy": 0.5119047619047619,
+   "p_above_chance": 0,
+   "rest_minutes": 450.5,
+   "subject": 2
+  },
+  {
+   "EEG brain switch": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0395,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "decoder_events_per_min_rest": 0,
+   "implanted click": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "offline_accuracy": 0.5119047619047619,
+   "p_above_chance": 0,
+   "rest_minutes": 415.5,
+   "subject": 3
+  },
+  {
+   "EEG brain switch": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0.0018,
+      "unintended_any_per_min": 0.0002,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0457,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "decoder_events_per_min_rest": 0.0017921146953405018,
+   "implanted click": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0.0018,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0005,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "offline_accuracy": 0.5119047619047619,
+   "p_above_chance": 0,
+   "rest_minutes": 558,
+   "subject": 4
+  },
+  {
+   "EEG brain switch": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0392,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "decoder_events_per_min_rest": 0,
+   "implanted click": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "offline_accuracy": 0.5119047619047619,
+   "p_above_chance": 0,
+   "rest_minutes": 275.5,
+   "subject": 5
+  },
+  {
+   "EEG brain switch": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0449,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "decoder_events_per_min_rest": 0,
+   "implanted click": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0003,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "offline_accuracy": 0.5119047619047619,
+   "p_above_chance": 0,
+   "rest_minutes": 354,
+   "subject": 6
+  },
+  {
+   "EEG brain switch": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0499,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "decoder_events_per_min_rest": 0,
+   "implanted click": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "offline_accuracy": 0.5119047619047619,
+   "p_above_chance": 0,
+   "rest_minutes": 425,
+   "subject": 7
+  },
+  {
+   "EEG brain switch": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0.004,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0448,
+      "prompts_per_min": 0.0002,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "decoder_events_per_min_rest": 0.003968253968253968,
+   "implanted click": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0.004,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0004,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "offline_accuracy": 0.5119047619047619,
+   "p_above_chance": 0,
+   "rest_minutes": 504,
+   "subject": 8
+  },
+  {
+   "EEG brain switch": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0501,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "decoder_events_per_min_rest": 0,
+   "implanted click": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0006,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "offline_accuracy": 0.5119047619047619,
+   "p_above_chance": 0,
+   "rest_minutes": 511,
+   "subject": 9
+  },
+  {
+   "EEG brain switch": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0.0102,
+      "unintended_any_per_min": 0.0004,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0433,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "decoder_events_per_min_rest": 0.010214504596527068,
+   "implanted click": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0.0102,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0004,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "offline_accuracy": 0.5119047619047619,
+   "p_above_chance": 0,
+   "rest_minutes": 489.5,
+   "subject": 10
+  },
+  {
+   "EEG brain switch": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0.0074,
+      "unintended_any_per_min": 0.0002,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0444,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "decoder_events_per_min_rest": 0.007444168734491315,
+   "implanted click": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0.0074,
+      "unintended_any_per_min": 0.0002,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "offline_accuracy": 0.5119047619047619,
+   "p_above_chance": 0,
+   "rest_minutes": 403,
+   "subject": 11
+  },
+  {
+   "EEG brain switch": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0458,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "decoder_events_per_min_rest": 0,
+   "implanted click": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0006,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "offline_accuracy": 0.5119047619047619,
+   "p_above_chance": 0,
+   "rest_minutes": 465,
+   "subject": 12
+  },
+  {
+   "EEG brain switch": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0455,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "decoder_events_per_min_rest": 0,
+   "implanted click": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0004,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "offline_accuracy": 0.5119047619047619,
+   "p_above_chance": 0,
+   "rest_minutes": 452.5,
+   "subject": 13
+  },
+  {
+   "EEG brain switch": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0464,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "decoder_events_per_min_rest": 0,
+   "implanted click": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0002,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "offline_accuracy": 0.5119047619047619,
+   "p_above_chance": 0,
+   "rest_minutes": 442,
+   "subject": 14
+  },
+  {
+   "EEG brain switch": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0398,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "decoder_events_per_min_rest": 0,
+   "implanted click": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0002,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "offline_accuracy": 0.5119047619047619,
+   "p_above_chance": 0,
+   "rest_minutes": 412.5,
+   "subject": 15
+  },
+  {
+   "EEG brain switch": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0492,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "decoder_events_per_min_rest": 0,
+   "implanted click": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0004,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "offline_accuracy": 0.5119047619047619,
+   "p_above_chance": 0,
+   "rest_minutes": 512.5,
+   "subject": 16
+  },
+  {
+   "EEG brain switch": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0.0024,
+      "unintended_any_per_min": 0.0002,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0382,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "decoder_events_per_min_rest": 0.0024009603841536613,
+   "implanted click": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0.0024,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0002,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "offline_accuracy": 0.5119047619047619,
+   "p_above_chance": 0,
+   "rest_minutes": 416.5,
+   "subject": 17
+  },
+  {
+   "EEG brain switch": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.045,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "decoder_events_per_min_rest": 0,
+   "implanted click": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0005,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "offline_accuracy": 0.5119047619047619,
+   "p_above_chance": 0,
+   "rest_minutes": 411,
+   "subject": 18
+  },
+  {
+   "EEG brain switch": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0.0014,
+      "unintended_any_per_min": 0.0001,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.043,
+      "prompts_per_min": 0.0003,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "decoder_events_per_min_rest": 0.0014245014245014246,
+   "implanted click": {
+    "armed": {
+     "rest": {
+      "false_arms_per_min": 0,
+      "prompts_per_min": 0.0014,
+      "unintended_any_per_min": 0.0001,
+      "unintended_high_per_min": 0
+     }
+    },
+    "standby": {
+     "rest": {
+      "false_arms_per_min": 0.0001,
+      "prompts_per_min": 0,
+      "unintended_any_per_min": 0,
+      "unintended_high_per_min": 0
+     }
+    }
+   },
+   "offline_accuracy": 0.5119047619047619,
+   "p_above_chance": 0,
+   "rest_minutes": 702,
+   "subject": 19
+  }
+ ]
+}

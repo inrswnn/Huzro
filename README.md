@@ -59,7 +59,7 @@ go build -o huzro-server .
 HUZRO_TOKEN=$(openssl rand -hex 24) ./huzro-server
 ```
 
-Embodiment layer settings: `DATA_KEY` (or a generated `embodiment.key` in the data directory, owner-only) seals profiles and audit entries with AES-256-GCM; `EMBODIMENT_RETENTION_DAYS` (default 365) sets audit retention; `EMBODIMENT_OPEN_CHANNELS=1` lets the account token act on every channel and is for development only. In normal use each input device gets its own key from `POST /api/embodiment/channels`.
+Embodiment layer settings: `DATA_KEY` (or a generated `embodiment.key` in the data directory, owner-only) seals profiles and audit entries with AES-256-GCM; `EMBODIMENT_RETENTION_DAYS` (default 365) sets audit retention; `EMBODIMENT_OPEN_CHANNELS=on` lets the account token act on every channel and is for development only. In normal use each input device gets its own key from `POST /api/embodiment/channels`.
 
 On a fresh Linux VPS, [`server/deploy/install.sh`](server/deploy/install.sh) installs it as a service and generates a token. `android/SETUP_VPS.md` describes an earlier Python server; the Go server in `server/` replaces it.
 

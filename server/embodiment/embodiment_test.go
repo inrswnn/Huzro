@@ -382,3 +382,47 @@ func TestEstopChannel(t *testing.T) {
 		t.Fatal("watchdog longer than stale limit accepted")
 	}
 }
+
+// Prompt economy removes prompts but never lets a high-consequence action run without confirmation.
+func TestPromptEconomy(t *testing.T) {
+	p := DefaultProfile()
+	p.DeclineCooldownSec, p.PromptMinConfidence, p.SkipLowConfidencePrompts = 10, 0.6, true
+	c, err := New(p, DefaultCatalog(), at(0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.Report(healthy, at(0))
+	if err := c.Resume(Gaze, at(0)); err != nil {
+		t.Fatal(err)
+	}
+	if d := c.Submit(Intent{Action: "look", Confidence: 0.7, Source: Neural}, at(1)); d.Outcome != Ignored {
+		t.Fatalf("low-confidence low-consequence decode prompted: %+v", d)
+	}
+	if d := c.Submit(Intent{Action: "grasp", Confidence: 0.55, Source: Neural}, at(1)); d.Outcome != Ignored {
+		t.Fatalf("decode below the prompt threshold prompted: %+v", d)
+	}
+	d := c.Submit(Intent{Action: "grasp", Confidence: 0.99, Source: Neural}, at(2))
+	if d.Outcome != Confirm {
+		t.Fatalf("confident high-consequence decode must still be confirmed: %+v", d)
+	}
+	c.ConfirmPending(d.Pending, false, Gaze, at(3))
+	c.Report(healthy, at(5))
+	if d := c.Submit(Intent{Action: "grasp", Confidence: 0.99, Source: Neural}, at(5)); d.Outcome != Ignored {
+		t.Fatalf("prompted again inside the cooldown: %+v", d)
+	}
+	if d := c.Submit(Intent{Action: "release", Confidence: 0.99, Source: Neural}, at(5)); d.Outcome != Confirm {
+		t.Fatalf("cooldown must apply to the declined action only: %+v", d)
+	}
+	c.Report(healthy, at(14))
+	c.Tick(at(14)) // the release prompt expires and gets its own cooldown
+	if d := c.Submit(Intent{Action: "grasp", Confidence: 0.99, Source: Neural}, at(14)); d.Outcome != Confirm {
+		t.Fatalf("no prompt after the cooldown ended: %+v", d)
+	}
+	if c.Next() != nil {
+		t.Fatal("a command ran without confirmation")
+	}
+	p.PromptMinConfidence = 1.5
+	if p.Validate() == nil {
+		t.Fatal("out-of-range prompt threshold accepted")
+	}
+}

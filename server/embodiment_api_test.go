@@ -46,11 +46,18 @@ func TestEmbodimentAPIFlow(t *testing.T) {
 	}
 	keys := map[string]string{}
 	for _, ch := range []string{"neural", "gaze", "switch", "caregiver", "body"} {
-		code, m := callKey(t, ts, "POST", "/api/embodiment/channels", map[string]any{"channel": ch, "label": "test " + ch}, "")
+		code, m := callKey(t, ts, "POST", "/api/embodiment/channels", map[string]any{"channel": ch, "label": "test " + ch}, keys["gaze"])
 		if code != 200 || !strings.HasPrefix(m["key"].(string), "hc_") {
 			t.Fatalf("register %s: %d %v", ch, code, m)
 		}
 		keys[ch] = m["key"].(string)
+	}
+	// once a confirmation-capable key exists, the account token alone cannot add a device, nor can a decoder key
+	if code, _ := callKey(t, ts, "POST", "/api/embodiment/channels", map[string]any{"channel": "switch"}, ""); code != 403 {
+		t.Fatalf("new key without the user's device: %d", code)
+	}
+	if code, _ := callKey(t, ts, "POST", "/api/embodiment/channels", map[string]any{"channel": "switch"}, keys["neural"]); code != 403 {
+		t.Fatalf("new key approved by the decoder's key: %d", code)
 	}
 	_, st := callKey(t, ts, "GET", "/api/embodiment", nil, "")
 	if st["status"].(map[string]any)["state"] != "safe_stop" {
@@ -176,8 +183,8 @@ func itoa(n int) string { b, _ := json.Marshal(n); return string(b) }
 func TestEmbodimentBodyAdapter(t *testing.T) {
 	_, ts := newTestServer(t)
 	keys := map[string]string{}
-	for _, ch := range []string{"neural", "gaze", "body"} {
-		_, m := callKey(t, ts, "POST", "/api/embodiment/channels", map[string]any{"channel": ch}, "")
+	for _, ch := range []string{"gaze", "neural", "body"} {
+		_, m := callKey(t, ts, "POST", "/api/embodiment/channels", map[string]any{"channel": ch}, keys["gaze"])
 		keys[ch] = m["key"].(string)
 	}
 	body := &adapter.SimBody{MaxSpeed: 0.25}

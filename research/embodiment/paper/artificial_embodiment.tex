@@ -23,7 +23,9 @@
 and a preregistered replay of real EEG decoder output}
 \author{Risky Kurniawan}
 \affil{Independent researcher, Batam, Indonesia}
-\date{7 December 2026. Version 4: adds a preregistered replay of a real EEG decoder (105 volunteers) through the
+\date{7 December 2026. Version 5 adds three preregistered follow-ups (a second decoder and changed user
+assumptions; settings that remove prompts, tested on a development half; a decoder run over 20 nights of real sleep
+EEG), device-enrolment protection and a threat model. Version 4 added a preregistered replay of a real EEG decoder (105 volunteers) through the
 safety layer, per-device channel credentials, encryption at rest and retention of neural data, a body-adapter
 reference client, and an architecture figure. Version 3 (6 December 2026) added the evidence review, standby mode,
 the motion watchdog and the calibrated simulation.}
@@ -57,7 +59,9 @@ in standby it executed 0--0.03 with an implanted confirmation channel but about 
 preregistered replay of a real EEG decoder applied to public recordings of 105 volunteers (median three-class accuracy
 0.57), the layer cut unintended high-consequence executions from a median of 2.8 to 0.035 per minute in every subject
 with a difference, standby removed all actions at rest in 104 subjects, and cued commands were completed as often as
-with direct execution, at a cost of about 2.2 confirmation prompts per completed command. The layer also authenticates
+with direct execution, at a cost of about 2.2 confirmation prompts per completed command. These results held with a
+second decoder and under changed user assumptions; residual risk scaled with mistaken confirmations, and no setting of
+the layer could cut prompts without also losing intended commands. The layer also authenticates
 each input device with its own key and stores its audit log encrypted with a retention limit. The results set
 concrete requirements for the confirmation channel, the decoder's heartbeat and rest periods, and the paper maps the
 system to medical-device, robot-safety, data-protection and neurorights frameworks, including those of Indonesia.
@@ -361,7 +365,10 @@ dependencies, so its behaviour can be tested exactly.
   whose key it carries. The account token alone can read state and audit, change the profile and register devices, but
   cannot submit intents, confirm, arm or resume. Only stop and standby are accepted without a device key, because
   making the body safer must never be blocked; the body's own endpoints (telemetry, next command, done) require the
-  body key. A key can be revoked at once.
+  body key. Once the user holds a key on a confirmation-capable channel (gaze, switch, voice or EMG), a new or
+  replacement key is issued only on a request carrying one of those keys, so the account token alone cannot add a
+  confirming device. A key can be revoked at once; revocation stops the body and is audited. A threat model of the
+  layer is in the repository.
   \item \emph{Encryption at rest and retention.} Profiles and audit entries are sealed with AES-256-GCM before they
   are written, with a key held outside the database (an environment variable or a key file with owner-only
   permissions); the hash chain is computed over the plaintext, so sealing does not weaken tamper evidence. Audit entries
@@ -570,6 +577,44 @@ kept armed throughout (the conservative reading), pairs with no difference were 
 usual, and prompts per completed command count prompts raised by false decodes. Decoding was run in two batches after a
 machine restart, with unchanged code.
 
+\textbf{Robustness.} Two further checks were preregistered before they were run. A second public dataset could not be
+downloaded from the analysis machine, so the first check replaced the decoder: Riemannian tangent-space features with
+logistic regression. It was more accurate offline (median 0.600; above chance in 93\% of subjects) and much quieter at
+rest (1.4 commands per minute against 9.5), and both hypotheses held again (H1 in all 75 subjects with a difference,
+Holm $p=5.3\times10^{-14}$; H2 in all 50, $p=3.3\times10^{-10}$), with completion at 97.5\% of direct execution and
+2.05 prompts per completed command. The second check changed one assumption about the user or the channel at a time.
+H1 held in every case ($p<10^{-17}$). Residual unintended high-consequence executions, median 0.035 per minute in the
+main analysis, rose to 0.047 if users noticed only half of the wrong prompts, to 0.059 with a confirmation channel
+that fires by itself five times as often, and to 0.152 if users said yes to a wrong prompt 5\% of the time instead of
+1\%; answering after 2~s instead of 0.8~s lowered completion from 0.533 to 0.467. The residual risk therefore scales
+with mistaken confirmations, which is a reason to keep confirmation gestures deliberate and to study fatigue.
+
+\textbf{Can the layer itself cut the prompts?} We added three optional settings that only remove prompts and never let
+an action run without the confirmation it needs: a cooldown after a declined or expired prompt, a minimum confidence to
+prompt, and dropping instead of prompting low-confidence low-consequence decodes. Before any replay we fixed a
+development set (odd-numbered subjects), a grid of 24 configurations and a selection rule: the configuration with the
+fewest prompts per completed command among those that kept at least 95\% of the default completion and did not raise
+unintended high-consequence executions; the chosen one would then be tested on the even-numbered subjects. No
+configuration qualified. Every setting that removed prompts also removed completed commands: the most frugal cut
+prompts per completed command from 2.15 to 1.17 but completion from 0.53 to 0.22, and dropping low-confidence
+low-consequence prompts alone cut completion to 0.40, because many intended commands reached the user only through a
+prompt. By the rule the default stands, and the test set was left untouched. With decoders like these, prompts carry
+intended commands as well as errors, so the burden has to be lowered upstream (a better decoder, an error-related
+veto, a cheaper confirmation gesture), not by the safety layer dropping prompts. The settings remain available, off by
+default.
+
+\textbf{Real sleep EEG.} The night test above used one published rate. In a further preregistered test we trained one
+subject-independent decoder on the motor-imagery data using only the two derivations that sleep recordings carry
+(Fpz--Cz and Pz--Oz), ran it over the first night of 20 healthy sleepers from the Sleep-EDF Expanded
+database~\cite{kemp2000,goldberger2000} (150.7~h of sleep), and replayed its commands armed and in standby. The decoder
+was close to chance (cross-validated accuracy 0.512 against a majority share of 0.500) and almost silent at night: 15
+commands in 150.7~h, against 245 per hour for an implanted daytime decoder~\cite{utrecht2026}. The controller executed a
+mean of 0.008 actions per night armed and none in standby; the preregistered test of standby against armed
+(H5) was not significant ($p=0.09$, only two nights differed) because there was almost nothing to suppress. What the
+test did show is the arming channel at night: in standby an implanted click armed the body a median of 0.10 times per
+night, an EEG switch 20.5 times. Night activity therefore depends strongly on the decoder and must be measured for
+each one, and an EEG switch should not arm the body at night.
+
 \section{Open problems}
 \begin{itemize}
   \item \emph{Neural variability and drift:} lesions and anatomy alter available signals; decoders drift and need recalibration.
@@ -577,8 +622,11 @@ machine restart, with unchanged code.
   \item \emph{Bandwidth and complexity:} no BCI supports whole-body control; goal-level shared autonomy is required.
   \item \emph{Sensory mismatch, fatigue and learning:} feedback must be understandable, and control modes must allow rest.
   \item \emph{Cost and access:} implants and humanoid platforms are expensive; non-invasive tiers must remain useful.
-  \item \emph{Device security:} per-device keys authenticate channels to the server, but a compromised decoder or
-  tablet holds a valid key; hardware-backed keys, key rotation and a review of the threat model are still needed.
+  \item \emph{Device security:} per-device keys authenticate channels and new keys need an existing user device, but a
+  compromised device holds a valid key and the account holder can revoke and re-enrol; hardware-backed keys, key
+  rotation and an external copy of the latest audit hash are still needed (threat model in the repository).
+  \item \emph{Confirmation burden:} prompts carry intended commands, so the layer cannot remove them without losing
+  commands; cheaper confirmation gestures, error-related vetoes and better decoders are the way forward.
   \item \emph{Validation:} the replay in Section~\ref{sec:real} uses healthy volunteers, non-invasive EEG and a simulated
   confirmation channel; the layer must next be tested with recorded output of implanted decoders and real
   confirmation channels from the intended users, and then in a supervised study.
@@ -605,9 +653,11 @@ effort rather than lost commands. A system should be judged by whether it
 gives the person more choice, communication, participation and control, not by how human-like the robot looks.
 
 \textbf{Limitations.} The replay used healthy volunteers, non-invasive EEG, short recordings and a decoder trained on
-two runs; implanted decoders in people after stroke err differently, and fatigue over hours is not captured. The
+two runs; implanted decoders in people after stroke err differently, and fatigue over hours is not captured. A second
+public dataset could not be obtained, so robustness was tested with a second decoder on the same data. The night
+decoder was near chance and almost silent, so the sleep test could not stress standby. The
 confirmation channel and the user's answers were simulated from published rates and assumptions; no real second
-channel was recorded at the same time. The night test remains a simulation from one published rate. No physical body
+channel was recorded at the same time. The night test with many spurious decodes remains a simulation from one published rate. No physical body
 was driven, and the layer has not been independently audited. These results support testing the layer with real users;
 they do not show that the system is safe for clinical use.
 
@@ -624,15 +674,16 @@ data and make no claim of cure or consciousness transfer.
 
 \paragraph{Use of AI.} Version~1 of this paper was drafted from the author's discussion with an AI assistant. The
 evidence review, reference verification, reference implementation, simulation and this revision were produced with
-the assistance of Claude Opus~5.5 (Anthropic), as were the real-data replay, its preregistration and analysis, and
-version~4. The author conceived the concept, directed the work and reviewed the results.
+the assistance of Claude Opus~5.5 (Anthropic), as were the real-data replay, the follow-up studies, their preregistrations and
+analyses, and versions~4 and~5. The author conceived the concept, directed the work and reviewed the results.
 
 \paragraph{Code and data.} Package \texttt{server/embodiment}, API \texttt{server/embodiment\_api.go}, body adapter
 \texttt{server/embodiment/adapter}, simulation \texttt{server/embodiment/cmd/embsim} with results
-\texttt{research/embodiment/results/embsim.json}, and the real-data replay (preregistration, decoder, replay tool,
-analysis and per-subject results) in \texttt{research/embodiment/realdata} and
-\texttt{server/embodiment/cmd/embreplay}, in the Huzro repository (AGPL-3.0). The EEG data are from PhysioNet
-(EEG Motor Movement/Imagery Dataset v1.0.0, Open Data Commons Attribution License) and are not redistributed.
+\texttt{research/embodiment/results/embsim.json}, the real-data replay and its follow-up studies (preregistrations,
+decoders, analysis and per-subject results) in \texttt{research/embodiment/realdata} with the replay tool
+\texttt{server/embodiment/cmd/embreplay}, and the threat model \texttt{research/embodiment/THREAT\_MODEL.md}, in the
+Huzro repository (AGPL-3.0). The EEG data are from PhysioNet
+(EEG Motor Movement/Imagery Dataset v1.0.0 and Sleep-EDF Expanded v1.0.0) and are not redistributed.
 
 \appendix
 \section{System requirements and how the reference layer meets them}
@@ -686,6 +737,7 @@ AAC & Augmentative and alternative communication: methods that support or replac
 \bibitem{holm1979} S.~Holm. A simple sequentially rejective multiple test procedure. \emph{Scandinavian Journal of Statistics}, 6(2):65--70, 1979.
 \bibitem{iec80601} IEC 80601-2-78:2019. Medical electrical equipment -- Part 2-78: Particular requirements for basic safety and essential performance of medical robots for rehabilitation, assessment, compensation or alleviation (amendment 1, 2024).
 \bibitem{kunz2025} E.~M. Kunz, B.~Meschede-Krasa, et al. Inner speech in motor cortex and implications for speech neuroprostheses. \emph{Cell}, 188(17):4658--4673, 2025. doi:10.1016/j.cell.2025.06.015
+\bibitem{kemp2000} B.~Kemp, A.~H. Zwinderman, B.~Tuk, H.~A.~C. Kamphuisen, J.~J.~L. Obery\'e. Analysis of a sleep-dependent neuronal feedback loop: the slow-wave microcontinuity of the EEG. \emph{IEEE Transactions on Biomedical Engineering}, 47(9):1185--1194, 2000. doi:10.1109/10.867928
 \bibitem{ledoit2004} O.~Ledoit, M.~Wolf. A well-conditioned estimator for large-dimensional covariance matrices. \emph{Journal of Multivariate Analysis}, 88(2):365--411, 2004. doi:10.1016/S0047-259X(03)00096-4
 \bibitem{leeb2015} R.~Leeb, L.~Tonin, M.~Rohm, et al. Towards independence: a BCI telepresence robot for people with severe motor disabilities. \emph{Proceedings of the IEEE}, 103(6):969--982, 2015. doi:10.1109/JPROC.2015.2419736
 \bibitem{littlejohn2025} K.~T. Littlejohn, C.~J. Cho, J.~R. Liu, et al. A streaming brain-to-voice neuroprosthesis to restore naturalistic communication. \emph{Nature Neuroscience}, 28(4):902--912, 2025. doi:10.1038/s41593-025-01905-6

@@ -26,7 +26,8 @@ import (
 // gaze tracker, switch, caregiver panel, body adapter) gets its own key from POST /api/embodiment/channels and sends it
 // in the X-Huzro-Channel-Key header; the server takes the channel from the key and refuses a different declared one.
 // Without a key only stop and standby are accepted (as caregiver, e-stop or system), because stopping must always
-// work. EMBODIMENT_OPEN_CHANNELS=on accepts declared channels without keys, for development only.
+// work. EMBODIMENT_OPEN_CHANNELS=on accepts declared channels without keys, for development only. Once the user has a
+// key on a confirmation-capable channel, further keys are issued only on a request that carries one of those keys.
 //
 // At rest, profiles and audit entries are sealed with AES-256-GCM (DATA_KEY, or a key file created in the data
 // directory). The hash chain covers the plaintext; entries older than EMBODIMENT_RETENTION_DAYS are removed and the
@@ -310,6 +311,17 @@ func (s *Server) embodimentRoutes(m *http.ServeMux, a func(http.HandlerFunc) htt
 		if !registrable[in.Channel] {
 			fail(w, 400, "unknown channel")
 			return
+		}
+		// Enrolment: once the user has an active key on a confirmation-capable channel, a new or replacement key needs
+		// that user's own device, not only the account token. Revoking stays possible with the account token (a lost
+		// device must be removable), but it stops the body and breaks the user's devices, so a takeover is visible.
+		if s.db.One(`SELECT 1 FROM embodiment_channels WHERE account_id=? AND revoked_at=0 AND channel IN ('gaze','switch','voice','emg')`, acctOf(r).ID) != nil {
+			k := r.Header.Get("X-Huzro-Channel-Key")
+			if k == "" || s.db.One(`SELECT 1 FROM embodiment_channels WHERE account_id=? AND token_hash=? AND revoked_at=0 AND channel IN ('gaze','switch','voice','emg')`,
+				acctOf(r).ID, hashToken(k)) == nil {
+				fail(w, 403, "a new device key must be approved with an existing gaze, switch, voice or EMG key (X-Huzro-Channel-Key)")
+				return
+			}
 		}
 		tok := "hc_" + randToken()
 		_, err := s.db.Exec(`INSERT INTO embodiment_channels (account_id, channel, token_hash, label, created_at, revoked_at) VALUES (?,?,?,?,?,0)
