@@ -23,7 +23,8 @@
 and a preregistered replay of real EEG decoder output}
 \author{Risky Kurniawan}
 \affil{Independent researcher, Batam, Indonesia}
-\date{7 December 2026. Version 5 adds three preregistered follow-ups (a second decoder and changed user
+\date{7 December 2026. Version 6 reads the Indonesian device rules from the official text of Minister of Health
+Regulation 5/2026. Version 5 added three preregistered follow-ups (a second decoder and changed user
 assumptions; settings that remove prompts, tested on a development half; a decoder run over 20 nights of real sleep
 EEG), device-enrolment protection and a threat model. Version 4 added a preregistered replay of a real EEG decoder (105 volunteers) through the
 safety layer, per-device channel credentials, encryption at rest and retention of neural data, a body-adapter
@@ -281,10 +282,20 @@ In the United States, implanted BCIs are investigated under the FDA's 2021 guida
 clinical study design for implanted BCI devices for patients with paralysis or amputation~\cite{fda2021}. In
 Indonesia, health products are governed by Law 17/2023 on Health and its implementing regulation, Government
 Regulation 28/2024. Marketing authorisation (\emph{izin edar}) of medical devices was governed by Minister of Health
-Regulation 62/2017, which classified devices by risk from Class~A to Class~D; that regulation was revoked by Minister
-of Health Regulation 5/2026 on Health Supplies~\cite{permenkes2026}, and a 2026 ministerial decision was reported to
-set guidance for software-based medical devices. The class of each component should be determined under the new
-regulation; an implanted neural device is expected to fall in the highest risk class. Neural recordings are health
+Regulation 62/2017, which Minister of Health Regulation 5/2026 on Health Supplies revoked
+(Article~125(hh))~\cite{permenkes2026}. Under the new regulation a medical device expressly includes software
+(Article~1(3)); devices are grouped by risk, from Class~A (low) through B (low to moderate) and C (moderate to high)
+to D (high), and by intended use (Article~55(1)--(3)), but the rules for placing a given device in a class are left to
+technical guidelines set by the Minister (Article~55(4)), and a 2026 ministerial decision was reported to set
+guidance for software-based devices. The regulation itself therefore does not fix the class of an implanted decoder,
+the safety-layer software or the body; that must be read from the guidelines, and an implanted neural device would be
+expected in the highest class. A device may be marketed only with marketing authorisation (Article~50(1)), its holder
+must run device vigilance and report adverse events (Articles~103(2) and~104(1)), and a clinical investigation must
+follow Good Clinical Investigation Practice, obtain approval to proceed and be registered (Article~35(4)--(5) and~(7));
+the earlier rules on clinical investigation of devices (Regulation 63/2017) remain in force only in the provisions
+that Article~125(ii) preserves. Devices without marketing authorisation can be imported for research only through
+the special-access route with the Minister's approval (Article~62(3)(b) and~(5)(b)). Existing arrangements must be
+brought into line within one year of promulgation (Article~122). Neural recordings are health
 data and, where used to identify a person, biometric data; both are specific (sensitive) personal data under Article
 4(2) of Law 27/2022 on Personal Data Protection, which requires a lawful basis such as explicit consent, a data
 protection impact assessment for high-risk processing, and breach notification.
@@ -744,7 +755,7 @@ AAC & Augmentative and alternative communication: methods that support or replac
 \bibitem{metzger2023} S.~L. Metzger, K.~T. Littlejohn, A.~B. Silva, et al. A high-performance neuroprosthesis for speech decoding and avatar control. \emph{Nature}, 620(7976):1037--1046, 2023. doi:10.1038/s41586-023-06443-4
 \bibitem{mitchell2023} P.~Mitchell, S.~C.~M. Lee, P.~E. Yoo, et al. Assessment of safety of a fully implanted endovascular brain-computer interface for severe paralysis in 4 patients: the SWITCH study. \emph{JAMA Neurology}, 80(3):270--278, 2023. doi:10.1001/jamaneurol.2022.4847
 \bibitem{moses2021} D.~A. Moses, S.~L. Metzger, J.~R. Liu, et al. Neuroprosthesis for decoding speech in a paralyzed person with anarthria. \emph{New England Journal of Medicine}, 385(3):217--227, 2021. doi:10.1056/NEJMoa2027540
-\bibitem{permenkes2026} Minister of Health Regulation (Permenkes) No.~5 of 2026 on Health Supplies (Perbekalan Kesehatan), promulgated 4 May 2026; revokes Permenkes No.~62 of 2017 on marketing authorisation of medical devices.
+\bibitem{permenkes2026} Minister of Health Regulation (Permenkes) No.~5 of 2026 on Health Supplies (Perbekalan Kesehatan), enacted 17 April 2026, promulgated 4 May 2026, State Gazette 2026 No.~283 (official text, jdih.kemkes.go.id).
 \bibitem{pfurtscheller2010} G.~Pfurtscheller, B.~Z. Allison, C.~Brunner, et al. The hybrid BCI. \emph{Frontiers in Neuroscience}, 4:30, 2010. doi:10.3389/fnpro.2010.00003
 \bibitem{ramoser2000} H.~Ramoser, J.~M\"uller-Gerking, G.~Pfurtscheller. Optimal spatial filtering of single trial EEG during imagined hand movement. \emph{IEEE Transactions on Rehabilitation Engineering}, 8(4):441--446, 2000. doi:10.1109/86.895946
 \bibitem{rao2013} R.~P.~N. Rao. \emph{Brain-Computer Interfacing: An Introduction}. Cambridge University Press, 2013.

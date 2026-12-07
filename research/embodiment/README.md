@@ -9,7 +9,7 @@ It does not claim to cure stroke, restore the biological body or transfer consci
 
 | Path | What it is |
 |---|---|
-| [`paper/artificial_embodiment.pdf`](paper/artificial_embodiment.pdf) | The paper (v4): evidence review to Dec 2026, architecture, standards and regulation (incl. Indonesia), reference implementation, simulation, and a preregistered replay of a real EEG decoder |
+| [`paper/artificial_embodiment.pdf`](paper/artificial_embodiment.pdf) | The paper (v6): evidence review to Dec 2026, architecture, standards and regulation (incl. Indonesia), reference implementation, simulation, a preregistered replay of a real EEG decoder and its follow-ups, and the Indonesian device rules read from Permenkes 5/2026 |
 | [`../../server/embodiment/`](../../server/embodiment/) | The intent and safety layer (Go, no dependencies) and its tests |
 | [`../../server/embodiment_api.go`](../../server/embodiment_api.go) | HTTP interface at `/api/embodiment` |
 | [`../../server/embodiment/cmd/embsim/`](../../server/embodiment/cmd/embsim/) | Simulation of a noisy decoder against three policies |
