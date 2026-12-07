@@ -170,6 +170,18 @@ func TestEmbodimentAPIFlow(t *testing.T) {
 	if au["verified"] != true || es[0].(map[string]any)["seq"].(float64) != 6 {
 		t.Fatalf("after retention: verified=%v first=%v detail=%v", au["verified"], es[0], au["detail"])
 	}
+	// the user's own retention choice wins over the server default
+	_, st = callKey(t, ts, "GET", "/api/embodiment", nil, "")
+	prof := st["profile"].(map[string]any)
+	prof["retention_days"] = 3650
+	if code, m := callKey(t, ts, "PUT", "/api/embodiment/profile", map[string]any{"profile": prof}, keys["gaze"]); code != 200 {
+		t.Fatalf("set retention: %d %v", code, m)
+	}
+	s.db.Exec(`UPDATE embodiment_audit SET at='2025-06-01T00:00:00Z' WHERE seq<=8`)
+	s.bodies().prune(time.Now())
+	if r := s.db.One(`SELECT MIN(seq) AS m FROM embodiment_audit`); r == nil || itoa(int(r["m"].(int64))) != "6" {
+		t.Fatalf("user's longer retention ignored: %v", r)
+	}
 	// tampering with a stored entry is detected
 	s.db.Exec(`UPDATE embodiment_audit SET prev='x' WHERE seq=7`)
 	if _, au = callKey(t, ts, "GET", "/api/embodiment/audit", nil, ""); au["verified"] != false {

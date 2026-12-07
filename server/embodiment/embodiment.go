@@ -118,6 +118,9 @@ type Profile struct {
 	DeclineCooldownSec       float64 `json:"decline_cooldown_sec,omitempty"`        // after a decline or timeout, drop new decodes of that action for this long
 	PromptMinConfidence      float64 `json:"prompt_min_confidence,omitempty"`       // decodes that would need a prompt are dropped below this
 	SkipLowConfidencePrompts bool    `json:"skip_low_confidence_prompts,omitempty"` // low-consequence decodes below confirm_below are dropped, not prompted
+	// RetentionDays is the user's own choice of how long audit entries are kept (0 = the server's default). Only the
+	// user's channels can change the profile, so this records the user's consent.
+	RetentionDays float64 `json:"retention_days,omitempty"`
 }
 
 // DefaultProfile is conservative: neural input with gaze and switch for confirmation.
@@ -164,6 +167,9 @@ func (p Profile) Validate() error {
 	if p.MaxSpeed <= 0 || p.MaxForce < 0 || p.ConfirmTimeoutSec <= 0 || p.StaleAfterSec <= 0 || p.MotionWatchdogSec <= 0 ||
 		p.AutoStandbySec < 0 {
 		return errors.New("limits and timeouts must be positive")
+	}
+	if p.RetentionDays < 0 || p.RetentionDays > 3650 {
+		return errors.New("retention_days must be between 0 and 3650")
 	}
 	if p.DeclineCooldownSec < 0 || p.PromptMinConfidence < 0 || p.PromptMinConfidence > 1 {
 		return errors.New("prompt economy settings out of range")

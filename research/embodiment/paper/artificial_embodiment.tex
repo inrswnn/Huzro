@@ -23,8 +23,8 @@
 and a preregistered replay of real EEG decoder output}
 \author{Risky Kurniawan}
 \affil{Independent researcher, Batam, Indonesia}
-\date{7 December 2026. Version 6 reads the Indonesian device rules from the official text of Minister of Health
-Regulation 5/2026. Version 5 added three preregistered follow-ups (a second decoder and changed user
+\date{7 December 2026. Version 7 maps the layer to the 2026 Indonesian guideline on software-based medical devices
+and adds a user-chosen retention period; version 6 read Minister of Health Regulation 5/2026 from its official text. Version 5 added three preregistered follow-ups (a second decoder and changed user
 assumptions; settings that remove prompts, tested on a development half; a decoder run over 20 nights of real sleep
 EEG), device-enrolment protection and a threat model. Version 4 added a preregistered replay of a real EEG decoder (105 volunteers) through the
 safety layer, per-device channel credentials, encryption at rest and retention of neural data, a body-adapter
@@ -286,16 +286,35 @@ Regulation 62/2017, which Minister of Health Regulation 5/2026 on Health Supplie
 (Article~125(hh))~\cite{permenkes2026}. Under the new regulation a medical device expressly includes software
 (Article~1(3)); devices are grouped by risk, from Class~A (low) through B (low to moderate) and C (moderate to high)
 to D (high), and by intended use (Article~55(1)--(3)), but the rules for placing a given device in a class are left to
-technical guidelines set by the Minister (Article~55(4)), and a 2026 ministerial decision was reported to set
-guidance for software-based devices. The regulation itself therefore does not fix the class of an implanted decoder,
-the safety-layer software or the body; that must be read from the guidelines, and an implanted neural device would be
-expected in the highest class. A device may be marketed only with marketing authorisation (Article~50(1)), its holder
+technical guidelines set by the Minister (Article~55(4)). Neither the regulation nor the 2026 guideline on
+marketing authorisation of software-based devices~\cite{kepmenkes951} fixes the class of an implanted decoder, the
+safety-layer software or the body; an implanted neural device would be expected in the highest class, but this must be
+read from the classification guideline. A device may be marketed only with marketing authorisation (Article~50(1)), its holder
 must run device vigilance and report adverse events (Articles~103(2) and~104(1)), and a clinical investigation must
 follow Good Clinical Investigation Practice, obtain approval to proceed and be registered (Article~35(4)--(5) and~(7));
 the earlier rules on clinical investigation of devices (Regulation 63/2017) remain in force only in the provisions
 that Article~125(ii) preserves. Devices without marketing authorisation can be imported for research only through
 the special-access route with the Minister's approval (Article~62(3)(b) and~(5)(b)). Existing arrangements must be
-brought into line within one year of promulgation (Article~122). Neural recordings are health
+brought into line within one year of promulgation (Article~122).
+
+The software guideline~\cite{kepmenkes951} bears directly on the layer described here. It distinguishes software as a
+medical device, which stands alone, from software in a medical device, which operates, changes the state of or
+controls a device (Chapter~II.A--B); software that only drives or controls another device is expressly not standalone
+(II.A.1.f). The intent and safety layer decides which commands an assistive body executes, so it would be regulated as
+software in a medical device, as part of the whole assistive system, and a machine-learning decoder with a medical
+purpose would add the requirements for AI-enabled devices: description of datasets and their split, independent
+test data, bias analysis, Good Machine Learning Practice including human--AI collaboration, and controls on
+continuous learning (III.C.6--9, IV.A.2). For software that treats a serious or critical condition the guideline's
+evidence table calls for a clinical investigation in addition to literature review and clinical experience (Table~3.2).
+Connected software must document how data exchange preserves confidentiality, integrity and availability, its
+vulnerabilities, risk analysis, mitigations and evidence that the controls work (III.C.5); the threat model and tests
+in our repository are a first version of that file. A change of algorithm that affects therapeutic function requires
+a new marketing authorisation, not an amendment (III.G.1), which argues for keeping the safety layer stable and
+versioned separately from decoders. Retention and deletion of data are to follow the patient's consent (IV.A.3.e); we
+therefore made the audit retention period a setting in the user's own profile, which only the user's channels can
+change. Products must have reached technology readiness level 9 before applying, with a regulatory sandbox or the
+developer's own clinical investigation available when clinical evidence is lacking (II.F), and the guideline lists IEC~62304, ISO~14971,
+IEC~62366-1, ISO~13485, IEC~82304 and ISO/IEC~27001 among the standards for the quality system (III.B). Neural recordings are health
 data and, where used to identify a person, biometric data; both are specific (sensitive) personal data under Article
 4(2) of Law 27/2022 on Personal Data Protection, which requires a lawful basis such as explicit consent, a data
 protection impact assessment for high-risk processing, and breach notification.
@@ -383,7 +402,7 @@ dependencies, so its behaviour can be tested exactly.
   \item \emph{Encryption at rest and retention.} Profiles and audit entries are sealed with AES-256-GCM before they
   are written, with a key held outside the database (an environment variable or a key file with owner-only
   permissions); the hash chain is computed over the plaintext, so sealing does not weaken tamper evidence. Audit entries
-  older than a retention period (365 days by default) are deleted; the hash of the last deleted entry is kept as an
+  older than a retention period (365 days by default, or a period the user sets in their own profile) are deleted; the hash of the last deleted entry is kept as an
   anchor, so the remaining chain still verifies.
   \item \emph{Body adapter.} A reference client in the same repository shows the other side of the protocol: it sends
   telemetry, asks for the next command, applies the watchdog carried in the command locally and halts the body
@@ -749,6 +768,7 @@ AAC & Augmentative and alternative communication: methods that support or replac
 \bibitem{iec80601} IEC 80601-2-78:2019. Medical electrical equipment -- Part 2-78: Particular requirements for basic safety and essential performance of medical robots for rehabilitation, assessment, compensation or alleviation (amendment 1, 2024).
 \bibitem{kunz2025} E.~M. Kunz, B.~Meschede-Krasa, et al. Inner speech in motor cortex and implications for speech neuroprostheses. \emph{Cell}, 188(17):4658--4673, 2025. doi:10.1016/j.cell.2025.06.015
 \bibitem{kemp2000} B.~Kemp, A.~H. Zwinderman, B.~Tuk, H.~A.~C. Kamphuisen, J.~J.~L. Obery\'e. Analysis of a sleep-dependent neuronal feedback loop: the slow-wave microcontinuity of the EEG. \emph{IEEE Transactions on Biomedical Engineering}, 47(9):1185--1194, 2000. doi:10.1109/10.867928
+\bibitem{kepmenkes951} Minister of Health Decision (Kepmenkes) No.~HK.01.07/MENKES/951/2026 on Guidelines for Marketing Authorisation of Software-Based Medical Devices, enacted 7 September 2026 (official text, jdih.kemkes.go.id).
 \bibitem{ledoit2004} O.~Ledoit, M.~Wolf. A well-conditioned estimator for large-dimensional covariance matrices. \emph{Journal of Multivariate Analysis}, 88(2):365--411, 2004. doi:10.1016/S0047-259X(03)00096-4
 \bibitem{leeb2015} R.~Leeb, L.~Tonin, M.~Rohm, et al. Towards independence: a BCI telepresence robot for people with severe motor disabilities. \emph{Proceedings of the IEEE}, 103(6):969--982, 2015. doi:10.1109/JPROC.2015.2419736
 \bibitem{littlejohn2025} K.~T. Littlejohn, C.~J. Cho, J.~R. Liu, et al. A streaming brain-to-voice neuroprosthesis to restore naturalistic communication. \emph{Nature Neuroscience}, 28(4):902--912, 2025. doi:10.1038/s41593-025-01905-6

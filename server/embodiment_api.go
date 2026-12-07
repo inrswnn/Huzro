@@ -191,24 +191,33 @@ func (b *Bodies) Run(stop <-chan struct{}) {
 
 // prune removes audit entries older than the retention period and keeps the hash of the last removed entry.
 func (b *Bodies) prune(now time.Time) {
-	if b.ret <= 0 {
-		return
-	}
-	cutoff := now.Add(-time.Duration(b.ret * 24 * float64(time.Hour))).UTC().Format(time.RFC3339Nano)
-	rows, err := b.db.Query(`SELECT account_id, MAX(seq) AS seq FROM embodiment_audit WHERE at < ? GROUP BY account_id`, cutoff)
+	accts, err := b.db.Query(`SELECT DISTINCT account_id FROM embodiment_audit`)
 	if err != nil {
 		return
 	}
-	for _, r := range rows {
-		acct, _ := num(r["account_id"])
+	for _, a := range accts {
+		id, _ := num(a["account_id"])
+		acct := int64(id)
+		days := b.ret
+		if d := b.get(acct).Profile().RetentionDays; d > 0 { // the user's own choice wins over the server default
+			days = d
+		}
+		if days <= 0 {
+			continue
+		}
+		cutoff := now.Add(-time.Duration(days * 24 * float64(time.Hour))).UTC().Format(time.RFC3339Nano)
+		r := b.db.One(`SELECT MAX(seq) AS seq FROM embodiment_audit WHERE account_id=? AND at < ?`, acct, cutoff)
+		if r == nil || r["seq"] == nil {
+			continue
+		}
 		seq, _ := num(r["seq"])
-		last := b.db.One(`SELECT hash FROM embodiment_audit WHERE account_id=? AND seq=?`, int64(acct), int64(seq))
+		last := b.db.One(`SELECT hash FROM embodiment_audit WHERE account_id=? AND seq=?`, acct, int64(seq))
 		if last == nil {
 			continue
 		}
 		_, _ = b.db.Exec(`INSERT INTO embodiment_anchor (account_id, seq, hash) VALUES (?,?,?)
-ON CONFLICT(account_id) DO UPDATE SET seq=excluded.seq, hash=excluded.hash`, int64(acct), int64(seq), str(last["hash"]))
-		_, _ = b.db.Exec(`DELETE FROM embodiment_audit WHERE account_id=? AND seq<=?`, int64(acct), int64(seq))
+ON CONFLICT(account_id) DO UPDATE SET seq=excluded.seq, hash=excluded.hash`, acct, int64(seq), str(last["hash"]))
+		_, _ = b.db.Exec(`DELETE FROM embodiment_audit WHERE account_id=? AND seq<=?`, acct, int64(seq))
 	}
 }
 
