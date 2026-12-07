@@ -57,5 +57,9 @@ models still score each probe separately.
   identical. `analyze_v2.py` rescores v1 runs with Youden's J (no-information reader = 0), and `run_v2.py` reran the
   three API models with Yes / No / Unknown, counting a feature as carried only when stated correctly.
 - In v1 scoring an unparsed API answer (0.5) counted as a correct No; no unparsed answers occurred, so no number changed.
-- Local models (Qwen2.5-1.5B, 0.5B) were not rerun with Unknown; only their J rescoring is reported. The 0.5B run
-  stopped after H1.
+- Local models were first reported only with J rescoring. On 7 December 2026 they were rerun with Yes / No / Unknown
+  (`run_v2_local.py`: argmax over the summed probabilities of the yes, no and unknown token groups; class
+  probabilities stored). The 0.5B run was interrupted by a machine restart after H4 and resumed for H2 with the same
+  code; finished hypotheses were kept. Result: Qwen2.5-0.5B answered Unknown to 99.5% of 3520 probes (mean
+  probabilities yes 0.016, no 0.037, unknown 0.947), so it carries nothing in any condition. This is a floor effect of
+  the answer format at this size, not evidence about idea density; the 0.5B v2 run is reported but not interpreted.
