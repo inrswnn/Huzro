@@ -9,6 +9,7 @@ This repository contains everything needed to build, run and study Huzro:
 | [`android/`](android/) | The Huzro Android app (Kotlin, Jetpack Compose): the Digital Representation Engine (DRE) with its cognitive cycle, autonomy governor (Allow / Ask / Deny), five memory domains, hash-chained Legacy vault and model router. Builds two editions: **Huzro** (`id.huzro.app`) and **Huzro Legacy** (`id.huzro.legacy`). |
 | [`server/`](server/) | The Digital Home server (Go + SQLite): device link, Telegram bot, dashboard, the world engine (ticks, professions, meetings, existence states) and the **embodiment intent and safety layer** (`server/embodiment`, `/api/embodiment`): confirmation, standby/arming, safe stop, motion watchdog, per-device channel keys, sealed audit log with retention, and a reference body adapter. |
 | [`research/`](research/) | Papers, preregistrations, code and results. Every package has its own README. |
+| [`web/home/`](web/home/) | The huzro.com homepage in five languages (English, Indonesian, Korean, Chinese, Hindi), with the free waitlist form that posts to the server's `/api/public/waitlist`. |
 
 ### Research packages
 
@@ -24,7 +25,7 @@ This repository contains everything needed to build, run and study Huzro:
 | [`agent-safety/`](research/agent-safety/) | Where phone-agent safeguards hold and fail | Paper |
 | [`legacy-security/`](research/legacy-security/), [`server-security/`](research/server-security/) | Security of Huzro Legacy and of the self-hosted server | Papers |
 | [`agent-market/`](research/agent-market/) | What other agents can take from an autonomous wallet after its owner's death | Paper |
-| [`embodiment/`](research/embodiment/) | *Artificial Embodiment*: an assistive artificial body after severe neurological impairment; a safety layer tested by simulation and by a preregistered replay of a real EEG decoder (PhysioNet, 105 volunteers) | Paper v4 |
+| [`embodiment/`](research/embodiment/) | *Artificial Embodiment*: an assistive artificial body after severe neurological impairment; a safety layer tested by simulation and by a preregistered replay of a real EEG decoder (PhysioNet, 105 volunteers), a decoder robustness study, a prompt-economy study, a night study on sleep EEG, a threat model and a mapping to Indonesia's Permenkes 5/2026 and Kepmenkes 951/2026 | Paper v7 |
 
 ## Quick start
 
@@ -68,7 +69,7 @@ Each package in `research/` says how to rerun it. For example, [`research/simula
 
 ## Official builds and services
 
-Official signed builds of Huzro and Huzro Legacy are distributed by the author. Anyone may build, run and modify Huzro from this source under the licence below.
+Huzro is free. Official signed builds of Huzro and Huzro Legacy are sent by the author to people on the waitlist at [huzro.com](https://huzro.com/#get): Android today, with iOS, macOS, Windows and Linux to follow. Server 1.4.0 stores sign-ups, notifies the owner on Telegram (`/waitlist`, `/sent ID`) and shows them in the dashboard's Waitlist tab. Anyone may build, run and modify Huzro from this source under the licence below.
 
 ## Licence
 

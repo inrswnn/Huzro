@@ -3,7 +3,14 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 [ "$(id -u)" -eq 0 ] || { echo "Run as root"; exit 1; }
-[ -f huzro-server ] || { echo "huzro-server binary not found next to install.sh"; exit 1; }
+# pick the binary for this machine (the package carries amd64 and arm64)
+case "$(uname -m)" in
+  x86_64|amd64) BIN=huzro-server-linux-amd64 ;;
+  aarch64|arm64) BIN=huzro-server-linux-arm64 ;;
+  *) BIN=huzro-server ;;
+esac
+[ -f "$BIN" ] || BIN=huzro-server
+[ -f "$BIN" ] || { echo "huzro-server binary not found next to install.sh"; exit 1; }
 
 id huzro >/dev/null 2>&1 || useradd --system --home /var/lib/huzro --shell /usr/sbin/nologin huzro
 install -d -o huzro -g huzro -m 700 /var/lib/huzro
@@ -11,7 +18,7 @@ install -d -m 755 /opt/huzro
 install -d -m 750 /etc/huzro
 
 systemctl stop huzro 2>/dev/null || true
-install -m 755 huzro-server /opt/huzro/huzro-server
+install -m 755 "$BIN" /opt/huzro/huzro-server
 
 if [ ! -f /etc/huzro/huzro.env ]; then
   TOKEN=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' | head -c 48)
@@ -56,6 +63,17 @@ TRUST_PROXY_HEADER=
 ACCOUNT_QUOTA_MB=512
 MEMBER_AI_DAILY=200
 ENV
+# Waitlist (1.4.0): extra sites allowed to post sign-ups, comma separated (huzro.com and *.huzro.com always are)
+grep -q '^WAITLIST_ORIGINS=' /etc/huzro/huzro.env || cat >> /etc/huzro/huzro.env <<'ENV'
+WAITLIST_ORIGINS=
+ENV
+# Behind a Cloudflare Tunnel every request reaches the server from cloudflared on 127.0.0.1, so per-visitor
+# limits (waitlist, invites) need the visitor address Cloudflare sends. Only filled in when the setting is
+# empty and cloudflared runs on this machine; a value you set yourself is never changed.
+if grep -q '^TRUST_PROXY_HEADER=$' /etc/huzro/huzro.env && systemctl is-active --quiet cloudflared 2>/dev/null; then
+  sed -i 's/^TRUST_PROXY_HEADER=$/TRUST_PROXY_HEADER=CF-Connecting-IP/' /etc/huzro/huzro.env
+  echo "TRUST_PROXY_HEADER set to CF-Connecting-IP (cloudflared found)"
+fi
 chmod 600 /etc/huzro/huzro.env
 
 cat > /etc/systemd/system/huzro.service <<'UNIT'

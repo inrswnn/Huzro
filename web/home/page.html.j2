@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="{{ t.lang }}" dir="{{ t.dir }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ t.title }}</title>
+<meta name="description" content="{{ t.desc }}">
+<link rel="canonical" href="{{ t.host }}">
+{% for l in langs %}<link rel="alternate" hreflang="{{ l.code }}" href="{{ l.host }}">
+{% endfor %}<link rel="alternate" hreflang="x-default" href="https://huzro.com/">
+<meta name="theme-color" content="#0E0E0D">
+<meta property="og:site_name" content="Huzro">
+<meta property="og:locale" content="{{ t.og_locale }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ t.og_title }}">
+<meta property="og:description" content="{{ t.og_desc }}">
+<meta property="og:url" content="{{ t.host }}">
+<meta property="og:image" content="https://huzro.com/og.png?v=20261207">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ t.og_alt }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@Huzroofficial">
+<meta name="msvalidate.01" content="3464E0C3A4668FE80F05D337DA10FFF7">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/familjen-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/familjen-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://api.huzro.com" crossorigin>
+<script type="application/ld+json">{{ jsonld }}</script>
+<style>
+@font-face{font-family:"Familjen Grotesk";src:url(/fonts/familjen-grotesk-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Familjen Grotesk";src:url(/fonts/familjen-grotesk-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Familjen Grotesk";src:url(/fonts/familjen-grotesk-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Familjen Grotesk";src:url(/fonts/familjen-grotesk-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Familjen Grotesk";src:url(/fonts/familjen-grotesk-latin-ext-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:"Familjen Grotesk";src:url(/fonts/familjen-grotesk-latin-ext-600-normal.woff2) format("woff2");font-weight:500 700;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:"Newsreader";src:url(/fonts/newsreader-latin-400-italic.woff2) format("woff2");font-style:italic;font-weight:400;font-display:swap}
+:root{--bg:#0E0E0D;--bg2:#121211;--card:#171716;--ink:#ECECE9;--sub:#B9B9B5;--dim:#8A8A86;--mute:#5E5E5B;--line:rgba(236,236,233,.12);--line2:rgba(236,236,233,.2);--ember:#FFAE2B;--sand:#D9C3A0;
+  --sans:"Familjen Grotesk",{{ font_extra }}system-ui,-apple-system,"Segoe UI",sans-serif;--serif:"Newsreader",{{ serif_extra }}Georgia,serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--pad:clamp(20px,4vw,56px)}
+[hidden]{display:none!important}*{box-sizing:border-box}html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration-color:var(--mute);text-underline-offset:3px}a:hover{text-decoration-color:var(--ember)}
+::selection{background:var(--ember);color:var(--bg)}:focus-visible{outline:2px solid var(--ember);outline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--ember);color:var(--bg);padding:10px 14px;border-radius:8px;z-index:20}.skip:focus{left:8px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 var(--pad)}
+.mono{font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.01em}
+.kick{margin:0 0 16px}
+h1,h2,h3{font-weight:600;margin:0}
+.h2{font-size:clamp(34px,5vw,68px);line-height:1.02;letter-spacing:-.025em}
+.lead{margin:24px 0 0;max-width:640px;color:var(--sub);font-size:18px}
+.more{display:inline-block;margin-top:20px;font-size:15px;font-weight:500}
+.sec{padding:120px 0;border-top:1px solid var(--line)}.alt{background:var(--bg2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;text-decoration:none;font-weight:600;border:1px solid transparent;cursor:pointer}
+.btn.pri{background:var(--ember);color:var(--bg)}.btn.sec2{border-color:rgba(236,236,233,.3);color:var(--ink);font-weight:500;background:none}
+.btn.pri:hover{filter:brightness(1.06)}.btn.sec2:hover{border-color:var(--ink)}
+header.top{position:sticky;top:0;z-index:10;background:rgba(14,14,13,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:28px;padding-top:14px;padding-bottom:14px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:20px;letter-spacing:-.01em}
+nav.main{display:flex;gap:22px;margin-left:auto;font-size:14px;font-weight:500}nav.main a{text-decoration:none;color:var(--sub)}nav.main a:hover{color:var(--ink)}
+.navcta{margin-left:auto;min-height:44px;padding:0 18px;border:1px solid var(--ember);color:var(--ember);font-size:14px}
+@media(max-width:900px){nav.main{display:none}}
+.hero{position:relative;min-height:760px;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .wrap{position:relative;min-height:760px;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:64px}
+.livebadge{display:flex;align-items:center;gap:8px;margin:0 0 20px}.dot{width:8px;height:8px;border-radius:50%;background:var(--ember);display:inline-block;flex:none}
+.hero h1{font-size:clamp(56px,9.4vw,140px);line-height:.92;letter-spacing:-.035em}.hero h1 span{display:block}
+.herorow{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-end;justify-content:space-between;margin-top:32px}
+.herorow p{margin:0;max-width:580px;font-size:clamp(17px,1.5vw,20px);color:var(--sub)}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.promises{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));border-bottom:1px solid var(--line)}
+.promises div{padding:28px 24px 28px 0}.promises p{margin:0}.promises p+p{margin-top:4px;color:var(--dim);font-size:14px}
+.question{margin:0;max-width:1080px;font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(34px,4.6vw,64px);line-height:1.08}
+.vm{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:40px;margin-top:64px}
+.vm div{padding-top:20px;border-top:1px solid rgba(236,236,233,.3)}.vm div:first-child{border-top-color:var(--ember)}
+.vm p.big{margin:12px 0 0;font-size:22px;line-height:1.35;font-weight:500}
+.stage{position:relative;margin-top:48px;height:560px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);overflow:hidden;touch-action:pan-y;cursor:crosshair}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.stage .mono{position:absolute;right:20px;bottom:16px;margin:0;z-index:1;max-width:calc(100% - 40px);text-align:right}@media(max-width:560px){.stage{height:480px}.stage .mono{left:20px;right:auto;text-align:left;top:16px;bottom:auto}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:32px 40px;margin-top:40px}
+.cols>div{border-top:1px solid var(--line2);padding-top:18px}.cols h3{font-size:18px;margin:0 0 8px}.cols p{margin:0;color:var(--sub);font-size:15px}
+.split{display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start;margin-top:48px}.split>*{flex:1 1 380px;min-width:0}
+.flist{border-top:1px solid rgba(236,236,233,.16)}
+.flist button{width:100%;display:flex;align-items:baseline;gap:20px;background:none;border:0;border-bottom:1px solid var(--line);padding:20px 0;text-align:left;min-height:44px;cursor:pointer;color:var(--mute);transition:padding .2s,color .2s}
+.flist button[aria-selected=true]{color:var(--ink);padding-left:16px;box-shadow:inset 3px 0 0 var(--ember)}
+.flist .nm{font-size:clamp(22px,2.4vw,30px);font-weight:600;letter-spacing:-.015em}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:clamp(28px,3vw,48px)}
+.panel .k{margin:0;color:var(--ember);font-size:14px;font-weight:600}.panel .q{margin:8px 0 0;font-family:var(--serif);font-style:italic;font-size:clamp(34px,3.6vw,52px);line-height:1.08}
+.panel .d{margin:20px 0 0;color:var(--sub);font-size:18px;max-width:480px}
+.kv{margin-top:32px;border-top:1px solid var(--line)}.kv div{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}.kv span+span{color:var(--dim);text-align:right}
+.roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;list-style:none;margin:0;padding:0}
+.roster li{background:var(--bg2);padding:20px;min-height:116px;display:flex;flex-direction:column;justify-content:space-between}
+.roster b{font-size:18px}.roster p{margin:0;font-size:14px}.roster em{font-style:normal;font-family:var(--mono);font-size:12.5px;color:var(--dim)}
+@media(max-width:560px){.roster{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.events{list-style:none;margin:24px 0 0;padding:0;border-top:1px solid var(--line)}.events li{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--sub)}
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border-top:1px solid rgba(236,236,233,.16);margin-top:48px;list-style:none;padding:0}
+.ladder li{padding:20px 16px 24px 0;border-bottom:1px solid var(--line)}.ladder b{display:block;margin:28px 0 4px;font-size:16px;line-height:1.25}.ladder span.g{font-size:14px;color:var(--dim)}
+.ladder li.last{border-top:2px solid var(--ember);margin-top:-1px}.ladder li.last span.g{color:var(--ember)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:clamp(28px,3vw,44px)}.card h3{margin:12px 0 0;font-size:30px;letter-spacing:-.015em;line-height:1.1}.card p.t{margin:16px 0 0;color:var(--sub)}
+.tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:16px;border-top:1px solid rgba(236,236,233,.16)}.tri div{padding:28px 32px 28px 0}.tri h3{margin:8px 0 6px;font-size:22px}.tri p{margin:0;color:var(--sub)}
+.states{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:48px;align-items:end}
+.states button{height:84px;border:0;border-radius:8px;display:flex;align-items:flex-end;padding:12px;min-height:44px;cursor:pointer;font-weight:600;font-size:14px;transition:height .25s ease}
+.states button[aria-selected=true]{height:120px;outline:2px solid var(--ink);outline-offset:3px}
+.s0{background:#FFAE2B;color:#0E0E0D}.s1{background:#D9C3A0;color:#0E0E0D}.s2{background:#B9B9B5;color:#0E0E0D}.s3{background:#5E5E5B;color:#ECECE9}.s4{background:#2E2E2C;color:#ECECE9;border:1px solid #5E5E5B!important}
+@media(max-width:560px){.states button{font-size:11px;padding:8px}}
+.spanel .big{margin:0;font-family:var(--serif);font-style:italic;font-size:clamp(30px,3vw,42px);line-height:1.1}.spanel p.t{margin:14px 0 0;color:var(--sub);font-size:17px;max-width:520px}
+.fund{border-top:1px solid rgba(236,236,233,.16)}.fund div{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.fund span+span{color:var(--dim);text-align:right}
+ol.rm{list-style:none;margin:48px 0 0;padding:0;border-top:1px solid rgba(236,236,233,.16)}
+ol.rm li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:20px;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--line)}
+ol.rm b{display:block;font-size:20px}ol.rm span.t{display:block;margin-top:4px;color:var(--sub);font-size:15px;max-width:720px}.lv{font-family:var(--mono);font-size:12px;color:var(--ember)}
+.plat{margin-top:40px;border-top:1px solid rgba(236,236,233,.16)}.plat div{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+form.wl{display:grid;gap:20px}.fld{display:grid;gap:8px}.fld label,.fld legend{font-size:14px;font-weight:500;padding:0}.fld small{color:var(--dim);font-weight:400}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.inp{min-height:48px;padding:12px 14px;background:var(--bg);border:1px solid rgba(236,236,233,.24);border-radius:8px;width:100%}textarea.inp{min-height:96px;resize:vertical}
+.inp:focus{border-color:var(--ember);outline:none}.inp[aria-invalid=true]{border-color:#FF8A7A}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips label{position:relative}.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(236,236,233,.24);font-size:14px;font-weight:500;cursor:pointer}
+.chips input:checked+span{border-color:var(--ember);background:rgba(255,174,43,.12);color:var(--ember)}.chips input:focus-visible+span{outline:2px solid var(--ember);outline-offset:2px}
+.check{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer;font-weight:500}.check input{width:20px;height:20px;accent-color:#FFAE2B}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.note{margin:0;font-size:13px;color:var(--dim)}.warn{margin:0;font-size:13px;color:var(--sand)}.err{margin:0;font-size:14px;color:#FF8A7A}
+.ok{display:grid;gap:12px;min-height:320px;align-content:center}.ok p{margin:0}.ok .h{font-size:30px;font-weight:600;letter-spacing:-.015em}
+.faq{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:0 56px;margin-top:48px}
+@media(max-width:480px){.faq{grid-template-columns:1fr}}
+.faq details{border-top:1px solid var(--line2)}.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;min-height:44px}
+.faq summary::-webkit-details-marker{display:none}.faq summary h3{font-size:19px}.faq summary::after{content:"+";font-family:var(--mono);color:var(--ember)}.faq details[open] summary::after{content:"−"}
+.faq details p{margin:-6px 0 22px;color:var(--sub);max-width:560px}
+footer{border-top:1px solid var(--line)}footer .wrap{display:flex;flex-wrap:wrap;gap:48px;padding-top:64px;padding-bottom:48px}
+footer .col{flex:1 1 160px;display:grid;gap:8px;font-size:14px;align-content:start}footer .col:first-child{flex:2 1 280px}
+.copy{color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">{{ t.skip }}</a>
+<header class="top"><div class="wrap">
+<a class="logo" href="{{ t.host }}" aria-label="Huzro"><svg width="24" height="24" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#ECECE9" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M48 34V166M152 34V166"/><path d="M48 100C72 64 88 64 100 100S128 136 152 100"/><path d="M48 100C72 136 88 136 100 100S128 64 152 100" stroke="#FFAE2B"/></g></svg>Huzro</a>
+<nav class="main" aria-label="Main">
+<a href="#vision">{{ t.nav[0] }}</a><a href="#embodiment">{{ t.nav[1] }}</a><a href="#world">{{ t.nav[2] }}</a><a href="#products">{{ t.nav[3] }}</a><a href="#existence">{{ t.nav[4] }}</a><a href="#roadmap">{{ t.nav[5] }}</a><a href="/blog/">{{ t.nav[6] }}</a><a href="https://huzro.com/token/">$HUZRO</a>
+</nav>
+<a class="btn navcta" href="#get">{{ t.cta_join }}</a>
+</div></header>
+
+<main id="main">
+<section class="hero" aria-labelledby="h1">
+<canvas id="thread" aria-hidden="true"></canvas>
+<div class="wrap">
+<p class="mono livebadge"><span class="dot"></span>{{ t.live }}</p>
+<h1 id="h1"><span>{{ t.h1a }}</span><span>{{ t.h1b }}</span></h1>
+<div class="herorow"><p>{{ t.hero_p }}</p>
+<div class="row"><a class="btn pri" href="#get">{{ t.cta_free }}</a><a class="btn sec2" href="#idea">{{ t.cta_how }}</a></div></div>
+<p class="mono" style="margin:40px 0 0">{{ t.hero_note }}</p>
+</div></section>
+
+<div class="wrap promises">{% for p in t.promises %}<div{% if not loop.last %} style="border-right:1px solid var(--line)"{% endif %}><p><b>{{ p[0] }}</b></p><p>{{ p[1] }}</p></div>{% endfor %}</div>
+
+<section id="vision" style="padding:120px 0 40px"><div class="wrap">
+<p class="mono kick">{{ t.q_label }}</p>
+<p class="question">{{ t.question }}</p>
+<div class="vm"><div><p class="mono" style="margin:0;color:var(--ember)">{{ t.vis_label }}</p><p class="big">{{ t.vis }}</p><a class="more" href="/blog/vision-and-mission/">{{ t.read_vm }}</a></div>
+<div><p class="mono" style="margin:0">{{ t.mis_label }}</p><p class="big">{{ t.mis }}</p></div></div>
+</div></section>
+
+<section id="embodiment" style="padding:96px 0 120px"><div class="wrap">
+<p class="mono kick">{{ t.emb_label }}</p>
+<h2 class="h2" style="max-width:980px">{{ t.emb_h }}</h2>
+<p class="lead">{{ t.emb_p }}</p>
+<div class="stage" id="stage"><canvas id="body" role="img" aria-label="{{ t.emb_alt }}"></canvas><p class="mono">{{ t.emb_hint }}</p></div>
+<div class="cols">{% for u in t.uses %}<div><h3>{{ u[0] }}</h3><p>{{ u[1] }}</p></div>{% endfor %}</div>
+<p class="note" style="margin-top:32px;max-width:760px;font-size:14px">{{ t.emb_note }} <a href="https://www.alphaxiv.org/abs/2612.huzro-artificial-embodiment">{{ t.read_paper }}</a></p>
+</div></section>
+
+<section id="idea" class="sec"><div class="wrap">
+<p class="mono kick">{{ t.f_label }}</p>
+<h2 class="h2">{{ t.f_h[0] }}<br>{{ t.f_h[1] }}</h2>
+<p class="lead">{{ t.f_p }}</p><a class="more" href="/blog/what-is-a-digital-representation/">{{ t.read_rep }}</a>
+<div class="split">
+<div class="flist" role="tablist" aria-label="{{ t.f_label }}">{% for f in t.found %}
+<button type="button" role="tab" id="ft{{ loop.index0 }}" aria-controls="fp{{ loop.index0 }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ 0 if loop.first else -1 }}"><span class="mono">0{{ loop.index }}</span><span class="nm">{{ f[0] }}</span></button>{% endfor %}
+</div>
+<div>{% for f in t.found %}
+<div class="panel" role="tabpanel" id="fp{{ loop.index0 }}" aria-labelledby="ft{{ loop.index0 }}"{% if not loop.first %} hidden{% endif %}>
+<p class="k">{{ f[0] }}</p><p class="q">{{ f[1] }}</p><p class="d">{{ f[2] }}</p>
+<div class="kv">{% for k in f[3] %}<div><span>{{ k[0] }}</span><span>{{ k[1] }}</span></div>{% endfor %}</div>
+</div>{% endfor %}</div>
+</div></div></section>
+
+<section id="world" class="sec alt"><div class="wrap split" style="margin-top:0;gap:56px">
+<div>
+<p class="mono kick">{{ t.w_label }}</p>
+<h2 class="h2" style="font-size:clamp(34px,4.4vw,60px)">{{ t.w_h }}</h2>
+<p class="lead" style="margin-bottom:32px">{{ t.w_p }}</p>
+<a class="btn sec2" href="https://huzro.com/world/">{{ t.w_cta }}</a>
+<p class="note" style="margin-top:16px">{{ t.w_note }} <span id="wday"></span></p>
+<p class="mono" style="margin:40px 0 0">{{ t.w_events }}</p>
+<ul class="events" id="events"><li>Galang and Aru talked about a song from the Studio at The Garden.</li><li>Bima and Iko talked about the future of the world at The School.</li><li>Hana and Bima have become friends.</li></ul>
+</div>
+<div><ul class="roster" id="roster">{% for r in residents %}<li><div style="display:flex;align-items:center;gap:8px"><span class="dot"></span><b>{{ r[0] }}</b></div><div><p>{{ r[1] }}</p><em>{{ t.w_at }} {{ r[2] }}</em></div></li>{% endfor %}</ul></div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+<p class="mono kick">{{ t.c_label }}</p>
+<h2 class="h2">{{ t.c_h[0] }}<br>{{ t.c_h[1] }}</h2>
+<p class="lead">{{ t.c_p }}</p>
+<ol class="ladder">{% for l in t.ladder %}<li{% if loop.last %} class="last"{% endif %}><span class="mono">0{{ loop.index }}</span><b>{{ l[0] }}</b><span class="g">{{ l[1] }}</span></li>{% endfor %}</ol>
+<p class="note" style="margin-top:28px;font-size:14px">{{ t.c_note }}</p><a class="more" href="/blog/the-evolution-of-digital-intelligence/">{{ t.read_evo }}</a>
+</div></section>
+
+<section id="products" class="sec"><div class="wrap">
+<p class="mono kick">{{ t.pr_label }}</p>
+<h2 class="h2">{{ t.pr_h[0] }}<br>{{ t.pr_h[1] }}</h2>
+<div class="cards">
+<article class="card"><p class="mono" style="margin:0;color:var(--ember)">{{ t.dre[0] }}</p><h3>{{ t.dre[1] }}</h3><p class="t">{{ t.dre[2] }}</p><a class="more" href="/blog/what-is-the-digital-representation-engine/">{{ t.dre[3] }}</a></article>
+<article class="card"><p class="mono" style="margin:0;color:var(--ember)">{{ t.dw[0] }}</p><h3>{{ t.dw[1] }}</h3><p class="t">{{ t.dw[2] }}</p><a class="more" href="/blog/inside-the-huzro-digital-world/">{{ t.dw[3] }}</a></article>
+</div>
+<div class="tri">{% for a in t.apps %}<div><p class="mono" style="margin:0">{{ a[0] }}</p><h3>{{ a[1] }}</h3><p>{{ a[2] }}</p></div>{% endfor %}</div>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+<p class="mono kick">{{ t.pp_label }}</p>
+<h2 class="h2">{{ t.pp_h[0] }}<br>{{ t.pp_h[1] }}</h2>
+<div class="cols" style="margin-top:48px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">{% for p in t.principles %}<div><h3>{{ p[0] }}</h3><p>{{ p[1] }}</p></div>{% endfor %}</div>
+</div></section>
+
+<section id="existence" class="sec"><div class="wrap">
+<p class="mono kick">{{ t.ex_label }}</p>
+<h2 class="h2">{{ t.ex_h[0] }}<br>{{ t.ex_h[1] }}</h2>
+<p class="lead">{{ t.ex_p }}</p>
+<div class="states" role="tablist" aria-label="{{ t.ex_label }}">{% for s in t.states %}
+<button type="button" role="tab" class="s{{ loop.index0 }}" id="st{{ loop.index0 }}" aria-controls="sp{{ loop.index0 }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ 0 if loop.first else -1 }}">{{ s[0] }}</button>{% endfor %}
+</div>
+<div class="split" style="margin-top:40px;gap:40px">
+<div>{% for s in t.states %}<div class="spanel" role="tabpanel" id="sp{{ loop.index0 }}" aria-labelledby="st{{ loop.index0 }}"{% if not loop.first %} hidden{% endif %}><p class="big">{{ s[0] }}: {{ s[1] }}</p><p class="t">{{ s[2] }}</p></div>{% endfor %}
+<a class="more" href="/blog/rest-not-erasure-the-five-existence-states/">{{ t.read_states }}</a></div>
+<div><div class="fund">{% for f in t.fund %}<div><span>{{ f[0] }}</span><span>{{ f[1] }}</span></div>{% endfor %}</div>
+<p class="note" style="margin-top:16px;font-size:14px">{{ t.token_note }} <a href="https://huzro.com/token/">{{ t.token_link }}</a></p></div>
+</div></div></section>
+
+<section id="roadmap" class="sec alt"><div class="wrap">
+<p class="mono kick">{{ t.rm_label }}</p>
+<h2 class="h2">{{ t.rm_h[0] }}<br>{{ t.rm_h[1] }}</h2>
+<ol class="rm">{% for r in t.roadmap %}<li><span class="mono" style="font-size:13px">0{{ loop.index }}</span><span><b>{{ r[0] }}</b><span class="t">{{ r[1] }}</span></span><span class="lv">{{ t.rm_live }}</span></li>{% endfor %}</ol>
+</div></section>
+
+<section id="get" class="sec"><div class="wrap split" style="margin-top:0;gap:56px">
+<div>
+<p class="mono kick">{{ t.get_label }}</p>
+<h2 class="h2">{{ t.get_h[0] }}<br>{{ t.get_h[1] }}</h2>
+<p class="lead">{{ t.get_p }}</p>
+<div class="plat">{% for p in platforms %}<div><span style="font-weight:500">{{ p[1] }}</span><span class="mono"{% if loop.first %} style="color:var(--ember)"{% endif %}>{{ t.avail if loop.first else t.coming }}</span></div>{% endfor %}</div>
+<p class="note" style="margin-top:16px">{{ t.source_line }}: <a href="https://github.com/inrswnn/Huzro">github.com/inrswnn/Huzro</a> · AGPL-3.0</p>
+</div>
+<div class="panel">
+<form class="wl" id="wl" novalidate>
+<div class="fld"><label for="wl-name">{{ t.f_name }}</label><input class="inp" id="wl-name" name="name" autocomplete="name" required maxlength="80"></div>
+<div class="fld"><label for="wl-contact">{{ t.f_contact }}</label><input class="inp" id="wl-contact" name="contact" autocomplete="email" required maxlength="120" placeholder="{{ t.f_contact_ph }}"></div>
+<fieldset class="fld"><legend>{{ t.f_device }}</legend><div class="chips">{% for p in platforms %}<label><input type="radio" name="platform" value="{{ p[0] }}"{% if loop.first %} checked{% endif %}><span>{{ p[1] }}</span></label>{% endfor %}</div></fieldset>
+<p class="warn" id="wl-later" hidden></p>
+<div class="fld"><label for="wl-country">{{ t.f_country }} <small>({{ t.optional }})</small></label><input class="inp" id="wl-country" name="country" autocomplete="country-name" maxlength="60" placeholder="{{ t.f_country_ph }}"></div>
+<div class="fld"><label for="wl-why">{{ t.f_why }} <small>({{ t.optional }})</small></label><textarea class="inp" id="wl-why" name="reason" maxlength="600" placeholder="{{ t.f_why_ph }}"></textarea></div>
+<label class="check"><input type="checkbox" id="wl-collab" name="collaborate">{{ t.f_collab }}</label>
+<fieldset class="fld" id="wl-skills" hidden><legend>{{ t.f_skills }}</legend><div class="chips">{% for s in t.skills %}<label><input type="checkbox" name="skills" value="{{ s[0] }}"><span>{{ s[1] }}</span></label>{% endfor %}</div></fieldset>
+<div class="fld"><label for="wl-src">{{ t.f_source }} <small>({{ t.optional }})</small></label><select class="inp" id="wl-src" name="source"><option value="">{{ t.f_source_none }}</option>{% for s in t.sources %}<option>{{ s }}</option>{% endfor %}</select></div>
+<div class="hp" aria-hidden="true"><label for="wl-web">Website</label><input id="wl-web" name="website" tabindex="-1" autocomplete="off"></div>
+<p class="err" id="wl-err" role="alert" hidden></p>
+<button class="btn pri" type="submit" id="wl-go" style="min-height:52px;font-size:16px">{{ t.f_submit }}</button>
+<p class="note">{{ t.f_privacy }}</p>
+</form>
+<div class="ok" id="wl-ok" hidden tabindex="-1"><span class="dot" style="width:12px;height:12px"></span><p class="h">{{ t.ok_title }}</p><p id="wl-okline" style="color:var(--sub)"></p><button class="btn sec2" type="button" id="wl-again" style="justify-self:start">{{ t.ok_again }}</button></div>
+</div>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+<p class="mono kick">{{ t.faq_label }}</p>
+<h2 class="h2">{{ t.faq_h }}</h2>
+<div class="faq">{% for q in t.faq %}<details{% if loop.first %} open{% endif %}><summary><h3>{{ q[0] }}</h3></summary><p>{{ q[1] }}</p></details>{% endfor %}</div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+<div class="col"><p style="margin:0;font-weight:600;font-size:20px">Huzro</p><p class="note" style="font-size:14px;max-width:340px">{{ t.ft_desc }}</p></div>
+<div class="col"><p class="mono" style="margin:0 0 4px">{{ t.ft_explore }}</p><a href="/blog/">{{ t.ft_links[0] }}</a><a href="/glossary/">{{ t.ft_links[1] }}</a><a href="https://huzro.com/litepaper/">{{ t.ft_links[2] }}</a><a href="https://huzro.com/world/">{{ t.ft_links[3] }}</a><a href="https://huzro.com/token/">{{ t.ft_links[4] }}</a><a href="https://huzro.com/team/">{{ t.ft_links[5] }}</a><a href="https://huzro.com/links/">{{ t.ft_links[6] }}</a></div>
+<div class="col"><p class="mono" style="margin:0 0 4px">{{ t.ft_research }}</p><a href="https://www.alphaxiv.org/abs/2611.huzro-digital-representation">Digital Representation</a><a href="https://www.alphaxiv.org/abs/2611.huzro-verified-digital-representation">Verified Representation</a><a href="https://www.alphaxiv.org/abs/2612.huzro-artificial-embodiment">Artificial Embodiment</a><a href="https://github.com/inrswnn/Huzro">GitHub</a></div>
+<div class="col"><p class="mono" style="margin:0 0 4px">{{ t.ft_community }}</p><a href="https://x.com/Huzroofficial">X</a><a href="https://t.me/HuzroUpdates">Telegram channel</a><a href="https://t.me/HuzraCommunity">Telegram community</a><a href="https://instagram.com/huzroofficial">Instagram</a></div>
+<div class="col"><p class="mono" style="margin:0 0 4px">{{ t.ft_lang }}</p>{% for l in langs %}<a href="{{ l.host }}" hreflang="{{ l.code }}" lang="{{ l.code }}"{% if l.code == t.lang %} aria-current="page"{% endif %}>{{ l.name }}</a>{% endfor %}</div>
+</div><p class="wrap mono copy" style="padding-bottom:40px">{{ t.ft_copy }}</p></footer>
+
+<script>window.HZ={{ jsdata }};</script>
+<script>{{ js }}</script>
+</body>
+</html>

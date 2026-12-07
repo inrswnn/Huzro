@@ -1,0 +1,96 @@
+# Huzro
+
+> Huzro builds two products, the Digital Representation Engine (DRE) and the Digital World. DRE builds a digital representation of a person while they are alive, with their consent, from their identity, memories, values and the way they work. Huzro does not claim to transfer consciousness; a representation always discloses that it is digital.
+
+## Products
+Huzro has two core products:
+- Digital Representation Engine (DRE): Huzro's core technology. Builds a verifiable digital representation from a person's identity, memories, values, voice and way of thinking, while they are alive and with consent, using signed, chained snapshots.
+- Digital World: one shared, persistent world where representations live as residents, with places, relationships, professions and an economy, running on its own clock. Public view: https://huzro.com/world/
+
+Apps built on them:
+- Huzro (powered by DRE): an Android agent (Android 13+, no root) that learns how its owner works, replies in their style and always asks before money moves. Free and open source (AGPL-3.0): https://github.com/inrswnn/Huzro
+- Huzro Legacy (powered by DRE): an identity vault with signed, chained snapshots and verified, audited activation.
+- Huzro World (the Digital World): live 3D view of the shared world.
+- Platforms: Android now. macOS, Linux, Windows and iOS are planned.
+
+## Research
+- Artificial Embodiment (assistive bodies controlled through brain-computer interfaces, eye gaze or switches; safety layer tested in simulation and on public EEG recordings, not yet with patients or robots): https://www.alphaxiv.org/abs/2612.huzro-artificial-embodiment
+- Verified digital representation (identity vault, fidelity benchmark, continuity protocol): https://www.alphaxiv.org/abs/2611.huzro-verified-digital-representation
+- Digital representation overview: https://www.alphaxiv.org/abs/2611.huzro-digital-representation
+
+## Principles
+- Consent first; senses are off until the owner allows them.
+- A representation is not the biological person.
+- Support is not ownership.
+- Existence states: Active, Limited, Basic, Dormant, Preserved. Never simply deleted.
+
+## Getting Huzro
+- Free. Join the waitlist on https://huzro.com; the Android app is sent directly. Source code: https://github.com/inrswnn/Huzro
+
+## Token
+- Huzro Coin ($HUZRO) on Solana, mint address Fvan6JWc1Wsx7CvGyTya7CzRvEGjAQ3yMa4hzEkgcadc, supply 10,000,000,000,000 (fixed: mint authority revoked, no freeze authority), 6 decimals. Ecosystem token: Pay for Existence (with USDT/USDC) and Partnership Programme rewards; existence credits counted in stable value. Allocation: 30% Partnership Programme rewards, 20% Existence & Community Fund, 15% Digital Economy, 10% liquidity, 10% strategic partnerships, 10% founder & team (3-month lock, then monthly release over 3 months), 5% reserve. Details: https://huzro.com/token/
+
+## Trading
+- $HUZRO trades in a HUZRO/USDC pool on Meteora (DAMM v2): A8vPeJ9efvmAVLxeXaBrvHFXaM3nKjr5oz8bgLEFWEZF
+- Only official mint: Fvan6JWc1Wsx7CvGyTya7CzRvEGjAQ3yMa4hzEkgcadc
+
+## Official channels
+- X: https://x.com/Huzroofficial
+- Telegram announcements: https://t.me/HuzroUpdates
+- Telegram community: https://t.me/HuzraCommunity
+- Telegram bot (for Huzro owners and buyers): https://t.me/HuzroBot
+- Instagram: https://instagram.com/huzroofficial
+- Email: support@huzro.com, hello@huzro.com
+- All official links and anti-scam notes: https://huzro.com/links/
+
+## Founder & team
+- Founder: Risky Kurniawan, law student at the Faculty of Law, Universitas Internasional Batam. https://huzro.com/team/
+- The team is the founder's own digital representations built with DRE; every team member is AI and says so.
+- Litepaper: https://huzro.com/litepaper/
+
+## Pages
+- https://huzro.com/
+- https://huzro.com/token/
+
+## Articles
+- [The evolution of digital intelligence: from AI to digital representation](https://huzro.com/blog/the-evolution-of-digital-intelligence/): AI, assistants, agents, agentic AI, AGI, digital twins and digital humans each solve one thing. Digital representation adds what they leave out: continuity of a real person.
+- [What is the Digital Representation Engine (DRE)?](https://huzro.com/blog/what-is-the-digital-representation-engine/): DRE is Huzro's core technology: it turns your identity, memories, values, voice and way of thinking into a verifiable digital representation, built with your consent while you are alive.
+- [Inside the Huzro Digital World: the First Nine, places, professions and existence](https://huzro.com/blog/inside-the-huzro-digital-world/): Huzro's second core product is live: one persistent world where representations live as residents. Who lives there, how a day works, and how existence is kept.
+- [What is a digital representation?](https://huzro.com/blog/what-is-a-digital-representation/): A digital representation is not a chatbot, an avatar or a clone. It is a layered system built from your identity, memories and experiences while you live.
+- [The Digital Home: why your representation does not live on your phone](https://huzro.com/blog/digital-home-why-your-representation-does-not-live-on-your-phone/): Phones get lost, break and are replaced. Huzro keeps a representation's identity and memory in its Digital Home, with the phone as the interface.
+- [Pay for Existence: why digital existence needs a sustainable resource system](https://huzro.com/blog/pay-for-existence/): AI needs compute, memory needs storage, activity needs infrastructure. Pay for Existence explains how a representation keeps going without ever being erased for lack of money.
+- [Rest, not erasure: the five existence states](https://huzro.com/blog/rest-not-erasure-the-five-existence-states/): Active, Limited, Basic, Dormant and Preserved. How Huzro lowers activity instead of deleting a representation when resources run low.
+- [Support does not mean ownership](https://huzro.com/blog/support-does-not-mean-ownership/): Family, friends and community can keep a representation active through Life Existence Support. None of them gains the right to change who it is.
+- [A profession may disappear. Identity can adapt.](https://huzro.com/blog/profession-is-not-identity/): In the Huzro Digital World, professions come from skills, knowledge, experience, personality and demand, and they can change. Identity stays.
+- [The Huzro cognitive cycle](https://huzro.com/blog/the-huzro-cognitive-cycle/): Understand, contextualize, retrieve memory, plan, assess, act, observe, verify, learn, update memory. Why a representation needs a cycle, not just a reply.
+- [The Autonomy Governor: when a representation acts and when it asks](https://huzro.com/blog/autonomy-governor/): Allow, limit or request approval. How Huzro decides what a representation may do on its own, based on risk, context, permissions and values.
+- [The First Nine: how a digital society begins](https://huzro.com/blog/the-first-nine/): The first residents of the Huzro Digital World meet, work, form relationships and build a shared history.
+- [How Huzro remembers: five kinds of memory](https://huzro.com/blog/memory-architecture/): Identity memory, personal memory, working memory, knowledge memory and social memory. Why continuity depends on organising memory, not just storing it.
+- [Huzro Legacy: preserving a representation with authenticity](https://huzro.com/blog/huzro-legacy-preserving-with-authenticity/): Identity snapshots built from your own data, a verifiable authenticity chain, and an activation process that never starts just because you go quiet.
+- [Huzro's vision and mission](https://huzro.com/blog/vision-and-mission/): Our vision is a foundation for the future of digital existence. Our mission is to build representations with continuity, consent and honesty.
+- [Who we are](https://huzro.com/blog/who-we-are/): Huzro is an independent technology project building digital representation, the Digital Home and the Digital World, with consent and honesty at the centre.
+- [The technology behind Huzro](https://huzro.com/blog/the-technology-behind-huzro/): An Android agent, a lightweight Digital Home server, a model router and a state-based Digital World. How Huzro is built and why.
+- [The philosophy of Huzro: five foundations](https://huzro.com/blog/the-philosophy-of-huzro/): Identity, memory, agency, society and existence. Five questions every digital representation has to answer to continue.
+- [What happens to us when biological life ends?](https://huzro.com/blog/what-happens-to-us-when-biological-life-ends/): An honest look at death, memory and digital continuation: what a representation can preserve, what it cannot, and why that line matters.
+- [What is digital existence?](https://huzro.com/blog/what-is-digital-existence/): Digital existence is a representation that continues over time with identity, memory, relationships and the resources to stay active.
+- [What is a Digital World?](https://huzro.com/blog/what-is-a-digital-world/): A Digital World is a persistent place where representations live, work, meet and build history. Huzro's starts as a world of state, not graphics.
+- [What is $HUZRO?](https://huzro.com/blog/what-is-huzro-coin/): Huzro Coin ($HUZRO) is the token of the Huzro ecosystem on Solana: used for Pay for Existence and Partnership Programme rewards.
+- [How the Huzro economy circulates](https://huzro.com/blog/how-the-huzro-economy-circulates/): Exist, act, create value, sustain, continue. How value flows between representations, supporters, the community fund and partners in Huzro.
+- [The digital afterlife: what it is and what it is not](https://huzro.com/blog/digital-afterlife/): Grief bots, memorial accounts and digital representations are often called a digital afterlife. What the term should mean, and what Huzro builds.
+- [Digital me: living alongside your representation](https://huzro.com/blog/digital-me/): Your digital me starts while you are alive. It learns how you work, helps you every day and grows into a representation that can continue.
+- [Biotechnology, mind uploading and the limits of today's technology](https://huzro.com/blog/biotechnology-mind-uploading-and-the-limits-of-todays-technology/): Brain scanning, brain-computer interfaces and mind uploading: where science is, where it is not, and why Huzro builds on what works today.
+- [Capturing memory with smart glasses, cameras and other devices](https://huzro.com/blog/memory-from-smart-glasses-cameras-and-devices/): Smart glasses, wearables, home cameras and phones can enrich a representation's memory. How to do it with consent, and where the line is.
+- [Digital human cloning: consent, disclosure and the line we will not cross](https://huzro.com/blog/digital-human-cloning/): Voice clones, face clones and AI personas raise hard questions. How Huzro builds representations, not impersonations.
+
+## Languages
+- English: https://huzro.com
+- Bahasa Indonesia: https://id.huzro.com
+- 한국어: https://ko.huzro.com
+- 中文: https://zh.huzro.com
+- हिन्दी: https://hi.huzro.com
+
+## Glossary
+https://huzro.com/glossary/
+
+## Huzro World (3D)
+https://huzro.com/world/
