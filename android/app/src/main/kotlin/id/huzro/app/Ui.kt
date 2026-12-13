@@ -400,6 +400,41 @@ fun TwinScreen(app: HuzroApp, tick: Int, onNavigate: (Int) -> Unit) {
     }
 }
 
+/** Three choices for one feature: follow the main setting, ask first, or automatic. */
+@Composable
+private fun AutoChoiceChips(choice: String, onPick: (String) -> Unit) {
+    ChipRow {
+        GlassChip("Follow main setting", choice == AutoSettings.GLOBAL) { onPick(AutoSettings.GLOBAL) }
+        GlassChip("Ask me first", choice == AutoSettings.ASK) { onPick(AutoSettings.ASK) }
+        GlassChip("Automatic", choice == AutoSettings.AUTO) { onPick(AutoSettings.AUTO) }
+    }
+}
+
+/** One main switch for all of Huzro, a choice per feature, and the plain list of what always asks. */
+@Composable
+private fun AutoModeCard(app: HuzroApp, autonomy: Autonomy) {
+    var t by remember { mutableIntStateOf(0) }
+    val global = remember(t) { AutoSettings.global(app) }
+    GlassCard {
+        Title("Ask me first or automatic")
+        Caption("Choose whether Huzro checks with you before it acts, or just does it. This covers customer replies, posting, your commands in other apps (like making a picture in Gemini) and schedules.")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GlassChip("Ask me first", !global) { AutoSettings.setGlobal(app, false); t++ }
+            GlassChip("Automatic (no asking)", global) { AutoSettings.setGlobal(app, true); t++ }
+        }
+        if (autonomy == Autonomy.PERMISSION) Caption("The governor is set to Permission, so Huzro asks before every action, whatever you choose here.")
+        Gap(8.dp)
+        AutoSettings.FEATURES.forEach { (f, label) ->
+            Text(tx(label), color = Mono.Sub, fontSize = 13.sp)
+            val choice = remember(t) { AutoSettings.override(app, f) }
+            AutoChoiceChips(choice) { AutoSettings.setOverride(app, f, it); t++ }
+            Gap(4.dp)
+        }
+        Gap(6.dp)
+        Caption("Even in automatic, Huzro always asks you before it: pays, buys or moves money; deletes anything; touches passwords, personal data, permissions or account settings; sends text with a link, a long number, a code, OTP or PIN, or words about transfers and payments; or acts because of someone else\u2019s message (other than a plain customer reply). Customer replies also ask when they mention prices, discounts, refunds or shipping, or come from an app you didn\u2019t switch on.")
+    }
+}
+
 /** 24/7 chat and customer replies: per-app switches, human-like pacing, battery and notification checks, stop. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
@@ -415,11 +450,9 @@ private fun AutopilotCard(app: HuzroApp) {
         PrefSwitch(app, "autopilot", "Auto-reply to chats") { t++ }
         Gap(6.dp)
         Caption("How replies are sent")
-        val auto = remember(t) { Autopilot.autoMode(app) }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            GlassChip("Ask me first", !auto) { app.prefs().edit().putString("autopilot_mode", "ask").apply(); AppLog.i("Autopilot: approval mode"); t++ }
-            GlassChip("Auto (no asking)", auto) { app.prefs().edit().putString("autopilot_mode", "auto").apply(); AppLog.i("Autopilot: auto mode"); t++ }
-        }
+        val choice = remember(t) { AutoSettings.override(app, id.huzro.core.AutoFeature.CS_REPLIES) }
+        val auto = remember(t) { AutoSettings.isAuto(app, id.huzro.core.AutoFeature.CS_REPLIES) }
+        AutoChoiceChips(choice) { AutoSettings.setOverride(app, id.huzro.core.AutoFeature.CS_REPLIES, it); t++ }
         Caption(if (auto) "Plain replies are sent right away. Huzro still asks you when a reply mentions money, prices, discounts, refunds, codes, links or long numbers."
             else "Each reply waits for your approval on the phone or in Telegram.")
         Gap(6.dp)
@@ -757,6 +790,8 @@ fun AgentsScreen(app: HuzroApp, tick: Int) {
             Text(tx("Situation"), color = Mono.Sub, fontSize = 13.sp)
             ChipRow { Situation.values().forEach { s -> GlassChip(s.name.lowercase(), situation == s) { situation = s; app.situation = s } } }
         }
+
+        AutoModeCard(app, mode)
 
         if (!app.simpleMode()) GlassCard {
             Title("Device tools")

@@ -144,7 +144,7 @@ On the phone (important for itel/Infinix/Tecno):
 2. Tap the apps Huzro should answer (green = on). Only apps installed on the phone are shown.
 3. Make sure **Notification access** and **Exempt from battery saver** show as done. On Xiaomi, Oppo, Vivo and Samsung, also set Huzro's battery to "No restrictions" and lock it in Recent apps.
 4. When a chat arrives, Huzro waits until you're not using the phone, pauses 20 to 90 seconds like a person, opens the app, reads the conversation and drafts a reply in your style.
-5. Choose **How replies are sent**: **Ask me first** (each reply waits for your approval on the phone or in Telegram) or **Auto (no asking)** (plain replies go right away; Huzro still asks when a reply mentions money, prices, discounts, refunds, codes, links or long numbers). Send limits per app (Settings → Limits) still apply against bans.
+5. Choose **How replies are sent**: **Follow main setting**, **Ask me first** (each reply waits for your approval on the phone or in Telegram) or **Automatic** (plain replies go right away; Huzro still asks when a reply mentions money, prices, discounts, refunds, shipping, codes, links or long numbers). Send limits per app (Settings → Limits) still apply against bans.
 6. **Stop all** (or the Stop button on Home, or /stop in Telegram) cancels the running reply and drops every waiting message.
 
 **Goals in other apps** (no API needed): type a goal like "open Gemini, make a picture of a coffee shop logo, save it to the gallery". Huzro reads the screen, waits for slow apps (up to 30 seconds per wait, repeated until the result shows), then saves it with the app's own button. Posting it anywhere asks you first.
@@ -152,6 +152,14 @@ On the phone (important for itel/Infinix/Tecno):
 ## PHASE 8 (optional) Device tools, approval rate, schedules
 
 **Device tools**: **Agents → Device tools** tab: turn off the tools you do not want (phone, SMS, contacts, calendar, location, web, files, settings, shell, etc.). Tools marked ⚠ need a permission/Shizuku/notification access first.
+
+**Ask me first or automatic** (Agents tab): one main switch for all of Huzro, plus a choice per feature (**Customer replies**, **Posting**, **Your commands in apps** such as making a picture in Gemini, **Schedules & routines**): Follow main setting, Ask me first, or Automatic. Even in Automatic, Huzro always asks before it:
+- pays, buys or moves money;
+- deletes anything;
+- touches passwords, personal data, permissions or account settings, or does anything that can't be undone;
+- sends text with a link, a long number, a code/OTP/PIN, or words about transfers and payments, or text over 2000 characters;
+- acts because of someone else's message, other than a plain customer reply (customer replies also ask when they mention prices, discounts, refunds or shipping, are over 600 characters, or come from an app you didn't switch on).
+Autonomy **Permission** always asks, whatever you choose here.
 
 **Autonomy mode**: **Agents** tab: Auto / Semi-auto / Permission. Semi-auto = important actions ask for permission, and your answers are learned.
 

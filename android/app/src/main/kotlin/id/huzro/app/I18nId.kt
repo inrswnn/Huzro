@@ -518,6 +518,21 @@ object IdText {
         "Cheap, strong for text." to "Murah, kuat untuk teks.",
         "Cloud API" to "API cloud",
         "on phone" to "di HP",
+        "Follow main setting" to "Ikuti pengaturan utama",
+        "Automatic" to "Otomatis",
+        "Automatic (no asking)" to "Otomatis (tanpa tanya)",
+        "Ask me first or automatic" to "Tanya saya dulu atau otomatis",
+        "Choose whether Huzro checks with you before it acts, or just does it. This covers customer replies, posting, your commands in other apps (like making a picture in Gemini) and schedules." to "Pilih apakah Huzro tanya Anda dulu sebelum bertindak, atau langsung jalan. Ini berlaku untuk balasan pelanggan, posting, perintah Anda di app lain (misalnya bikin gambar di Gemini), dan jadwal.",
+        "The governor is set to Permission, so Huzro asks before every action, whatever you choose here." to "Pengatur otonomi sedang di mode Izin, jadi Huzro tetap tanya sebelum setiap tindakan, apa pun pilihan di sini.",
+        "Customer replies" to "Balasan pelanggan",
+        "Posting" to "Posting",
+        "Your commands in apps" to "Perintah Anda di app",
+        "Schedules & routines" to "Jadwal & rutinitas",
+        "Even in automatic, Huzro always asks you before it: pays, buys or moves money; deletes anything; touches passwords, personal data, permissions or account settings; sends text with a link, a long number, a code, OTP or PIN, or words about transfers and payments; or acts because of someone else’s message (other than a plain customer reply). Customer replies also ask when they mention prices, discounts, refunds or shipping, or come from an app you didn’t switch on." to "Walau otomatis, Huzro selalu tanya Anda dulu sebelum: membayar, membeli, atau memindahkan uang; menghapus apa pun; menyentuh kata sandi, data pribadi, izin, atau pengaturan akun; mengirim teks berisi link, nomor panjang, kode, OTP, atau PIN, atau kata soal transfer dan pembayaran; atau bertindak karena pesan orang lain (selain balasan pelanggan biasa). Balasan pelanggan juga ditanyakan kalau menyebut harga, diskon, refund, atau ongkir, atau datang dari app yang belum Anda nyalakan.",
+        "Model router from Indonesia, many models with one key. Tap List models to pick." to "Router model dari Indonesia, banyak model dengan satu key. Ketuk Daftar model untuk memilih.",
+        "Many open models with one key. Tap List models to pick." to "Banyak model terbuka dengan satu key. Ketuk Daftar model untuk memilih.",
+        "Fast open models. Tap List models to pick." to "Model terbuka yang cepat. Ketuk Daftar model untuk memilih.",
+        "One key for hundreds of models, including :free variants. Tap List models to pick." to "Satu key untuk ratusan model, termasuk varian :free. Ketuk Daftar model untuk memilih.",
         )
     }
 }

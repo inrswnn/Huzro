@@ -14,8 +14,8 @@ android {
         applicationId = "id.huzro.app"
         minSdk = 33          // Android 13+
         targetSdk = 35
-        versionCode = 17
-        versionName = "0.13.0"
+        versionCode = 18
+        versionName = "0.14.0"
         // Real Android phones only need ARM; x86 (emulator) libraries are dropped so the APK is much smaller.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
