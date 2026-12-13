@@ -123,4 +123,5 @@ ID = {
  "chat_hint": "Ketuk penghuni untuk ngobrol dengannya.",
  "chat_nonprofit": "Huzro adalah proyek nonprofit. Biaya ngobrol ini dibayar dari uang pribadi developer, jadi mohon gunakan dengan bijak.",
  "chat_left": "Sisa {k} chat hari ini",
+ "ft_privacy": "Kebijakan privasi",
 }

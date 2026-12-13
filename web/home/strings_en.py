@@ -123,4 +123,5 @@ EN = {
  "chat_hint": "Tap a resident to chat with them.",
  "chat_nonprofit": "Huzro is non-profit. These chats are paid for from the developer's own pocket, so please use them wisely.",
  "chat_left": "{k} chats left today",
+ "ft_privacy": "Privacy policy",
 }
