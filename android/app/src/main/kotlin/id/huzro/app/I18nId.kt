@@ -479,7 +479,7 @@ object IdText {
         "Needed" to "Wajib",
         "Optional" to "Opsional",
         "Accessibility switch greyed out?" to "Tombol Aksesibilitas abu-abu?",
-        "Android locks this for apps installed from a file. Open App info, tap the ⋮ menu at the top right, choose "Allow restricted settings", confirm with your PIN, then come back and turn on Accessibility." to "Android mengunci ini untuk app yang dipasang dari file. Buka Info aplikasi, ketuk menu ⋮ di kanan atas, pilih \"Izinkan setelan terbatas\", konfirmasi dengan PIN Anda, lalu kembali dan nyalakan Aksesibilitas.",
+        "Android locks this for apps installed from a file. Open App info, tap the ⋮ menu at the top right, choose \"Allow restricted settings\", confirm with your PIN, then come back and turn on Accessibility." to "Android mengunci ini untuk app yang dipasang dari file. Buka Info aplikasi, ketuk menu ⋮ di kanan atas, pilih \"Izinkan setelan terbatas\", konfirmasi dengan PIN Anda, lalu kembali dan nyalakan Aksesibilitas.",
         "Open App info" to "Buka Info aplikasi",
         "Last step. Please read how Huzro protects you and what you agree to." to "Langkah terakhir. Baca dulu cara Huzro melindungi Anda dan apa yang Anda setujui.",
         "Got it" to "Oke, paham",
@@ -487,7 +487,7 @@ object IdText {
         "Listening…" to "Mendengarkan…",
         "online" to "online",
         "offline" to "offline",
-        "Tell me what you need, by typing or with the mic. For example: "remind me to call Budi at 3 pm" or "reply to new WhatsApp orders". I always ask before sending money." to "Bilang saja apa yang Anda perlu, lewat ketikan atau mikrofon. Misalnya: \"ingatkan saya telepon Budi jam 3 sore\" atau \"balas pesanan WhatsApp yang baru\". Saya selalu tanya dulu sebelum mengirim uang.",
+        "Tell me what you need, by typing or with the mic. For example: \"remind me to call Budi at 3 pm\" or \"reply to new WhatsApp orders\". I always ask before sending money." to "Bilang saja apa yang Anda perlu, lewat ketikan atau mikrofon. Misalnya: \"ingatkan saya telepon Budi jam 3 sore\" atau \"balas pesanan WhatsApp yang baru\". Saya selalu tanya dulu sebelum mengirim uang.",
         )
     }
 }
