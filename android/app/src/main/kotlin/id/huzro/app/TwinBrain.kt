@@ -203,6 +203,9 @@ object Autopilot {
 
     fun enabled(app: HuzroApp) = app.prefs().getBoolean("autopilot", false)
 
+    /** "ask" (default): every reply waits for approval. "auto": plain chat replies go without asking (CsAutoReply). */
+    fun autoMode(app: HuzroApp) = app.prefs().getString("autopilot_mode", "ask") == "auto"
+
     fun apps(app: HuzroApp): Set<String> =
         app.prefs().getString("autopilot_apps", null)?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet() ?: defaultApps
 

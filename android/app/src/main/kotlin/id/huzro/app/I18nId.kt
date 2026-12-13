@@ -501,6 +501,12 @@ object IdText {
         "Each reply is sent only after your approval (on the phone or in Telegram). Send limits per app still apply." to "Setiap balasan baru dikirim setelah Anda setujui (di HP atau di Telegram). Batas kirim per app tetap berlaku.",
         "Waiting to be answered" to "Menunggu dibalas",
         "Stop all" to "Hentikan semua",
+        "How replies are sent" to "Cara balasan dikirim",
+        "Ask me first" to "Tanya saya dulu",
+        "Auto (no asking)" to "Otomatis (tanpa tanya)",
+        "Plain replies are sent right away. Huzro still asks you when a reply mentions money, prices, discounts, refunds, codes, links or long numbers." to "Balasan biasa langsung terkirim. Huzro tetap tanya Anda kalau balasannya menyebut uang, harga, diskon, refund, kode, link, atau nomor panjang.",
+        "Each reply waits for your approval on the phone or in Telegram." to "Setiap balasan menunggu persetujuan Anda di HP atau di Telegram.",
+        "Send limits per app still apply, and every reply is listed in Activity." to "Batas kirim per app tetap berlaku, dan setiap balasan tercatat di Aktivitas.",
         )
     }
 }

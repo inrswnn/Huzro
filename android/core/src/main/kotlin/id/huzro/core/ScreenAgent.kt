@@ -246,6 +246,7 @@ object ActionMapper {
         val consequential = action in setOf(ActionKind.SEND, ActionKind.PURCHASE, ActionKind.DELETE, ActionKind.PUBLISH, ActionKind.CONFIGURE)
         if (consequential && stepOp != "send_sms" && toolSpec == null) {
             title = "$title in ${snap.packageName}" + (lastTyped?.let { " — message: “${it.take(80)}”" } ?: "")
+            lastTyped?.let { args["message"] = it.take(1000) }
         }
         if (label.isNotBlank() && "label" !in args) args["label"] = label.take(120)
         return RiskClassifier.elevate(Step(

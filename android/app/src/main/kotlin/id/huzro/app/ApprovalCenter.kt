@@ -54,6 +54,19 @@ object ApprovalCenter : Approver {
 
     override suspend fun approve(step: Step, reason: String): Boolean {
         val app = HuzroApp.instance
+        // Customer replies in the owner's chosen "auto" mode: a plain chat reply goes without asking (see CsAutoReply).
+        val cs = runCatching {
+            id.huzro.core.CsAutoReply.check(step, Autopilot.autoMode(app),
+                Autopilot.enabled(app) && TaskQueue.current.value?.source == "autopilot", Autopilot.apps(app))
+        }.getOrNull()
+        if (cs?.allow == true) {
+            lastAuto = true
+            AppLog.i("Customer reply sent without asking (auto mode): ${step.title}")
+            TwinRecorder.log(EventKind.APPROVAL, EventSource.SYSTEM, step.environment, step.title, "auto mode (customer reply)",
+                mapOf("action" to step.action.name, "ctx" to step.args["ctx"].orEmpty()))
+            return true
+        }
+        if (cs != null && Autopilot.autoMode(app) && TaskQueue.current.value?.source == "autopilot") AppLog.i("Auto mode asks you this time: ${cs.reason}")
         val preview = runCatching { app.approvals.decideOnTimeout(step, app.autoApproveSettings()) }.getOrNull()
         val p = Pending(UUID.randomUUID().toString().take(8), step, step.title, reason, System.currentTimeMillis(), CompletableDeferred(), preview)
         pending.value = p

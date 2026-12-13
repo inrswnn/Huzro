@@ -144,7 +144,7 @@ On the phone (important for itel/Infinix/Tecno):
 2. Tap the apps Huzro should answer (green = on). Only apps installed on the phone are shown.
 3. Make sure **Notification access** and **Exempt from battery saver** show as done. On Xiaomi, Oppo, Vivo and Samsung, also set Huzro's battery to "No restrictions" and lock it in Recent apps.
 4. When a chat arrives, Huzro waits until you're not using the phone, pauses 20 to 90 seconds like a person, opens the app, reads the conversation and drafts a reply in your style.
-5. Each reply asks for your approval, on the phone or in Telegram. Send limits per app (Settings → Limits) still apply against bans.
+5. Choose **How replies are sent**: **Ask me first** (each reply waits for your approval on the phone or in Telegram) or **Auto (no asking)** (plain replies go right away; Huzro still asks when a reply mentions money, prices, discounts, refunds, codes, links or long numbers). Send limits per app (Settings → Limits) still apply against bans.
 6. **Stop all** (or the Stop button on Home, or /stop in Telegram) cancels the running reply and drops every waiting message.
 
 **Goals in other apps** (no API needed): type a goal like "open Gemini, make a picture of a coffee shop logo, save it to the gallery". Huzro reads the screen, waits for slow apps (up to 30 seconds per wait, repeated until the result shows), then saves it with the app's own button. Posting it anywhere asks you first.

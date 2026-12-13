@@ -414,6 +414,15 @@ private fun AutopilotCard(app: HuzroApp) {
         Caption("When a chat arrives in an app you switch on, Huzro opens that app, reads the conversation and replies in your style. It waits until you\u2019re not using the phone, pauses like a person before answering, and never promises prices, stock or refunds it doesn\u2019t know.")
         PrefSwitch(app, "autopilot", "Auto-reply to chats") { t++ }
         Gap(6.dp)
+        Caption("How replies are sent")
+        val auto = remember(t) { Autopilot.autoMode(app) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GlassChip("Ask me first", !auto) { app.prefs().edit().putString("autopilot_mode", "ask").apply(); AppLog.i("Autopilot: approval mode"); t++ }
+            GlassChip("Auto (no asking)", auto) { app.prefs().edit().putString("autopilot_mode", "auto").apply(); AppLog.i("Autopilot: auto mode"); t++ }
+        }
+        Caption(if (auto) "Plain replies are sent right away. Huzro still asks you when a reply mentions money, prices, discounts, refunds, codes, links or long numbers."
+            else "Each reply waits for your approval on the phone or in Telegram.")
+        Gap(6.dp)
         Caption("Apps to answer")
         if (list.isEmpty()) Caption("No chat or shop apps found on this phone yet.")
         androidx.compose.foundation.layout.FlowRow(
@@ -437,7 +446,7 @@ private fun AutopilotCard(app: HuzroApp) {
         PrefText(app, "autopilot_cooldown", "Gap per sender (minutes)", "10", number = true)
         PrefText(app, "autopilot_pause_min", "Pause before replying, shortest (seconds)", "20", number = true)
         PrefText(app, "autopilot_pause_max", "Pause before replying, longest (seconds)", "90", number = true)
-        Caption("Each reply is sent only after your approval (on the phone or in Telegram). Send limits per app still apply.")
+        Caption("Send limits per app still apply, and every reply is listed in Activity.")
         Gap(6.dp)
         val waiting = remember(t) { Autopilot.waiting() }
         Row(verticalAlignment = Alignment.CenterVertically) {
