@@ -28,7 +28,7 @@ HUZRO_TOKEN=$TOKEN
 HUZRO_DATA=/var/lib/huzro
 HUZRO_ADDR=127.0.0.1:8787
 TZ=Asia/Jakarta
-# Telegram bot (optional). Set TELEGRAM_CHAT_ID to your own chat id, or leave it empty and send
+# Telegram bot (optional; only the paid Huzro server build has it, the open server ignores these). Set TELEGRAM_CHAT_ID to your own chat id, or leave it empty and send
 # "/start <claim code>" to the bot; the code is printed in the log: journalctl -u huzro | grep claim
 TELEGRAM_TOKEN=
 TELEGRAM_CHAT_ID=

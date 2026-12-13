@@ -10,39 +10,6 @@ import (
 )
 
 // A fresh server's bot must not be claimable by whoever sends /start first; only the claim code works, once.
-func TestTelegramOwnerClaim(t *testing.T) {
-	s, _ := newTestServer(t)
-	s.cfg.TelegramToken = "x"
-	s.tg = NewTelegram(s)
-	cap := &tgCapture{}
-	s.tg.sendHook = cap.hook
-
-	code := s.ownerClaimCode()
-	if len(code) != 12 {
-		t.Fatalf("claim code %q", code)
-	}
-	s.tg.handle(tgMsg("666", "/start"))
-	if s.ownerChat() != "" {
-		t.Fatal("a bare /start claimed the bot")
-	}
-	s.tg.handle(tgMsg("666", "/start WRONGCODE123"))
-	if s.ownerChat() != "" {
-		t.Fatal("a wrong code claimed the bot")
-	}
-	s.tg.handle(tgMsg("100", "/start "+code))
-	if s.ownerChat() != "100" {
-		t.Fatalf("owner chat = %q after the right code", s.ownerChat())
-	}
-	if s.ownerClaimCode() != "" {
-		t.Fatal("claim code still offered after the bot was claimed")
-	}
-	s.tg.handle(tgMsg("666", "/start "+code))
-	if s.ownerChat() != "100" {
-		t.Fatal("a used code claimed the bot again")
-	}
-}
-
-// A name taken from a URL can never address another account's phone, for the owner or a buyer.
 func TestDevKeyCannotReachOtherAccounts(t *testing.T) {
 	for _, c := range []struct {
 		acct int64

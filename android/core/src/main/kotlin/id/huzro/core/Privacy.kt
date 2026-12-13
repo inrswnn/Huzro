@@ -69,11 +69,18 @@ object PrivacyFilter {
 object SnapshotComposer {
     data class Parts(val profile: String, val style: String, val memoryDigest: String, val preferences: String)
 
-    fun compose(ownerName: String, memories: List<MemoryItem>, moments: List<Moment>, insights: List<TwinInsight>): Parts {
-        val style = insights.firstOrNull { it.kind == InsightKind.STYLE }
-            ?.let { it.text + "\n" + PrivacyFilter.clean(it.meta["examples"].orEmpty()) }
+    /**
+     * [styleText] is a written description of how the owner writes, [styleExamples] a few sample lines,
+     * [preferences] short statements of what the owner prefers. All of them are cleaned before use.
+     */
+    fun compose(
+        ownerName: String, memories: List<MemoryItem>, moments: List<Moment>,
+        styleText: String?, styleExamples: String = "", preferences: List<String> = emptyList(),
+    ): Parts {
+        val style = styleText
+            ?.let { it + "\n" + PrivacyFilter.clean(styleExamples) }
             ?.let { PrivacyFilter.clean(it) }?.take(1500).orEmpty().ifBlank { "Not enough samples yet." }
-        val prefs = insights.filter { it.kind == InsightKind.PREFERENCE }.map { PrivacyFilter.clean(it.text) }.filter { it.isNotBlank() }
+        val prefs = preferences.map { PrivacyFilter.clean(it) }.filter { it.isNotBlank() }
             .joinToString("; ").take(1000)
         val profile = memories.filter { (it.source == "chat" || it.certainty == Certainty.CONFIRMED) && it.privacy != Privacy.SENSITIVE }
             .sortedByDescending { it.importance }.map { PrivacyFilter.clean(it.text) }.filter { it.isNotBlank() }.take(8)

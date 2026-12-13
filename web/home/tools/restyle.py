@@ -89,7 +89,7 @@ for d, _, fs in os.walk(ROOT):
         if rel_in == "index.html":  # the homepages are built separately
             continue
         s = HDR.sub(lambda m: header(LANG[lang], rel_in), s, count=1)
-        # the call to action at the end of each article: the app is free, so it asks people to join the waitlist
+        # the call to action at the end of each article asks people to join the waitlist
         s = re.sub(r'(<a class="pill dark" href="/#get">)[^<]+(</a>)', lambda m: m.group(1) + LANG[lang]["cta_free"] + m.group(2), s)
         s = re.sub(r"(styles|tool)\.css\?v=[0-9a-z]+", rf"\1.css?v={VER}", s)
         s = s.replace('<meta name="theme-color" content="#1C1C1B">', '<meta name="theme-color" content="#0E0E0D">')
@@ -98,25 +98,35 @@ for d, _, fs in os.walk(ROOT):
             changed += 1
 print("pages changed:", changed)
 
-# "Who we are": Huzro is free now, so the sentence about buying it points to the waitlist instead
+# "Who we are": the sentence about buying Huzro points to the waitlist instead.
+# Huzro is a paid app; Huzro Legacy is free and open source. The second string in each tuple is the
+# older "Huzro is free" wording an earlier run wrote, so a re-run also corrects pages that already have it.
 FREE = {
-    "blog/who-we-are/index.html": ("That is also where you can buy Huzro and Huzro Legacy.",
-                                   'Huzro is free: <a href="/#get">join the waitlist</a> and we send you the app.'),
-    "id/blog/who-we-are/index.html": ("Di sana juga kamu bisa membeli Huzro dan Huzro Legacy.",
-                                      'Huzro gratis: <a href="/#get">gabung waitlist</a> dan kami kirim aplikasinya ke kamu.'),
-    "ko/blog/who-we-are/index.html": ("거기서 Huzro와 Huzro Legacy를 구매할 수도 있습니다.",
-                                      'Huzro는 무료입니다. <a href="/#get">대기자 명단에 등록</a>하시면 앱을 보내 드립니다.'),
-    "zh/blog/who-we-are/index.html": ("，你也可以在那里购买 Huzro 和 Huzro Legacy。",
-                                      '。Huzro 免费：<a href="/#get">加入等候名单</a>，我们会把应用发给你。'),
-    "hi/blog/who-we-are/index.html": ("वहीं आप Huzro और Huzro Legacy ख़रीद भी सकते हैं।",
-                                      'Huzro मुफ़्त है: <a href="/#get">वेटलिस्ट से जुड़ें</a> और हम आपको ऐप भेजेंगे।'),
+    "blog/who-we-are/index.html": (("That is also where you can buy Huzro and Huzro Legacy.",
+                                    'Huzro is free: <a href="/#get">join the waitlist</a> and we send you the app.'),
+                                   'Huzro is a paid app and Huzro Legacy is free and open source: <a href="/#get">join the waitlist</a> and we send you the app.'),
+    "id/blog/who-we-are/index.html": (("Di sana juga kamu bisa membeli Huzro dan Huzro Legacy.",
+                                       'Huzro gratis: <a href="/#get">gabung waitlist</a> dan kami kirim aplikasinya ke kamu.'),
+                                      'Huzro adalah aplikasi berbayar dan Huzro Legacy gratis serta open source: <a href="/#get">gabung waitlist</a> dan kami kirim aplikasinya ke kamu.'),
+    "ko/blog/who-we-are/index.html": (("거기서 Huzro와 Huzro Legacy를 구매할 수도 있습니다.",
+                                       'Huzro는 무료입니다. <a href="/#get">대기자 명단에 등록</a>하시면 앱을 보내 드립니다.'),
+                                      'Huzro는 유료 앱이고 Huzro Legacy는 무료 오픈소스입니다. <a href="/#get">대기자 명단에 등록</a>하시면 앱을 보내 드립니다.'),
+    "zh/blog/who-we-are/index.html": (("，你也可以在那里购买 Huzro 和 Huzro Legacy。",
+                                       '。Huzro 免费：<a href="/#get">加入等候名单</a>，我们会把应用发给你。'),
+                                      '。Huzro 是付费应用，Huzro Legacy 免费且开源：<a href="/#get">加入等候名单</a>，我们会把应用发给你。'),
+    "hi/blog/who-we-are/index.html": (("वहीं आप Huzro और Huzro Legacy ख़रीद भी सकते हैं।",
+                                       'Huzro मुफ़्त है: <a href="/#get">वेटलिस्ट से जुड़ें</a> और हम आपको ऐप भेजेंगे।'),
+                                      'Huzro एक सशुल्क ऐप है और Huzro Legacy मुफ़्त और ओपन सोर्स है: <a href="/#get">वेटलिस्ट से जुड़ें</a> और हम आपको ऐप भेजेंगे।'),
 }
-for rel, (a, b) in FREE.items():
+for rel, (olds, b) in FREE.items():
     p = os.path.join(ROOT, rel)
     s = open(p, encoding="utf-8").read()
-    if a not in s:
+    if b in s:
+        continue
+    hit = [a for a in olds if a in s]
+    if not hit:
         raise SystemExit(f"{rel}: sentence not found")
-    open(p, "w", encoding="utf-8").write(s.replace(a, b))
+    open(p, "w", encoding="utf-8").write(s.replace(hit[0], b))
 print("who-we-are pages updated:", len(FREE))
 left = []
 for d, _, fs in os.walk(ROOT):

@@ -40,9 +40,8 @@ func main() {
 	httpc := &http.Client{Timeout: 16 * time.Minute}
 	srv := &Server{cfg: cfg, db: db, hub: hub, loc: loc, httpc: httpc, kb: &KB{db: db, cfg: cfg, httpc: httpc}}
 	stop := make(chan struct{})
-	srv.syncOwnerChat()
-	if cfg.TelegramToken != "" {
-		srv.tg = NewTelegram(srv)
+	for _, f := range onStart {
+		f(srv)
 	}
 	go runScheduler(db, hub, cfg, loc, stop)
 	go srv.bodies().Run(stop)
@@ -57,17 +56,16 @@ func main() {
 		go srv.world.Run(stop)
 		go srv.runDialogues(stop)
 	}
+	if newMessenger != nil {
+		srv.tg = newMessenger(srv)
+	}
 	if srv.tg != nil {
-		srv.tg.world = srv.world
 		go srv.tg.Run(stop)
-		if code := srv.ownerClaimCode(); code != "" {
-			log.Printf("telegram: no owner chat yet; send \"/start %s\" to the bot to become its owner", code)
-		}
 	}
 
 	hs := &http.Server{Addr: cfg.Addr, Handler: srv.Routes(), ReadHeaderTimeout: 15 * time.Second}
 	go func() {
-		log.Printf("huzro-server %s listening on %s (brain: %s, telegram: %v)", Version, cfg.Addr, cfg.BrainMode, srv.tg != nil)
+		log.Printf("huzro-server %s listening on %s (brain: %s, messenger: %v)", Version, cfg.Addr, cfg.BrainMode, srv.tg != nil)
 		if err := hs.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatal(err)
 		}

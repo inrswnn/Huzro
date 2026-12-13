@@ -53,12 +53,6 @@ func TestWaitlistContact(t *testing.T) {
 func TestWaitlistFlow(t *testing.T) {
 	s, ts := newTestServer(t)
 	s.cfg.TrustProxyHeader = "x-forwarded-for"
-	s.cfg.TelegramToken = "x"
-	s.tg = NewTelegram(s)
-	cap := &tgCapture{}
-	s.tg.sendHook = cap.hook
-	s.db.Put("tg_chat", "100")
-	s.syncOwnerChat()
 
 	// preflight from the website gets CORS headers; another site does not
 	req, _ := http.NewRequest("OPTIONS", ts.URL+"/api/public/waitlist", nil)
@@ -75,17 +69,6 @@ func TestWaitlistFlow(t *testing.T) {
 		"country": "Indonesia", "reason": "I want my grandmother's stories kept.", "collaborate": true, "skills": []string{"research", "Translation", "hacking"}, "source": "X"}, "https://huzro.com", "1.1.1.1")
 	if code != 200 || m["ok"] != true || h.Get("access-control-allow-origin") != "https://huzro.com" {
 		t.Fatalf("sign-up: %d %v", code, m)
-	}
-	// the owner is told on Telegram
-	found := false
-	for _, msg := range cap.msgs {
-		if msg.Get("_method") == "sendMessage" && msg.Get("chat_id") == "100" && strings.Contains(msg.Get("text"), "Ana Putri · @ana_putri") &&
-			strings.Contains(msg.Get("text"), "Wants to collaborate: research, translation") && strings.Contains(msg.Get("text"), "country: Indonesia") {
-			found = true
-		}
-	}
-	if !found {
-		t.Fatal("owner not notified")
 	}
 	// duplicates are not stored twice; bad input is refused; the honeypot stores nothing
 	if _, m, _ := postWaitlist(t, ts, map[string]any{"name": "Ana", "contact": "@ANA_PUTRI", "platform": "ios"}, "https://huzro.com", "1.1.1.2"); m["already"] != true {

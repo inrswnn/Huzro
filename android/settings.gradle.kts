@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "huzro"
-include(":core", ":app")
+include(":core", ":shared", ":legacy")

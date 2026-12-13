@@ -99,14 +99,14 @@ func (s *Server) resolveToken(tok string) (Account, bool) {
 	if subtle.ConstantTimeCompare([]byte(tok), []byte(s.cfg.Token)) == 1 {
 		return Account{ID: ownerID, Name: "Owner", Role: "owner"}, true
 	}
-	row := s.db.One(`SELECT id,name,role,status,licence_until FROM accounts WHERE token_hash=? AND id<>1`, hashToken(tok))
+	row := s.db.One(`SELECT id,name,role,status FROM accounts WHERE token_hash=? AND id<>1`, hashToken(tok))
 	if row == nil || str(row["status"]) != "active" {
 		return Account{}, false
 	}
-	if until, _ := num(row["licence_until"]); until > 0 && until < now() {
-		return Account{}, false // licence expired
-	}
 	id, _ := num(row["id"])
+	if !accountAllowed(s, int64(id)) {
+		return Account{}, false
+	}
 	_, _ = s.db.Exec(`UPDATE accounts SET last_seen=? WHERE id=?`, now(), int64(id))
 	return Account{ID: int64(id), Name: str(row["name"]), Role: str(row["role"])}, true
 }
@@ -189,7 +189,7 @@ var guard = &limiter{}
 
 // CreateInvite makes a buyer account and a one-time invite code (valid for days). Only the code is shown;
 // the buyer turns it into their own token at /join, so the owner never sees a buyer's token.
-func (s *Server) CreateInvite(name string, licenceDays int) (int64, string, error) {
+func (s *Server) CreateInvite(name string) (int64, string, error) {
 	name = strings.TrimSpace(name)
 	if name == "" {
 		return 0, "", fmt.Errorf("name is empty")
@@ -197,11 +197,7 @@ func (s *Server) CreateInvite(name string, licenceDays int) (int64, string, erro
 	if r := []rune(name); len(r) > 60 {
 		name = string(r[:60])
 	}
-	lic := 0.0
-	if licenceDays > 0 {
-		lic = now() + float64(licenceDays)*86400
-	}
-	id, err := s.db.Exec(`INSERT INTO accounts(name,role,status,licence_until,created_at) VALUES(?,?,?,?,?)`, name, "member", "active", lic, now())
+	id, err := s.db.Exec(`INSERT INTO accounts(name,role,status,created_at) VALUES(?,?,?,?)`, name, "member", "active", now())
 	if err != nil {
 		return 0, "", err
 	}
@@ -235,124 +231,10 @@ func (s *Server) RedeemInvite(code string) (Account, string, error) {
 	return Account{ID: int64(id), Name: str(a["name"]), Role: "member"}, tok, nil
 }
 
-// NewPairCode makes a 10-minute code the account sends to the bot as /link CODE.
-func (s *Server) NewPairCode(acct int64) (string, float64) {
-	_, _ = s.db.Exec(`DELETE FROM pair_codes WHERE account_id=? OR expires<?`, acct, now())
-	code := randCode(6)
-	exp := now() + 600
-	_, _ = s.db.Exec(`INSERT INTO pair_codes(code,account_id,expires) VALUES(?,?,?)`, code, acct, exp)
-	return "HZ-" + code, exp
-}
-
-// LinkTelegram binds a Telegram chat to the account that made the pairing code.
-func (s *Server) LinkTelegram(code, chat string) (Account, error) {
-	c := normCode(code)
-	row := s.db.One(`SELECT account_id, expires FROM pair_codes WHERE code=?`, c)
-	if row == nil {
-		return Account{}, fmt.Errorf("code not found")
-	}
-	_, _ = s.db.Exec(`DELETE FROM pair_codes WHERE code=?`, c)
-	if exp, _ := num(row["expires"]); exp < now() {
-		return Account{}, fmt.Errorf("code expired")
-	}
-	id, _ := num(row["account_id"])
-	a := s.db.One(`SELECT id,name,role,status FROM accounts WHERE id=?`, int64(id))
-	if a == nil || str(a["status"]) != "active" {
-		return Account{}, fmt.Errorf("account not active")
-	}
-	_, _ = s.db.Exec(`UPDATE accounts SET tg_chat='' WHERE tg_chat=?`, chat) // a chat belongs to one account
-	if _, err := s.db.Exec(`UPDATE accounts SET tg_chat=? WHERE id=?`, chat, int64(id)); err != nil {
-		return Account{}, err
-	}
-	if int64(id) == ownerID {
-		s.db.Put("tg_chat", chat)
-	}
-	return Account{ID: int64(id), Name: str(a["name"]), Role: str(a["role"])}, nil
-}
-
-// UnlinkTelegram removes the account's Telegram chat.
-func (s *Server) UnlinkTelegram(acct int64) {
-	_, _ = s.db.Exec(`UPDATE accounts SET tg_chat='' WHERE id=?`, acct)
-	if acct == ownerID {
-		s.db.Put("tg_chat", "")
-	}
-}
-
-// accountForChat finds the active account linked to a Telegram chat.
-func (s *Server) accountForChat(chat string) (Account, bool) {
-	if chat == "" {
-		return Account{}, false
-	}
-	if chat == s.ownerChat() {
-		return Account{ID: ownerID, Name: "Owner", Role: "owner"}, true
-	}
-	row := s.db.One(`SELECT id,name,role,status FROM accounts WHERE tg_chat=? AND id<>1`, chat)
-	if row == nil || str(row["status"]) != "active" {
-		return Account{}, false
-	}
-	id, _ := num(row["id"])
-	return Account{ID: int64(id), Name: str(row["name"]), Role: str(row["role"])}, true
-}
-
-// ownerChat is TELEGRAM_CHAT_ID if set, else the chat that claimed the bot.
-func (s *Server) ownerChat() string {
-	if s.cfg.TelegramChat != "" {
-		return s.cfg.TelegramChat
-	}
-	if r := s.db.One(`SELECT tg_chat FROM accounts WHERE id=1`); r != nil && str(r["tg_chat"]) != "" {
-		return str(r["tg_chat"])
-	}
-	return s.db.Get("tg_chat", "")
-}
-
-// ownerClaimCode returns the one-time code that lets the owner claim the Telegram bot, or "" once an owner chat is set.
-func (s *Server) ownerClaimCode() string {
-	if s.ownerChat() != "" {
-		return ""
-	}
-	c := s.db.Get("tg_claim", "")
-	if c == "" {
-		c = randCode(12)
-		s.db.Put("tg_claim", c)
-	}
-	return c
-}
-
-// claimOwnerChat makes chat the owner's Telegram chat if code is the current claim code. The code then expires.
-func (s *Server) claimOwnerChat(chat, code string) bool {
-	want := s.ownerClaimCode()
-	got := strings.ToUpper(strings.NewReplacer(" ", "", "-", "").Replace(code))
-	if want == "" || subtle.ConstantTimeCompare([]byte(got), []byte(want)) != 1 {
-		return false
-	}
-	s.db.Put("tg_chat", chat)
-	_, _ = s.db.Exec(`UPDATE accounts SET tg_chat=? WHERE id=1`, chat)
-	s.db.Put("tg_claim", "")
-	return true
-}
-
-// chatFor returns the Telegram chat of an account ("" if none).
-func (s *Server) chatFor(acct int64) string {
-	if acct == ownerID {
-		return s.ownerChat()
-	}
-	if r := s.db.One(`SELECT tg_chat,status FROM accounts WHERE id=?`, acct); r != nil && str(r["status"]) == "active" {
-		return str(r["tg_chat"])
-	}
-	return ""
-}
-
-// syncOwnerChat copies the chat that claimed the bot before 1.2.0 into the owner account.
-func (s *Server) syncOwnerChat() {
-	if c := s.db.Get("tg_chat", ""); c != "" {
-		_, _ = s.db.Exec(`UPDATE accounts SET tg_chat=? WHERE id=1 AND (tg_chat IS NULL OR tg_chat='')`, c)
-	}
-}
-
 // AccountList is the owner's view of buyers: no tokens, no private data.
 func (s *Server) AccountList() []map[string]any {
-	rows, _ := s.db.Query(`SELECT id,name,role,status,licence_until,created_at,last_seen,
-	  (tg_chat IS NOT NULL AND tg_chat<>'') AS telegram, (token_hash IS NOT NULL AND token_hash<>'') AS joined
+	rows, _ := s.db.Query(`SELECT id,name,role,status,created_at,last_seen,
+	  (token_hash IS NOT NULL AND token_hash<>'') AS joined
 	  FROM accounts WHERE id<>1 ORDER BY id`)
 	out := []map[string]any{}
 	for _, r := range rows {
@@ -364,6 +246,7 @@ func (s *Server) AccountList() []map[string]any {
 			}
 		}
 		r["phones_online"] = online
+		s.addAccountFields(int64(id), r)
 		out = append(out, r)
 	}
 	return out

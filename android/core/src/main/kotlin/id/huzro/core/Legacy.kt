@@ -10,7 +10,7 @@ import java.security.spec.X509EncodedKeySpec
 import java.util.Base64
 
 /** SHA-256 hex of a string. */
-internal fun sha256(s: String): String =
+fun sha256(s: String): String =
     MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }
 
 // ============================================================================ signatures

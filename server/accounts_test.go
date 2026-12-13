@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"net/url"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 
@@ -14,7 +13,7 @@ import (
 
 func join(t *testing.T, s *Server, tsURL string, name string) (int64, string) {
 	t.Helper()
-	id, code, err := s.CreateInvite(name, 365)
+	id, code, err := s.CreateInvite(name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -195,130 +194,6 @@ func TestBuyersAreIsolated(t *testing.T) {
 	_ = po
 }
 
-type tgCapture struct {
-	mu   sync.Mutex
-	msgs []url.Values
-}
-
-func (c *tgCapture) hook(method string, f url.Values) map[string]any {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	f.Set("_method", method)
-	c.msgs = append(c.msgs, f)
-	return map[string]any{"ok": true, "result": map[string]any{"message_id": float64(len(c.msgs))}}
-}
-
-func (c *tgCapture) last(chat string) url.Values {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	for i := len(c.msgs) - 1; i >= 0; i-- {
-		if c.msgs[i].Get("chat_id") == chat {
-			return c.msgs[i]
-		}
-	}
-	return url.Values{}
-}
-
-func tgMsg(chat, text string) map[string]any {
-	return map[string]any{"message": map[string]any{"text": text, "chat": map[string]any{"id": chat, "type": "private"}}}
-}
-
-func TestTelegramSharedBot(t *testing.T) {
-	s, ts := newTestServer(t)
-	s.cfg.TelegramToken = "x"
-	s.tg = NewTelegram(s)
-	cap := &tgCapture{}
-	s.tg.sendHook = cap.hook
-	s.db.Put("tg_chat", "100") // the owner claimed the bot before 1.2.0
-	s.syncOwnerChat()
-
-	s.tg.SetCommands()
-	var def, own string
-	for _, m := range cap.msgs {
-		if m.Get("_method") == "setMyCommands" {
-			if m.Get("scope") == "" {
-				def = m.Get("commands")
-			} else if strings.Contains(m.Get("scope"), `"chat_id":100`) {
-				own = m.Get("commands")
-			}
-		}
-	}
-	if !strings.Contains(def, `"link"`) || strings.Contains(def, `"users"`) || !strings.Contains(own, `"users"`) || !strings.Contains(own, `"invite"`) {
-		t.Fatalf("menus: default=%s owner=%s", def, own)
-	}
-
-	_, budi := join(t, s, ts.URL, "Budi")
-	// a stranger only gets the welcome
-	s.tg.handle(tgMsg("200", "/status"))
-	if !strings.Contains(cap.last("200").Get("text"), "/link") {
-		t.Fatalf("stranger: %v", cap.last("200"))
-	}
-	s.tg.handle(tgMsg("200", "/link HZ-WRONG1"))
-	if !strings.Contains(cap.last("200").Get("text"), "did not work") {
-		t.Fatalf("bad code: %v", cap.last("200"))
-	}
-	// Budi makes a code and links his chat
-	_, b := call(t, ts, "POST", "/api/telegram/pair", nil, budi)
-	var p map[string]any
-	_ = json.Unmarshal(b, &p)
-	s.tg.handle(tgMsg("200", "/link "+strings.ToLower(str(p["code"]))))
-	if !strings.Contains(cap.last("200").Get("text"), `"Budi"`) {
-		t.Fatalf("link: %v", cap.last("200"))
-	}
-	if !strings.Contains(cap.last("100").Get("text"), "Budi") {
-		t.Fatalf("owner not told: %v", cap.last("100"))
-	}
-	// the code works once
-	s.tg.handle(tgMsg("300", "/link "+str(p["code"])))
-	if !strings.Contains(cap.last("300").Get("text"), "did not work") {
-		t.Fatalf("code reused: %v", cap.last("300"))
-	}
-	// Budi's /world is the public one; admin commands are not his
-	s.tg.handle(tgMsg("200", "/users"))
-	if !strings.Contains(cap.last("200").Get("text"), "Unknown command") {
-		t.Fatalf("buyer ran /users: %v", cap.last("200"))
-	}
-	// owner admin
-	s.tg.handle(tgMsg("100", "/users"))
-	if !strings.Contains(cap.last("100").Get("text"), "Budi") || !strings.Contains(cap.last("100").Get("text"), "Telegram") {
-		t.Fatalf("owner /users: %v", cap.last("100"))
-	}
-	s.tg.handle(tgMsg("100", "/invite Sari Wulan 30"))
-	if txt := cap.last("100").Get("text"); !strings.Contains(txt, "Sari Wulan") || !strings.Contains(txt, "HZ-") {
-		t.Fatalf("owner /invite: %v", txt)
-	}
-	// group chats are ignored
-	n := len(cap.msgs)
-	s.tg.handle(map[string]any{"message": map[string]any{"text": "/status", "chat": map[string]any{"id": "-5", "type": "group"}}})
-	if len(cap.msgs) != n {
-		t.Fatal("bot answered a group")
-	}
-	// Budi's phone asks for approval: Budi is informed without buttons, the owner hears nothing
-	pb := dialPhone(t, ts.URL, budi, "Phone")
-	ar, _ := json.Marshal(map[string]any{"type": "approval_request", "id": "ap1", "title": "Pay Rp 50.000", "reason": "transfer"})
-	_ = pb.Write(context.Background(), websocket.MessageText, ar)
-	if !waitFor(func() bool { return strings.Contains(cap.last("200").Get("text"), "Pay Rp 50.000") }) {
-		t.Fatalf("buyer approval notice: %v", cap.last("200"))
-	}
-	if cap.last("200").Get("reply_markup") != "" {
-		t.Fatal("buyer got approve buttons on Telegram")
-	}
-	if strings.Contains(cap.last("100").Get("text"), "Pay Rp 50.000") {
-		t.Fatal("owner saw a buyer's approval")
-	}
-	// even a forged callback from Budi's chat cannot approve
-	s.tg.handle(map[string]any{"callback_query": map[string]any{"id": "c1", "data": "ap:ap1:1", "from": map[string]any{"id": "200"}}})
-	if s.hub.ApprovalAccount("ap1") == 0 {
-		t.Fatal("approval vanished")
-	}
-	// unlink
-	s.tg.handle(tgMsg("200", "/unlink"))
-	s.tg.handle(tgMsg("200", "/status"))
-	if !strings.Contains(cap.last("200").Get("text"), "/link") {
-		t.Fatalf("still linked after /unlink: %v", cap.last("200"))
-	}
-}
-
 func TestUpgradeKeepsOwnerData(t *testing.T) {
 	dir := t.TempDir()
 	all := migrations
@@ -330,7 +205,6 @@ func TestUpgradeKeepsOwnerData(t *testing.T) {
 	}
 	_, _ = old.Exec(`INSERT INTO tasks(device,goal,source,status,created_at,updated_at,result) VALUES('Phone','old task','telegram','done',1,1,'')`)
 	_, _ = old.Exec(`INSERT INTO devices(name,last_seen,status) VALUES('Phone',1,'{}')`)
-	old.Put("tg_chat", "100")
 	old.Close()
 	migrations = all
 	db, err := OpenStore(dir)
@@ -343,13 +217,5 @@ func TestUpgradeKeepsOwnerData(t *testing.T) {
 	}
 	if r := db.One(`SELECT role FROM accounts WHERE id=1`); str(r["role"]) != "owner" {
 		t.Fatalf("owner account missing: %v", r)
-	}
-	s := &Server{cfg: Config{Token: tok}, db: db, hub: NewHub(db)}
-	s.syncOwnerChat()
-	if s.ownerChat() != "100" {
-		t.Fatalf("owner chat lost: %q", s.ownerChat())
-	}
-	if a, ok := s.accountForChat("100"); !ok || !a.Owner() {
-		t.Fatal("owner chat not recognised")
 	}
 }
