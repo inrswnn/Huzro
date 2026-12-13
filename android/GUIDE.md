@@ -137,6 +137,18 @@ On the phone (important for itel/Infinix/Tecno):
 
 ---
 
+## PHASE 7b (optional) Customer replies 24/7 and using other apps
+
+**Auto-reply to customers** (WhatsApp, WA Business, Shopee, Tokopedia, TikTok Shop and other chat apps):
+1. **Memory** tab → **Auto-reply to customers 24/7** → turn on **Auto-reply to chats**.
+2. Tap the apps Huzro should answer (green = on). Only apps installed on the phone are shown.
+3. Make sure **Notification access** and **Exempt from battery saver** show as done. On Xiaomi, Oppo, Vivo and Samsung, also set Huzro's battery to "No restrictions" and lock it in Recent apps.
+4. When a chat arrives, Huzro waits until you're not using the phone, pauses 20 to 90 seconds like a person, opens the app, reads the conversation and drafts a reply in your style.
+5. Each reply asks for your approval, on the phone or in Telegram. Send limits per app (Settings → Limits) still apply against bans.
+6. **Stop all** (or the Stop button on Home, or /stop in Telegram) cancels the running reply and drops every waiting message.
+
+**Goals in other apps** (no API needed): type a goal like "open Gemini, make a picture of a coffee shop logo, save it to the gallery". Huzro reads the screen, waits for slow apps (up to 30 seconds per wait, repeated until the result shows), then saves it with the app's own button. Posting it anywhere asks you first.
+
 ## PHASE 8 (optional) Device tools, approval rate, schedules
 
 **Device tools**: **Agents → Device tools** tab: turn off the tools you do not want (phone, SMS, contacts, calendar, location, web, files, settings, shell, etc.). Tools marked ⚠ need a permission/Shizuku/notification access first.

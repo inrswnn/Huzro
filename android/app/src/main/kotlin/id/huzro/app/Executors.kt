@@ -84,7 +84,7 @@ class UiExecutor(private val ctx: Context) : Executor {
                 else ExecResult(svc.tap(x, y) || svc.clickAtPoint(x.toInt(), y.toInt())).also { svc.awaitSettle() } // gesture first, node click as fallback
             }
             "enter" -> ExecResult(svc.enter()).also { svc.awaitSettle() }
-            "wait" -> { delay((a["seconds"]?.toLongOrNull() ?: 2L).coerceIn(1, 5) * 1000); ExecResult(true) }
+            "wait" -> { delay((a["seconds"]?.toLongOrNull() ?: 2L).coerceIn(1, 30) * 1000); ExecResult(true) }
             "type_text" -> {
                 val t = a["text"].orEmpty()
                 if (t.isBlank()) return ExecResult(false, "empty text")
@@ -123,7 +123,7 @@ private suspend fun shizukuFallback(step: Step): ExecResult {
         "recents" -> ShizukuBridge.key(187)
         "enter" -> ShizukuBridge.key(66)
         "type_text" -> ShizukuBridge.text(a["text"].orEmpty())
-        "wait" -> { delay((a["seconds"]?.toLongOrNull() ?: 2L).coerceIn(1, 5) * 1000); true }
+        "wait" -> { delay((a["seconds"]?.toLongOrNull() ?: 2L).coerceIn(1, 30) * 1000); true }
         "read_screen" -> true
         else -> return ExecResult(false, "op '${a["op"]}' needs accessibility")
     }

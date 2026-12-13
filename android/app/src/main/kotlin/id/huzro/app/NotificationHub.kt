@@ -37,7 +37,11 @@ class HuzroNotificationListener : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         put(sbn)
-        items[sbn.key]?.let { runCatching { Engines.onNotification(it.pkg, it.app, it.key, it.title, it.text) } }
+        items[sbn.key]?.let {
+            runCatching { Engines.onNotification(it.pkg, it.app, it.key, it.title, it.text) }
+            // 24/7 customer replies: notifications from apps the owner switched on (seller apps often don't mark them as MESSAGE).
+            (applicationContext as? HuzroApp)?.let { app -> runCatching { Autopilot.onNotification(app, it.pkg, it.title, it.text) } }
+        }
     }
     override fun onNotificationRemoved(sbn: StatusBarNotification) { items.remove(sbn.key); raw.remove(sbn.key) }
 

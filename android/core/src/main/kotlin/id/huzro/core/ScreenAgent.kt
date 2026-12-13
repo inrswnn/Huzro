@@ -90,6 +90,8 @@ Rules:
 - For questions/information (e.g. "where am I", "tomorrow's schedule", "last SMS"), use a READ tool, then answer in "message" with done=true. Write "message" in the language of the task.
 - History lines starting with RESULT are tool outputs; lines starting with SYSTEM, FAILED or UNCERTAIN are feedback about earlier actions.
 - FAST: when the next few actions are certain without seeing a new screen (e.g. type text then tap Send; type a search term then Enter), add "next":[{"op":"...","args":{},"effect":"...","expected":""}] with at most 3 actions. In "next" DON'T use element ids (the screen will change); use tap_text(text), type_text, enter, back, scroll, wait, open_app, tool. If unsure, leave "next" out.
+- Slow apps (AI image/video generators such as Gemini, uploads, rendering): after submitting, use wait(seconds up to 30) and read_screen, repeating until the result appears or a clear error shows. Don't tap again while it is still generating. To save an image or video, use the app's own Download/Save button and check it says saved.
+- Replying to a customer chat (WhatsApp Business, Shopee, Tokopedia, TikTok Shop and similar): open that app's chat inbox, find the newest unread chat from the named sender, read the last few messages first, then reply short and natural, like a person, without reusing the same wording every time. Never promise price, stock, discounts, refunds or delivery dates unless the task or memory states them; otherwise use need_user.
 - When the task is done according to the screen: done=true and a short message. Never invent success. If unsure or stuck: need_user.
 """
     }
@@ -208,7 +210,7 @@ object ActionMapper {
             }
             "back", "home", "recents", "notifications", "read_screen" -> { title = when (op) { "back" -> "Back"; "home" -> "Go home"; "recents" -> "Recent apps"; "notifications" -> "Open notifications"; else -> "Read the screen" }
                 if (op == "read_screen") base = ActionKind.READ }
-            "wait" -> { args["seconds"] = ((a["seconds"]?.toDoubleOrNull() ?: 2.0).coerceIn(1.0, 5.0)).toInt().toString(); title = "Wait ${args["seconds"]} s"; base = ActionKind.READ }
+            "wait" -> { args["seconds"] = ((a["seconds"]?.toDoubleOrNull() ?: 2.0).coerceIn(1.0, 30.0)).toInt().toString(); title = "Wait ${args["seconds"]} s"; base = ActionKind.READ }
             "open_app" -> {
                 val p = a["package"].orEmpty().ifBlank { a["name"].orEmpty() }.ifBlank { a["app"].orEmpty() }
                 if (p.isBlank()) throw PlanException("package or name required"); args["package"] = p; title = "Open $p"

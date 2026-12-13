@@ -395,15 +395,55 @@ fun TwinScreen(app: HuzroApp, tick: Int, onNavigate: (Int) -> Unit) {
         InsightsCard(app, ver)
         ApprovalCard(app)
 
-        GlassCard {
-            Title("Autopilot User 2.0")
-            Caption("Incoming chats are answered automatically in your writing style (+ VPS knowledge base). Only while you\u2019re not using the phone. SEND still goes through approval & per-sender approval rate.")
-            PrefSwitch(app, "autopilot", "Auto-reply to chats")
-            PrefText(app, "autopilot_apps", "Apps (package names, comma-separated)", Autopilot.apps(app).joinToString(","))
-            PrefText(app, "autopilot_idle", "Wait for phone idle (minutes)", "2", number = true)
-            PrefText(app, "autopilot_cooldown", "Gap per sender (minutes)", "10", number = true)
-        }
+        AutopilotCard(app)
         Spacer(Modifier.padding(bottom = 8.dp))
+    }
+}
+
+/** 24/7 chat and customer replies: per-app switches, human-like pacing, battery and notification checks, stop. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun AutopilotCard(app: HuzroApp) {
+    var t by remember { mutableIntStateOf(0) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val on = remember(t) { Autopilot.apps(app) }
+    val list = remember(t) { Autopilot.candidates(app) }
+    val pm = ctx.getSystemService(Context.POWER_SERVICE) as PowerManager
+    GlassCard {
+        Title("Auto-reply to customers 24/7")
+        Caption("When a chat arrives in an app you switch on, Huzro opens that app, reads the conversation and replies in your style. It waits until you\u2019re not using the phone, pauses like a person before answering, and never promises prices, stock or refunds it doesn\u2019t know.")
+        PrefSwitch(app, "autopilot", "Auto-reply to chats") { t++ }
+        Gap(6.dp)
+        Caption("Apps to answer")
+        if (list.isEmpty()) Caption("No chat or shop apps found on this phone yet.")
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            list.forEach { a ->
+                GlassChip(a.label, a.pkg in on) { Autopilot.setApp(app, a.pkg, a.pkg !in on); t++ }
+            }
+        }
+        Gap(8.dp)
+        StatusLine(HuzroNotificationListener.isEnabled(ctx), "Notification access", "Needed to notice chats that arrive at any time", "Allow") {
+            runCatching { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        }
+        StatusLine(pm.isIgnoringBatteryOptimizations(ctx.packageName), "Exempt from battery saver", "So the phone doesn\u2019t put Huzro to sleep at night", "Set") {
+            runCatching { ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        }
+        Caption("Some phones (Xiaomi, Oppo, Vivo, Samsung) also need Huzro set to \u201cNo restrictions\u201d and locked in Recent apps.")
+        Gap(6.dp)
+        PrefText(app, "autopilot_idle", "Wait for phone idle (minutes)", "2", number = true)
+        PrefText(app, "autopilot_cooldown", "Gap per sender (minutes)", "10", number = true)
+        PrefText(app, "autopilot_pause_min", "Pause before replying, shortest (seconds)", "20", number = true)
+        PrefText(app, "autopilot_pause_max", "Pause before replying, longest (seconds)", "90", number = true)
+        Caption("Each reply is sent only after your approval (on the phone or in Telegram). Send limits per app still apply.")
+        Gap(6.dp)
+        val waiting = remember(t) { Autopilot.waiting() }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Caption(tx("Waiting to be answered") + ": $waiting", Modifier.weight(1f))
+            PillButton("Stop all") { TaskQueue.stop(); t++ }
+        }
     }
 }
 

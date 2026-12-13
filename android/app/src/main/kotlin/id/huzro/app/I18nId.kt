@@ -488,6 +488,19 @@ object IdText {
         "online" to "online",
         "offline" to "offline",
         "Tell me what you need, by typing or with the mic. For example: \"remind me to call Budi at 3 pm\" or \"reply to new WhatsApp orders\". I always ask before sending money." to "Bilang saja apa yang Anda perlu, lewat ketikan atau mikrofon. Misalnya: \"ingatkan saya telepon Budi jam 3 sore\" atau \"balas pesanan WhatsApp yang baru\". Saya selalu tanya dulu sebelum mengirim uang.",
+        "Auto-reply to customers 24/7" to "Balas pelanggan otomatis 24/7",
+        "When a chat arrives in an app you switch on, Huzro opens that app, reads the conversation and replies in your style. It waits until you’re not using the phone, pauses like a person before answering, and never promises prices, stock or refunds it doesn’t know." to "Saat chat masuk di app yang Anda nyalakan, Huzro membuka app itu, membaca percakapannya, lalu membalas dengan gaya Anda. Huzro menunggu sampai HP tidak Anda pakai, jeda dulu seperti orang sebelum membalas, dan tidak pernah menjanjikan harga, stok, atau refund yang tidak ia ketahui.",
+        "Apps to answer" to "App yang dibalas",
+        "No chat or shop apps found on this phone yet." to "Belum ada app chat atau toko di HP ini.",
+        "Notification access" to "Akses notifikasi",
+        "Needed to notice chats that arrive at any time" to "Perlu agar chat yang masuk kapan saja tetap terbaca",
+        "So the phone doesn’t put Huzro to sleep at night" to "Agar HP tidak menidurkan Huzro di malam hari",
+        "Some phones (Xiaomi, Oppo, Vivo, Samsung) also need Huzro set to “No restrictions” and locked in Recent apps." to "Beberapa HP (Xiaomi, Oppo, Vivo, Samsung) juga perlu Huzro diatur ke “Tanpa batasan” dan dikunci di daftar app terbaru.",
+        "Pause before replying, shortest (seconds)" to "Jeda sebelum membalas, paling cepat (detik)",
+        "Pause before replying, longest (seconds)" to "Jeda sebelum membalas, paling lama (detik)",
+        "Each reply is sent only after your approval (on the phone or in Telegram). Send limits per app still apply." to "Setiap balasan baru dikirim setelah Anda setujui (di HP atau di Telegram). Batas kirim per app tetap berlaku.",
+        "Waiting to be answered" to "Menunggu dibalas",
+        "Stop all" to "Hentikan semua",
         )
     }
 }
