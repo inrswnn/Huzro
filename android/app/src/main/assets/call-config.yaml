@@ -1,4 +1,4 @@
-# Nuckelavee — Call Handling Configuration v1
+# Huzro — Call Handling Configuration v1
 # Main number (regular SIM), no cloud number.
 # Two paths:
 #   A = Filter + auto-reply (phone only, no audio)
@@ -111,7 +111,7 @@ call_handling:
 
 # ===================== CHECKLIST SETUP =====================
 # Path A (phone only):
-#   1. Sideload APK Nuckelavee.
+#   1. Sideload APK Huzro.
 #  2. Settings > Default apps > Phone app = Huzro.
 #  3. Settings > Default apps > Caller ID & spam app = Huzro.
 #  4. Grant phone, contacts, SMS and notification permissions; disable battery optimisation for Huzro.

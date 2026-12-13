@@ -43,7 +43,10 @@ class ShareAudioActivity : ComponentActivity() {
                         try {
                             val stt = Cloud.stt(app) ?: error("Set an OpenAI-compatible endpoint & key in Huzro for transcription.")
                             val router = AgentRunner(app).buildRouter()
-                            val bytes = contentResolver.openInputStream(uri ?: error("No audio"))!!.use { it.readBytes() }
+                            val src = uri ?: error("No audio")
+                            // Only audio shared by another app: never a raw file path, and never one of Huzro's own files.
+                            if (src.scheme != "content" || src.authority?.startsWith(packageName) == true) error("This file can't be opened here.")
+                            val bytes = contentResolver.openInputStream(src)!!.use { it.readBytes() }
                             if (bytes.size > 25_000_000) error("Audio too large (max 25 MB).")
                             val h = VoiceMessageHandler(stt, router, PolicyEngine(app.boundaries()), app.callPolicy().config.ownerName)
                             result = h.handle(bytes, mime, "sender", app.autonomy, conv)

@@ -451,7 +451,7 @@ private fun ApprovalCard(app: HuzroApp) {
         PrefSwitch(app, "auto_approve", "Auto-approve from habit", default = true)
         PrefText(app, "auto_threshold", "Approval-rate threshold (%)", "90", number = true)
         PrefText(app, "auto_min_samples", "Min samples per action type", "10", number = true)
-        PrefText(app, "auto_max_rp", "Money limit per action (Rp)", "500000", number = true)
+        PrefText(app, "auto_max_rp", "Money limit per action (Rp, 0 = always ask)", "0", number = true)
         PrefText(app, "auto_daily_rp", "Money limit per day (Rp)", "2000000", number = true)
         PrefSwitch(app, "auto_new_cp", "Allow auto to new recipients/stores", "Not recommended", default = false)
         PrefSwitch(app, "bio_money", "Require fingerprint/PIN for money actions", "Money actions can only be approved after verification; no auto-approve", default = false)
@@ -880,7 +880,9 @@ private fun ControlPage(activity: Activity, app: HuzroApp, tick: Int, onNavigate
         GlassCard {
             Title("Telegram")
             PrefText(app, "tg_token", "Bot token (from @BotFather)", secret = true)
-            PrefText(app, "tg_chat", "Owner chat ID (auto-filled on /start)")
+            PrefText(app, "tg_chat", "Owner chat ID (filled in after pairing)")
+            if (app.prefs().getString("tg_chat", "").isNullOrBlank())
+                Caption("To link your Telegram, send this to your bot: /start " + TelegramPairing.code(app))
             Text("Run the bot on:", color = Mono.Sub, fontSize = 13.sp)
             ChipRow {
                 listOf("PHONE" to "Phone", "VPS" to "Digital Home", "HYBRID" to "Hybrid").forEach { (k, l) ->
@@ -897,7 +899,7 @@ private fun ControlPage(activity: Activity, app: HuzroApp, tick: Int, onNavigate
                 if (!KeepAliveService.running) KeepAliveService.start(activity)
                 TelegramBot.restart(app); scope.launch { delay(3000); t++ }
             }
-            Caption(if (tg) "Connected — send /start to the bot" else "Not connected")
+            Caption(if (tg) "Connected" else "Not connected")
         }
 
 

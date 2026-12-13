@@ -50,6 +50,10 @@ keyAlias=...
 keyPassword=...
 ```
 
+Signed release APKs of both editions can also be built on GitHub: add the secrets `HUZRO_KEYSTORE_BASE64`, `HUZRO_STORE_PASSWORD`, `HUZRO_KEY_ALIAS` and `HUZRO_KEY_PASSWORD`, then run the **Android release** workflow (or push a `v*` tag). The APKs and their SHA-256 checksums are attached to the run. Keep the keystore and its passwords backed up somewhere safe: every future update must be signed with the same key.
+
+Self-update (Settings → Update) only accepts `https://` addresses. The update manifest may carry `"sha256"`; the app then refuses a download that does not match.
+
 ### Server
 Requirements: Go 1.24 or newer.
 

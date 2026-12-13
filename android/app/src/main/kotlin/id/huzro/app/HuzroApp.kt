@@ -65,7 +65,8 @@ class HuzroApp : Application() {
             enabled = p.getBoolean("auto_approve", true),
             minSamples = p.getString("auto_min_samples", "10")?.toIntOrNull()?.coerceIn(3, 1000) ?: 10,
             threshold = (p.getString("auto_threshold", "90")?.toIntOrNull()?.coerceIn(50, 100) ?: 90) / 100.0,
-            maxFinancial = p.getString("auto_max_rp", "500000")?.filter { it.isDigit() }?.toLongOrNull() ?: 500_000,
+            // Money is never auto-approved unless the owner sets a limit (safe default for launch).
+            maxFinancial = p.getString("auto_max_rp", "0")?.filter { it.isDigit() }?.toLongOrNull() ?: 0,
             dailyFinancial = p.getString("auto_daily_rp", "2000000")?.filter { it.isDigit() }?.toLongOrNull() ?: 2_000_000,
             allowNewCounterparty = p.getBoolean("auto_new_cp", false),
         )

@@ -42,7 +42,7 @@ android {
     val ksFile = rootProject.file("keystore.properties")
     val ks = Properties().also { p -> if (ksFile.exists()) ksFile.inputStream().use { p.load(it) } }
     signingConfigs {
-        create("nuck") {
+        create("release") {
             if (ksFile.exists()) {
                 storeFile = rootProject.file(ks.getProperty("storeFile"))
                 storePassword = ks.getProperty("storePassword")
@@ -58,9 +58,9 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            if (ksFile.exists()) signingConfig = signingConfigs.getByName("nuck")
+            if (ksFile.exists()) signingConfig = signingConfigs.getByName("release")
         }
-        debug { if (ksFile.exists()) signingConfig = signingConfigs.getByName("nuck") }
+        debug { if (ksFile.exists()) signingConfig = signingConfigs.getByName("release") }
     }
     lint { abortOnError = false; checkReleaseBuilds = false }
 

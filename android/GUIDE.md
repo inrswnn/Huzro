@@ -153,7 +153,7 @@ Settings → **Control → Telegram**:
 1. Create a bot with @BotFather → copy the token.
 2. Paste the **Bot token** → **Save**.
 3. Choose where the bot runs: **PHONE** (from the phone) / **VPS** / **Hybrid**.
-4. Send **/start** to the bot → the owner's chat ID is filled in automatically.
+4. The Telegram card shows a one-time code. Send **/start CODE** (for example `/start 482913`) to the bot from your own private chat → your chat is linked. A bare `/start`, or a message from any other chat, is ignored.
 5. Commands: `/task`, `/status`, `/screenshot`, `/stop`, `/pause`, `/resume`, `/rekam` (record), `/pelajari` (learn), `/autopilot`, `/skills`, `/antrean` (queue).
 
 > Do not use one bot token on the phone and the VPS at the same time. If the bot already runs on the VPS, choose **VPS** mode.
