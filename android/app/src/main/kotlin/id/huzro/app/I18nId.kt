@@ -6,7 +6,7 @@ package id.huzro.app
  */
 object IdText {
     val map: Map<String, String> by lazy {
-        hashMapOf(
+        hashMapOf<String, String>(
         "Suggestions for you" to "Saran untuk Anda",
         "Run" to "Jalankan",
         "Dismiss" to "Tutup",
