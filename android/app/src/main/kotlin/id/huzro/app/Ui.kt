@@ -395,15 +395,97 @@ fun TwinScreen(app: HuzroApp, tick: Int, onNavigate: (Int) -> Unit) {
         InsightsCard(app, ver)
         ApprovalCard(app)
 
-        GlassCard {
-            Title("Autopilot User 2.0")
-            Caption("Incoming chats are answered automatically in your writing style (+ VPS knowledge base). Only while you\u2019re not using the phone. SEND still goes through approval & per-sender approval rate.")
-            PrefSwitch(app, "autopilot", "Auto-reply to chats")
-            PrefText(app, "autopilot_apps", "Apps (package names, comma-separated)", Autopilot.apps(app).joinToString(","))
-            PrefText(app, "autopilot_idle", "Wait for phone idle (minutes)", "2", number = true)
-            PrefText(app, "autopilot_cooldown", "Gap per sender (minutes)", "10", number = true)
-        }
+        AutopilotCard(app)
         Spacer(Modifier.padding(bottom = 8.dp))
+    }
+}
+
+/** Three choices for one feature: follow the main setting, ask first, or automatic. */
+@Composable
+private fun AutoChoiceChips(choice: String, onPick: (String) -> Unit) {
+    ChipRow {
+        GlassChip("Follow main setting", choice == AutoSettings.GLOBAL) { onPick(AutoSettings.GLOBAL) }
+        GlassChip("Ask me first", choice == AutoSettings.ASK) { onPick(AutoSettings.ASK) }
+        GlassChip("Automatic", choice == AutoSettings.AUTO) { onPick(AutoSettings.AUTO) }
+    }
+}
+
+/** One main switch for all of Huzro, a choice per feature, and the plain list of what always asks. */
+@Composable
+private fun AutoModeCard(app: HuzroApp, autonomy: Autonomy) {
+    var t by remember { mutableIntStateOf(0) }
+    val global = remember(t) { AutoSettings.global(app) }
+    GlassCard {
+        Title("Ask me first or automatic")
+        Caption("Choose whether Huzro checks with you before it acts, or just does it. This covers customer replies, posting, your commands in other apps (like making a picture in Gemini) and schedules.")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GlassChip("Ask me first", !global) { AutoSettings.setGlobal(app, false); t++ }
+            GlassChip("Automatic (no asking)", global) { AutoSettings.setGlobal(app, true); t++ }
+        }
+        if (autonomy == Autonomy.PERMISSION) Caption("The governor is set to Permission, so Huzro asks before every action, whatever you choose here.")
+        Gap(8.dp)
+        AutoSettings.FEATURES.forEach { (f, label) ->
+            Text(tx(label), color = Mono.Sub, fontSize = 13.sp)
+            val choice = remember(t) { AutoSettings.override(app, f) }
+            AutoChoiceChips(choice) { AutoSettings.setOverride(app, f, it); t++ }
+            Gap(4.dp)
+        }
+        Gap(6.dp)
+        Caption("Even in automatic, Huzro always asks you before it: pays, buys or moves money; deletes anything; touches passwords, personal data, permissions or account settings; sends text with a link, a long number, a code, OTP or PIN, or words about transfers and payments; or acts because of someone else\u2019s message (other than a plain customer reply). Customer replies also ask when they mention prices, discounts, refunds or shipping, or come from an app you didn\u2019t switch on.")
+    }
+}
+
+/** 24/7 chat and customer replies: per-app switches, human-like pacing, battery and notification checks, stop. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun AutopilotCard(app: HuzroApp) {
+    var t by remember { mutableIntStateOf(0) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val on = remember(t) { Autopilot.apps(app) }
+    val list = remember(t) { Autopilot.candidates(app) }
+    val pm = ctx.getSystemService(Context.POWER_SERVICE) as PowerManager
+    GlassCard {
+        Title("Auto-reply to customers 24/7")
+        Caption("When a chat arrives in an app you switch on, Huzro opens that app, reads the conversation and replies in your style. It waits until you\u2019re not using the phone, pauses like a person before answering, and never promises prices, stock or refunds it doesn\u2019t know.")
+        PrefSwitch(app, "autopilot", "Auto-reply to chats") { t++ }
+        Gap(6.dp)
+        Caption("How replies are sent")
+        val choice = remember(t) { AutoSettings.override(app, id.huzro.core.AutoFeature.CS_REPLIES) }
+        val auto = remember(t) { AutoSettings.isAuto(app, id.huzro.core.AutoFeature.CS_REPLIES) }
+        AutoChoiceChips(choice) { AutoSettings.setOverride(app, id.huzro.core.AutoFeature.CS_REPLIES, it); t++ }
+        Caption(if (auto) "Plain replies are sent right away. Huzro still asks you when a reply mentions money, prices, discounts, refunds, codes, links or long numbers."
+            else "Each reply waits for your approval on the phone or in Telegram.")
+        Gap(6.dp)
+        Caption("Apps to answer")
+        if (list.isEmpty()) Caption("No chat or shop apps found on this phone yet.")
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            list.forEach { a ->
+                GlassChip(a.label, a.pkg in on) { Autopilot.setApp(app, a.pkg, a.pkg !in on); t++ }
+            }
+        }
+        Gap(8.dp)
+        StatusLine(HuzroNotificationListener.isEnabled(ctx), "Notification access", "Needed to notice chats that arrive at any time", "Allow") {
+            runCatching { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        }
+        StatusLine(pm.isIgnoringBatteryOptimizations(ctx.packageName), "Exempt from battery saver", "So the phone doesn\u2019t put Huzro to sleep at night", "Set") {
+            runCatching { ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        }
+        Caption("Some phones (Xiaomi, Oppo, Vivo, Samsung) also need Huzro set to \u201cNo restrictions\u201d and locked in Recent apps.")
+        Gap(6.dp)
+        PrefText(app, "autopilot_idle", "Wait for phone idle (minutes)", "2", number = true)
+        PrefText(app, "autopilot_cooldown", "Gap per sender (minutes)", "10", number = true)
+        PrefText(app, "autopilot_pause_min", "Pause before replying, shortest (seconds)", "20", number = true)
+        PrefText(app, "autopilot_pause_max", "Pause before replying, longest (seconds)", "90", number = true)
+        Caption("Send limits per app still apply, and every reply is listed in Activity.")
+        Gap(6.dp)
+        val waiting = remember(t) { Autopilot.waiting() }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Caption(tx("Waiting to be answered") + ": $waiting", Modifier.weight(1f))
+            PillButton("Stop all") { TaskQueue.stop(); t++ }
+        }
     }
 }
 
@@ -662,13 +744,18 @@ fun ColumnScope.ProvidersBlock(app: HuzroApp) {
             PillButton(if (adding) "Close" else "+ Add AI brain", Modifier.fillMaxWidth(), primary = !adding) { adding = !adding }
             if (adding) {
                 Gap(10.dp)
-                ProviderCatalog.presets.forEach { p ->
+                Caption("For a business, a paid API (Claude, ChatGPT or Gemini) is recommended: fast and reliable for replying to customers. Your key stays encrypted on this phone. Ollama is optional.")
+                Gap(8.dp)
+                ProviderCatalog.presets.sortedByDescending { it.recommended }.forEach { p ->
                     GlassCard(corner = 18.dp, padding = 12.dp, onClick = {
                         commit(list + ProviderCatalog.newConfig(p).copy(primary = list.none { it.primary }))
                         adding = false
                     }) {
-                        Text(p.name, color = Mono.Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                        Caption("${placeLabel(p.place)} · ${p.note}" + if (p.keyUrl.isNotBlank()) " · key: ${p.keyUrl}" else "")
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(p.name, color = Mono.Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            if (p.recommended) Text(tx("Recommended"), color = Mono.Accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        Caption("${tx(placeLabel(p.place))} · ${tx(p.note)}" + if (p.keyUrl.isNotBlank()) " · key: ${p.keyUrl}" else "")
                     }
                     Gap(8.dp)
                 }
@@ -703,6 +790,8 @@ fun AgentsScreen(app: HuzroApp, tick: Int) {
             Text(tx("Situation"), color = Mono.Sub, fontSize = 13.sp)
             ChipRow { Situation.values().forEach { s -> GlassChip(s.name.lowercase(), situation == s) { situation = s; app.situation = s } } }
         }
+
+        AutoModeCard(app, mode)
 
         if (!app.simpleMode()) GlassCard {
             Title("Device tools")

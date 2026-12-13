@@ -54,6 +54,19 @@ object ApprovalCenter : Approver {
 
     override suspend fun approve(step: Step, reason: String): Boolean {
         val app = HuzroApp.instance
+        // The owner's "automatic (no asking)" choice, per feature. Money, deleting, critical actions and risky text still ask (AutoMode).
+        val source = TaskQueue.current.value?.source
+        val feature = id.huzro.core.AutoMode.feature(step, source)
+        val autoOn = AutoSettings.isAuto(app, feature) && (feature != id.huzro.core.AutoFeature.CS_REPLIES || Autopilot.enabled(app))
+        val auto = runCatching { id.huzro.core.AutoMode.check(step, feature, autoOn, Autopilot.apps(app)) }.getOrNull()
+        if (auto?.allow == true) {
+            lastAuto = true
+            AppLog.i("Done without asking (automatic mode, ${feature.name.lowercase()}): ${step.title}")
+            TwinRecorder.log(EventKind.APPROVAL, EventSource.SYSTEM, step.environment, step.title, "automatic mode",
+                mapOf("action" to step.action.name, "ctx" to step.args["ctx"].orEmpty(), "feature" to feature.name))
+            return true
+        }
+        if (autoOn && auto != null) AppLog.i("Automatic mode asks you this time: ${auto.reason}")
         val preview = runCatching { app.approvals.decideOnTimeout(step, app.autoApproveSettings()) }.getOrNull()
         val p = Pending(UUID.randomUUID().toString().take(8), step, step.title, reason, System.currentTimeMillis(), CompletableDeferred(), preview)
         pending.value = p

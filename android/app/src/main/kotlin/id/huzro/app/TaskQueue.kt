@@ -106,6 +106,7 @@ object TaskQueue {
         dropped.forEach { emit(it, "cancelled", "Queue cleared (STOP)") }
         while (channel.tryReceive().isSuccess) { /* buang */ }
         val app = HuzroApp.instance
+        Autopilot.clear()
         app.control.stop()
         val had = currentJob != null
         if (had) setPhase("STOPPED", "Stopped") else setPhase("IDLE")

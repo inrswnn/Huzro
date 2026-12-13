@@ -91,7 +91,9 @@ object Backup {
             ZipOutputStream(bos).use { zip ->
                 for (n in FILES) { val f = File(app.filesDir, n); if (f.exists()) { zip.putNextEntry(ZipEntry(n)); zip.write(f.readBytes()); zip.closeEntry() } }
                 val prefs = JSONObject()
-                app.prefs().all.forEach { (k, v) ->
+                app.prefs().all.forEach { (k, v0) ->
+                    // AI keys are Keystore-encrypted on this phone; the backup carries them in plain form inside its own encryption.
+                    val v = if (k == "providers_v2" && v0 is String && SecretBox.isSealed(v0)) ProviderCatalog.plainForBackup(app) ?: return@forEach else v0
                     when (v) {
                         is Set<*> -> prefs.put(k, JSONObject().put("set", org.json.JSONArray(v.map { it.toString() })))
                         else -> prefs.put(k, JSONObject().put(v?.javaClass?.simpleName ?: "String", v))
