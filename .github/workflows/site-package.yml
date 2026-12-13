@@ -1,0 +1,37 @@
+name: Site package
+# Builds a ready-to-upload copy of huzro.com: the live site as it is today plus this branch's privacy page.
+# It only makes an artifact. Nothing is deployed; the owner uploads it in the Cloudflare dashboard.
+on:
+  push:
+    paths: ["web/home/**", ".github/workflows/site-package.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install jinja2
+      - name: Build this branch's pages (for comparison)
+        run: OUT=$RUNNER_TEMP/dist python3 web/home/build.py
+      - name: Mirror the live site
+        run: python3 web/home/tools/mirror.py site | tee mirror.log
+      - name: Undo Cloudflare's edge injections
+        run: python3 web/home/tools/clean.py site
+      - name: Live response headers (for _headers)
+        run: |
+          for u in / /privacy/ /blog/ /app/ /world/ /fonts/familjen-grotesk-latin-400-normal.woff2 /og.png; do
+            echo "== https://huzro.com$u"; curl -sS -o /dev/null -D - "https://huzro.com$u" | grep -viE '^(date|cf-ray|nel|report-to|alt-svc|server-timing|age|set-cookie):'
+          done
+          echo "== https://id.huzro.com/"; curl -sS -o /dev/null -D - https://id.huzro.com/ | head -20
+      - name: Add the privacy page
+        run: python3 web/home/tools/package.py site $RUNNER_TEMP/dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: huzro-site-upload
+          path: site/
+          include-hidden-files: true
+          retention-days: 30
