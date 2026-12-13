@@ -7,8 +7,7 @@ java {
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 
 dependencies {
-    implementation(libs.coroutines.core)
-    implementation(libs.snakeyaml)
+    api(libs.coroutines.core)
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
     testImplementation(kotlin("test"))

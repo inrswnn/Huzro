@@ -15,11 +15,11 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew
-      - run: ./gradlew :core:test :app:assembleAppDebug :app:assembleLegacyDebug :app:assembleAppRelease :app:assembleLegacyRelease
+      - run: ./gradlew :core:test :legacy:assembleDebug :legacy:assembleRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: huzro-debug-apks
-          path: android/app/build/outputs/apk/**/debug/*.apk
+          name: huzro-legacy-debug-apk
+          path: android/legacy/build/outputs/apk/debug/*.apk
   server:
     runs-on: ubuntu-latest
     defaults:

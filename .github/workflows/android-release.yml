@@ -1,7 +1,8 @@
 name: Android release
-# Builds signed release APKs of both editions (Huzro and Huzro Legacy).
+# Builds the signed release APK of Huzro Legacy (the open app in this repository).
+# Huzro itself (the automation app) is built from its own private repository.
 # Run it from the Actions tab ("Run workflow") or by pushing a tag like v0.12.0.
-# The APKs are attached to the run as an artifact; publishing them anywhere stays a manual step.
+# The APK is attached to the run as an artifact; publishing it anywhere stays a manual step.
 #
 # Needs four repository secrets (Settings > Secrets and variables > Actions):
 #   HUZRO_KEYSTORE_BASE64   the release keystore file, base64-encoded
@@ -44,12 +45,12 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > keystore.properties
       - run: chmod +x gradlew
-      - run: ./gradlew :core:test :app:assembleAppRelease :app:assembleLegacyRelease
+      - run: ./gradlew :core:test :legacy:assembleRelease
       - name: Check signatures and write checksums
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           mkdir -p ../dist
-          for apk in app/build/outputs/apk/*/release/*.apk; do
+          for apk in legacy/build/outputs/apk/release/*.apk; do
             # Fails the step if the APK is not properly signed.
             "$BT/apksigner" verify --print-certs "$apk" > signer.txt
             echo "$apk"; grep -E 'certificate (DN|SHA-256 digest)' signer.txt || cat signer.txt
@@ -62,6 +63,6 @@ jobs:
         run: rm -f keystore.properties "$RUNNER_TEMP/huzro-release.jks"
       - uses: actions/upload-artifact@v4
         with:
-          name: huzro-release-apks
+          name: huzro-legacy-release-apk
           path: dist/
           retention-days: 30

@@ -281,7 +281,7 @@ class IdentityVault(val ownerName: String, private val clock: () -> Long = Syste
             return v
         }
 
-        internal fun norm(s: String) = s.lowercase().trim().replace(Regex("\\s+"), " ")
+        fun norm(s: String) = s.lowercase().trim().replace(Regex("\\s+"), " ")
         private val stop = setOf("yang", "dan", "di", "ke", "dari", "itu", "ini", "aku", "saya", "kamu", "the", "a", "an", "of", "to", "is", "what",
             "apa", "siapa", "gak", "nggak", "ya", "sih", "dong", "do", "you", "does", "did", "your", "my", "and", "in", "on", "for")
         fun tokens(s: String): List<String> = s.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length > 1 && it !in stop }
