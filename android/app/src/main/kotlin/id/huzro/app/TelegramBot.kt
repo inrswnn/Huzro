@@ -104,14 +104,25 @@ object TelegramBot : ApprovalSink {
     private fun handle(u: JSONObject) {
         u.optJSONObject("callback_query")?.let { onCallback(it); return }
         val m = u.optJSONObject("message") ?: return
-        val from = m.getJSONObject("chat").getLong("id").toString()
+        val chat = m.getJSONObject("chat")
+        val from = chat.getLong("id").toString()
         val text = m.optString("text").trim()
         if (text.isBlank()) return
-        if (chatId.isBlank() && text.startsWith("/start")) {
-            app.prefs().edit().putString("tg_chat", from).apply()
-            AppLog.i("Telegram owner registered: $from")
+        // Pairing: the owner proves they hold the phone by sending "/start <code>" with the code shown in the app.
+        // Without it, anyone who found the bot first could take control of the phone.
+        if (chatId.isBlank()) {
+            val code = text.substringAfter("/start", "").trim()
+            if (text.startsWith("/start") && chat.optString("type") == "private" && code.isNotEmpty() && TelegramPairing.matches(app, code)) {
+                app.prefs().edit().putString("tg_chat", from).apply()
+                TelegramPairing.clear(app)
+                AppLog.i("Telegram owner paired")
+            } else {
+                if (code.isNotEmpty()) TelegramPairing.failed(app)
+                AppLog.w("Telegram message ignored: bot is not paired yet (send /start with the code shown in Huzro)")
+                return
+            }
         }
-        if (from != chatId) { AppLog.w("Message from unknown chat ($from) ignored"); return }
+        if (from != chatId) { AppLog.w("Message from unknown chat ignored"); return }
         scope.launch { onCommand(text) }
     }
 
@@ -271,4 +282,31 @@ Send a task as a normal message, e.g.:
 /routines · /approval · /autopilot on|off
 /skills · /skill name input · /logs · /queue
 """.trim()
+}
+
+/** One-time pairing code shown in the app; the owner sends "/start <code>" to the bot to link their chat. */
+object TelegramPairing {
+    private const val KEY = "tg_pair_code"
+
+    /** Current code, created on first use. Six digits, random, single use. */
+    fun code(app: HuzroApp): String {
+        app.prefs().getString(KEY, null)?.takeIf { it.length == 6 }?.let { return it }
+        val c = (java.security.SecureRandom().nextInt(900_000) + 100_000).toString()
+        app.prefs().edit().putString(KEY, c).apply()
+        return c
+    }
+
+    fun matches(app: HuzroApp, sent: String): Boolean {
+        val want = app.prefs().getString(KEY, null) ?: return false
+        return java.security.MessageDigest.isEqual(want.toByteArray(), sent.trim().toByteArray())
+    }
+
+    /** After 5 wrong codes the code is replaced, so it cannot be guessed by trying many numbers. */
+    fun failed(app: HuzroApp) {
+        val n = app.prefs().getInt("tg_pair_fail", 0) + 1
+        if (n >= 5) { app.prefs().edit().remove(KEY).putInt("tg_pair_fail", 0).apply(); AppLog.w("Telegram pairing code replaced after wrong attempts") }
+        else app.prefs().edit().putInt("tg_pair_fail", n).apply()
+    }
+
+    fun clear(app: HuzroApp) { app.prefs().edit().remove(KEY).remove("tg_pair_fail").apply() }
 }

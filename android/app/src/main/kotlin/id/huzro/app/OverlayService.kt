@@ -429,7 +429,7 @@ class OverlayService : Service() {
                     badge.visibility = if (rec) View.VISIBLE else View.GONE
                     setHalo(rec)
                     refreshButtons()
-                    pTitle.text = "NUCKELAVEE • " + when {
+                    pTitle.text = "HUZRO • " + when {
                         ap != null -> "NEEDS APPROVAL"; q != null -> "ASKING"; else -> s.phase
                     }
                     pDetail.text = when {

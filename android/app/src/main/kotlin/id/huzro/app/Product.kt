@@ -162,22 +162,28 @@ object Backup {
 
 /**
  * App updates from your own address (VPS/GitHub Release/direct Drive link), not the Play Store.
- * Manifest JSON: {"versionCode":8,"versionName":"0.6.1","url":"https://…/nuckelavee.apk","notes":"…"}
+ * Manifest JSON: {"versionCode":8,"versionName":"0.6.1","url":"https://…/huzro.apk","sha256":"<hex>","notes":"…"}
  */
 object Updater {
-    data class Info(val code: Long, val name: String, val url: String, val notes: String)
-    private val http by lazy { OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(120, TimeUnit.SECONDS).followRedirects(true).build() }
+    data class Info(val code: Long, val name: String, val url: String, val notes: String, val sha256: String = "")
+
+    /** Updates travel only over HTTPS, so nobody on the network can swap the file. */
+    private fun requireHttps(url: String) = require(url.startsWith("https://", ignoreCase = true)) { "Update address must start with https://" }
+    private val http by lazy { OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(120, TimeUnit.SECONDS).followRedirects(true).followSslRedirects(false).build() }
 
     fun currentCode(ctx: Context) = ctx.packageManager.getPackageInfo(ctx.packageName, 0).longVersionCode
 
     suspend fun check(app: HuzroApp): Info? = withContext(Dispatchers.IO) {
         val url = app.prefs().getString("update_url", "").orEmpty().trim()
         if (url.isBlank()) return@withContext null
+        requireHttps(url)
         val body = http.newCall(Request.Builder().url(url).build()).execute().use { r ->
             if (!r.isSuccessful) throw IllegalStateException("HTTP ${r.code}"); r.body!!.string()
         }
         val o = JSONObject(body)
-        val info = Info(o.getLong("versionCode"), o.optString("versionName"), o.getString("url"), o.optString("notes"))
+        val info = Info(o.getLong("versionCode"), o.optString("versionName"), o.getString("url"), o.optString("notes"),
+            o.optString("sha256").trim().lowercase())
+        requireHttps(info.url)
         app.prefs().edit().putLong("update_checked_at", System.currentTimeMillis()).apply()
         if (info.code > currentCode(app)) info else null
     }
@@ -193,6 +199,15 @@ object Updater {
                 while (true) { val n = inp.read(buf); if (n < 0) break; out.write(buf, 0, n); got += n
                     if (total > 0 && got % (512 * 1024) < buf.size) onProgress("Downloading ${got * 100 / total}%") }
             } }
+        }
+        // If the manifest names the file's SHA-256, the download must match it exactly (Android also checks the signing key).
+        if (info.sha256.isNotBlank()) {
+            val got = f.inputStream().use { inp ->
+                val md = java.security.MessageDigest.getInstance("SHA-256"); val buf = ByteArray(64 * 1024)
+                while (true) { val n = inp.read(buf); if (n < 0) break; md.update(buf, 0, n) }
+                md.digest().joinToString("") { "%02x".format(it) }
+            }
+            if (got != info.sha256) { f.delete(); throw IllegalStateException("Downloaded file does not match the published checksum; not installed.") }
         }
         val uri = FileProvider.getUriForFile(app, "${app.packageName}.files", f)
         withContext(Dispatchers.Main) {
