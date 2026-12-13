@@ -27,7 +27,7 @@ class VoiceInput(private val ctx: Context) {
         ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
     private fun localeTag(): String = when (I18n.lang) {
-        "id" -> "id-ID"; "zh" -> "zh-CN"; "th" -> "th-TH"; "ru" -> "ru-RU"; "es" -> "es-ES"; "fr" -> "fr-FR"; "hi" -> "hi-IN"
+        "id" -> "id-ID"
         else -> Locale.getDefault().toLanguageTag()
     }
 

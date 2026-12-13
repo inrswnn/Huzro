@@ -17,7 +17,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,18 +31,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import rikka.shizuku.Shizuku
 
-/** Monochrome theme: black, white, grey. */
-val MonoColors = darkColorScheme(
-    primary = Color(0xFFF2F2F2), onPrimary = Color(0xFF0A0A0A),
-    primaryContainer = Color(0xFF2A2A2A), onPrimaryContainer = Color(0xFFF2F2F2),
-    secondary = Color(0xFFBDBDBD), onSecondary = Color(0xFF0A0A0A),
-    secondaryContainer = Color(0xFF262626), onSecondaryContainer = Color(0xFFF2F2F2),
-    tertiary = Color(0xFF9A9A9A), onTertiary = Color(0xFF0A0A0A),
-    background = Color(0xFF050507), onBackground = Color(0xFFF2F2F2),
-    surface = Color(0xFF0D0D11), onSurface = Color(0xFFF2F2F2),
-    surfaceVariant = Color(0xFF1C1C1C), onSurfaceVariant = Color(0xFF9A9A9A),
-    outline = Color(0xFF3A3A3A), outlineVariant = Color(0xFF262626),
-    error = Color(0xFFFF6B6B), onError = Color(0xFF0A0A0A),
+/** Light theme: green and white. */
+val MonoColors = lightColorScheme(
+    primary = Color(0xFF0F8A45), onPrimary = Color.White,
+    primaryContainer = Color(0xFFD7F2E2), onPrimaryContainer = Color(0xFF0E2A1C),
+    secondary = Color(0xFF3D5A4A), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFE3EFE8), onSecondaryContainer = Color(0xFF0E2A1C),
+    tertiary = Color(0xFF587062), onTertiary = Color.White,
+    background = Color(0xFFF2F8F4), onBackground = Color(0xFF0E2A1C),
+    surface = Color.White, onSurface = Color(0xFF0E2A1C),
+    surfaceVariant = Color(0xFFE6EFE9), onSurfaceVariant = Color(0xFF3D5A4A),
+    outline = Color(0xFF9DB3A6), outlineVariant = Color(0xFFD3E0D8),
+    error = Color(0xFFC62828), onError = Color.White,
 )
 
 class MainActivity : ComponentActivity() {
@@ -57,7 +57,10 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = androidx.activity.SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = androidx.activity.SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+        )
         super.onCreate(savedInstanceState)
         val app = application as HuzroApp
         I18n.load(this)

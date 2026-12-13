@@ -5,41 +5,50 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import java.util.Locale
 
 /**
- * Kotlin-based localisation (not Android resources), so the language can change at
- * runtime from the first screen without changing the device locale.
+ * Two languages: English and Bahasa Indonesia. Kotlin tables (not Android resources),
+ * so the language can change at runtime without changing the phone's locale.
  *
- * 8 bahasa: English, Indonesia, 中文, ไทย, Русский, Español, Français, हिन्दी.
- * Keys without a translation fall back to English.
+ * - tr("key")  looks up a keyed string.
+ * - tx("English text") translates a plain English UI string through [IdText]; unknown text stays English.
+ *   The shared components (Title, Body, Caption, PillButton, GlassChip, GlassToggle, GlassField, StatusLine)
+ *   already call tx(), so most screens are translated without touching each call site.
  */
 object I18n {
     const val PREF = "app_lang"
 
     /** Code -> display name (in that language itself). */
-    val LANGS = listOf(
-        "en" to "English",
-        "id" to "Bahasa Indonesia",
-        "zh" to "中文",
-        "th" to "ไทย",
-        "ru" to "Русский",
-        "es" to "Español",
-        "fr" to "Français",
-        "hi" to "हिन्दी",
-    )
+    val LANGS = listOf("en" to "English", "id" to "Bahasa Indonesia")
 
-    // Aplikasi berbahasa Inggris saja.
     @Volatile var lang: String = "en"
 
     var version by mutableIntStateOf(0)
         private set
 
-    fun load(ctx: Context) { lang = "en" }
-    fun set(ctx: Context, code: String) { /* satu bahasa: English */ }
+    /** Saved choice; on first run follow the phone (Indonesian phone -> Indonesian, otherwise English). */
+    fun load(ctx: Context) {
+        val saved = ctx.getSharedPreferences("nuckelavee", Context.MODE_PRIVATE).getString(PREF, null)
+        lang = saved?.takeIf { s -> LANGS.any { it.first == s } } ?: if (Locale.getDefault().language in setOf("id", "in")) "id" else "en"
+    }
 
-    fun t(key: String): String = M[lang]?.get(key) ?: M["en"]?.get(key) ?: key
+    fun set(ctx: Context, code: String) {
+        if (LANGS.none { it.first == code }) return
+        lang = code
+        ctx.getSharedPreferences("nuckelavee", Context.MODE_PRIVATE).edit().putString(PREF, code).apply()
+        version++
+    }
 
-    // ---------------------------------------------------------------- tabel string
+    fun t(key: String): String = M[lang]?.get(key) ?: EN[key] ?: key
+
+    /** Translate plain English UI text; reading [version] makes Compose redraw when the language changes. */
+    fun x(text: String): String {
+        @Suppress("UNUSED_VARIABLE") val v = version
+        return if (lang == "id") IdText.map[text] ?: text else text
+    }
+
+    // ---------------------------------------------------------------- keyed strings
     private val EN = mapOf(
         "tabGeneral" to "General",
         "tabMemory" to "Memory & senses",
@@ -122,6 +131,8 @@ object I18n {
         "homeHi" to "Hello", "homeReady" to "Your digital representation is ready.", "homeAsk" to "Give a command…",
         "homeSend" to "Run", "stateIdle" to "Idle", "stateThinking" to "Thinking", "stateWorking" to "Working",
         "stateWaiting" to "Waiting for approval", "stateDone" to "Done", "stateError" to "Error",
+        // ---- new in 0.12: onboarding v2, guide, sideload help
+        //NEWEN
     )
 
     private val ID = mapOf(
@@ -198,379 +209,17 @@ object I18n {
         "homeHi" to "Halo", "homeReady" to "Representasi digital Anda siap.", "homeAsk" to "Beri perintah…",
         "homeSend" to "Jalankan", "stateIdle" to "Siaga", "stateThinking" to "Berpikir", "stateWorking" to "Bekerja",
         "stateWaiting" to "Menunggu persetujuan", "stateDone" to "Selesai", "stateError" to "Galat",
+        //NEWID
     )
 
-    private val ZH = mapOf(
-        "tabGeneral" to "通用",
-        "tabMemory" to "记忆与感官",
-        "tabLimits" to "限制",
-        "tabVoice" to "语音",
-        "language" to "语言",
-        "aiBrain" to "AI 大脑",
-        "aiReady" to "AI 已就绪。",
-        "aiNeeded" to "添加 AI API 密钥，分身才能工作。",
-        "aiSetup" to "设置 AI 大脑",
-        "display" to "显示",
-        "simpleMode" to "简洁模式",
-        "simpleModeDesc" to "隐藏高级卡片。关闭可查看完整界面。",
-        "permPhone" to "电话、短信与联系人",
-        "permPhoneWhy" to "按你的指令拨号、发信息、查联系人。",
-        "permCalendar" to "日历",
-        "permCalendarWhy" to "读取和创建日程。",
-        "permLocation" to "位置",
-        "permLocationWhy" to "回答“我在哪”及基于位置的任务。",
-        "permCamera" to "相机与照片",
-        "permCameraWhy" to "拍照并读取你选择的图片。",
-        "licNeeded" to "需要有效许可才能继续。",
-        "appTagline" to "你的自主数字分身",
-        "obWelcomeTitle" to "欢迎使用 Huzro",
-        "obWelcomeBody" to "代表你操作手机的自主数字分身。开始前先完成几个快速步骤。",
-        "obStart" to "开始",
-        "obLangTitle" to "选择语言", "obLangBody" to "稍后可在设置中更改。",
-        "obPermTitle" to "权限",
-        "obPermBody" to "Huzro 需要这些权限来查看并操作手机。没有你的指令不会执行任何操作。",
-        "permNotif" to "通知", "permNotifWhy" to "显示运行中的服务、任务状态和审批请求。",
-        "permNotifListen" to "通知访问", "permNotifListenWhy" to "读取并处理通知（如回复聊天）。",
-        "permOverlay" to "显示在其他应用之上", "permOverlayWhy" to "悬浮助手与屏幕控制。",
-        "permAccess" to "无障碍服务", "permAccessWhy" to "读取屏幕并执行点击、输入、滑动。",
-        "permBattery" to "忽略电池优化", "permBatteryWhy" to "保持 7×24 后台运行。",
-        "permMic" to "麦克风", "permMicWhy" to "语音指令与唤醒词（可选）。",
-        "permGrant" to "授予", "permGranted" to "已授予", "permOpen" to "打开",
-        "obPermNote" to "其余权限可稍后授予；未授予前部分功能不可用。",
-        "obNameTitle" to "Huzro 该怎么称呼你？", "obNameHint" to "你的名字",
-        "obTermsTitle" to "条款与许可",
-        "obAgree" to "我已阅读并同意以上条款。", "obAgreeBtn" to "同意并继续",
-        "obMustAgree" to "必须同意条款才能使用本应用。",
-        "licTitle" to "许可",
-        "licBody" to "本应用仅限持有有效许可者拥有和操作。许可仅由创作者签发，不可复制、转让或分享。请输入许可密钥以激活。",
-        "licDeviceId" to "你的设备 ID（交给创作者以获取密钥）：",
-        "licKeyHint" to "许可密钥", "licActivate" to "激活", "licCopy" to "复制",
-        "licInvalid" to "许可密钥对此设备无效。", "licOk" to "许可已激活。", "licCopied" to "设备 ID 已复制。",
-        "clause1" to "开源。Huzro 是基于 GNU AGPL-3.0 许可的自由软件。源代码：github.com/inrswnn/Huzro",
-        "clause2" to "合法使用。创作者并非为监视或任何法律禁止的违法行为而开发本应用，用户亦不得用于上述目的。",
-        "clause3" to "同意与隐私。自动化仅在用户指令与批准下运行。用户对其设备上执行的数据与操作承担全部责任。",
-        "clause4" to "你的权利。你可以使用、研究、修改和分享 Huzro。若分发修改版或将其作为服务提供给他人，必须以相同许可（AGPL-3.0）公开其源代码。",
-        "clause5" to "免责声明。本应用按\"现状\"提供，不作任何保证；对因滥用造成的损失创作者不承担责任。",
-        "clause6" to "遵从。继续即表示你声明将遵守适用法律并接受以上全部条款。",
-        "navHome" to "主页", "navActivity" to "活动", "navAgents" to "智能体", "navMemory" to "记忆", "navSettings" to "设置",
-        "subControl" to "控制", "subLimits" to "限制", "subMemory" to "记忆", "subVoice" to "语音",
-        "save" to "保存", "cancel" to "取消", "delete" to "删除", "add" to "添加", "start" to "开始",
-        "stop" to "停止", "test" to "测试", "back" to "返回", "next" to "下一步", "skip" to "跳过", "done" to "完成",
-        "homeHi" to "你好", "homeReady" to "你的数字分身已就绪。", "homeAsk" to "下达指令…",
-        "homeSend" to "执行", "stateIdle" to "空闲", "stateThinking" to "思考中", "stateWorking" to "执行中",
-        "stateWaiting" to "等待批准", "stateDone" to "完成", "stateError" to "错误",
-    )
-
-    private val TH = mapOf(
-        "tabGeneral" to "ทั่วไป",
-        "tabMemory" to "ความจำและประสาทรับรู้",
-        "tabLimits" to "ขีดจำกัด",
-        "tabVoice" to "เสียง",
-        "language" to "ภาษา",
-        "aiBrain" to "สมอง AI",
-        "aiReady" to "AI พร้อมแล้ว",
-        "aiNeeded" to "เพิ่มคีย์ API ของ AI เพื่อให้โคลนทำงานได้",
-        "aiSetup" to "ตั้งค่าสมอง AI",
-        "display" to "การแสดงผล",
-        "simpleMode" to "โหมดง่าย",
-        "simpleModeDesc" to "ซ่อนการ์ดขั้นสูง ปิดเพื่อดูแบบเต็ม",
-        "permPhone" to "โทรศัพท์ SMS และรายชื่อ",
-        "permPhoneWhy" to "โทร ส่งข้อความ และค้นหารายชื่อตามคำสั่ง",
-        "permCalendar" to "ปฏิทิน",
-        "permCalendarWhy" to "อ่านและสร้างกิจกรรม",
-        "permLocation" to "ตำแหน่ง",
-        "permLocationWhy" to "ตอบว่า \"ฉันอยู่ที่ไหน\" และงานตามตำแหน่ง",
-        "permCamera" to "กล้องและรูปภาพ",
-        "permCameraWhy" to "ถ่ายภาพและอ่านรูปที่คุณเลือก",
-        "licNeeded" to "ต้องมีใบอนุญาตที่ถูกต้องเพื่อดำเนินการต่อ",
-        "appTagline" to "ตัวตนดิจิทัลอัตโนมัติของคุณ",
-        "obWelcomeTitle" to "ยินดีต้อนรับสู่ Huzro",
-        "obWelcomeBody" to "ตัวแทนดิจิทัลอัตโนมัติที่ควบคุมมือถือแทนคุณ มีไม่กี่ขั้นตอนก่อนเริ่ม",
-        "obStart" to "เริ่ม",
-        "obLangTitle" to "เลือกภาษา", "obLangBody" to "เปลี่ยนได้ภายหลังในการตั้งค่า",
-        "obPermTitle" to "สิทธิ์",
-        "obPermBody" to "Huzro ต้องใช้สิทธิ์เหล่านี้เพื่อดูและควบคุมมือถือ ไม่มีสิ่งใดทำงานหากไม่มีคำสั่งจากคุณ",
-        "permNotif" to "การแจ้งเตือน", "permNotifWhy" to "แสดงบริการที่ทำงาน สถานะงาน และคำขออนุมัติ",
-        "permNotifListen" to "เข้าถึงการแจ้งเตือน", "permNotifListenWhy" to "อ่านและจัดการการแจ้งเตือน (เช่น ตอบแชต)",
-        "permOverlay" to "แสดงทับแอปอื่น", "permOverlayWhy" to "ผู้ช่วยลอยและปุ่มควบคุมบนหน้าจอ",
-        "permAccess" to "บริการการช่วยเหลือพิเศษ", "permAccessWhy" to "อ่านหน้าจอและแตะ พิมพ์ ปัด",
-        "permBattery" to "ยกเว้นการประหยัดแบตเตอรี่", "permBatteryWhy" to "ทำงานเบื้องหลังตลอด 24 ชม.",
-        "permMic" to "ไมโครโฟน", "permMicWhy" to "คำสั่งเสียงและคำปลุก (ไม่บังคับ)",
-        "permGrant" to "อนุญาต", "permGranted" to "อนุญาตแล้ว", "permOpen" to "เปิด",
-        "obPermNote" to "ที่เหลืออนุญาตภายหลังได้ บางฟีเจอร์จะปิดจนกว่าจะอนุญาต",
-        "obNameTitle" to "ให้ Huzro เรียกคุณว่าอะไร?", "obNameHint" to "ชื่อของคุณ",
-        "obTermsTitle" to "ข้อกำหนดและสิทธิ์การใช้งาน",
-        "obAgree" to "ฉันได้อ่านและยอมรับข้อกำหนดข้างต้น", "obAgreeBtn" to "ยอมรับและดำเนินการต่อ",
-        "obMustAgree" to "คุณต้องยอมรับข้อกำหนดเพื่อใช้แอป",
-        "licTitle" to "สิทธิ์การใช้งาน",
-        "licBody" to "แอปนี้เป็นกรรมสิทธิ์และใช้งานได้เฉพาะผู้ถือใบอนุญาตที่ถูกต้อง ใบอนุญาตออกโดยผู้สร้างเท่านั้น ทำซ้ำ โอน หรือแบ่งปันไม่ได้ กรอกคีย์เพื่อเปิดใช้งาน",
-        "licDeviceId" to "รหัสอุปกรณ์ของคุณ (มอบให้ผู้สร้างเพื่อรับคีย์):",
-        "licKeyHint" to "คีย์ใบอนุญาต", "licActivate" to "เปิดใช้งาน", "licCopy" to "คัดลอก",
-        "licInvalid" to "คีย์ใบอนุญาตไม่ถูกต้องสำหรับอุปกรณ์นี้", "licOk" to "เปิดใช้งานใบอนุญาตแล้ว", "licCopied" to "คัดลอกรหัสอุปกรณ์แล้ว",
-        "clause1" to "โอเพนซอร์ส Huzro เป็นซอฟต์แวร์เสรีภายใต้สัญญาอนุญาต GNU AGPL-3.0 ซอร์สโค้ด: github.com/inrswnn/Huzro",
-        "clause2" to "การใช้งานที่ชอบด้วยกฎหมาย ผู้สร้างไม่ได้สร้างแอปนี้เพื่อสอดแนมหรือการกระทำผิดกฎหมายใด ๆ และผู้ใช้ก็ห้ามใช้เพื่อการนั้น",
-        "clause3" to "ความยินยอมและความเป็นส่วนตัว ระบบอัตโนมัติทำงานตามคำสั่งและการอนุมัติของผู้ใช้เท่านั้น ผู้ใช้รับผิดชอบข้อมูลและการกระทำบนอุปกรณ์ของตนเต็มที่",
-        "clause4" to "สิทธิ์ของคุณ คุณสามารถใช้ ศึกษา ดัดแปลง และแบ่งปัน Huzro ได้ หากเผยแพร่เวอร์ชันที่ดัดแปลงหรือให้บริการแก่ผู้อื่น ต้องเปิดเผยซอร์สโค้ดภายใต้สัญญาอนุญาตเดียวกัน (AGPL-3.0)",
-        "clause5" to "ไม่มีการรับประกัน แอปให้ \"ตามสภาพ\" โดยไม่มีการรับประกัน ผู้สร้างไม่รับผิดต่อความเสียหายจากการใช้ในทางที่ผิด",
-        "clause6" to "การปฏิบัติตาม การดำเนินการต่อถือว่าคุณจะปฏิบัติตามกฎหมายและยอมรับข้อกำหนดทั้งหมดข้างต้น",
-        "navHome" to "หน้าหลัก", "navActivity" to "กิจกรรม", "navAgents" to "เอเจนต์", "navMemory" to "ความจำ", "navSettings" to "ตั้งค่า",
-        "subControl" to "ควบคุม", "subLimits" to "ข้อจำกัด", "subMemory" to "ความจำ", "subVoice" to "เสียง",
-        "save" to "บันทึก", "cancel" to "ยกเลิก", "delete" to "ลบ", "add" to "เพิ่ม", "start" to "เริ่ม",
-        "stop" to "หยุด", "test" to "ทดสอบ", "back" to "กลับ", "next" to "ถัดไป", "skip" to "ข้าม", "done" to "เสร็จ",
-        "homeHi" to "สวัสดี", "homeReady" to "ตัวตนดิจิทัลของคุณพร้อมแล้ว", "homeAsk" to "ออกคำสั่ง…",
-        "homeSend" to "รัน", "stateIdle" to "ว่าง", "stateThinking" to "กำลังคิด", "stateWorking" to "กำลังทำงาน",
-        "stateWaiting" to "รอการอนุมัติ", "stateDone" to "เสร็จ", "stateError" to "ผิดพลาด",
-    )
-
-    private val RU = mapOf(
-        "tabGeneral" to "Общее",
-        "tabMemory" to "Память и сенсоры",
-        "tabLimits" to "Ограничения",
-        "tabVoice" to "Голос",
-        "language" to "Язык",
-        "aiBrain" to "ИИ-мозг",
-        "aiReady" to "ИИ готов.",
-        "aiNeeded" to "Добавьте API-ключ ИИ, чтобы клон работал.",
-        "aiSetup" to "Настроить ИИ-мозг",
-        "display" to "Отображение",
-        "simpleMode" to "Простой режим",
-        "simpleModeDesc" to "Скрыть расширенные карточки. Выключите для полного вида.",
-        "permPhone" to "Телефон, SMS и контакты",
-        "permPhoneWhy" to "Звонки, сообщения и поиск контактов по вашей команде.",
-        "permCalendar" to "Календарь",
-        "permCalendarWhy" to "Чтение и создание событий.",
-        "permLocation" to "Местоположение",
-        "permLocationWhy" to "Ответ «где я» и задачи по местоположению.",
-        "permCamera" to "Камера и фото",
-        "permCameraWhy" to "Съёмка фото и чтение выбранных изображений.",
-        "licNeeded" to "Для продолжения нужна действительная лицензия.",
-        "appTagline" to "Ваше автономное цифровое «я»",
-        "obWelcomeTitle" to "Добро пожаловать в Huzro",
-        "obWelcomeBody" to "Автономный цифровой представитель, управляющий телефоном от вашего имени. Несколько быстрых шагов перед началом.",
-        "obStart" to "Начать",
-        "obLangTitle" to "Выберите язык", "obLangBody" to "Можно изменить позже в настройках.",
-        "obPermTitle" to "Разрешения",
-        "obPermBody" to "Huzro нужны эти разрешения, чтобы видеть телефон и управлять им. Ничего не выполняется без вашей команды.",
-        "permNotif" to "Уведомления", "permNotifWhy" to "Показ работающей службы, статуса задач и запросов подтверждения.",
-        "permNotifListen" to "Доступ к уведомлениям", "permNotifListenWhy" to "Чтение уведомлений и действия по ним (напр. ответ в чате).",
-        "permOverlay" to "Поверх других приложений", "permOverlayWhy" to "Плавающий помощник и экранные элементы управления.",
-        "permAccess" to "Служба специальных возможностей", "permAccessWhy" to "Чтение экрана и нажатия, ввод, свайпы.",
-        "permBattery" to "Игнорировать оптимизацию батареи", "permBatteryWhy" to "Работа в фоне 24/7.",
-        "permMic" to "Микрофон", "permMicWhy" to "Голосовые команды и слово активации (опционально).",
-        "permGrant" to "Разрешить", "permGranted" to "Разрешено", "permOpen" to "Открыть",
-        "obPermNote" to "Остальное можно разрешить позже; часть функций не работает до этого.",
-        "obNameTitle" to "Как Huzro вас называть?", "obNameHint" to "Ваше имя",
-        "obTermsTitle" to "Условия и лицензия",
-        "obAgree" to "Я прочитал(а) и принимаю условия выше.", "obAgreeBtn" to "Принять и продолжить",
-        "obMustAgree" to "Чтобы пользоваться приложением, примите условия.",
-        "licTitle" to "Лицензия",
-        "licBody" to "Приложением может владеть и пользоваться только обладатель действительной лицензии. Лицензию выдаёт только создатель; её нельзя копировать, передавать или распространять. Введите ключ для активации.",
-        "licDeviceId" to "ID вашего устройства (передайте создателю для получения ключа):",
-        "licKeyHint" to "Лицензионный ключ", "licActivate" to "Активировать", "licCopy" to "Копировать",
-        "licInvalid" to "Недействительный ключ для этого устройства.", "licOk" to "Лицензия активирована.", "licCopied" to "ID устройства скопирован.",
-        "clause1" to "Открытый исходный код. Huzro — свободное ПО под лицензией GNU AGPL-3.0. Исходный код: github.com/inrswnn/Huzro",
-        "clause2" to "Законное использование. Создатель не разрабатывает приложение для слежки или любых незаконных действий, и пользователь также не вправе использовать его в таких целях.",
-        "clause3" to "Согласие и конфиденциальность. Автоматизация выполняется только по команде и с одобрения пользователя. Пользователь полностью отвечает за данные и действия на своём устройстве.",
-        "clause4" to "Ваши права. Вы можете использовать, изучать, изменять и распространять Huzro. Распространяя изменённую версию или предоставляя её как сервис, вы обязаны опубликовать исходный код под той же лицензией (AGPL-3.0).",
-        "clause5" to "Без гарантий. Приложение предоставляется «как есть»; создатель не несёт ответственности за ущерб от неправильного использования.",
-        "clause6" to "Соблюдение. Продолжая, вы заявляете, что будете соблюдать применимое законодательство и принимаете все условия выше.",
-        "navHome" to "Главная", "navActivity" to "Активность", "navAgents" to "Агенты", "navMemory" to "Память", "navSettings" to "Настройки",
-        "subControl" to "Контроль", "subLimits" to "Ограничения", "subMemory" to "Память", "subVoice" to "Голос",
-        "save" to "Сохранить", "cancel" to "Отмена", "delete" to "Удалить", "add" to "Добавить", "start" to "Старт",
-        "stop" to "Стоп", "test" to "Тест", "back" to "Назад", "next" to "Далее", "skip" to "Пропустить", "done" to "Готово",
-        "homeHi" to "Привет", "homeReady" to "Ваше цифровое «я» готово.", "homeAsk" to "Дайте команду…",
-        "homeSend" to "Запустить", "stateIdle" to "Ожидание", "stateThinking" to "Думает", "stateWorking" to "Работает",
-        "stateWaiting" to "Ожидает подтверждения", "stateDone" to "Готово", "stateError" to "Ошибка",
-    )
-
-    private val ES = mapOf(
-        "tabGeneral" to "General",
-        "tabMemory" to "Memoria y sentidos",
-        "tabLimits" to "Límites",
-        "tabVoice" to "Voz",
-        "language" to "Idioma",
-        "aiBrain" to "Cerebro IA",
-        "aiReady" to "La IA está lista.",
-        "aiNeeded" to "Agrega una clave API de IA para que el clon funcione.",
-        "aiSetup" to "Configurar cerebro IA",
-        "display" to "Pantalla",
-        "simpleMode" to "Modo simple",
-        "simpleModeDesc" to "Oculta tarjetas avanzadas. Desactiva para la vista completa.",
-        "permPhone" to "Teléfono, SMS y contactos",
-        "permPhoneWhy" to "Llamadas, mensajes y búsqueda de contactos a tu orden.",
-        "permCalendar" to "Calendario",
-        "permCalendarWhy" to "Leer y crear eventos.",
-        "permLocation" to "Ubicación",
-        "permLocationWhy" to "Responder \"¿dónde estoy?\" y tareas por ubicación.",
-        "permCamera" to "Cámara y fotos",
-        "permCameraWhy" to "Tomar fotos y leer las imágenes que elijas.",
-        "licNeeded" to "Se requiere una licencia válida para continuar.",
-        "appTagline" to "Tu yo digital autónomo",
-        "obWelcomeTitle" to "Bienvenido a Huzro",
-        "obWelcomeBody" to "Una representación digital autónoma que opera tu teléfono por ti. Unos pasos rápidos antes de empezar.",
-        "obStart" to "Empezar",
-        "obLangTitle" to "Elige tu idioma", "obLangBody" to "Puedes cambiarlo luego en Ajustes.",
-        "obPermTitle" to "Permisos",
-        "obPermBody" to "Huzro necesita estos permisos para ver y operar tu teléfono. Nada se ejecuta sin tu orden.",
-        "permNotif" to "Notificaciones", "permNotifWhy" to "Mostrar el servicio activo, estado de tareas y solicitudes de aprobación.",
-        "permNotifListen" to "Acceso a notificaciones", "permNotifListenWhy" to "Leer y actuar sobre notificaciones (p. ej. responder un chat).",
-        "permOverlay" to "Mostrar sobre otras apps", "permOverlayWhy" to "El asistente flotante y los controles en pantalla.",
-        "permAccess" to "Servicio de accesibilidad", "permAccessWhy" to "Leer la pantalla y tocar, escribir y deslizar.",
-        "permBattery" to "Ignorar optimización de batería", "permBatteryWhy" to "Seguir en segundo plano 24/7.",
-        "permMic" to "Micrófono", "permMicWhy" to "Comandos de voz y palabra de activación (opcional).",
-        "permGrant" to "Conceder", "permGranted" to "Concedido", "permOpen" to "Abrir",
-        "obPermNote" to "Puedes conceder el resto después; algunas funciones quedan inactivas hasta entonces.",
-        "obNameTitle" to "¿Cómo debe llamarte Huzro?", "obNameHint" to "Tu nombre",
-        "obTermsTitle" to "Términos y licencia",
-        "obAgree" to "He leído y acepto los términos anteriores.", "obAgreeBtn" to "Aceptar y continuar",
-        "obMustAgree" to "Debes aceptar los términos para usar la app.",
-        "licTitle" to "Licencia",
-        "licBody" to "Esta app solo puede ser poseída y operada por un titular de licencia válida. La licencia la emite solo el creador y no puede duplicarse, transferirse ni compartirse. Ingresa tu clave para activar.",
-        "licDeviceId" to "ID de tu dispositivo (dáselo al creador para obtener una clave):",
-        "licKeyHint" to "Clave de licencia", "licActivate" to "Activar", "licCopy" to "Copiar",
-        "licInvalid" to "Clave de licencia no válida para este dispositivo.", "licOk" to "Licencia activada.", "licCopied" to "ID del dispositivo copiado.",
-        "clause1" to "Código abierto. Huzro es software libre bajo la licencia GNU AGPL-3.0. Código fuente: github.com/inrswnn/Huzro",
-        "clause2" to "Uso lícito. El creador no desarrolla esta app para espiar ni para actos ilegales prohibidos por la ley, y el usuario tampoco puede usarla con esos fines.",
-        "clause3" to "Consentimiento y privacidad. La automatización se ejecuta solo con la orden y aprobación del usuario. El usuario es plenamente responsable de los datos y acciones en su dispositivo.",
-        "clause4" to "Tus derechos. Puedes usar, estudiar, modificar y compartir Huzro. Si distribuyes una versión modificada o la ofreces como servicio a otros, debes publicar su código fuente bajo la misma licencia (AGPL-3.0).",
-        "clause5" to "Sin garantía. La app se ofrece \"tal cual\", sin garantía; el creador no es responsable de pérdidas por mal uso.",
-        "clause6" to "Cumplimiento. Al continuar, declaras que cumplirás la ley aplicable y aceptas todos los términos anteriores.",
-        "navHome" to "Inicio", "navActivity" to "Actividad", "navAgents" to "Agentes", "navMemory" to "Memoria", "navSettings" to "Ajustes",
-        "subControl" to "Control", "subLimits" to "Límites", "subMemory" to "Memoria", "subVoice" to "Voz",
-        "save" to "Guardar", "cancel" to "Cancelar", "delete" to "Eliminar", "add" to "Añadir", "start" to "Iniciar",
-        "stop" to "Detener", "test" to "Probar", "back" to "Atrás", "next" to "Siguiente", "skip" to "Omitir", "done" to "Listo",
-        "homeHi" to "Hola", "homeReady" to "Tu yo digital está listo.", "homeAsk" to "Da una orden…",
-        "homeSend" to "Ejecutar", "stateIdle" to "Inactivo", "stateThinking" to "Pensando", "stateWorking" to "Trabajando",
-        "stateWaiting" to "Esperando aprobación", "stateDone" to "Hecho", "stateError" to "Error",
-    )
-
-    private val FR = mapOf(
-        "tabGeneral" to "Général",
-        "tabMemory" to "Mémoire et capteurs",
-        "tabLimits" to "Limites",
-        "tabVoice" to "Voix",
-        "language" to "Langue",
-        "aiBrain" to "Cerveau IA",
-        "aiReady" to "L'IA est prête.",
-        "aiNeeded" to "Ajoutez une clé API d'IA pour que le clone fonctionne.",
-        "aiSetup" to "Configurer le cerveau IA",
-        "display" to "Affichage",
-        "simpleMode" to "Mode simple",
-        "simpleModeDesc" to "Masquer les cartes avancées. Désactivez pour tout voir.",
-        "permPhone" to "Téléphone, SMS et contacts",
-        "permPhoneWhy" to "Appels, messages et recherche de contacts sur votre commande.",
-        "permCalendar" to "Agenda",
-        "permCalendarWhy" to "Lire et créer des événements.",
-        "permLocation" to "Localisation",
-        "permLocationWhy" to "Répondre à « où suis-je » et tâches basées sur le lieu.",
-        "permCamera" to "Appareil photo et photos",
-        "permCameraWhy" to "Prendre des photos et lire les images choisies.",
-        "licNeeded" to "Une licence valide est requise pour continuer.",
-        "appTagline" to "Votre moi numérique autonome",
-        "obWelcomeTitle" to "Bienvenue sur Huzro",
-        "obWelcomeBody" to "Une représentation numérique autonome qui pilote votre téléphone à votre place. Quelques étapes rapides avant de commencer.",
-        "obStart" to "Commencer",
-        "obLangTitle" to "Choisissez votre langue", "obLangBody" to "Modifiable plus tard dans les Réglages.",
-        "obPermTitle" to "Autorisations",
-        "obPermBody" to "Huzro a besoin de ces autorisations pour voir et piloter votre téléphone. Rien ne s'exécute sans votre commande.",
-        "permNotif" to "Notifications", "permNotifWhy" to "Afficher le service actif, l'état des tâches et les demandes d'approbation.",
-        "permNotifListen" to "Accès aux notifications", "permNotifListenWhy" to "Lire les notifications et agir (ex. répondre à un message).",
-        "permOverlay" to "Afficher par-dessus les autres apps", "permOverlayWhy" to "L'assistant flottant et les contrôles à l'écran.",
-        "permAccess" to "Service d'accessibilité", "permAccessWhy" to "Lire l'écran et effectuer appuis, saisie, balayages.",
-        "permBattery" to "Ignorer l'optimisation de la batterie", "permBatteryWhy" to "Fonctionner en arrière-plan 24/7.",
-        "permMic" to "Microphone", "permMicWhy" to "Commandes vocales et mot d'activation (optionnel).",
-        "permGrant" to "Accorder", "permGranted" to "Accordé", "permOpen" to "Ouvrir",
-        "obPermNote" to "Vous pourrez accorder le reste plus tard ; certaines fonctions restent inactives entre-temps.",
-        "obNameTitle" to "Comment Huzro doit-il vous appeler ?", "obNameHint" to "Votre nom",
-        "obTermsTitle" to "Conditions et licence",
-        "obAgree" to "J'ai lu et j'accepte les conditions ci-dessus.", "obAgreeBtn" to "Accepter et continuer",
-        "obMustAgree" to "Vous devez accepter les conditions pour utiliser l'application.",
-        "licTitle" to "Licence",
-        "licBody" to "Cette application ne peut être possédée et utilisée que par un titulaire d'une licence valide. La licence est délivrée par le créateur uniquement et ne peut être dupliquée, transférée ni partagée. Saisissez votre clé pour activer.",
-        "licDeviceId" to "ID de votre appareil (à donner au créateur pour obtenir une clé) :",
-        "licKeyHint" to "Clé de licence", "licActivate" to "Activer", "licCopy" to "Copier",
-        "licInvalid" to "Clé de licence non valide pour cet appareil.", "licOk" to "Licence activée.", "licCopied" to "ID d'appareil copié.",
-        "clause1" to "Open source. Huzro est un logiciel libre sous licence GNU AGPL-3.0. Code source : github.com/inrswnn/Huzro",
-        "clause2" to "Usage licite. Le créateur ne conçoit pas cette application pour espionner ni pour un acte illégal interdit par la loi, et l'utilisateur ne peut pas non plus l'utiliser à ces fins.",
-        "clause3" to "Consentement et confidentialité. L'automatisation ne s'exécute que sur commande et approbation de l'utilisateur. L'utilisateur est pleinement responsable des données et actions sur son appareil.",
-        "clause4" to "Vos droits. Vous pouvez utiliser, étudier, modifier et partager Huzro. Si vous distribuez une version modifiée ou la proposez comme service à d'autres, vous devez publier son code source sous la même licence (AGPL-3.0).",
-        "clause5" to "Aucune garantie. L'application est fournie « telle quelle », sans garantie ; le créateur n'est pas responsable des pertes dues à un mauvais usage.",
-        "clause6" to "Conformité. En continuant, vous déclarez respecter la loi applicable et accepter toutes les conditions ci-dessus.",
-        "navHome" to "Accueil", "navActivity" to "Activité", "navAgents" to "Agents", "navMemory" to "Mémoire", "navSettings" to "Réglages",
-        "subControl" to "Contrôle", "subLimits" to "Limites", "subMemory" to "Mémoire", "subVoice" to "Voix",
-        "save" to "Enregistrer", "cancel" to "Annuler", "delete" to "Supprimer", "add" to "Ajouter", "start" to "Démarrer",
-        "stop" to "Arrêter", "test" to "Tester", "back" to "Retour", "next" to "Suivant", "skip" to "Passer", "done" to "Terminé",
-        "homeHi" to "Bonjour", "homeReady" to "Votre moi numérique est prêt.", "homeAsk" to "Donnez une commande…",
-        "homeSend" to "Exécuter", "stateIdle" to "Inactif", "stateThinking" to "Réfléchit", "stateWorking" to "Travaille",
-        "stateWaiting" to "En attente d'approbation", "stateDone" to "Terminé", "stateError" to "Erreur",
-    )
-
-    private val HI = mapOf(
-        "tabGeneral" to "सामान्य",
-        "tabMemory" to "स्मृति और संवेदक",
-        "tabLimits" to "सीमाएँ",
-        "tabVoice" to "आवाज़",
-        "language" to "भाषा",
-        "aiBrain" to "AI दिमाग़",
-        "aiReady" to "AI तैयार है।",
-        "aiNeeded" to "क्लोन के काम करने के लिए AI API कुंजी जोड़ें।",
-        "aiSetup" to "AI दिमाग़ सेट करें",
-        "display" to "प्रदर्शन",
-        "simpleMode" to "सरल मोड",
-        "simpleModeDesc" to "उन्नत कार्ड छिपाएँ। पूरा दृश्य देखने के लिए बंद करें।",
-        "permPhone" to "फ़ोन, SMS और संपर्क",
-        "permPhoneWhy" to "आपके आदेश पर कॉल, संदेश और संपर्क खोज।",
-        "permCalendar" to "कैलेंडर",
-        "permCalendarWhy" to "इवेंट पढ़ना और बनाना।",
-        "permLocation" to "स्थान",
-        "permLocationWhy" to "\"मैं कहाँ हूँ\" व स्थान-आधारित कार्य।",
-        "permCamera" to "कैमरा और फ़ोटो",
-        "permCameraWhy" to "फ़ोटो लेना और आपकी चुनी तस्वीरें पढ़ना।",
-        "licNeeded" to "जारी रखने के लिए वैध लाइसेंस आवश्यक है।",
-        "appTagline" to "आपका स्वायत्त डिजिटल स्वरूप",
-        "obWelcomeTitle" to "Huzro में आपका स्वागत है",
-        "obWelcomeBody" to "एक स्वायत्त डिजिटल प्रतिनिधि जो आपकी ओर से आपका फ़ोन चलाता है। शुरू करने से पहले कुछ त्वरित चरण।",
-        "obStart" to "शुरू करें",
-        "obLangTitle" to "अपनी भाषा चुनें", "obLangBody" to "बाद में सेटिंग में बदल सकते हैं।",
-        "obPermTitle" to "अनुमतियाँ",
-        "obPermBody" to "फ़ोन देखने और चलाने के लिए Huzro को ये अनुमतियाँ चाहिए। आपके आदेश के बिना कुछ नहीं चलता।",
-        "permNotif" to "सूचनाएँ", "permNotifWhy" to "चल रही सेवा, कार्य स्थिति और अनुमोदन अनुरोध दिखाना।",
-        "permNotifListen" to "सूचना पहुँच", "permNotifListenWhy" to "सूचनाएँ पढ़ना व कार्य करना (जैसे चैट का जवाब)।",
-        "permOverlay" to "अन्य ऐप्स के ऊपर दिखाएँ", "permOverlayWhy" to "फ्लोटिंग सहायक और स्क्रीन नियंत्रण।",
-        "permAccess" to "सुगम्यता सेवा", "permAccessWhy" to "स्क्रीन पढ़ना और टैप, टाइप, स्वाइप करना।",
-        "permBattery" to "बैटरी ऑप्टिमाइज़ेशन अनदेखा करें", "permBatteryWhy" to "24/7 बैकग्राउंड में चलते रहना।",
-        "permMic" to "माइक्रोफ़ोन", "permMicWhy" to "आवाज़ कमांड और वेक-वर्ड (वैकल्पिक)।",
-        "permGrant" to "दें", "permGranted" to "दी गई", "permOpen" to "खोलें",
-        "obPermNote" to "बाकी बाद में दे सकते हैं; तब तक कुछ सुविधाएँ बंद रहेंगी।",
-        "obNameTitle" to "Huzro आपको क्या कहकर बुलाए?", "obNameHint" to "आपका नाम",
-        "obTermsTitle" to "शर्तें और लाइसेंस",
-        "obAgree" to "मैंने ऊपर की शर्तें पढ़ीं और स्वीकार करता/करती हूँ।", "obAgreeBtn" to "स्वीकार कर आगे बढ़ें",
-        "obMustAgree" to "ऐप उपयोग के लिए शर्तें स्वीकार करना अनिवार्य है।",
-        "licTitle" to "लाइसेंस",
-        "licBody" to "इस ऐप का स्वामित्व व संचालन केवल वैध लाइसेंस धारक कर सकता है। लाइसेंस केवल निर्माता जारी करता है; इसे कॉपी, स्थानांतरित या साझा नहीं किया जा सकता। सक्रिय करने के लिए कुंजी दर्ज करें।",
-        "licDeviceId" to "आपकी डिवाइस आईडी (कुंजी पाने के लिए निर्माता को दें):",
-        "licKeyHint" to "लाइसेंस कुंजी", "licActivate" to "सक्रिय करें", "licCopy" to "कॉपी",
-        "licInvalid" to "इस डिवाइस के लिए अमान्य लाइसेंस कुंजी।", "licOk" to "लाइसेंस सक्रिय।", "licCopied" to "डिवाइस आईडी कॉपी हुई।",
-        "clause1" to "ओपन सोर्स। Huzro GNU AGPL-3.0 लाइसेंस के तहत मुक्त सॉफ़्टवेयर है। सोर्स कोड: github.com/inrswnn/Huzro",
-        "clause2" to "वैध उपयोग। निर्माता यह ऐप जासूसी या किसी गैरकानूनी कार्य के लिए नहीं बनाता, और उपयोगकर्ता भी ऐसे उद्देश्यों हेतु इसका प्रयोग नहीं कर सकता।",
-        "clause3" to "सहमति व गोपनीयता। स्वचालन केवल उपयोगकर्ता के आदेश व अनुमोदन पर चलता है। डिवाइस पर किए गए डेटा व कार्यों की पूरी ज़िम्मेदारी उपयोगकर्ता की है।",
-        "clause4" to "आपके अधिकार। आप Huzro का उपयोग, अध्ययन, संशोधन और साझा कर सकते हैं। संशोधित संस्करण वितरित करने या दूसरों को सेवा के रूप में चलाने पर उसका सोर्स कोड उसी लाइसेंस (AGPL-3.0) के तहत प्रकाशित करना होगा।",
-        "clause5" to "कोई वारंटी नहीं। ऐप \"जैसा है\" दिया जाता है; दुरुपयोग से हुई हानि के लिए निर्माता उत्तरदायी नहीं।",
-        "clause6" to "अनुपालन। जारी रखने पर आप घोषित करते हैं कि लागू कानून का पालन करेंगे और उपरोक्त सभी शर्तें स्वीकार हैं।",
-        "navHome" to "होम", "navActivity" to "गतिविधि", "navAgents" to "एजेंट", "navMemory" to "स्मृति", "navSettings" to "सेटिंग",
-        "subControl" to "नियंत्रण", "subLimits" to "सीमाएँ", "subMemory" to "स्मृति", "subVoice" to "आवाज़",
-        "save" to "सहेजें", "cancel" to "रद्द", "delete" to "हटाएँ", "add" to "जोड़ें", "start" to "शुरू",
-        "stop" to "रोकें", "test" to "परीक्षण", "back" to "वापस", "next" to "आगे", "skip" to "छोड़ें", "done" to "पूर्ण",
-        "homeHi" to "नमस्ते", "homeReady" to "आपका डिजिटल स्वरूप तैयार है।", "homeAsk" to "आदेश दें…",
-        "homeSend" to "चलाएँ", "stateIdle" to "निष्क्रिय", "stateThinking" to "सोच रहा", "stateWorking" to "काम कर रहा",
-        "stateWaiting" to "अनुमोदन की प्रतीक्षा", "stateDone" to "पूर्ण", "stateError" to "त्रुटि",
-    )
-
-    private val M = mapOf("en" to EN, "id" to ID, "zh" to ZH, "th" to TH, "ru" to RU, "es" to ES, "fr" to FR, "hi" to HI)
+    private val M = mapOf("en" to EN, "id" to ID)
 }
 
 /** Forces a recompose when the language changes. */
-val LocalLang = compositionLocalOf { "id" }
+val LocalLang = compositionLocalOf { "en" }
 
-/** Pintasan: tr("key"). */
+/** Shortcut: tr("key"). */
 fun tr(key: String): String = I18n.t(key)
+
+/** Shortcut: tx("English text") -> current language. */
+fun tx(text: String): String = I18n.x(text)

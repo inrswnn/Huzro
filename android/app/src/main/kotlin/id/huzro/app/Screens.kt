@@ -69,7 +69,7 @@ private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
 private fun StatusRow(label: String, ok: Boolean, onFix: () -> Unit) {
     Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Text((if (ok) "On · " else "Not yet · ") + label, Modifier.padding(end = 8.dp))
-        if (!ok) OutlinedButton(onClick = onFix) { Text("Set up") }
+        if (!ok) OutlinedButton(onClick = onFix) { Text(tx("Set up")) }
     }
 }
 
@@ -121,7 +121,7 @@ fun LimitsTab(activity: Activity, app: HuzroApp) {
                 val sug = if (env.length >= 2) apps.filter { it.label.contains(env, true) || it.pkg.contains(env, true) }.take(6) else emptyList()
                 if (sug.isNotEmpty()) ChipRow { sug.forEach { a -> GlassChip(a.label, env == a.pkg) { env = a.pkg } } }
                 Caption("3. Topic (optional, e.g. otp, salary, loan)")
-                GlassField(topic, { topic = it }, "Topik")
+                GlassField(topic, { topic = it }, "Topic")
                 Caption("4. Treatment")
                 ChipRow { Zone.values().forEach { z -> GlassChip(zoneLabel(z), zone == z) { zone = z } } }
                 Gap(6.dp)
@@ -497,7 +497,7 @@ fun VoiceTab(activity: Activity, app: HuzroApp) {
                 ChipRow {
                     if (p.revokedAt == null && p.ownerVerified) {
                         if (p.id != active) GlassChip("Make active", false) { app.prefs().edit().putString("active_voice_profile", p.id).apply(); tick++ }
-                        GlassChip("Uji", false) {
+                        GlassChip("Test", false) {
                             val svc = VoiceCloneClient.service(app)
                             scope.launch {
                                 msg = try {
@@ -587,7 +587,7 @@ fun VoiceTab(activity: Activity, app: HuzroApp) {
                 }
                 if (sim.isNotEmpty()) { Gap(6.dp); Caption(sim) }
                 Gap(10.dp)
-                Caption("Jembatan Bluetooth: server: ${if (BridgeController.isRunning()) "berjalan" else "mati"} • jembatan: ${if (BridgeController.isOnline()) "online" else "offline (memakai Jalur A)"}")
+                Caption(tx("Bluetooth bridge") + ": server " + tx(if (BridgeController.isRunning()) "running" else "off") + " • " + tx(if (BridgeController.isOnline()) "online" else "offline (using Path A)"))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PillButton("Start", Modifier.weight(1f)) { scope.launch { bridgeMsg = BridgeController.start(app); tick++ } }
                     PillButton("Stop", Modifier.weight(1f)) { BridgeController.stop(); bridgeMsg = "Stopped."; tick++ }
