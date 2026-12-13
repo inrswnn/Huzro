@@ -1,0 +1,2 @@
+HSPLid/huzro/app/**->**(**)**
+HSPLid/huzro/core/**->**(**)**

@@ -36,32 +36,38 @@ Contents:
 
 ## PHASE 2 ⭐ First-run flow (shown once at the start)
 
-The first time you open it, 4 steps appear. The bar at the top shows progress.
+Zuro, the green guide, walks you through 4 steps. The bar at the top shows progress.
 
-**Step A: Language**
-1. Choose a language (English, Indonesia, 中文, ไทย, Русский, Español, Français, हिन्दी). It is marked ✓.
+**Step A: Welcome & language**
+1. Choose **English** or **Bahasa Indonesia** (the phone's language is picked by default; you can change it later in Settings → Display).
 2. Tap **Next**.
 
-**Step B: Permissions** (tap the button on each row; the dot lights up/✓ once granted)
-1. **Notifications** → Allow.
-2. **Display over other apps** → switch Huzro ON → Back.
-3. **Accessibility service** → tap Open → choose **Huzro** → turn it on → (if "Allow restricted settings" appears, first open App info → ⋮ → **Allow restricted settings**) → Back.
-4. **Notification access** → tap Open → turn on **Huzro** → Back. (This lets the agent read and **reply to chats straight from notifications**.)
-5. **Phone, SMS & contacts** → Allow all.
-6. **Calendar** → Allow.
-7. **Location** → choose **While using the app** (for 24/7 use, later change it to **Allow all the time** in phone settings).
-8. **Microphone** → Allow (for voice commands; can be skipped).
-9. **Camera** → Allow (can be skipped).
-10. **Ignore battery optimisation** → Allow (important for always-on).
-11. Tap **Next**. (Skipped permissions can be granted later; the related features stay off until then.)
-
-**Step C: Name**
+**Step B: Name**
 1. Enter what you want to be called → **Next**.
 
+**Step C: Permissions** (tap the green button on each row; the dot turns green ✓ once granted)
+
+*Needed*
+1. **Accessibility service** → tap Open → choose **Huzro** → turn it on → Back.
+   The switch is greyed out? Android locks it for apps installed from a file. Tap **Open App info** on the help card →
+   ⋮ (top right) → **Allow restricted settings** → confirm with your PIN → come back and turn Accessibility on.
+2. **Notifications** → Allow.
+3. **Display over other apps** → switch Huzro ON → Back.
+4. **Ignore battery optimisation** → Allow (important for always-on).
+
+*Optional*
+5. **Notification access** → tap Open → turn on **Huzro** → Back. (This lets the agent read and **reply to chats straight from notifications**.)
+6. **Phone, SMS & contacts** → Allow all.
+7. **Calendar** → Allow.
+8. **Location** → choose **While using the app**.
+9. **Microphone** → Allow (for voice commands).
+10. **Camera** → Allow.
+11. Tap **Next**. (Skipped permissions can be granted later; the related features stay off until then.)
+
 **Step D: Terms**
-1. Read the short terms (open-source AGPL-3.0 licence and your rights, lawful use, consent & privacy, no warranty).
+1. Read the short terms.
 2. Tick **"I have read and agree…"**.
-3. Tap **Agree & continue**. No licence key is needed.
+3. Tap **Agree & continue**.
 
 ---
 

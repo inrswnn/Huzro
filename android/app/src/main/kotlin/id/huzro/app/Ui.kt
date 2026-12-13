@@ -145,7 +145,7 @@ fun HomeScreen(activity: Activity, app: HuzroApp, tick: Int, onNavigate: (Int) -
             Gap(2.dp)
             val statusText =
                 when (coreState) {
-                    CoreState.IDLE -> tr("homeReady"); CoreState.LISTENING -> "Listening…"; CoreState.THINKING -> tr("stateThinking") + "…"
+                    CoreState.IDLE -> tr("homeReady"); CoreState.LISTENING -> tx("Listening…"); CoreState.THINKING -> tr("stateThinking") + "…"
                     CoreState.EXECUTING -> tr("stateWorking") + " · " + state.detail.take(60); CoreState.WAITING -> tr("stateWaiting")
                     CoreState.SPEAKING -> "…"; CoreState.DONE -> tr("stateDone") + " "; CoreState.ERROR -> tr("stateError") + " · " + state.detail.take(60)
                 }
@@ -159,7 +159,15 @@ fun HomeScreen(activity: Activity, app: HuzroApp, tick: Int, onNavigate: (Int) -
                 },
             ) { st -> Text(st, color = Mono.Sub, fontSize = 13.sp, maxLines = 2) }
             Gap(2.dp)
-            Caption("${if (app.online()) "online" else "offline"} · ${b?.first ?: "?"}%${if (b?.second == true) " (charging)" else ""}" + if (rec) " · ● rec" else "")
+            Caption(tx(if (app.online()) "online" else "offline") + " · ${b?.first ?: "?"}%" + (if (b?.second == true) tx(" (charging)") else "") + if (rec) " · ● rec" else "")
+        }
+        var tipSeen by remember { mutableStateOf(app.prefs().getBoolean("home_tip_seen", false)) }
+        if (!tipSeen && current == null) {
+            Gap(10.dp)
+            GuideTip(
+                "Tell me what you need, by typing or with the mic. For example: \"remind me to call Budi at 3 pm\" or \"reply to new WhatsApp orders\". I always ask before sending money.",
+                Modifier.appear(2),
+            ) { tipSeen = true; app.prefs().edit().putBoolean("home_tip_seen", true).apply() }
         }
 
         // ---------- floating glass command bar
@@ -170,7 +178,7 @@ fun HomeScreen(activity: Activity, app: HuzroApp, tick: Int, onNavigate: (Int) -
                 }
                 Spacer(Modifier.width(6.dp))
                 val micSrc = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-                val micBg by androidx.compose.animation.animateColorAsState(if (listening) Mono.Ink else Color.White.copy(alpha = 0.08f), androidx.compose.animation.core.tween(250), label = "mic")
+                val micBg by androidx.compose.animation.animateColorAsState(if (listening) Mono.Accent else Mono.tint(0.08f), androidx.compose.animation.core.tween(250), label = "mic")
                 val micLevel by androidx.compose.animation.core.animateFloatAsState(if (listening) level.coerceIn(0f, 1f) else 0f, androidx.compose.animation.core.spring(stiffness = 300f), label = "micLevel")
                 val micGlow = LocalGlow.current
                 Box(
@@ -179,14 +187,14 @@ fun HomeScreen(activity: Activity, app: HuzroApp, tick: Int, onNavigate: (Int) -
                             if (listening) {
                                 val p = (micGlow.value * 3f) % 1f
                                 val r0 = size.minDimension / 2
-                                drawCircle(Color.White.copy(alpha = 0.30f * (1f - p)), radius = r0 * (1f + p * 0.9f + micLevel * 0.5f))
-                                drawCircle(Color.White.copy(alpha = 0.18f), radius = r0 * (1f + micLevel * 0.35f))
+                                drawCircle(Mono.tint(0.30f * (1f - p)), radius = r0 * (1f + p * 0.9f + micLevel * 0.5f))
+                                drawCircle(Mono.tint(0.18f), radius = r0 * (1f + micLevel * 0.35f))
                             }
                         }
                         .pressScale(micSrc, 0.86f)
                         .clip(CircleShape)
                         .background(micBg)
-                        .border(1.dp, Color.White.copy(alpha = 0.25f), CircleShape)
+                        .border(1.dp, Mono.tint(0.25f), CircleShape)
                         .clickable(micSrc, androidx.compose.foundation.LocalIndication.current) {
                             if (listening) { voice.stop(); return@clickable }
                             if (activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -197,13 +205,13 @@ fun HomeScreen(activity: Activity, app: HuzroApp, tick: Int, onNavigate: (Int) -
                             })
                         },
                     contentAlignment = Alignment.Center,
-                ) { MicGlyph(if (listening) Mono.Bg else Mono.Ink) }
+                ) { MicGlyph(if (listening) Mono.OnAccent else Mono.Ink) }
                 Spacer(Modifier.width(6.dp))
                 Box(
-                    Modifier.size(46.dp).clip(CircleShape).background(if (goal.isNotBlank()) Mono.Ink else Color.White.copy(alpha = 0.06f))
+                    Modifier.size(46.dp).clip(CircleShape).background(if (goal.isNotBlank()) Mono.Accent else Mono.tint(0.06f))
                         .clickable(enabled = goal.isNotBlank()) { submit() },
                     contentAlignment = Alignment.Center,
-                ) { Text("➤", fontSize = 18.sp, color = if (goal.isNotBlank()) Mono.Bg else Mono.Dim) }
+                ) { Text("➤", fontSize = 18.sp, color = if (goal.isNotBlank()) Mono.OnAccent else Mono.Dim) }
             }
             ChipRow {
                 listOf("Check last SMS", "Where am I?", "My schedule tomorrow", "Phone status", "Reply to last WA chat").forEach { q ->
@@ -232,7 +240,7 @@ fun HomeScreen(activity: Activity, app: HuzroApp, tick: Int, onNavigate: (Int) -
                     Text("Running #${c.id}: ${c.goal}", color = Mono.Ink, fontSize = 14.sp)
                     if (status.isNotBlank()) Caption(status)
                     Gap(6.dp)
-                    LinearProgressIndicator(Modifier.fillMaxWidth().clip(RoundedCornerShape(50)), color = Mono.Ink, trackColor = Color.White.copy(alpha = 0.08f))
+                    LinearProgressIndicator(Modifier.fillMaxWidth().clip(RoundedCornerShape(50)), color = Mono.Accent, trackColor = Mono.tint(0.08f))
                     Gap(8.dp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PillButton(if (app.control.paused) "Resume" else "Pause", Modifier.weight(1f)) {
@@ -322,11 +330,11 @@ fun TwinScreen(app: HuzroApp, tick: Int, onNavigate: (Int) -> Unit) {
                 }
                 Box(
                     Modifier.size(64.dp).clip(CircleShape)
-                        .background(if (rec) Mono.Ink else Color.White.copy(alpha = 0.06f))
-                        .border(1.dp, Color.White.copy(alpha = 0.4f), CircleShape)
+                        .background(if (rec) Mono.Accent else Mono.tint(0.06f))
+                        .border(1.dp, Mono.tint(0.4f), CircleShape)
                         .clickable { TwinRecorder.setRecording(app, !rec); statTick++ },
                     contentAlignment = Alignment.Center,
-                ) { Text(if (rec) "■" else "●", color = if (rec) Mono.Bg else Mono.Ink, fontSize = 24.sp) }
+                ) { Text(if (rec) "■" else "●", color = if (rec) Mono.OnAccent else Mono.Accent, fontSize = 24.sp) }
             }
             val days = remember(statTick, tick) { app.twin.days() }
             val today = app.twin.dayOf(System.currentTimeMillis())
@@ -356,7 +364,7 @@ fun TwinScreen(app: HuzroApp, tick: Int, onNavigate: (Int) -> Unit) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Dot(place == p); Spacer(Modifier.width(10.dp))
                         Text(p.title, color = Mono.Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                        if (!ready) Text("not set", color = Mono.Dim, fontSize = 11.sp)
+                        if (!ready) Text(tx("not set"), color = Mono.Dim, fontSize = 11.sp)
                     }
                     Gap(6.dp)
                     p.pros.split(" • ").forEach { Caption("✓ $it") }
@@ -374,7 +382,7 @@ fun TwinScreen(app: HuzroApp, tick: Int, onNavigate: (Int) -> Unit) {
             }
             if (learning) {
                 Gap(8.dp)
-                LinearProgressIndicator(Modifier.fillMaxWidth(), color = Mono.Ink, trackColor = Color.White.copy(alpha = 0.1f))
+                LinearProgressIndicator(Modifier.fillMaxWidth(), color = Mono.Accent, trackColor = Mono.tint(0.1f))
                 Caption(progress)
             }
             if (learnMsg.isNotBlank()) { Gap(6.dp); Body(learnMsg) }
@@ -462,7 +470,7 @@ private fun ApprovalCard(app: HuzroApp) {
             Column(Modifier.padding(vertical = 5.dp)) {
                 Text(s.title.ifBlank { "action" }.take(90), color = Mono.Ink, fontSize = 13.sp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f).padding(end = 8.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f))) {
+                    Box(Modifier.weight(1f).padding(end = 8.dp).clip(RoundedCornerShape(50)).background(Mono.tint(0.08f))) {
                         Box(Modifier.fillMaxWidth(s.rate.toFloat().coerceIn(0.02f, 1f)).padding(vertical = 3.dp).clip(RoundedCornerShape(50)).background(Mono.Ink)) {}
                     }
                     Text("${ApprovalLearner.pct(s.rate)}", color = Mono.Sub, fontSize = 12.sp)
@@ -557,7 +565,7 @@ fun LogScreen(activity: Activity, app: HuzroApp, tick: Int) {
 
     shot?.let { bmp ->
         Dialog(onDismissRequest = { shot = null }) {
-            Box(Modifier.clip(RoundedCornerShape(26.dp)).background(Color(0xF20D0D11))) {
+            Box(Modifier.clip(RoundedCornerShape(26.dp)).background(Mono.Surface)) {
                 GlassCard {
                     Image(bmp.asImageBitmap(), null, Modifier.fillMaxWidth().heightIn(max = 520.dp).clip(RoundedCornerShape(14.dp)), contentScale = ContentScale.Fit)
                     Gap(8.dp)
@@ -568,7 +576,7 @@ fun LogScreen(activity: Activity, app: HuzroApp, tick: Int) {
     }
     if (confirmAll) {
         Dialog(onDismissRequest = { confirmAll = false }) {
-            Box(Modifier.clip(RoundedCornerShape(26.dp)).background(Color(0xF20D0D11))) {
+            Box(Modifier.clip(RoundedCornerShape(26.dp)).background(Mono.Surface)) {
                 GlassCard {
                     Title("Delete all logs?")
                     Body("All logs & screenshots are permanently deleted. Learned results (routines, writing style, etc.) stay.")
@@ -602,7 +610,7 @@ private fun EventRow(app: HuzroApp, e: ActivityEvent, onShot: (String) -> Unit, 
             if (e.text.isNotBlank()) Caption(e.text.take(300))
             e.meta["ctx"]?.takeIf { it.isNotBlank() }?.let { Caption("↳ $it") }
             e.meta["shot"]?.let { id ->
-                Text("View screen", color = Mono.Ink, fontSize = 12.sp, textDecoration = TextDecoration.Underline, modifier = Modifier.clickable { onShot(id) })
+                Text(tx("View screen"), color = Mono.Ink, fontSize = 12.sp, textDecoration = TextDecoration.Underline, modifier = Modifier.clickable { onShot(id) })
             }
         }
         Text("✕", color = Mono.Dim, fontSize = 14.sp, modifier = Modifier.clickable { onDelete() }.padding(start = 8.dp, top = 2.dp))
@@ -692,7 +700,7 @@ fun AgentsScreen(app: HuzroApp, tick: Int) {
                 Autonomy.PERMISSION -> "Every action asks you first."
             })
             Gap(8.dp)
-            Text("Situation", color = Mono.Sub, fontSize = 13.sp)
+            Text(tx("Situation"), color = Mono.Sub, fontSize = 13.sp)
             ChipRow { Situation.values().forEach { s -> GlassChip(s.name.lowercase(), situation == s) { situation = s; app.situation = s } } }
         }
 
@@ -740,7 +748,7 @@ private fun ProviderCard(c: ProviderConfig, onChange: (ProviderConfig) -> Unit, 
             }
             androidx.compose.material3.Switch(
                 checked = c.enabled, onCheckedChange = { onChange(cur().copy(enabled = it)) },
-                colors = androidx.compose.material3.SwitchDefaults.colors(checkedThumbColor = Mono.Bg, checkedTrackColor = Mono.Ink, uncheckedTrackColor = Color.White.copy(alpha = 0.08f)),
+                colors = androidx.compose.material3.SwitchDefaults.colors(checkedThumbColor = Mono.OnAccent, checkedTrackColor = Mono.Accent, uncheckedTrackColor = Mono.tint(0.08f)),
             )
         }
         if (c.presetId == "custom") GlassField(name, { name = it; onChange(cur()) }, "Name")
@@ -838,6 +846,9 @@ private fun ControlPage(activity: Activity, app: HuzroApp, tick: Int, onNavigate
         }
         GlassCard {
             Title(tr("display"))
+            Text(tr("language"), color = Mono.Sub, fontSize = 13.sp)
+            ChipRow { I18n.LANGS.forEach { (code, name) -> GlassChip(name, I18n.lang == code) { I18n.set(activity, code) } } }
+            Gap(4.dp)
             var simple by remember { mutableStateOf(app.simpleMode()) }
             GlassToggle(tr("simpleMode"), tr("simpleModeDesc"), simple) {
                 simple = it; app.prefs().edit().putBoolean("simple_ui", it).apply()
@@ -883,7 +894,7 @@ private fun ControlPage(activity: Activity, app: HuzroApp, tick: Int, onNavigate
             PrefText(app, "tg_chat", "Owner chat ID (filled in after pairing)")
             if (app.prefs().getString("tg_chat", "").isNullOrBlank())
                 Caption("To link your Telegram, send this to your bot: /start " + TelegramPairing.code(app))
-            Text("Run the bot on:", color = Mono.Sub, fontSize = 13.sp)
+            Text(tx("Run the bot on:"), color = Mono.Sub, fontSize = 13.sp)
             ChipRow {
                 listOf("PHONE" to "Phone", "VPS" to "Digital Home", "HYBRID" to "Hybrid").forEach { (k, l) ->
                     GlassChip(l, tgMode == k) { tgMode = k; app.prefs().edit().putString("tg_mode", k).apply(); TelegramBot.restart(app) }
@@ -1033,7 +1044,7 @@ fun GlobalDialogs() {
             while (true) { left = ((p.createdAt + ApprovalCenter.TIMEOUT_MS - System.currentTimeMillis()) / 1000).coerceAtLeast(0); delay(1000) }
         }
         Dialog(onDismissRequest = {}) {
-            Box(Modifier.clip(RoundedCornerShape(26.dp)).background(Color(0xF20D0D11))) {
+            Box(Modifier.clip(RoundedCornerShape(26.dp)).background(Mono.Surface)) {
                 GlassCard(highlight = true) {
                     Title("Needs approval")
                     Gap(6.dp)
@@ -1062,7 +1073,7 @@ fun GlobalDialogs() {
     if (ap == null) q?.let { question ->
         var ans by remember(question.id) { mutableStateOf("") }
         Dialog(onDismissRequest = {}) {
-            Box(Modifier.clip(RoundedCornerShape(26.dp)).background(Color(0xF20D0D11))) {
+            Box(Modifier.clip(RoundedCornerShape(26.dp)).background(Mono.Surface)) {
                 GlassCard(highlight = true) {
                     Title("Huzro asks")
                     Gap(6.dp)
@@ -1086,12 +1097,6 @@ fun greeting(app: HuzroApp): String {
     val name = app.prefs().getString("owner_name", "").orEmpty().trim().substringBefore(' ')
     val g = when (I18n.lang) {
         "id" -> when (h) { in 4..10 -> "Selamat pagi"; in 11..14 -> "Selamat siang"; in 15..17 -> "Selamat sore"; else -> "Selamat malam" }
-        "zh" -> when (h) { in 4..10 -> "早上好"; in 11..17 -> "下午好"; else -> "晚上好" }
-        "th" -> when (h) { in 4..11 -> "อรุณสวัสดิ์"; in 12..17 -> "สวัสดีตอนบ่าย"; else -> "สวัสดีตอนเย็น" }
-        "ru" -> when (h) { in 4..11 -> "Доброе утро"; in 12..17 -> "Добрый день"; else -> "Добрый вечер" }
-        "es" -> when (h) { in 4..11 -> "Buenos días"; in 12..19 -> "Buenas tardes"; else -> "Buenas noches" }
-        "fr" -> when (h) { in 4..17 -> "Bonjour"; else -> "Bonsoir" }
-        "hi" -> when (h) { in 4..11 -> "सुप्रभात"; in 12..17 -> "नमस्कार"; else -> "शुभ संध्या" }
         else -> when (h) { in 4..11 -> "Good morning"; in 12..17 -> "Good afternoon"; else -> "Good evening" }
     }
     return if (name.isNotBlank()) "$g, $name" else g

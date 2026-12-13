@@ -30,8 +30,13 @@ class HuzroApp : Application() {
     val twin by lazy { TwinStore(this) }
 
     override fun onCreate() {
+        val t0 = android.os.SystemClock.uptimeMillis()
         super.onCreate()
         instance = this
+        if (BuildConfig.DEBUG) {
+            // Debug builds log any disk or network work on the main thread, the usual cause of stutter.
+            android.os.StrictMode.setThreadPolicy(android.os.StrictMode.ThreadPolicy.Builder().detectDiskReads().detectDiskWrites().detectNetwork().penaltyLog().build())
+        }
         CrashLog.install(this)
         // Memory can hold tens of thousands of items: loaded and attached on a background thread so the app does not freeze on launch.
         memWriter.execute {
@@ -55,6 +60,7 @@ class HuzroApp : Application() {
         runCatching { CrashLog.reportPending(this) }
         VpsLink.install(this)
         if (prefs().getBoolean("service_wanted", true)) runCatching { KeepAliveService.start(this) }
+        AppLog.i("App start took ${android.os.SystemClock.uptimeMillis() - t0} ms")
     }
 
     fun saveApprovals() { prefs().edit().putString("approval_learner", approvals.export()).apply() }

@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -90,16 +91,33 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-/** Monochrome palette: black, white, grey. */
+/**
+ * Palette: fresh green and white. Light, calm background; white cards; deep green text; one green accent
+ * for what you can press and what is switched on. (The object keeps its old name so every screen still compiles.)
+ */
 object Mono {
-    val Bg = Color(0xFF050507)
-    val Ink = Color(0xFFF5F5F7)
-    val Sub = Color(0xFFA1A1AA)
-    val Dim = Color(0xFF6B6B73)
-    val GlassTop = Color.White.copy(alpha = 0.11f)
-    val GlassBottom = Color.White.copy(alpha = 0.035f)
-    val StrokeHi = Color.White.copy(alpha = 0.38f)
-    val StrokeLo = Color.White.copy(alpha = 0.06f)
+    /** App background: white with a hint of green. */
+    val Bg = Color(0xFFF2F8F4)
+    /** Main text: deep green-black (about 15:1 on the background). */
+    val Ink = Color(0xFF0E2A1C)
+    /** Secondary text (about 8:1). */
+    val Sub = Color(0xFF3D5A4A)
+    /** Hints and captions (about 5:1, still readable outdoors). */
+    val Dim = Color(0xFF587062)
+    /** Brand green: buttons, selected chips, switches, focus. White text on it is about 4.7:1. */
+    val Accent = Color(0xFF0F8A45)
+    val OnAccent = Color.White
+    /** Soft green for highlights and the guide's glow. */
+    val Mint = Color(0xFF7FE0A8)
+    /** Solid surface for sheets and dialogs. */
+    val Surface = Color.White
+    val GlassTop = Color.White.copy(alpha = 0.96f)
+    val GlassBottom = Color.White.copy(alpha = 0.80f)
+    val StrokeHi = Accent.copy(alpha = 0.30f)
+    val StrokeLo = Ink.copy(alpha = 0.06f)
+
+    /** A light wash of the text colour: unselected chips, tracks, quiet borders. */
+    fun tint(alpha: Float) = Ink.copy(alpha = alpha * 0.7f)
 }
 
 // --------------------------------------------------------------------------------- motion system
@@ -169,7 +187,7 @@ fun LiquidBackground(modifier: Modifier = Modifier, content: @Composable BoxScop
             modifier.fillMaxSize().background(Mono.Bg).drawBehind {
                 val av = a.value; val bv = b.value; val cv = c.value
                 fun blob(cx: Float, cy: Float, r: Float, alpha: Float) = drawCircle(
-                    Brush.radialGradient(listOf(Color.White.copy(alpha = alpha), Color.Transparent), center = Offset(cx, cy), radius = r),
+                    Brush.radialGradient(listOf(Mono.Mint.copy(alpha = alpha * 1.4f), Color.Transparent), center = Offset(cx, cy), radius = r),
                     radius = r, center = Offset(cx, cy),
                 )
                 val w = size.width; val h = size.height
@@ -185,7 +203,7 @@ fun LiquidBackground(modifier: Modifier = Modifier, content: @Composable BoxScop
                     val px = ((seed * 13.1f) % w + cv * w * (0.15f + (i % 5) * 0.05f)) % w
                     val py = (h - ((seed * 29.3f) % h + cv * h * (0.25f + (i % 3) * 0.12f)) % h)
                     val tw = 0.5f + 0.5f * sin(ang * (1 + i % 3) + seed)
-                    drawCircle(Color.White.copy(alpha = 0.05f + 0.10f * tw), radius = 1.2f + (i % 3) * 0.7f, center = Offset(px, py))
+                    drawCircle(Mono.Accent.copy(alpha = 0.04f + 0.08f * tw), radius = 1.2f + (i % 3) * 0.7f, center = Offset(px, py))
                 }
             },
             content = content,
@@ -204,7 +222,7 @@ fun GlassCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(corner)
-    val top = if (highlight) Color.White.copy(alpha = 0.18f) else Mono.GlassTop
+    val top = if (highlight) Color(0xFFE6F6EC) else Mono.GlassTop
     val order = LocalStagger.current.let { s -> remember { s?.next() ?: 0 } }
     val glow = LocalGlow.current
     val src = remember { MutableInteractionSource() }
@@ -215,7 +233,7 @@ fun GlassCard(
             .animateContentSize(spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow))
             .clip(shape)
             .background(Brush.verticalGradient(listOf(top, Mono.GlassBottom)))
-            .border(1.dp, Brush.linearGradient(listOf(if (highlight) Color.White.copy(alpha = 0.55f) else Mono.StrokeHi.copy(alpha = 0.22f), Mono.StrokeLo, Color.White.copy(alpha = 0.12f))), shape)
+            .border(1.dp, Brush.linearGradient(listOf(if (highlight) Mono.Accent.copy(alpha = 0.55f) else Mono.StrokeHi, Mono.StrokeLo, Mono.tint(0.10f))), shape)
             .drawWithContent {
                 drawContent()
                 val p = (glow.value + order * 0.137f) % 1f
@@ -226,7 +244,7 @@ fun GlassCard(
                 // travelling edge highlight
                 drawRoundRect(
                     Brush.linearGradient(
-                        listOf(Color.Transparent, Color.White.copy(alpha = hi), Color.Transparent),
+                        listOf(Color.Transparent, Mono.Accent.copy(alpha = hi * 0.6f), Color.Transparent),
                         start = Offset(cx + dx, cy + dy), end = Offset(cx + dx * 0.2f, cy + dy * 0.2f),
                     ),
                     cornerRadius = CornerRadius(corner.toPx()), style = Stroke(1.2.dp.toPx()),
@@ -234,7 +252,7 @@ fun GlassCard(
                 // faint sheen sweeping across the glass
                 val sx = (p * 2.4f - 0.7f) * size.width
                 drawRect(Brush.linearGradient(
-                    listOf(Color.Transparent, Color.White.copy(alpha = 0.035f), Color.Transparent),
+                    listOf(Color.Transparent, Mono.Mint.copy(alpha = 0.06f), Color.Transparent),
                     start = Offset(sx, 0f), end = Offset(sx + size.width * 0.35f, size.height),
                 ))
             }
@@ -249,9 +267,9 @@ fun PillButton(text: String, modifier: Modifier = Modifier, primary: Boolean = f
     val shape = RoundedCornerShape(50)
     val src = remember { MutableInteractionSource() }
     val glow = LocalGlow.current
-    val bg = if (primary) Modifier.background(Mono.Ink.copy(alpha = if (enabled) 1f else 0.35f))
-    else Modifier.background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.12f), Color.White.copy(alpha = 0.04f))))
-        .border(1.dp, Color.White.copy(alpha = if (enabled) 0.24f else 0.08f), shape)
+    val bg = if (primary) Modifier.background(Mono.Accent.copy(alpha = if (enabled) 1f else 0.35f))
+    else Modifier.background(Color.White)
+        .border(1.dp, Mono.Accent.copy(alpha = if (enabled) 0.55f else 0.15f), shape)
     Box(
         modifier.pressScale(src, 0.92f).clip(shape).then(bg)
             .drawWithContent {
@@ -259,17 +277,18 @@ fun PillButton(text: String, modifier: Modifier = Modifier, primary: Boolean = f
                 if (enabled) {
                     val sx = ((glow.value * 1.6f) % 1.6f - 0.3f) * size.width
                     drawRect(Brush.linearGradient(
-                        listOf(Color.Transparent, (if (primary) Color.Black else Color.White).copy(alpha = if (primary) 0.10f else 0.10f), Color.Transparent),
+                        listOf(Color.Transparent, (if (primary) Color.White else Mono.Mint).copy(alpha = if (primary) 0.16f else 0.10f), Color.Transparent),
                         start = Offset(sx, 0f), end = Offset(sx + size.height * 1.6f, size.height),
                     ))
                 }
             }
             .clickable(src, LocalIndication.current, enabled = enabled) { onClick() }
+            .heightIn(min = 48.dp)
             .padding(horizontal = 18.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text, color = if (primary) Mono.Bg else Mono.Ink.copy(alpha = if (enabled) 1f else 0.4f),
+            tx(text), color = if (primary) Mono.OnAccent else (if (enabled) Mono.Accent else Mono.Dim),
             fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -279,17 +298,17 @@ fun PillButton(text: String, modifier: Modifier = Modifier, primary: Boolean = f
 fun GlassChip(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     val src = remember { MutableInteractionSource() }
-    val bg by animateColorAsState(if (selected) Mono.Ink else Color.White.copy(alpha = 0.06f), tween(260), label = "chipBg")
-    val fg by animateColorAsState(if (selected) Mono.Bg else Mono.Ink, tween(260), label = "chipFg")
+    val bg by animateColorAsState(if (selected) Mono.Accent else Color.White, tween(260), label = "chipBg")
+    val fg by animateColorAsState(if (selected) Mono.OnAccent else Mono.Ink, tween(260), label = "chipFg")
     val edge by animateFloatAsState(if (selected) 0f else 0.18f, tween(260), label = "chipEdge")
     val lift by animateFloatAsState(if (selected) 1.04f else 1f, bouncy, label = "chipLift")
     Box(
         modifier.pressScale(src, 0.9f).graphicsLayer { scaleX = lift; scaleY = lift }.clip(shape)
             .background(bg)
-            .border(1.dp, Color.White.copy(alpha = edge), shape)
+            .border(1.dp, Mono.tint(edge * 1.2f), shape)
             .clickable(src, LocalIndication.current) { onClick() }
             .padding(horizontal = 14.dp, vertical = 8.dp),
-    ) { Text(text, color = fg, fontSize = 13.sp, fontWeight = FontWeight.Medium) }
+    ) { Text(tx(text), color = fg, fontSize = 13.sp, fontWeight = FontWeight.Medium) }
 }
 
 @Composable
@@ -306,14 +325,14 @@ fun GlassToggle(title: String, subtitle: String = "", checked: Boolean, onChange
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, color = ink, fontSize = 15.sp)
-            if (subtitle.isNotBlank()) Text(subtitle, color = Mono.Dim, fontSize = 12.sp)
+            Text(tx(title), color = ink, fontSize = 15.sp)
+            if (subtitle.isNotBlank()) Text(tx(subtitle), color = Mono.Dim, fontSize = 13.sp, lineHeight = 17.sp)
         }
         Switch(
             checked = checked, onCheckedChange = onChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Mono.Bg, checkedTrackColor = Mono.Ink, checkedBorderColor = Mono.Ink,
-                uncheckedThumbColor = Mono.Sub, uncheckedTrackColor = Color.White.copy(alpha = 0.08f), uncheckedBorderColor = Color.White.copy(alpha = 0.2f),
+                checkedThumbColor = Mono.OnAccent, checkedTrackColor = Mono.Accent, checkedBorderColor = Mono.Accent,
+                uncheckedThumbColor = Mono.Dim, uncheckedTrackColor = Mono.tint(0.08f), uncheckedBorderColor = Mono.tint(0.35f),
             ),
         )
     }
@@ -325,25 +344,25 @@ fun GlassField(
     secret: Boolean = false, singleLine: Boolean = true, minLines: Int = 1, number: Boolean = false, placeholder: String = "",
 ) {
     OutlinedTextField(
-        value = value, onValueChange = onValueChange, label = { Text(label) },
-        placeholder = if (placeholder.isNotBlank()) ({ Text(placeholder, color = Mono.Dim) }) else null,
+        value = value, onValueChange = onValueChange, label = { Text(tx(label)) },
+        placeholder = if (placeholder.isNotBlank()) ({ Text(tx(placeholder), color = Mono.Dim) }) else null,
         singleLine = singleLine, minLines = minLines,
         visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = if (number) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
         shape = RoundedCornerShape(16.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = Mono.Ink, unfocusedTextColor = Mono.Ink, cursorColor = Mono.Ink,
-            focusedBorderColor = Color.White.copy(alpha = 0.6f), unfocusedBorderColor = Color.White.copy(alpha = 0.16f),
-            focusedLabelColor = Mono.Ink, unfocusedLabelColor = Mono.Sub,
-            focusedContainerColor = Color.White.copy(alpha = 0.04f), unfocusedContainerColor = Color.White.copy(alpha = 0.02f),
+            focusedTextColor = Mono.Ink, unfocusedTextColor = Mono.Ink, cursorColor = Mono.Accent,
+            focusedBorderColor = Mono.Accent, unfocusedBorderColor = Mono.tint(0.25f),
+            focusedLabelColor = Mono.Accent, unfocusedLabelColor = Mono.Sub,
+            focusedContainerColor = Color.White, unfocusedContainerColor = Color.White,
         ),
         modifier = modifier.fillMaxWidth().padding(vertical = 4.dp).animateContentSize(),
     )
 }
 
-@Composable fun Title(text: String) = Text(text, color = Mono.Ink, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-@Composable fun Caption(text: String, modifier: Modifier = Modifier) = Text(text, color = Mono.Dim, fontSize = 12.sp, lineHeight = 16.sp, modifier = modifier)
-@Composable fun Body(text: String, modifier: Modifier = Modifier, color: Color = Mono.Sub) = Text(text, color = color, fontSize = 14.sp, lineHeight = 19.sp, modifier = modifier)
+@Composable fun Title(text: String) = Text(tx(text), color = Mono.Ink, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+@Composable fun Caption(text: String, modifier: Modifier = Modifier) = Text(tx(text), color = Mono.Dim, fontSize = 13.sp, lineHeight = 18.sp, modifier = modifier)
+@Composable fun Body(text: String, modifier: Modifier = Modifier, color: Color = Mono.Sub) = Text(tx(text), color = color, fontSize = 15.sp, lineHeight = 21.sp, modifier = modifier)
 @Composable fun Gap(h: Dp = 12.dp) = Spacer(Modifier.height(h))
 
 /** Monochrome microphone icon drawn by hand (no emoji). */
@@ -364,18 +383,18 @@ fun MicGlyph(color: Color, size: Dp = 20.dp) {
 @Composable
 fun Dot(on: Boolean, size: Dp = 10.dp) {
     val glow = LocalGlow.current
-    val fill by animateColorAsState(if (on) Mono.Ink else Color.Transparent, tween(300), label = "dot")
+    val fill by animateColorAsState(if (on) Mono.Accent else Color.Transparent, tween(300), label = "dot")
     Box(
         Modifier.size(size)
             .drawBehind {
                 if (on) {
                     val p = (glow.value * 2f) % 1f
-                    drawCircle(Color.White.copy(alpha = 0.35f * (1f - p)), radius = this.size.minDimension / 2 * (1f + p * 1.3f))
+                    drawCircle(Mono.Accent.copy(alpha = 0.35f * (1f - p)), radius = this.size.minDimension / 2 * (1f + p * 1.3f))
                 }
             }
             .clip(CircleShape)
             .background(fill)
-            .border(1.5.dp, if (on) Mono.Ink else Mono.Dim, CircleShape),
+            .border(1.5.dp, if (on) Mono.Accent else Mono.Dim, CircleShape),
     )
 }
 
@@ -385,16 +404,16 @@ fun StatusLine(ok: Boolean, title: String, desc: String, action: String? = null,
     Row(Modifier.fillMaxWidth().padding(vertical = 7.dp).animateContentSize(), verticalAlignment = Alignment.CenterVertically) {
         Dot(ok); Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, color = if (ok) Mono.Ink else Mono.Sub, fontSize = 15.sp)
-            Text(desc, color = Mono.Dim, fontSize = 12.sp)
+            Text(tx(title), color = if (ok) Mono.Ink else Mono.Sub, fontSize = 15.sp)
+            Text(tx(desc), color = Mono.Dim, fontSize = 13.sp, lineHeight = 17.sp)
         }
         if (!ok && action != null && onAction != null) {
             val src = remember { MutableInteractionSource() }
             Box(
-                Modifier.pressScale(src, 0.9f).clip(RoundedCornerShape(50)).background(Mono.Ink)
-                    .clickable(src, LocalIndication.current) { onAction() }.padding(horizontal = 14.dp, vertical = 7.dp),
+                Modifier.pressScale(src, 0.9f).clip(RoundedCornerShape(50)).background(Mono.Accent)
+                    .clickable(src, LocalIndication.current) { onAction() }.padding(horizontal = 16.dp, vertical = 9.dp),
             ) {
-                Text(action, color = Mono.Bg, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text(tx(action), color = Mono.OnAccent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -408,8 +427,8 @@ fun GlassTabBar(items: List<Pair<ImageVector, String>>, selected: Int, modifier:
     val glow = LocalGlow.current
     Box(
         modifier.padding(horizontal = 14.dp).fillMaxWidth().appear(0, rise = 24.dp).clip(shape)
-            .background(Brush.verticalGradient(listOf(Color(0xE61A1A1F), Color(0xF20B0B0E))))
-            .border(1.dp, Brush.linearGradient(listOf(Mono.StrokeHi, Mono.StrokeLo, Color.White.copy(alpha = 0.2f))), shape)
+            .background(Color.White)
+            .border(1.dp, Brush.linearGradient(listOf(Mono.StrokeHi, Mono.StrokeLo, Mono.tint(0.12f))), shape)
             .padding(6.dp),
     ) {
         BoxWithConstraints(Modifier.matchParentSize()) {
@@ -419,12 +438,12 @@ fun GlassTabBar(items: List<Pair<ImageVector, String>>, selected: Int, modifier:
                 Modifier.offset { IntOffset((wPx * pos).roundToInt(), 0) }
                     .width(maxWidth / n).fillMaxHeight()
                     .clip(RoundedCornerShape(24.dp))
-                    .background(Color.White.copy(alpha = 0.14f))
+                    .background(Mono.Accent.copy(alpha = 0.12f))
                     .drawWithContent {
                         drawContent()
                         val sx = (glow.value * 1.5f - 0.25f) * size.width
                         drawRect(Brush.linearGradient(
-                            listOf(Color.Transparent, Color.White.copy(alpha = 0.08f), Color.Transparent),
+                            listOf(Color.Transparent, Mono.Mint.copy(alpha = 0.12f), Color.Transparent),
                             start = Offset(sx, 0f), end = Offset(sx + size.width * 0.5f, size.height),
                         ))
                     },
@@ -433,7 +452,7 @@ fun GlassTabBar(items: List<Pair<ImageVector, String>>, selected: Int, modifier:
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             items.forEachIndexed { i, (icon, label) ->
                 val sel = i == selected
-                val tint by animateColorAsState(if (sel) Mono.Ink else Mono.Dim, tween(260), label = "tabTint")
+                val tint by animateColorAsState(if (sel) Mono.Accent else Mono.Sub, tween(260), label = "tabTint")
                 val pop by animateFloatAsState(if (sel) 1.16f else 1f, spring(dampingRatio = 0.38f, stiffness = 520f), label = "tabPop")
                 val src = remember { MutableInteractionSource() }
                 Column(
@@ -444,7 +463,7 @@ fun GlassTabBar(items: List<Pair<ImageVector, String>>, selected: Int, modifier:
                     Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(22.dp).graphicsLayer {
                         scaleX = pop; scaleY = pop; translationY = -(pop - 1f) * 10.dp.toPx()
                     })
-                    Text(label, color = tint, fontSize = 11.sp, maxLines = 1)
+                    Text(label, color = tint, fontSize = 12.sp, maxLines = 1)
                 }
             }
         }

@@ -34,7 +34,7 @@ class ShareAudioActivity : ComponentActivity() {
         @Suppress("DEPRECATION") val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
         val mime = intent.type ?: "audio/*"
         setContent {
-            MaterialTheme {
+            MaterialTheme(colorScheme = MonoColors) {
                 Surface {
                     val scope = rememberCoroutineScope()
                     var state by remember { mutableStateOf<String?>("Processing voice message…") }
@@ -54,7 +54,7 @@ class ShareAudioActivity : ComponentActivity() {
                         } catch (e: Exception) { state = "Error: ${e.message}" }
                     }
                     Column(Modifier.padding(20.dp).verticalScroll(rememberScrollState())) {
-                        Text("Voice message", style = MaterialTheme.typography.headlineSmall)
+                        Text(tx("Voice message"), style = MaterialTheme.typography.headlineSmall)
                         state?.let { Text(it) }
                         result?.let { r ->
                             Text("Transkrip: ${r.transcript}", Modifier.padding(top = 8.dp))
@@ -65,10 +65,10 @@ class ShareAudioActivity : ComponentActivity() {
                                 Row(Modifier.padding(top = 8.dp)) {
                                     Button(onClick = {
                                         (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("reply", d))
-                                    }) { Text("Salin") }
-                                    OutlinedButton(onClick = { scope.launch { tts.speak(d) } }, modifier = Modifier.padding(start = 8.dp)) { Text("Bacakan") }
+                                    }) { Text(tx("Copy")) }
+                                    OutlinedButton(onClick = { scope.launch { tts.speak(d) } }, modifier = Modifier.padding(start = 8.dp)) { Text(tx("Read aloud")) }
                                 }
-                                Text("Sending to the chat app is done by you (paste). Auto-sending needs UI steps that go through the PolicyEngine.",
+                                Text(tx("Sending to the chat app is done by you (paste). Auto-sending needs UI steps that go through the PolicyEngine."),
                                     style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
                             }
                         }

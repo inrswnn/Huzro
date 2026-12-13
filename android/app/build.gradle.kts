@@ -14,8 +14,8 @@ android {
         applicationId = "id.huzro.app"
         minSdk = 33          // Android 13+
         targetSdk = 35
-        versionCode = 15
-        versionName = "0.11.0"
+        versionCode = 16
+        versionName = "0.12.0"
         // Real Android phones only need ARM; x86 (emulator) libraries are dropped so the APK is much smaller.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
@@ -81,6 +81,9 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
+    // Installs the ahead-of-time compile profiles shipped by Compose and this app on first launch.
+    // Without the Play Store there are no cloud profiles, so this is what keeps first launches and scrolling smooth.
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     implementation("androidx.compose.material:material-icons-core")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("dev.rikka.shizuku:api:13.1.5")

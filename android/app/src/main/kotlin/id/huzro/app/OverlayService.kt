@@ -197,8 +197,8 @@ class OverlayService : Service() {
 
     private fun pill(label: String, primary: Boolean = false, onClick: () -> Unit) = TextView(this).apply {
         text = label; textSize = 12f; setTypeface(typeface, Typeface.BOLD)
-        setTextColor(if (primary) Color.rgb(8, 8, 10) else Color.WHITE)
-        background = if (primary) GradientDrawable().apply { cornerRadius = dpf(50); setColor(Color.rgb(245, 245, 247)) } else glass(dpf(50))
+        setTextColor(Color.WHITE)
+        background = if (primary) GradientDrawable().apply { cornerRadius = dpf(50); setColor(Color.rgb(15, 138, 69)) } else glass(dpf(50))
         setPadding(dp(12), dp(7), dp(12), dp(7)); gravity = Gravity.CENTER
         setOnClickListener { onClick() }
     }
