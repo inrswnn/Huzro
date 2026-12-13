@@ -9,7 +9,7 @@ This repository contains everything needed to build, run and study Huzro:
 | Folder | What it is |
 |---|---|
 | [`android/`](android/) | **Huzro Legacy** (`id.huzro.legacy`, Kotlin and Jetpack Compose) and the shared code it uses: `core` (memory, identity vault, hash-chained Legacy vault, model router, privacy filters) and `shared` (AI provider clients, encrypted API-key storage, the green and white UI kit with the Zuro guide, English and Indonesian text). |
-| [`server/`](server/) | The Digital Home server (Go + SQLite): device link, Telegram bot, dashboard, the world engine (ticks, professions, meetings, existence states) and the **embodiment intent and safety layer** (`server/embodiment`, `/api/embodiment`): confirmation, standby/arming, safe stop, motion watchdog, per-device channel keys, sealed audit log with retention, and a reference body adapter. |
+| [`server/`](server/) | The Digital Home server (Go + SQLite): device link, dashboard, buyer accounts with invites, the world engine (ticks, professions, meetings, existence states) and the **embodiment intent and safety layer** (`server/embodiment`, `/api/embodiment`): confirmation, standby/arming, safe stop, motion watchdog, per-device channel keys, sealed audit log with retention, and a reference body adapter. |
 | [`research/`](research/) | Papers, preregistrations, code and results. Every package has its own README. |
 | [`web/home/`](web/home/) | The huzro.com homepage in five languages (English, Indonesian, Korean, Chinese, Hindi), with the free waitlist form that posts to the server's `/api/public/waitlist`. |
 
@@ -64,14 +64,14 @@ HUZRO_TOKEN=$(openssl rand -hex 24) ./huzro-server
 
 Embodiment layer settings: `DATA_KEY` (or a generated `embodiment.key` in the data directory, owner-only) seals profiles and audit entries with AES-256-GCM; `EMBODIMENT_RETENTION_DAYS` (default 365) sets audit retention; `EMBODIMENT_OPEN_CHANNELS=on` lets the account token act on every channel and is for development only. In normal use each input device gets its own key from `POST /api/embodiment/channels`.
 
-On a fresh Linux VPS, [`server/deploy/install.sh`](server/deploy/install.sh) installs it as a service and generates a token.
+On a fresh Linux VPS, [`server/deploy/install.sh`](server/deploy/install.sh) installs it as a service and generates a token. Telegram control and paid buyer licences are part of the paid Huzro server build, not of this open server; the open server leaves them out through small extension points in `server/ext.go`.
 
 ### Research
 Each package in `research/` says how to rerun it. For example, [`research/simulation/README.md`](research/simulation/README.md) reruns the 360-day experiments, and [`research/embodiment/README.md`](research/embodiment/README.md) reruns the embodiment simulation and the real-EEG replay. Raw personal data used in the identity studies never leaves the author's machine; only aggregates are published.
 
 ## Official builds and services
 
-Official signed builds are sent by the author to people on the waitlist at [huzro.com](https://huzro.com/#get): Android today, with iOS, macOS, Windows and Linux to follow. Server 1.4.0 stores sign-ups, notifies the owner on Telegram (`/waitlist`, `/sent ID`) and shows them in the dashboard's Waitlist tab.
+Official signed builds are sent by the author to people on the waitlist at [huzro.com](https://huzro.com/#get): Android today, with iOS, macOS, Windows and Linux to follow. The server stores sign-ups and shows them in the dashboard's Waitlist tab.
 
 - **Huzro Legacy** is open source. Anyone may build, run and modify it from this repository under the licence below.
 - **Huzro** is a separate paid app that needs a licence key. It is not built from this repository.

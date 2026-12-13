@@ -165,7 +165,7 @@
 
     <section id="s-acct">
       <div class="glass card"><h2>Akun</h2><div class="kv" id="acctInfo"></div></div>
-      <div class="glass card"><h2>Telegram</h2>
+      <div class="glass card" id="tgCard"><h2>Telegram</h2>
         <p class="muted">Sambungkan Telegram supaya bisa mengontrol HP-mu lewat bot Huzro. Kamu hanya bisa mengontrol HP milikmu sendiri. Persetujuan uang dan hal sensitif tetap dilakukan di HP.</p>
         <div id="tgState" class="muted"></div>
         <div class="row" style="margin-top:10px"><button class="btn primary" onclick="pairTg()">Sambungkan Telegram</button><button class="btn" onclick="unlinkTg()">Putuskan Telegram</button></div>
@@ -210,6 +210,7 @@ async function redeem(){const c=$("inv").value.trim();if(!c){toast("Isi kode und
 async function loadAcct(){try{ME=await api("/api/me")}catch(e){return}
   const lic=ME.licence_until>0?new Date(ME.licence_until*1000).toLocaleDateString("id-ID",{dateStyle:"long"}):"tanpa batas";
   $("acctInfo").innerHTML=`<b>Nama</b><span>${esc(ME.name)}</span><b>Peran</b><span>${ME.owner?"Pemilik server (admin)":"Pembeli"}</span><b>Lisensi</b><span>${esc(lic)}</span>`;
+  $("tgCard").style.display=ME.telegram_bot?"block":"none";
   $("tgState").textContent=!ME.telegram_bot?"Bot Telegram belum dipasang di server ini.":ME.telegram_linked?"Status: tersambung":"Status: belum tersambung";
   $("buyersCard").style.display=ME.owner?"block":"none"; if(ME.owner)loadBuyers()}
 async function pairTg(){try{const r=await api("/api/telegram/pair",{method:"POST"});

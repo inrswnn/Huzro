@@ -25,7 +25,7 @@ import (
 var staticFS embed.FS
 
 // Version is the server version reported by /api/health.
-const Version = "1.5.1"
+const Version = "1.6.0"
 
 const maxMemoryBytes = 64 << 20
 
@@ -35,7 +35,7 @@ type Server struct {
 	db      *Store
 	hub     *Hub
 	kb      *KB
-	tg      *Telegram
+	tg      Messenger
 	world   *World
 	loc     *time.Location
 	emb     *Bodies
@@ -487,6 +487,9 @@ func (s *Server) Routes() http.Handler {
 
 	s.worldRoutes(m, a, o)
 	s.accountRoutes(m, a, o)
+	for _, f := range extraRoutes {
+		f(s, m, a, o)
+	}
 	s.embodimentRoutes(m, a)
 	s.waitlistRoutes(m, o)
 	s.residentChatRoutes(m)

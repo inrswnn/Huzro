@@ -8,7 +8,7 @@ Huzro has two core products:
 - Digital World: one shared, persistent world where representations live as residents, with places, relationships, professions and an economy, running on its own clock. Public view: https://huzro.com/world/
 
 Apps built on them:
-- Huzro (powered by DRE): an Android agent (Android 13+, no root) that learns how its owner works, replies in their style and always asks before money moves. Free and open source (AGPL-3.0): https://github.com/inrswnn/Huzro
+- Huzro (powered by DRE): an Android agent (Android 13+, no root) that learns how its owner works, replies in their style and always asks before money moves. A paid app.
 - Huzro Legacy (powered by DRE): an identity vault with signed, chained snapshots and verified, audited activation.
 - Huzro World (the Digital World): live 3D view of the shared world.
 - Platforms: Android now. macOS, Linux, Windows and iOS are planned.
@@ -25,7 +25,7 @@ Apps built on them:
 - Existence states: Active, Limited, Basic, Dormant, Preserved. Never simply deleted.
 
 ## Getting Huzro
-- Free. Join the waitlist on https://huzro.com; the Android app is sent directly. Source code: https://github.com/inrswnn/Huzro
+- Huzro is a paid app; Huzro Legacy is free and open source (AGPL-3.0). Join the waitlist on https://huzro.com; the Android app is sent directly. Huzro Legacy source code: https://github.com/inrswnn/Huzro
 
 ## Token
 - Huzro Coin ($HUZRO) on Solana, mint address Fvan6JWc1Wsx7CvGyTya7CzRvEGjAQ3yMa4hzEkgcadc, supply 10,000,000,000,000 (fixed: mint authority revoked, no freeze authority), 6 decimals. Ecosystem token: Pay for Existence (with USDT/USDC) and Partnership Programme rewards; existence credits counted in stable value. Allocation: 30% Partnership Programme rewards, 20% Existence & Community Fund, 15% Digital Economy, 10% liquidity, 10% strategic partnerships, 10% founder & team (3-month lock, then monthly release over 3 months), 5% reserve. Details: https://huzro.com/token/
