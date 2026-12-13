@@ -711,13 +711,18 @@ fun ColumnScope.ProvidersBlock(app: HuzroApp) {
             PillButton(if (adding) "Close" else "+ Add AI brain", Modifier.fillMaxWidth(), primary = !adding) { adding = !adding }
             if (adding) {
                 Gap(10.dp)
-                ProviderCatalog.presets.forEach { p ->
+                Caption("For a business, a paid API (Claude, ChatGPT or Gemini) is recommended: fast and reliable for replying to customers. Your key stays encrypted on this phone. Ollama is optional.")
+                Gap(8.dp)
+                ProviderCatalog.presets.sortedByDescending { it.recommended }.forEach { p ->
                     GlassCard(corner = 18.dp, padding = 12.dp, onClick = {
                         commit(list + ProviderCatalog.newConfig(p).copy(primary = list.none { it.primary }))
                         adding = false
                     }) {
-                        Text(p.name, color = Mono.Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                        Caption("${placeLabel(p.place)} · ${p.note}" + if (p.keyUrl.isNotBlank()) " · key: ${p.keyUrl}" else "")
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(p.name, color = Mono.Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            if (p.recommended) Text(tx("Recommended"), color = Mono.Accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        Caption("${tx(placeLabel(p.place))} · ${tx(p.note)}" + if (p.keyUrl.isNotBlank()) " · key: ${p.keyUrl}" else "")
                     }
                     Gap(8.dp)
                 }

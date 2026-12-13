@@ -507,6 +507,17 @@ object IdText {
         "Plain replies are sent right away. Huzro still asks you when a reply mentions money, prices, discounts, refunds, codes, links or long numbers." to "Balasan biasa langsung terkirim. Huzro tetap tanya Anda kalau balasannya menyebut uang, harga, diskon, refund, kode, link, atau nomor panjang.",
         "Each reply waits for your approval on the phone or in Telegram." to "Setiap balasan menunggu persetujuan Anda di HP atau di Telegram.",
         "Send limits per app still apply, and every reply is listed in Activity." to "Batas kirim per app tetap berlaku, dan setiap balasan tercatat di Aktivitas.",
+        "Recommended" to "Disarankan",
+        "For a business, a paid API (Claude, ChatGPT or Gemini) is recommended: fast and reliable for replying to customers. Your key stays encrypted on this phone. Ollama is optional." to "Untuk bisnis, disarankan pakai API berbayar (Claude, ChatGPT, atau Gemini): cepat dan andal untuk membalas pelanggan. Key Anda tersimpan terenkripsi di HP ini. Ollama hanya pilihan.",
+        "Optional. 100% on the phone, free and private, but slow, so replies to customers take longer." to "Opsional. 100% di HP, gratis dan privat, tapi lambat, jadi balasan ke pelanggan lebih lama.",
+        "Fast, can read images. Has a free daily quota; a paid plan for business use." to "Cepat, bisa membaca gambar. Ada kuota gratis harian; paket berbayar untuk bisnis.",
+        "Most careful for the screen agent & can read images." to "Paling teliti untuk agen layar dan bisa membaca gambar.",
+        "GPT models, can read images." to "Model GPT, bisa membaca gambar.",
+        "One key for hundreds of models, including :free variants." to "Satu key untuk ratusan model, termasuk varian :free.",
+        "Very fast, has a free quota." to "Sangat cepat, ada kuota gratis.",
+        "Cheap, strong for text." to "Murah, kuat untuk teks.",
+        "Cloud API" to "API cloud",
+        "on phone" to "di HP",
         )
     }
 }

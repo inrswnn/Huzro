@@ -26,6 +26,8 @@ data class ProviderPreset(
     val place: Place,
     val note: String,
     val keyUrl: String = "",
+    /** Shown as recommended for business use (fast, reliable, paid API). */
+    val recommended: Boolean = false,
 )
 
 data class ProviderConfig(
@@ -71,11 +73,11 @@ data class ProviderConfig(
 object ProviderCatalog {
     val presets = listOf(
         ProviderPreset("anthropic", "Claude (Anthropic)", ApiKind.ANTHROPIC, "https://api.anthropic.com/v1", "claude-sonnet-5-5", true, Place.CLOUD,
-            "Most careful for the screen agent & can read images.", "console.anthropic.com"),
+            "Most careful for the screen agent & can read images.", "console.anthropic.com", recommended = true),
         ProviderPreset("openai", "ChatGPT (OpenAI)", ApiKind.OPENAI, "https://api.openai.com/v1", "gpt-5.6-sol", true, Place.CLOUD,
-            "GPT models, can read images.", "platform.openai.com/api-keys"),
+            "GPT models, can read images.", "platform.openai.com/api-keys", recommended = true),
         ProviderPreset("gemini", "Gemini (Google)", ApiKind.OPENAI, "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-flash-latest", true, Place.CLOUD,
-            "Free daily quota, can read images.", "aistudio.google.com/apikey"),
+            "Fast, can read images. Has a free daily quota; a paid plan for business use.", "aistudio.google.com/apikey", recommended = true),
         ProviderPreset("qwen", "Qwen (Alibaba Cloud)", ApiKind.OPENAI, "https://dashscope-intl.aliyuncs.com/compatible-mode/v1", "qwen3.7-plus", true, Place.CLOUD,
             "Model Qwen resmi (region internasional).", "modelstudio.console.alibabacloud.com"),
         ProviderPreset("openrouter", "OpenRouter", ApiKind.OPENAI, "https://openrouter.ai/api/v1", "openrouter/auto", false, Place.CLOUD,
@@ -89,7 +91,7 @@ object ProviderCatalog {
         ProviderPreset("mistral", "Mistral", ApiKind.OPENAI, "https://api.mistral.ai/v1", "mistral-large-latest", false, Place.CLOUD,
             "Model Mistral (Eropa).", "console.mistral.ai"),
         ProviderPreset("ollama_hp", "Ollama on the phone (Termux)", ApiKind.OPENAI, "http://127.0.0.1:11434/v1", "qwen2.5:3b", false, Place.PHONE,
-            "100% on the phone, free & private, but slow."),
+            "Optional. 100% on the phone, free and private, but slow, so replies to customers take longer."),
         ProviderPreset("vps", "Huzro Digital Home", ApiKind.OPENAI, "https://api.huzro.com/v1", "auto", true, Place.VPS,
             "AI brain in your Digital Home (model router on your server). Key = Digital Home token."),
         ProviderPreset("custom", "Custom (OpenAI-compatible)", ApiKind.OPENAI, "", "", false, Place.CLOUD,
@@ -108,13 +110,26 @@ object ProviderCatalog {
     @Suppress("UNCHECKED_CAST")
     fun load(app: HuzroApp): List<ProviderConfig> {
         val p = app.prefs()
-        val raw = p.getString(KEY, null) ?: return migrate(app)
-        return runCatching { (MiniJson.parse(raw) as List<Map<String, Any?>>).mapNotNull { ProviderConfig.fromMap(it) } }.getOrDefault(emptyList())
+        val stored = p.getString(KEY, null) ?: return migrate(app)
+        val raw = if (SecretBox.isSealed(stored)) SecretBox.open(stored) ?: run {
+            AppLog.w("AI brain settings can't be opened on this phone (security key changed). Add your AI brain again.")
+            return emptyList()
+        } else stored
+        val list = runCatching { (MiniJson.parse(raw) as List<Map<String, Any?>>).mapNotNull { ProviderConfig.fromMap(it) } }.getOrDefault(emptyList())
+        if (!SecretBox.isSealed(stored)) save(app, list) // older versions kept keys in plain text: seal them now
+        return list
     }
 
+    /** Provider settings (with API keys) are stored encrypted with a key kept in Android Keystore. */
     fun save(app: HuzroApp, list: List<ProviderConfig>) {
-        app.prefs().edit().putString(KEY, toJson(list.map { it.toMap() })).apply()
+        val json = toJson(list.map { it.toMap() })
+        val value = runCatching { SecretBox.seal(json) }.getOrElse { AppLog.w("Keystore not available, AI brain settings not saved"); return }
+        app.prefs().edit().putString(KEY, value)
+            .remove("anthropic_key").remove("local_key").apply() // oa_key stays: voice (Cloud STT/TTS) still reads it
     }
+
+    /** Plain settings for Huzro's own password-protected backup (a Keystore key can't move to another phone). */
+    fun plainForBackup(app: HuzroApp): String? = app.prefs().getString(KEY, null)?.let { if (SecretBox.isSealed(it)) SecretBox.open(it) else it }
 
     /** Migrate old settings (anthropic_key, oa_url, local_url) to the new catalogue. */
     private fun migrate(app: HuzroApp): List<ProviderConfig> {
