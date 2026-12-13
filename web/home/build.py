@@ -122,8 +122,14 @@ def main():
     new = re.sub(r"<lastmod>[^<]*</lastmod>", f"<lastmod>{TODAY}</lastmod>", row)
     if "x-default" not in new:
         new = new.replace("</url>", '<xhtml:link rel="alternate" hreflang="x-default" href="https://huzro.com/"/></url>')
+    sm = sm.replace(row, new)
+    if "https://huzro.com/privacy/" not in sm:
+        sm = sm.replace("</urlset>", f"<url><loc>https://huzro.com/privacy/</loc><lastmod>{TODAY}</lastmod></url></urlset>")
     with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as f:
-        f.write(sm.replace(row, new))
+        f.write(sm)
+    # the privacy policy (Huzro app and this site), a static page; Google sign-in links to it
+    os.makedirs(os.path.join(OUT, "privacy"), exist_ok=True)
+    shutil.copy(os.path.join(HERE, "privacy.html"), os.path.join(OUT, "privacy", "index.html"))
     shutil.copy(os.path.join(HERE, "llms.txt"), os.path.join(OUT, "llms.txt"))
 
 

@@ -123,4 +123,5 @@ ZH = {
  "chat_hint": "点击居民即可和他们聊天。",
  "chat_nonprofit": "Huzro 是非营利项目。这些聊天的费用由开发者自掏腰包，请合理使用。",
  "chat_left": "今天还剩 {k} 次聊天",
+ "ft_privacy": "隐私政策",
 }
