@@ -307,7 +307,7 @@ dialog.chat[open]{display:flex}dialog.chat::backdrop{background:rgba(0,0,0,.6)}
 <div class="col"><p class="mono" style="margin:0 0 4px">{{ t.ft_research }}</p><a href="https://www.alphaxiv.org/abs/2611.huzro-digital-representation">Digital Representation</a><a href="https://www.alphaxiv.org/abs/2611.huzro-verified-digital-representation">Verified Representation</a><a href="https://www.alphaxiv.org/abs/2612.huzro-artificial-embodiment">Artificial Embodiment</a><a href="https://github.com/inrswnn/Huzro">GitHub</a></div>
 <div class="col"><p class="mono" style="margin:0 0 4px">{{ t.ft_community }}</p><a href="https://x.com/Huzroofficial">X</a><a href="https://t.me/HuzroUpdates">Telegram channel</a><a href="https://t.me/HuzraCommunity">Telegram community</a><a href="https://instagram.com/huzroofficial">Instagram</a></div>
 <div class="col"><p class="mono" style="margin:0 0 4px">{{ t.ft_lang }}</p>{% for l in langs %}<a href="{{ l.host }}" hreflang="{{ l.code }}" lang="{{ l.code }}"{% if l.code == t.lang %} aria-current="page"{% endif %}>{{ l.name }}</a>{% endfor %}</div>
-</div><p class="wrap mono copy" style="padding-bottom:40px">{{ t.ft_copy }}</p></footer>
+</div><p class="wrap mono copy" style="padding-bottom:40px">{{ t.ft_copy }} · <a href="https://huzro.com/privacy/">{{ {"en":"Privacy policy","id":"Kebijakan privasi","ko":"개인정보 처리방침","zh":"隐私政策","hi":"गोपनीयता नीति"}[t.lang] }}</a></p></footer>
 
 <script>window.HZ={{ jsdata }};</script>
 <script>{{ js }}</script>

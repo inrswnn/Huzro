@@ -128,14 +128,25 @@ def main():
     new = re.sub(r"<lastmod>[^<]*</lastmod>", f"<lastmod>{TODAY}</lastmod>", row)
     if "x-default" not in new:
         new = new.replace("</url>", '<xhtml:link rel="alternate" hreflang="x-default" href="https://huzro.com/"/></url>')
+    sm = sm.replace(row, new)
+    extra = ""
+    for loc, alts in (("https://huzro.com/business/", [("en", "https://huzro.com/business/"), ("id", "https://id.huzro.com/bisnis/")]),
+                      ("https://id.huzro.com/bisnis/", [("en", "https://huzro.com/business/"), ("id", "https://id.huzro.com/bisnis/")]),
+                      ("https://huzro.com/privacy/", [])):
+        if f"<loc>{loc}</loc>" not in sm:
+            links = "".join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{u}"/>' for h, u in alts)
+            extra += f"  <url><loc>{loc}</loc><lastmod>{TODAY}</lastmod>{links}</url>\n"
+    sm = sm.replace("</urlset>", extra + "</urlset>")
     with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as f:
-        f.write(sm.replace(row, new))
+        f.write(sm)
+    os.makedirs(os.path.join(OUT, "privacy"), exist_ok=True)
+    shutil.copy(os.path.join(HERE, "privacy.html"), os.path.join(OUT, "privacy", "index.html"))
     shutil.copy(os.path.join(HERE, "llms.txt"), os.path.join(OUT, "llms.txt"))
     build_business(env, Markup)
 
 
 def build_business(env, Markup):
-    """Huzro for business (paid, closed pilot): huzro.com/business/ and id.huzro.com/bisnis/."""
+    """Huzro for business (paid app, sold directly): huzro.com/business/ and id.huzro.com/bisnis/."""
     from strings_biz import BIZ
     en, idn = BIZ["en"], BIZ["id"]
     if set(en) != set(idn):
@@ -152,7 +163,7 @@ def build_business(env, Markup):
             {"@type": "SoftwareApplication", "@id": "https://huzro.com/business/#app", "name": "Huzro",
              "applicationCategory": "BusinessApplication", "operatingSystem": "Android", "url": "https://huzro.com/business/",
              "description": BIZ["en"]["desc"], "isAccessibleForFree": False,
-             "offers": {"@type": "Offer", "price": "3200000", "priceCurrency": "IDR", "url": t["url"] + "#pilot"},
+             "offers": {"@type": "Offer", "price": "3200000", "priceCurrency": "IDR", "url": t["url"] + "#join"},
              "publisher": {"@type": "Organization", "name": "Huzro", "url": "https://huzro.com/"}}]}
         data = {k: t[k] for k in ("lang", "need_name", "need_email", "need_wa", "need_other", "ok", "ok_already", "err_generic", "err_rate", "f_sending")}
         data["api"] = API
