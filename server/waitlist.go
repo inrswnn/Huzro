@@ -28,6 +28,32 @@ var waitlistSkills = map[string]bool{"code": true, "research": true, "design": t
 
 var tgUser = regexp.MustCompile(`^@?[A-Za-z][A-Za-z0-9_]{4,31}$`)
 
+// waitlistPhone accepts a phone or WhatsApp number written the way people write it (+62 812-3456-7890, 0812 3456 7890)
+// and returns it with the spaces, dots, dashes and brackets taken out.
+func waitlistPhone(p string) (string, bool) {
+	var b strings.Builder
+	for i, r := range strings.TrimSpace(p) {
+		switch {
+		case r >= '0' && r <= '9':
+			b.WriteRune(r)
+		case r == '+' && i == 0:
+			b.WriteRune(r)
+		case r == ' ' || r == '-' || r == '.' || r == '(' || r == ')':
+		default:
+			return "", false
+		}
+	}
+	n := strings.TrimPrefix(b.String(), "+")
+	if len(n) < 8 || len(n) > 15 {
+		return "", false
+	}
+	return b.String(), true
+}
+
+// isPilot tells a Huzro for business pilot application from a sign-up for the free app. Pilot applications are
+// kept apart from the free waitlist, so someone already waiting for the free app can still apply.
+func isPilot(source string) bool { return strings.HasPrefix(source, "business-pilot") }
+
 // waitlistContact accepts an email address or a Telegram username and returns it cleaned, with a lower-case key used
 // to refuse duplicates.
 func waitlistContact(c string) (clean, key string, ok bool) {
@@ -93,6 +119,7 @@ func (s *Server) waitlistRoutes(m *http.ServeMux, o func(http.HandlerFunc) http.
 			Collab   bool     `json:"collaborate"`
 			Skills   []string `json:"skills"`
 			Source   string   `json:"source"`
+			Phone    string   `json:"phone"`   // the business pilot asks for a WhatsApp or phone number
 			Website  string   `json:"website"` // honeypot: people never see this field
 		}
 		if readJSON(r, 8192, &in) != nil {
@@ -139,15 +166,31 @@ func (s *Server) waitlistRoutes(m *http.ServeMux, o func(http.HandlerFunc) http.
 			fail(w, 400, "an answer is too long")
 			return
 		}
+		pilot := isPilot(source)
+		phone := ""
+		if pilot {
+			p, ok := waitlistPhone(in.Phone)
+			if !ok {
+				fail(w, 400, "please enter a WhatsApp or phone number")
+				return
+			}
+			phone, key = p, "b"+key
+		}
 		skills := []string{}
 		for _, k := range in.Skills {
 			if k = strings.ToLower(strings.TrimSpace(k)); waitlistSkills[k] && len(skills) < len(waitlistSkills) {
 				skills = append(skills, k)
 			}
 		}
-		if s.db.One(`SELECT 1 FROM waitlist WHERE contact_key=?`, key) != nil {
+		if prev := s.db.One(`SELECT id FROM waitlist WHERE contact_key=?`, key); prev != nil {
+			if pilot && s.tg != nil { // the owner still hears about it: the second form may say something new
+				s.tg.Send(fmt.Sprintf("Business pilot: applied again (first #%v)\n%s · %s · WA %s\n%s", prev["id"], name, contact, phone, reason), nil)
+			}
 			writeJSON(w, 200, map[string]any{"ok": true, "already": true})
 			return
+		}
+		if pilot && !strings.HasPrefix(reason, "WA:") {
+			reason = strings.TrimSpace("WA: " + phone + "\n" + reason)
 		}
 		now := time.Now().UTC().Format(time.RFC3339)
 		collab := 0
@@ -161,7 +204,10 @@ VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`, now, name, contact, key, plat, lang, country,
 			writeJSON(w, 200, map[string]any{"ok": true, "already": true}) // a parallel duplicate
 			return
 		}
-		if s.tg != nil {
+		if s.tg != nil && pilot {
+			s.tg.Send(fmt.Sprintf("New business pilot application #%d\n%s · %s\nPage: %s · city: %s\n%s\nReply to them, then /sent %d when they have the app",
+				id, name, contact, orDash(lang), orDash(country), reason, id), nil)
+		} else if s.tg != nil {
 			msg := fmt.Sprintf("New waitlist sign-up #%d\n%s · %s\nDevice: %s · country: %s · page: %s", id, name, contact, plat, orDash(country), orDash(lang))
 			if collab == 1 {
 				msg += "\nWants to collaborate: " + orDash(strings.Join(skills, ", "))
