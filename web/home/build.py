@@ -73,12 +73,17 @@ def jsonld(t, code):
         {"@type": "WebPage", "@id": t["host"] + "#page", "url": t["host"], "name": t["title"], "description": t["desc"],
          "inLanguage": code, "isPartOf": {"@id": "https://huzro.com/#website"}, "about": {"@id": "https://huzro.com/#app"},
          "primaryImageOfPage": "https://huzro.com/og.png"},
-        {"@type": "SoftwareApplication", "@id": "https://huzro.com/#app", "name": "Huzro",
+        {"@type": "SoftwareApplication", "@id": "https://huzro.com/#app", "name": "Huzro Legacy",
          "applicationCategory": "UtilitiesApplication", "operatingSystem": "Android",
-         "description": EN["desc"], "url": "https://huzro.com/", "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+         "description": EN["apps"][1][2], "url": "https://huzro.com/", "license": "https://www.gnu.org/licenses/agpl-3.0.html",
          "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
          "publisher": {"@id": "https://huzro.com/#org"}},
-        {"@type": "SoftwareSourceCode", "name": "Huzro", "codeRepository": "https://github.com/inrswnn/Huzro",
+        # Huzro for business is paid and in pilot: no price is published yet, so no Offer
+        {"@type": "SoftwareApplication", "@id": "https://huzro.com/business/#app", "name": "Huzro",
+         "applicationCategory": "BusinessApplication", "operatingSystem": "Android",
+         "description": EN["apps"][0][2], "url": "https://huzro.com/business/", "isAccessibleForFree": False,
+         "publisher": {"@id": "https://huzro.com/#org"}},
+        {"@type": "SoftwareSourceCode", "name": "Huzro engine and Huzro Legacy", "codeRepository": "https://github.com/inrswnn/Huzro",
          "programmingLanguage": ["Go", "Kotlin"], "license": "https://www.gnu.org/licenses/agpl-3.0.html"},
         {"@type": "ScholarlyArticle", "headline": "Artificial Embodiment: Neural-to-Body Interfaces for Human Agency After Severe Neurological Impairment",
          "url": "https://www.alphaxiv.org/abs/2612.huzro-artificial-embodiment", "datePublished": "2026-12-07",
@@ -126,6 +131,39 @@ def main():
     with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write(sm.replace(row, new))
     shutil.copy(os.path.join(HERE, "llms.txt"), os.path.join(OUT, "llms.txt"))
+    build_business(env, Markup)
+
+
+def build_business(env, Markup):
+    """Huzro for business (paid, closed pilot): huzro.com/business/ and id.huzro.com/bisnis/."""
+    from strings_biz import BIZ
+    en, idn = BIZ["en"], BIZ["id"]
+    if set(en) != set(idn):
+        raise SystemExit(f"business: keys differ {sorted(set(en) ^ set(idn))}")
+    for k, v in en.items():
+        if isinstance(v, list) and len(idn[k]) != len(v):
+            raise SystemExit(f"business id: {k} has {len(idn[k])} items, English has {len(v)}")
+    tpl = env.get_template("business.html.j2")
+    pages = [{"lang": t["lang"], "url": t["url"]} for t in BIZ.values()]
+    for t in BIZ.values():
+        ld = {"@context": "https://schema.org", "@graph": [
+            {"@type": "WebPage", "url": t["url"], "name": t["title"], "description": t["desc"], "inLanguage": t["lang"],
+             "about": {"@id": "https://huzro.com/business/#app"}},
+            {"@type": "SoftwareApplication", "@id": "https://huzro.com/business/#app", "name": "Huzro",
+             "applicationCategory": "BusinessApplication", "operatingSystem": "Android", "url": "https://huzro.com/business/",
+             "description": BIZ["en"]["desc"], "isAccessibleForFree": False,
+             "publisher": {"@type": "Organization", "name": "Huzro", "url": "https://huzro.com/"}}]}
+        data = {k: t[k] for k in ("lang", "need_name", "need_contact", "ok", "ok_already", "err_generic", "err_rate", "f_sending")}
+        data["api"] = API
+        html = tpl.render(t=t, pages=pages,
+                          jsonld=Markup(json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")),
+                          jsdata=Markup(json.dumps(data, ensure_ascii=False).replace("</", "<\\/")))
+        html = re.sub(r"\n\s*\n", "\n", html)
+        d = os.path.join(OUT, t["path"])
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
+            f.write(html)
+        print(f"business {t['lang']:3} {len(html):>7} bytes  {t['url']}")
 
 
 if __name__ == "__main__":
