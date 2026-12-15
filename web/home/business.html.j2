@@ -55,7 +55,7 @@ header.top .wrap{display:flex;align-items:center;gap:20px;padding-top:14px;paddi
 .risk .card{border-color:rgba(242,196,107,.35)}.risk .card h3{color:var(--warn)}
 form{margin-top:40px;max-width:720px;display:grid;gap:20px}
 label,.lab{display:block;font-weight:600;margin:0 0 8px}
-input[type=text],input[type=email],select,textarea{width:100%;min-height:48px;padding:12px 14px;background:var(--card);border:1px solid var(--line2);border-radius:8px}
+input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;min-height:48px;padding:12px 14px;background:var(--card);border:1px solid var(--line2);border-radius:8px}
 textarea{min-height:96px;resize:vertical}
 input[aria-invalid]{border-color:var(--ember)}
 .two{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
@@ -108,16 +108,19 @@ footer{border-top:1px solid var(--line);padding:40px 0;color:var(--dim);font-siz
 <p class="mono">{{ t.form_label }}</p><h2 class="h2" style="margin-top:12px">{{ t.form_h }}</h2>
 <p class="lead">{{ t.form_p }}</p>
 <form id="bz" novalidate>
-<div class="two">
 <div><label for="bz-name">{{ t.f_name }}</label><input type="text" id="bz-name" name="name" maxlength="80" autocomplete="name" required></div>
-<div><label for="bz-contact">{{ t.f_contact }}</label><input type="text" id="bz-contact" name="contact" maxlength="120" autocomplete="email" placeholder="{{ t.f_contact_ph }}" required></div>
+<div class="two">
+<div><label for="bz-email">{{ t.f_email }}</label><input type="email" id="bz-email" name="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="{{ t.f_email_ph }}" required></div>
+<div><label for="bz-wa">{{ t.f_wa }}</label><input type="tel" id="bz-wa" name="wa" maxlength="24" autocomplete="tel" inputmode="tel" placeholder="{{ t.f_wa_ph }}" required></div>
 </div>
 <div class="two">
-<div><label for="bz-type">{{ t.f_type }}</label><select id="bz-type" name="type">{% for o in t.types %}<option>{{ o }}</option>{% endfor %}</select></div>
+<div><label for="bz-type">{{ t.f_type }}</label><select id="bz-type" name="type">{% for o in t.types %}<option>{{ o }}</option>{% endfor %}</select>
+<input type="text" id="bz-type-other" name="type_other" maxlength="60" placeholder="{{ t.f_type_other_ph }}" aria-label="{{ t.f_type_other_ph }}" style="margin-top:8px" hidden></div>
 <div><label for="bz-volume">{{ t.f_volume }}</label><select id="bz-volume" name="volume">{% for o in t.volumes %}<option>{{ o }}</option>{% endfor %}</select></div>
 </div>
 <fieldset style="border:0;margin:0;padding:0"><legend class="lab">{{ t.f_channels }}</legend>
-<div class="chips">{% for o in t.channels %}<label><input type="checkbox" name="channels" value="{{ o }}">{{ o }}</label>{% endfor %}</div></fieldset>
+<div class="chips">{% for o in t.channels %}<label><input type="checkbox" name="channels" value="{{ o }}">{{ o }}</label>{% endfor %}<label><input type="checkbox" id="bz-ch-other" value="">{{ t.f_chan_other }}</label></div>
+<input type="text" id="bz-ch-other-text" name="channels_other" maxlength="80" placeholder="{{ t.f_chan_other_ph }}" aria-label="{{ t.f_chan_other }}" style="margin-top:8px" hidden></fieldset>
 <div class="two">
 <div><label for="bz-phone">{{ t.f_phone }}</label><input type="text" id="bz-phone" name="phone" maxlength="60" placeholder="{{ t.f_phone_ph }}"></div>
 <div><label for="bz-city">{{ t.f_city }}</label><input type="text" id="bz-city" name="city" maxlength="60" autocomplete="address-level2" placeholder="{{ t.f_city_ph }}"></div>
@@ -138,16 +141,25 @@ footer{border-top:1px solid var(--line);padding:40px 0;color:var(--dim);font-siz
   var form = document.getElementById('bz'), err = document.getElementById('bz-err'), go = document.getElementById('bz-go');
   function fail(msg, f) { err.textContent = msg; err.hidden = false; if (f) { f.setAttribute('aria-invalid', 'true'); f.focus(); } }
   form.addEventListener('input', function (e) { if (e.target.getAttribute('aria-invalid')) { e.target.removeAttribute('aria-invalid'); err.hidden = true; } });
+  var typ = document.getElementById('bz-type'), typOther = document.getElementById('bz-type-other');
+  var chOther = document.getElementById('bz-ch-other'), chOtherText = document.getElementById('bz-ch-other-text');
+  typ.addEventListener('change', function () { typOther.hidden = typ.selectedIndex !== typ.options.length - 1; if (!typOther.hidden) typOther.focus(); });
+  chOther.addEventListener('change', function () { chOtherText.hidden = !chOther.checked; if (chOther.checked) chOtherText.focus(); });
   form.addEventListener('submit', function (e) {
     e.preventDefault(); err.hidden = true;
-    var el = form.elements, name = el.name.value.trim(), contact = el.contact.value.trim();
+    var el = form.elements, name = el.name.value.trim(), email = el.email.value.trim(), wa = el.wa.value.trim();
     if (!name) return fail(T.need_name, el.name);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) && !/^(@|https?:\/\/t\.me\/)?[A-Za-z][A-Za-z0-9_]{4,31}$/.test(contact)) return fail(T.need_contact, el.contact);
+    if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) return fail(T.need_email, el.email);
+    var digits = wa.replace(/[\s.()-]/g, '');
+    if (!/^\+?[0-9]{8,15}$/.test(digits)) return fail(T.need_wa, el.wa);
+    var type = typ.value;
+    if (!typOther.hidden) { if (!typOther.value.trim()) return fail(T.need_other, typOther); type = typOther.value.trim(); }
     var ch = []; Array.prototype.forEach.call(form.querySelectorAll('input[name=channels]:checked'), function (c) { ch.push(c.value); });
-    var lines = ['PILOT', 'Type: ' + el.type.value, 'Channels: ' + (ch.join(', ') || '-'), 'Chats/day: ' + el.volume.value,
+    if (chOther.checked) { if (!chOtherText.value.trim()) return fail(T.need_other, chOtherText); ch.push(chOtherText.value.trim()); }
+    var lines = ['WA: ' + wa, 'Type: ' + type, 'Channels: ' + (ch.join(', ') || '-'), 'Chats/day: ' + el.volume.value,
                  'Phone: ' + (el.phone.value.trim() || '-')];
     var note = el.note.value.trim(); if (note) lines.push('Note: ' + note);
-    var body = { name: name, contact: contact, platform: 'android', lang: T.lang, country: el.city.value.trim(),
+    var body = { name: name, contact: email, phone: wa, platform: 'android', lang: T.lang, country: el.city.value.trim(),
                  reason: lines.join('\n').slice(0, 600), collaborate: false, skills: [], source: 'business-pilot-' + T.lang,
                  website: el.website.value };
     go.disabled = true; var label = go.textContent; go.textContent = T.f_sending;
@@ -157,7 +169,9 @@ footer{border-top:1px solid var(--line);padding:40px 0;color:var(--dim);font-siz
         go.disabled = false; go.textContent = label;
         if (res.s === 429) return fail(T.err_rate);
         if (res.s >= 400 || !res.j.ok) {
-          if (res.j && /contact/i.test(res.j.detail || res.j.error || '')) return fail(T.need_contact, el.contact);
+          var d = res.j && (res.j.detail || res.j.error || '');
+          if (/phone|whatsapp/i.test(d)) return fail(T.need_wa, el.wa);
+          if (/contact|email/i.test(d)) return fail(T.need_email, el.email);
           return fail(T.err_generic);
         }
         document.getElementById('bz-okline').textContent = res.j.already ? T.ok_already : T.ok;

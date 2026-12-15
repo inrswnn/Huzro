@@ -152,8 +152,9 @@ def build_business(env, Markup):
             {"@type": "SoftwareApplication", "@id": "https://huzro.com/business/#app", "name": "Huzro",
              "applicationCategory": "BusinessApplication", "operatingSystem": "Android", "url": "https://huzro.com/business/",
              "description": BIZ["en"]["desc"], "isAccessibleForFree": False,
+             "offers": {"@type": "Offer", "price": "3200000", "priceCurrency": "IDR", "url": t["url"] + "#pilot"},
              "publisher": {"@type": "Organization", "name": "Huzro", "url": "https://huzro.com/"}}]}
-        data = {k: t[k] for k in ("lang", "need_name", "need_contact", "ok", "ok_already", "err_generic", "err_rate", "f_sending")}
+        data = {k: t[k] for k in ("lang", "need_name", "need_email", "need_wa", "need_other", "ok", "ok_already", "err_generic", "err_rate", "f_sending")}
         data["api"] = API
         html = tpl.render(t=t, pages=pages,
                           jsonld=Markup(json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")),
