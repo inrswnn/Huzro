@@ -163,7 +163,7 @@ def build_business(env, Markup):
             {"@type": "SoftwareApplication", "@id": "https://huzro.com/business/#app", "name": "Huzro",
              "applicationCategory": "BusinessApplication", "operatingSystem": "Android", "url": "https://huzro.com/business/",
              "description": BIZ["en"]["desc"], "isAccessibleForFree": False,
-             "offers": {"@type": "Offer", "price": "3200000", "priceCurrency": "IDR", "url": t["url"] + "#join"},
+             "offers": {"@type": "Offer", "price": "1500000", "priceCurrency": "IDR", "priceValidUntil": "2027-01-15", "url": t["url"] + "#join"},
              "publisher": {"@type": "Organization", "name": "Huzro", "url": "https://huzro.com/"}}]}
         data = {k: t[k] for k in ("lang", "need_name", "need_email", "need_wa", "need_other", "ok", "ok_already", "err_generic", "err_rate", "f_sending")}
         data["api"] = API
