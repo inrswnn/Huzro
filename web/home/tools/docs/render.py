@@ -79,6 +79,9 @@ table.t th { text-align: left; font-weight: 700; padding: 2.4mm 3mm 2.4mm 0; bor
 table.t td { padding: 2.6mm 3mm 2.6mm 0; border-bottom: 0.6pt solid #D4D4D2; vertical-align: top; }
 table.t tr { break-inside: avoid; }
 table.t td:first-child { font-weight: 600; }
+table.t tr.hl td { background: #F5F5F4; }
+table.t tr.hl td:first-child { padding-left: 2mm; }
+table.t tr.sum td { font-weight: 700; border-top: 1.2pt solid #0A0A0A; }
 table.t td small { display: block; font-weight: 400; color: #6B6B68; }
 .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 1mm 0 4mm; border-top: 0.6pt solid #D4D4D2; }
 .cols > div { padding: 3mm 4mm 3mm 0; break-inside: avoid; }
@@ -136,11 +139,19 @@ def block(b):
     if k == "cols":
         return '<div class="cols">' + "".join(f"<div><b>{esc(t)}</b>{esc(d)}</div>" for t, d in b[1]) + "</div>"
     if k == "table":
-        _, head, rows, widths = b
+        head, rows, widths = b[1], b[2], b[3]
+        flag = b[4] if len(b) > 4 else ""
         cg = "".join(f'<col style="width:{w}%">' for w in widths)
         th = "".join(f"<th>{esc(h)}</th>" for h in head)
-        tb = "".join("<tr>" + "".join(f"<td>{cell(c)}</td>" for c in r) + "</tr>" for r in rows)
-        return f'<table class="t"><colgroup>{cg}</colgroup><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table>'
+        def cls(i):
+            if flag == "hl" and i == 0:
+                return ' class="hl"'
+            if flag == "sum" and i >= len(rows) - 2:
+                return ' class="sum"'
+            return ""
+        tb = "".join(f"<tr{cls(i)}>" + "".join(f"<td>{cell(c)}</td>" for c in r) + "</tr>" for i, r in enumerate(rows))
+        size = ' style="font-size:8.4pt"' if len(head) >= 5 else ""
+        return f'<table class="t"{size}><colgroup>{cg}</colgroup><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table>'
     if k == "price":
         return ('<div class="price"><div class="n"><small>Lisensi seumur hidup, promo akhir tahun</small>Rp1.500.000</div>'
                 '<p>Sekali bayar, termasuk dukungan dan update aplikasi. Harga normal <s>Rp3.200.000</s>. '
