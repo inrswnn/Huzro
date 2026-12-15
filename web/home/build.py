@@ -132,7 +132,8 @@ def main():
     extra = ""
     for loc, alts in (("https://huzro.com/business/", [("en", "https://huzro.com/business/"), ("id", "https://id.huzro.com/bisnis/")]),
                       ("https://id.huzro.com/bisnis/", [("en", "https://huzro.com/business/"), ("id", "https://id.huzro.com/bisnis/")]),
-                      ("https://huzro.com/privacy/", [])):
+                      ("https://huzro.com/privacy/", []),
+                      *[(d["url"], []) for d in DOCS]):
         if f"<loc>{loc}</loc>" not in sm:
             links = "".join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{u}"/>' for h, u in alts)
             extra += f"  <url><loc>{loc}</loc><lastmod>{TODAY}</lastmod>{links}</url>\n"
@@ -143,6 +144,7 @@ def main():
     shutil.copy(os.path.join(HERE, "privacy.html"), os.path.join(OUT, "privacy", "index.html"))
     shutil.copy(os.path.join(HERE, "llms.txt"), os.path.join(OUT, "llms.txt"))
     build_business(env, Markup)
+    build_docs(env, Markup)
 
 
 # The "works with" strip on the business page: our own brands first, then the apps and chain Huzro works with.
@@ -180,7 +182,7 @@ def build_business(env, Markup):
              "publisher": {"@type": "Organization", "name": "Huzro", "url": "https://huzro.com/"}}]}
         data = {k: t[k] for k in ("lang", "need_name", "need_email", "need_wa", "need_other", "ok", "ok_already", "err_generic", "err_rate", "f_sending")}
         data["api"] = API
-        html = tpl.render(t=t, pages=pages, logos=LOGOS,
+        html = tpl.render(t=t, pages=pages, logos=LOGOS, docs=DOCS,
                           jsonld=Markup(json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")),
                           jsdata=Markup(json.dumps(data, ensure_ascii=False).replace("</", "<\\/")))
         html = re.sub(r"\n\s*\n", "\n", html)
@@ -191,6 +193,38 @@ def build_business(env, Markup):
         with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
             f.write(html)
         print(f"business {t['lang']:3} {len(html):>7} bytes  {t['url']}")
+
+
+# Company profile and business proposal (Indonesian): PDFs and page images are made by docs-huzro/render.py into docs/.
+DOCS = [
+    {"slug": "huzro-company-profile", "title": "Company Profile", "path": "id/bisnis/profil/", "url": "https://id.huzro.com/bisnis/profil/",
+     "desc": "Siapa Huzro, produk kami, cara kerja Manajer dan karyawan AI, serta keamanan dan privasinya."},
+    {"slug": "huzro-proposal-bisnis", "title": "Proposal Bisnis", "path": "id/bisnis/proposal/", "url": "https://id.huzro.com/bisnis/proposal/",
+     "desc": "Masalah yang Huzro selesaikan, untuk siapa, paket dan harga, setup tiga langkah, dan langkah berikutnya."},
+]
+for _d in DOCS:
+    _d["base"] = f"https://huzro.com/docs/{_d['slug']}"
+    _d["pdf"] = f"https://huzro.com/docs/{_d['slug']}.pdf"
+    _d["n"] = len([f for f in os.listdir(os.path.join(HERE, "docs", _d["slug"])) if f.endswith(".webp")])
+    _d["kb"] = os.path.getsize(os.path.join(HERE, "docs", _d["slug"] + ".pdf")) // 1024
+
+
+def build_docs(env, Markup):
+    """Reader pages: each PDF page as an image (embedded PDFs download instead of showing in Chrome on Android)."""
+    shutil.copytree(os.path.join(HERE, "docs"), os.path.join(OUT, "docs"), dirs_exist_ok=True)
+    tpl = env.get_template("doc.html.j2")
+    for i, d in enumerate(DOCS):
+        other = DOCS[1 - i]
+        ld = {"@context": "https://schema.org", "@type": "DigitalDocument", "name": f"Huzro {d['title']}", "description": d["desc"],
+              "url": d["url"], "inLanguage": "id", "encodingFormat": "application/pdf", "contentUrl": d["pdf"], "numberOfPages": d["n"],
+              "publisher": {"@type": "Organization", "name": "Huzro", "url": "https://huzro.com/"}}
+        html = tpl.render(d=d, other=other, biz="https://id.huzro.com/bisnis/",
+                          jsonld=Markup(json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")))
+        out = os.path.join(OUT, d["path"])
+        os.makedirs(out, exist_ok=True)
+        with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
+            f.write(re.sub(r"\n\s*\n", "\n", html))
+        print(f"doc {d['slug']:24} {d['n']} pages  {d['url']}")
 
 
 if __name__ == "__main__":

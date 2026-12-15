@@ -51,6 +51,7 @@ header.top .wrap{display:flex;align-items:center;gap:20px;padding-top:14px;paddi
 .num{font-family:var(--mono);color:var(--ember);font-size:13px;margin:0 0 14px}
 .howgrid{display:grid;gap:32px;margin-top:40px;align-items:start}@media (min-width:900px){.howgrid{grid-template-columns:1fr 420px}}
 .demo{margin:0;max-width:420px}.demo video{display:block;width:100%;height:auto;aspect-ratio:4/5;border-radius:20px;background:#000;border:1px solid var(--line)}
+.docs .row{margin-top:20px}.docs .dmeta{margin-top:10px;color:var(--dim);font-size:14px}
 .demo figcaption{margin-top:10px;color:var(--dim);font-size:14px}
 .faq{margin-top:32px;max-width:820px;border-top:1px solid var(--line)}
 .faq details{border-bottom:1px solid var(--line);padding:20px 0}.faq summary{cursor:pointer;font-weight:600;font-size:19px;list-style:none;display:flex;justify-content:space-between;gap:16px}
@@ -136,6 +137,13 @@ h1,h2,h3{font-weight:700}
 <p class="lead">{{ t.price_p }}</p>
 <div class="grid g3">{% for s in t.price_items %}<div class="card"><h3>{{ s[0] }}</h3><p>{{ s[1] }}</p></div>{% endfor %}</div>
 <div class="row"><a class="btn pri" href="#join">{{ t.cta }}</a></div>
+</div></section>
+
+<section class="sec" id="docs"><div class="wrap">
+<p class="mono">{{ t.docs_label }}</p><h2 class="h2" style="margin-top:12px">{{ t.docs_h }}</h2>
+<p class="lead">{{ t.docs_p }}</p>
+<div class="grid g3 docs">{% for d in docs %}<div class="card"><h3>{{ d.title }}</h3><p>{{ t.docs_desc[loop.index0] }}</p><p class="dmeta">{{ t.docs_meta.format(n=d.n, kb=d.kb) }}</p>
+<div class="row"><a class="btn pri" href="{{ d.url }}">{{ t.docs_read }}</a><a class="btn sec2" href="{{ d.pdf }}" download>{{ t.docs_dl }}</a></div></div>{% endfor %}</div>
 </div></section>
 
 <section class="sec alt risk" id="risk"><div class="wrap">
