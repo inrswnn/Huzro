@@ -150,3 +150,69 @@ func TestWaitlistFlow(t *testing.T) {
 		t.Fatalf("delete twice: %d", code)
 	}
 }
+
+func TestWaitlistPhone(t *testing.T) {
+	for in, want := range map[string]string{"+62 812-3456-7890": "+6281234567890", "0812 3456 7890": "081234567890", "(021) 555.1234": "0215551234"} {
+		if got, ok := waitlistPhone(in); !ok || got != want {
+			t.Fatalf("%q -> %q %v", in, got, ok)
+		}
+	}
+	for _, bad := range []string{"", "12345", "0812abc", "62+812345678", strings.Repeat("1", 16)} {
+		if _, ok := waitlistPhone(bad); ok {
+			t.Fatalf("accepted %q", bad)
+		}
+	}
+}
+
+func TestBusinessPilotApplication(t *testing.T) {
+	s, ts := newTestServer(t)
+	s.cfg.TrustProxyHeader = "x-forwarded-for"
+	s.cfg.TelegramToken = "x"
+	s.tg = NewTelegram(s)
+	cap := &tgCapture{}
+	s.tg.sendHook = cap.hook
+	s.db.Put("tg_chat", "100")
+	s.syncOwnerChat()
+	texts := func() string {
+		var all []string
+		for _, m := range cap.msgs {
+			if m.Get("_method") == "sendMessage" {
+				all = append(all, m.Get("text"))
+			}
+		}
+		return strings.Join(all, "\n---\n")
+	}
+
+	// already on the free waitlist with the same email
+	if code, _, _ := postWaitlist(t, ts, map[string]any{"name": "Dewi", "contact": "dewi@toko.id", "platform": "android"}, "https://huzro.com", "3.3.3.1"); code != 200 {
+		t.Fatal(code)
+	}
+	pilot := map[string]any{"name": "Dewi", "contact": "dewi@toko.id", "phone": "+62 812-3456-7890", "platform": "android", "lang": "id",
+		"country": "Batam", "reason": "PILOT\nType: Online shop\nChannels: WhatsApp Business, Lazada", "source": "business-pilot-id"}
+	code, m, _ := postWaitlist(t, ts, pilot, "https://id.huzro.com", "3.3.3.2")
+	if code != 200 || m["ok"] != true || m["already"] == true {
+		t.Fatalf("pilot after free sign-up: %d %v", code, m)
+	}
+	if x := texts(); !strings.Contains(x, "New business pilot application") || !strings.Contains(x, "WA: +6281234567890") || !strings.Contains(x, "Lazada") {
+		t.Fatalf("owner not told about the pilot:\n%s", x)
+	}
+	// a pilot application needs a number
+	bad := map[string]any{}
+	for k, v := range pilot {
+		bad[k] = v
+	}
+	bad["contact"], bad["phone"] = "other@toko.id", "abc"
+	if code, _, _ := postWaitlist(t, ts, bad, "", "3.3.3.3"); code != 400 {
+		t.Fatalf("no number: %d", code)
+	}
+	// applying twice is not stored twice, but the owner still hears about it
+	if _, m, _ := postWaitlist(t, ts, pilot, "", "3.3.3.4"); m["already"] != true {
+		t.Fatalf("second pilot: %v", m)
+	}
+	if !strings.Contains(texts(), "applied again") {
+		t.Fatal("second application not forwarded")
+	}
+	if r := s.db.One(`SELECT COUNT(*) AS n FROM waitlist`); toInt(r["n"]) != 2 {
+		t.Fatalf("stored %v", r["n"])
+	}
+}

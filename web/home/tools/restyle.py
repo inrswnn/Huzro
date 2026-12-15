@@ -62,6 +62,8 @@ CSS_TOOL = [
 def patch(path, pairs, tail=""):
     s = open(path, encoding="utf-8").read()
     for a, b in pairs:
+        if a not in s and b in s:  # already restyled by an earlier deploy
+            continue
         if a not in s:
             raise SystemExit(f"{path}: expected text not found: {a}")
         s = s.replace(a, b)
@@ -98,31 +100,37 @@ for d, _, fs in os.walk(ROOT):
             changed += 1
 print("pages changed:", changed)
 
-# "Who we are": Huzro is free now, so the sentence about buying it points to the waitlist instead
-FREE = {
-    "blog/who-we-are/index.html": ("That is also where you can buy Huzro and Huzro Legacy.",
-                                   'Huzro is free: <a href="/#get">join the waitlist</a> and we send you the app.'),
-    "id/blog/who-we-are/index.html": ("Di sana juga kamu bisa membeli Huzro dan Huzro Legacy.",
-                                      'Huzro gratis: <a href="/#get">gabung waitlist</a> dan kami kirim aplikasinya ke kamu.'),
-    "ko/blog/who-we-are/index.html": ("거기서 Huzro와 Huzro Legacy를 구매할 수도 있습니다.",
-                                      'Huzro는 무료입니다. <a href="/#get">대기자 명단에 등록</a>하시면 앱을 보내 드립니다.'),
-    "zh/blog/who-we-are/index.html": ("，你也可以在那里购买 Huzro 和 Huzro Legacy。",
-                                      '。Huzro 免费：<a href="/#get">加入等候名单</a>，我们会把应用发给你。'),
-    "hi/blog/who-we-are/index.html": ("वहीं आप Huzro और Huzro Legacy ख़रीद भी सकते हैं।",
-                                      'Huzro मुफ़्त है: <a href="/#get">वेटलिस्ट से जुड़ें</a> और हम आपको ऐप भेजेंगे।'),
+# "Who we are": Huzro Legacy is free and Huzro for business is paid. The live page may still hold the original
+# sentence about buying, or the earlier "Huzro is free" sentence; either one is replaced.
+WHO = {
+    "blog/who-we-are/index.html": (["That is also where you can buy Huzro and Huzro Legacy.",
+                                    'Huzro is free: <a href="/#get">join the waitlist</a> and we send you the app.',
+                                   'Huzro Legacy is free: <a href="/#get">join the waitlist</a> and we send you the app. Huzro for business is paid: <a href="/business/">apply for the pilot</a>.'],
+                                   'Huzro Legacy is free: <a href="/#get">join the waitlist</a> and we send you the app. Huzro for business is paid: <a href="/business/">see Huzro for business</a>.'),
+    "id/blog/who-we-are/index.html": (["Di sana juga kamu bisa membeli Huzro dan Huzro Legacy.",
+                                       'Huzro gratis: <a href="/#get">gabung waitlist</a> dan kami kirim aplikasinya ke kamu.',
+                                   'Huzro Legacy gratis: <a href="/#get">gabung waitlist</a> dan kami kirim aplikasinya ke kamu. Huzro untuk bisnis berbayar: <a href="/bisnis/">daftar pilot</a>.'],
+                                      'Huzro Legacy gratis: <a href="/#get">gabung waitlist</a> dan kami kirim aplikasinya ke kamu. Huzro untuk bisnis berbayar: <a href="/bisnis/">lihat Huzro untuk bisnis</a>.'),
+    "ko/blog/who-we-are/index.html": (["거기서 Huzro와 Huzro Legacy를 구매할 수도 있습니다.",
+                                       'Huzro는 무료입니다. <a href="/#get">대기자 명단에 등록</a>하시면 앱을 보내 드립니다.',
+                                   'Huzro Legacy는 무료입니다. <a href="/#get">대기자 명단에 등록</a>하시면 앱을 보내 드립니다. 비즈니스용 Huzro는 유료이며 <a href="https://huzro.com/business/">시범 운영에 신청</a>할 수 있습니다.'],
+                                      'Huzro Legacy는 무료입니다. <a href="/#get">대기자 명단에 등록</a>하시면 앱을 보내 드립니다. 비즈니스용 Huzro는 유료이며 <a href="https://huzro.com/business/">비즈니스용 Huzro 페이지</a>에서 확인하세요.'),
+    "zh/blog/who-we-are/index.html": (["，你也可以在那里购买 Huzro 和 Huzro Legacy。",
+                                       '。Huzro 免费：<a href="/#get">加入等候名单</a>，我们会把应用发给你。',
+                                   '。Huzro Legacy 免费：<a href="/#get">加入等候名单</a>，我们会把应用发给你。企业版 Huzro 需要付费，可<a href="https://huzro.com/business/">申请试点</a>。'],
+                                      '。Huzro Legacy 免费：<a href="/#get">加入等候名单</a>，我们会把应用发给你。企业版 Huzro 需要付费，可<a href="https://huzro.com/business/">查看企业版 Huzro</a>。'),
+    "hi/blog/who-we-are/index.html": (["वहीं आप Huzro और Huzro Legacy ख़रीद भी सकते हैं।",
+                                       'Huzro मुफ़्त है: <a href="/#get">वेटलिस्ट से जुड़ें</a> और हम आपको ऐप भेजेंगे।',
+                                   'Huzro Legacy मुफ़्त है: <a href="/#get">वेटलिस्ट से जुड़ें</a> और हम आपको ऐप भेजेंगे। व्यवसाय के लिए Huzro सशुल्क है: <a href="https://huzro.com/business/">पायलट के लिए आवेदन करें</a>।'],
+                                      'Huzro Legacy मुफ़्त है: <a href="/#get">वेटलिस्ट से जुड़ें</a> और हम आपको ऐप भेजेंगे। व्यवसाय के लिए Huzro सशुल्क है: <a href="https://huzro.com/business/">व्यवसाय के लिए Huzro देखें</a>।'),
 }
-for rel, (a, b) in FREE.items():
+for rel, (olds, b) in WHO.items():
     p = os.path.join(ROOT, rel)
     s = open(p, encoding="utf-8").read()
-    if a not in s:
+    if b in s:
+        continue
+    hit = [a for a in olds if a in s]
+    if not hit:
         raise SystemExit(f"{rel}: sentence not found")
-    open(p, "w", encoding="utf-8").write(s.replace(a, b))
-print("who-we-are pages updated:", len(FREE))
-left = []
-for d, _, fs in os.walk(ROOT):
-    for f in fs:
-        if f.endswith(".html"):
-            s = open(os.path.join(d, f), encoding="utf-8").read()
-            if re.search(r">\s*(Get Huzro|Dapatkan Huzro)\s*<", s):
-                left.append(os.path.relpath(os.path.join(d, f), ROOT))
-print("pages still saying Get Huzro:", len(left), left[:8])
+    open(p, "w", encoding="utf-8").write(s.replace(hit[0], b))
+print("who-we-are pages checked:", len(WHO))

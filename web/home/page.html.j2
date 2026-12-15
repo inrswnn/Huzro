@@ -54,7 +54,8 @@ h1,h2,h3{font-weight:600;margin:0}
 .sec{padding:120px 0;border-top:1px solid var(--line)}.alt{background:var(--bg2)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;text-decoration:none;font-weight:600;border:1px solid transparent;cursor:pointer}
 .btn.pri{background:var(--ember);color:var(--bg)}.btn.sec2{border-color:rgba(236,236,233,.3);color:var(--ink);font-weight:500;background:none}
-.btn.pri:hover{filter:brightness(1.06)}.btn.sec2:hover{border-color:var(--ink)}
+.btn.pri:hover{filter:brightness(1.06)}
+.biz{margin:28px 0 0;padding:14px 18px;border:1px solid var(--line2);border-radius:8px;color:var(--sub);display:inline-flex;flex-wrap:wrap;gap:6px 12px;align-items:center}.biz a{color:var(--ember);font-weight:600;text-decoration:none}.biz a:hover{text-decoration:underline}.btn.sec2:hover{border-color:var(--ink)}
 header.top{position:sticky;top:0;z-index:10;background:rgba(14,14,13,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:28px;padding-top:14px;padding-bottom:14px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:20px;letter-spacing:-.01em}
@@ -164,6 +165,7 @@ dialog.chat[open]{display:flex}dialog.chat::backdrop{background:rgba(0,0,0,.6)}
 <h1 id="h1"><span>{{ t.h1a }}</span><span>{{ t.h1b }}</span></h1>
 <div class="herorow"><p>{{ t.hero_p }}</p>
 <div class="row"><a class="btn pri" href="#get">{{ t.cta_free }}</a><a class="btn sec2" href="#foundations">{{ t.cta_how }}</a></div></div>
+<p class="biz"><span>{{ t.biz_line }}</span> <a href="{{ t.biz_href }}">{{ t.biz_cta }} &rarr;</a></p>
 <p class="mono" style="margin:40px 0 0">{{ t.hero_note }}</p>
 </div></section>
 
@@ -305,7 +307,7 @@ dialog.chat[open]{display:flex}dialog.chat::backdrop{background:rgba(0,0,0,.6)}
 <div class="col"><p class="mono" style="margin:0 0 4px">{{ t.ft_research }}</p><a href="https://www.alphaxiv.org/abs/2611.huzro-digital-representation">Digital Representation</a><a href="https://www.alphaxiv.org/abs/2611.huzro-verified-digital-representation">Verified Representation</a><a href="https://www.alphaxiv.org/abs/2612.huzro-artificial-embodiment">Artificial Embodiment</a><a href="https://github.com/inrswnn/Huzro">GitHub</a></div>
 <div class="col"><p class="mono" style="margin:0 0 4px">{{ t.ft_community }}</p><a href="https://x.com/Huzroofficial">X</a><a href="https://t.me/HuzroUpdates">Telegram channel</a><a href="https://t.me/HuzraCommunity">Telegram community</a><a href="https://instagram.com/huzroofficial">Instagram</a></div>
 <div class="col"><p class="mono" style="margin:0 0 4px">{{ t.ft_lang }}</p>{% for l in langs %}<a href="{{ l.host }}" hreflang="{{ l.code }}" lang="{{ l.code }}"{% if l.code == t.lang %} aria-current="page"{% endif %}>{{ l.name }}</a>{% endfor %}</div>
-</div><p class="wrap mono copy" style="padding-bottom:40px">{{ t.ft_copy }}</p></footer>
+</div><p class="wrap mono copy" style="padding-bottom:40px">{{ t.ft_copy }} · <a href="https://huzro.com/privacy/">{{ {"en":"Privacy policy","id":"Kebijakan privasi","ko":"개인정보 처리방침","zh":"隐私政策","hi":"गोपनीयता नीति"}[t.lang] }}</a></p></footer>
 
 <script>window.HZ={{ jsdata }};</script>
 <script>{{ js }}</script>

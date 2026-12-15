@@ -1,0 +1,140 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:FG;src:url(fonts/familjen-grotesk-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:FG;src:url(fonts/familjen-grotesk-latin-600-normal.woff2);font-weight:600}
+:root{--bg:#0E0E0D;--ink:#ECECE9;--sub:#A9A9A3;--ember:#FFAE2B;--green:#1E9E5A}
+*{box-sizing:border-box}
+html,body{margin:0;width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
+#stage{position:relative;width:1080px;height:1350px;overflow:hidden;font-family:FG,sans-serif;color:var(--ink)}
+.glow{position:absolute;width:900px;height:900px;left:90px;top:430px;border-radius:50%;background:radial-gradient(circle,rgba(255,174,43,.2),rgba(255,174,43,0) 62%)}
+.cap{position:absolute;left:96px;right:96px;top:92px}
+.cap .n{font-size:26px;color:var(--ember);font-weight:600}
+.cap .t{font-size:56px;line-height:1.05;font-weight:600;letter-spacing:-.02em;margin-top:12px;max-width:24ch}
+.capw{position:absolute;inset:0}
+.tag{position:absolute;right:40px;top:40px;font-size:19px;color:#6d6d68}
+#phone{position:absolute;left:300px;top:312px;width:480px;height:1008px;border-radius:64px;background:#1b1b1a;
+ box-shadow:0 0 0 2px #3a3a37,0 50px 120px rgba(0,0,0,.6);padding:14px}
+#scr{position:relative;width:452px;height:980px;border-radius:52px;overflow:hidden;background:#FCFDFC}
+.shot{position:absolute;left:0;top:0;width:452px;height:980px;background-size:452px auto;background-repeat:no-repeat}
+.piece{position:absolute;left:0;width:452px;background-size:452px auto;background-repeat:no-repeat}
+.tap{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:3px solid rgba(30,158,90,.85);background:rgba(30,158,90,.18);z-index:9;opacity:0}
+.ring{position:absolute;border:3px solid var(--ember);border-radius:999px;z-index:8;opacity:0}
+.mark{position:absolute;left:96px;top:96px;display:flex;align-items:center;gap:18px;font-size:44px;font-weight:600}
+.big{position:absolute;left:96px;right:96px;font-weight:600;letter-spacing:-.03em}
+.btnE{display:inline-flex;padding:22px 40px;border-radius:999px;background:var(--ember);color:var(--bg);font-weight:600;font-size:34px}
+</style></head>
+<body><div id="stage">
+<div class="glow" id="glow"></div>
+<div class="capw" id="title">
+ <div class="mark"><svg width="54" height="54" viewBox="0 0 200 200"><g fill="none" stroke="#ECECE9" stroke-width="14" stroke-linecap="round"><path d="M48 34V166M152 34V166"/><path d="M48 100C72 64 88 64 100 100S128 136 152 100"/><path d="M48 100C72 136 88 136 100 100S128 64 152 100" stroke="#FFAE2B"/></g></svg>Huzro</div>
+ <div class="big" id="tt" style="top:168px;font-size:68px;line-height:1.02;max-width:16ch"></div>
+</div>
+<div class="capw" id="caps"></div>
+<div id="phone"><div id="scr"></div></div>
+<div class="capw" id="end">
+ <div class="mark"><svg width="54" height="54" viewBox="0 0 200 200"><g fill="none" stroke="#ECECE9" stroke-width="14" stroke-linecap="round"><path d="M48 34V166M152 34V166"/><path d="M48 100C72 64 88 64 100 100S128 136 152 100"/><path d="M48 100C72 136 88 136 100 100S128 64 152 100" stroke="#FFAE2B"/></g></svg>Huzro</div>
+ <div class="big" id="e1" style="top:330px;font-size:92px;line-height:1"></div>
+ <div class="big" id="e2" style="top:640px;font-size:40px;font-weight:400;color:var(--sub);letter-spacing:0;line-height:1.3"></div>
+ <div class="big" id="e3" style="top:860px"><span class="btnE" id="e3b"></span></div>
+ <div class="big" id="e4" style="top:1000px;font-size:30px;font-weight:400;color:var(--sub);letter-spacing:0"></div>
+</div>
+<div class="tag" id="tag"></div>
+</div>
+<script>
+const lang = new URLSearchParams(location.search).get('lang') || 'id';
+const L = {
+ id: { title: "Cara pakai Huzro untuk bisnis",
+  caps: ["Bilang ke Manajer apa yang perlu dikerjain.", "Tiap karyawan punya jobdesk sendiri, jalan 24/7.", "Kalau ada yang belum dia tahu, dia nanya kamu dulu.", "Pantau semuanya dari laporan."],
+  e1: "Tim AI di HP-mu sendiri.", e2: "Rp3.200.000 sekali bayar, seumur hidup.<br>Bayar lewat transfer bank atau USDT.", e3: "Daftar sekarang", e4: "huzro.com/business",
+  tag: "Tampilan asli app · data contoh", cardEnd: 1535, btnY: 1370, chipX: [285, 454] },
+ en: { title: "How Huzro for business works",
+  caps: ["Tell the Manager what needs doing.", "Each team member has a job, running 24/7.", "If they don't know something, they ask you first.", "Keep an eye on it all in the report."],
+  e1: "An AI team on your own phone.", e2: "Rp3,200,000, paid once, yours for life.<br>Pay by bank transfer or in USDT.", e3: "Sign up now", e4: "huzro.com/business",
+  tag: "Real app screens · sample data", cardEnd: 1435, btnY: 1294, chipX: [283, 469] }
+}[lang];
+const K = 452 / 1233;                      // screenshot px -> screen px
+const $ = id => document.getElementById(id);
+const scr = $('scr');
+function shot(id, file) { const d = document.createElement('div'); d.className = 'shot'; d.id = id; d.style.backgroundImage = `url(img/${file})`; scr.appendChild(d); return d; }
+function piece(id, file, y0, y1) {
+  const d = document.createElement('div'); d.className = 'piece'; d.id = id;
+  d.style.top = (y0 * K) + 'px'; d.style.height = ((y1 - y0) * K) + 'px';
+  d.style.backgroundImage = `url(img/${file})`; d.style.backgroundPosition = `0 ${-y0 * K}px`; scr.appendChild(d); return d;
+}
+// scene 1: chat with the Manager
+shot('A', `02_chat_manager_${lang}_base.jpg`);
+piece('A1', `02_chat_manager_${lang}.jpg`, 200, 445);
+piece('A2', `02_chat_manager_${lang}.jpg`, 460, L.cardEnd);
+piece('A3', `02_chat_manager_${lang}.jpg`, 2350, 2420);
+// scene 2: the team
+shot('B', `04_team_${lang}_base.jpg`);
+[[60, 545], [600, 1035], [1090, 1525], [1580, 1760]].forEach((r, i) => piece('B' + (i + 1), `04_team_${lang}.jpg`, r[0], r[1]));
+// scene 3: asks you
+shot('C', `15_chat_knowledge_${lang}_base.jpg`);
+[[200, 775], [785, 1035], [1045, 1310], [1320, 1570], [1580, 1760]].forEach((r, i) => piece('C' + (i + 1), `15_chat_knowledge_${lang}.jpg`, r[0], r[1]));
+// scene 4: report
+shot('D', `06_report_${lang}.jpg`);
+const tap = document.createElement('div'); tap.className = 'tap'; scr.appendChild(tap);
+const ring = document.createElement('div'); ring.className = 'ring'; scr.appendChild(ring);
+
+$('tt').textContent = L.title; $('tag').textContent = L.tag;
+['e1', 'e2', 'e4'].forEach(k => $(k).innerHTML = L[k]); $('e3b').textContent = L.e3;
+$('caps').innerHTML = L.caps.map((c, i) => `<div class="cap" id="cap${i}"><div class="n">${i + 1} / 4</div><div class="t">${c}</div></div>`).join('');
+
+const cl = x => Math.max(0, Math.min(1, x));
+const seg = (t, a, b) => cl((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const spring = x => x >= 1 ? 1 : 1 - Math.exp(-6 * x) * Math.cos(9 * x);
+const op = (id, v) => { $(id).style.opacity = v; };
+const tf = (id, v) => { $(id).style.transform = v; };
+const inout = (t, a, b, c, d) => Math.min(eo(seg(t, a, b)), 1 - seg(t, c, d));
+function rise(id, t, a, d = .45) { const v = eo(seg(t, a, a + d)); op(id, v); tf(id, `translateY(${(1 - v) * 26}px)`); }
+
+window.DURATION = 39;
+const SC = [[3.2, 12.0], [12.0, 19.5], [19.5, 29.5], [29.5, 34.4]];
+function render(t) {
+  op('title', inout(t, 0, .7, 2.6, 3.2));
+  tf('tt', `translateY(${(1 - eo(seg(t, .15, .9))) * 40}px)`);
+  // phone in / out
+  const pin = spring(seg(t, 1.4, 3.4)), pout = seg(t, 34.2, 35.0);
+  // camera zoom per scene: [start, end, scale, ox, oy] (screen px)
+  const cams = [[6.8, 11.4, 1.3, 226, 0], [14.2, 18.8, 1.3, 226, 0], [30.2, 35.0, 1.1, 226, 0]];
+  let s = 1, ox = 226, oy = 490;
+  cams.forEach(c => { const z = eio(seg(t, c[0], c[0] + .9)) * (1 - eio(seg(t, c[1] - .9, c[1]))); if (z > 0) { s = 1 + (c[2] - 1) * z; ox = c[3]; oy = c[4]; } });
+  $('phone').style.transformOrigin = `${ox + 14}px ${oy + 14}px`;
+  const fl = Math.sin(t * 1.1) * 5;
+  tf('phone', `perspective(1800px) translateY(${(1 - pin) * 520 + eio(pout) * 700 + fl}px) rotateX(${(1 - pin) * 18}deg) scale(${(.92 + .08 * pin) * s})`);
+  op('phone', 1 - eo(pout)); op('glow', .4 + .6 * pin - pout);
+  // captions
+  SC.forEach((c, i) => { const v = inout(t, c[0], c[0] + .6, c[1] - .5, c[1]); op('cap' + i, v); tf('cap' + i, `translateY(${(1 - eo(seg(t, c[0], c[0] + .6))) * 30}px)`); });
+  // screens
+  const show = (id, a, b) => { const v = inout(t, a, a + .5, b, b + .5); op(id, v); return v; };
+  show('A', -1, 11.8); show('B', 11.8, 19.3); show('C', 19.3, 29.3); show('D', 29.3, 99);
+  // scene 1 pieces
+  rise('A1', t, 4.0); rise('A2', t, 5.4, .6); rise('A3', t, 9.9);
+  ['A1', 'A2', 'A3'].forEach(k => { $(k).style.opacity *= (1 - seg(t, 11.8, 12.3)); });
+  // scene 2 pieces
+  [12.6, 13.0, 13.4, 13.8].forEach((a, i) => rise('B' + (i + 1), t, a));
+  ['B1', 'B2', 'B3', 'B4'].forEach(k => { $(k).style.opacity *= (1 - seg(t, 19.3, 19.8)); });
+  // scene 3 pieces
+  [20.3, 22.6, 24.0, 25.6, 27.0].forEach((a, i) => rise('C' + (i + 1), t, a));
+  ['C1', 'C2', 'C3', 'C4', 'C5'].forEach(k => { $(k).style.opacity *= (1 - seg(t, 29.3, 29.8)); });
+  // tap on "add to team"
+  if (t > 8.6 && t < 9.4) { const k = seg(t, 8.6, 9.4); tap.style.left = 440 * K + 'px'; tap.style.top = L.btnY * K + 'px'; tap.style.opacity = Math.sin(k * Math.PI); tap.style.transform = `scale(${.7 + .5 * k})`; }
+  else tap.style.opacity = 0;
+  // ring around the Automatic chip in scene 2
+  const rv = inout(t, 15.2, 15.6, 18.0, 18.5);
+  ring.style.left = (L.chipX[0] - 14) * K + 'px'; ring.style.width = (L.chipX[1] - L.chipX[0] + 28) * K + 'px';
+  ring.style.top = 444 * K + 'px'; ring.style.height = 56 * K + 'px'; ring.style.opacity = rv * (.75 + .25 * Math.sin(t * 6));
+  // end
+  op('end', eo(seg(t, 34.6, 35.4)));
+  ['e1', 'e2', 'e3', 'e4'].forEach((k, i) => { const v = eo(seg(t, 34.7 + i * .25, 35.5 + i * .25)); op(k, v); tf(k, `translateY(${(1 - v) * 36}px)`); });
+  op('tag', t > 3.2 && t < 34.4 ? 1 : 0);
+}
+window.render = render;
+window.ready = Promise.all([...document.querySelectorAll('.shot,.piece')].map(d => new Promise(r => { const i = new Image(); i.onload = r; i.onerror = r; i.src = d.style.backgroundImage.slice(5, -2); }))).then(() => document.fonts.ready);
+render(+(new URLSearchParams(location.search).get('t') || 0));
+</script>
+</body></html>

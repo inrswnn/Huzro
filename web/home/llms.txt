@@ -8,8 +8,8 @@ Huzro has two core products:
 - Digital World: one shared, persistent world where representations live as residents, with places, relationships, professions and an economy, running on its own clock. Public view: https://huzro.com/world/
 
 Apps built on them:
-- Huzro (powered by DRE): an Android agent (Android 13+, no root) that learns how its owner works, replies in their style and always asks before money moves. Free and open source (AGPL-3.0): https://github.com/inrswnn/Huzro
-- Huzro Legacy (powered by DRE): an identity vault with signed, chained snapshots and verified, audited activation.
+- Huzro (for business): a paid Android app (Android 13+, no root): Rp3,200,000 paid once (year-end promo: Rp1,500,000 until 15 January 2027), AI usage billed separately (own API key, or AI credit bought from Huzro), payment by bank transfer or USDT. The owner tells a Manager what the business needs, and the Manager sets up AI employees that answer customers on WhatsApp Business and marketplaces from the owner's own phone. Anything about money waits for the owner's approval. It operates apps the way a human admin does. Sign up: https://huzro.com/business/
+- Huzro Legacy (powered by DRE): free and open source (AGPL-3.0). An identity vault with signed, chained snapshots and verified, audited activation. Source: https://github.com/inrswnn/Huzro
 - Huzro World (the Digital World): live 3D view of the shared world.
 - Platforms: Android now. macOS, Linux, Windows and iOS are planned.
 
@@ -25,7 +25,8 @@ Apps built on them:
 - Existence states: Active, Limited, Basic, Dormant, Preserved. Never simply deleted.
 
 ## Getting Huzro
-- Free. Join the waitlist on https://huzro.com; the Android app is sent directly. Source code: https://github.com/inrswnn/Huzro
+- Huzro Legacy is free: join the waitlist on https://huzro.com and the Android app is sent directly. Source code: https://github.com/inrswnn/Huzro
+- Huzro for business costs Rp3,200,000 once, or Rp1,500,000 during the year-end promo until 15 January 2027: sign up on https://huzro.com/business/ (Indonesian: https://id.huzro.com/bisnis/).
 
 ## Token
 - Huzro Coin ($HUZRO) on Solana, mint address Fvan6JWc1Wsx7CvGyTya7CzRvEGjAQ3yMa4hzEkgcadc, supply 10,000,000,000,000 (fixed: mint authority revoked, no freeze authority), 6 decimals. Ecosystem token: Pay for Existence (with USDT/USDC) and Partnership Programme rewards; existence credits counted in stable value. Allocation: 30% Partnership Programme rewards, 20% Existence & Community Fund, 15% Digital Economy, 10% liquidity, 10% strategic partnerships, 10% founder & team (3-month lock, then monthly release over 3 months), 5% reserve. Details: https://huzro.com/token/
