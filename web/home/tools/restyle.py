@@ -62,6 +62,8 @@ CSS_TOOL = [
 def patch(path, pairs, tail=""):
     s = open(path, encoding="utf-8").read()
     for a, b in pairs:
+        if a not in s and b in s:  # already restyled by an earlier deploy
+            continue
         if a not in s:
             raise SystemExit(f"{path}: expected text not found: {a}")
         s = s.replace(a, b)
