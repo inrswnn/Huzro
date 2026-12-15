@@ -55,7 +55,7 @@ COMPANY_EN = {
          ("note", "The second number and every number after it start in Inbox mode, so a new number never replies on its own before it is set up."),
          ("h", "How it works"),
          ("lead", "The owner just chats with the Manager. The Manager builds a team of AI team members, each with one job."),
-         ("ol", [("The owner describes the business", "In the first chat the Manager asks three things: what you sell, your opening hours, and your price list (a photo, an Excel file or a Google Sheet)."),
+         ("ol", [("The owner describes the business", "In the first chat the Manager asks three things: what you sell, your opening hours, and your price list (send a photo or an Excel file, or pick a Google Sheet with the + button)."),
                  ("The Manager proposes a team", "For example a WhatsApp customer service member, a member who posts a product photo every day, and a member who checks new orders. The owner picks Ask first, Automatic, or Just once."),
                  ("Team members work from the business knowledge", "Replies must match the catalogue, prices, FAQ and rules the owner entered. If a customer asks about a price, stock, promotion or shipping cost that is not written down, nothing is sent; the Manager tells the owner first."),
                  ("The owner keeps watch", "The Manager sends a daily report in the chat. When a team member uses the phone screen, a small pointer with its name is visible."),

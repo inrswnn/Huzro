@@ -56,7 +56,7 @@ COMPANY = {
          ("note", "Nomor kedua dan seterusnya mulai di mode Inbox, jadi nomor baru tidak pernah membalas sendiri sebelum diatur.")],
         [("h", "Cara kerja"),
          ("lead", "Pemilik cukup ngobrol dengan Manajer. Manajer yang menyusun tim karyawan AI, masing-masing dengan satu jobdesk."),
-         ("ol", [("Pemilik menjelaskan usahanya", "Di chat pertama Manajer bertanya tiga hal: jualan apa, jam buka, dan daftar harga (foto, Excel atau link Google Sheet)."),
+         ("ol", [("Pemilik menjelaskan usahanya", "Di chat pertama Manajer bertanya tiga hal: jualan apa, jam buka, dan daftar harga (kirim foto atau file Excel, atau pilih Google Sheet lewat tombol +)."),
                  ("Manajer mengusulkan tim", "Misalnya karyawan CS WhatsApp, karyawan posting foto produk harian, dan karyawan cek pesanan baru. Pemilik memilih Tanya dulu, Otomatis, atau Sekali saja."),
                  ("Karyawan bekerja dari pengetahuan bisnis", "Balasan harus sesuai katalog, harga, FAQ dan aturan yang diisi pemilik. Kalau pelanggan menanyakan harga, stok, promo atau ongkir yang belum tertulis, tidak ada yang dikirim; Manajer memberi tahu pemilik dulu."),
                  ("Pemilik memantau", "Manajer mengirim laporan harian di chat. Saat karyawan memakai layar HP, penunjuk kecil bernama karyawan itu terlihat."),
