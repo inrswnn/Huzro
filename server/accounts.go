@@ -85,9 +85,18 @@ func randCode(n int) string {
 	return sb.String()
 }
 
-func normCode(s string) string {
+// inviteCodeLen is an invite code's length without its "HZ-" prefix and dashes.
+const inviteCodeLen = 10
+
+// normCode turns a typed code into its stored form: upper case, no dashes or spaces, and no "HZ" prefix.
+// n is the code's length without the prefix. Only a leading "HZ" that makes the code n+2 long is the prefix,
+// because a random code can contain "HZ" itself (codeAlphabet has both letters).
+func normCode(s string, n int) string {
 	s = strings.ToUpper(strings.TrimSpace(s))
-	s = strings.NewReplacer("-", "", " ", "", "HZ", "").Replace(s)
+	s = strings.NewReplacer("-", "", " ", "").Replace(s)
+	if len(s) == n+2 && strings.HasPrefix(s, "HZ") {
+		s = s[2:]
+	}
 	return s
 }
 
@@ -201,7 +210,7 @@ func (s *Server) CreateInvite(name string) (int64, string, error) {
 	if err != nil {
 		return 0, "", err
 	}
-	code := randCode(10)
+	code := randCode(inviteCodeLen)
 	if _, err := s.db.Exec(`INSERT INTO invites(code_hash,account_id,expires,created_at) VALUES(?,?,?,?)`, hashToken(code), id, now()+7*86400, now()); err != nil {
 		return 0, "", err
 	}
@@ -210,7 +219,7 @@ func (s *Server) CreateInvite(name string) (int64, string, error) {
 
 // RedeemInvite turns an unused invite into the buyer's token. The token is returned once and only its hash is kept.
 func (s *Server) RedeemInvite(code string) (Account, string, error) {
-	c := normCode(code)
+	c := normCode(code, inviteCodeLen)
 	row := s.db.One(`SELECT account_id, expires, used_at FROM invites WHERE code_hash=?`, hashToken(c))
 	if row == nil {
 		return Account{}, "", fmt.Errorf("invite code not found")
