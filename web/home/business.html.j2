@@ -57,6 +57,15 @@ header.top .wrap{display:flex;align-items:center;gap:20px;padding-top:14px;paddi
 .faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";color:var(--ember);font-size:24px;line-height:1}.faq details[open] summary::after{content:"\2212"}
 .faq p{margin:12px 0 0;color:var(--sub);max-width:70ch}
 #price .row{margin-top:32px}
+.logos{padding:36px 0 40px;border-top:1px solid var(--line)}
+.marq{overflow:hidden;margin-top:20px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.track{display:flex;align-items:center;gap:56px;width:max-content;list-style:none;margin:0;padding:6px 0;animation:marq 38s linear infinite}
+.marq:hover .track{animation-play-state:paused}
+.track li{display:flex;align-items:center;gap:10px;opacity:.5;transition:opacity .2s;white-space:nowrap;font-weight:700;font-size:20px;letter-spacing:-.01em;color:var(--ink)}
+.track li:hover{opacity:1}.track img{display:block;width:auto}
+.lnote{margin-top:16px;max-width:760px}
+@keyframes marq{to{transform:translateX(calc(-50% - 28px))}}
+@media (prefers-reduced-motion:reduce){.track{animation:none;flex-wrap:wrap;width:auto;row-gap:20px;padding-left:var(--pad)}.track li[aria-hidden]{display:none}}
 .risk .card{border-color:rgba(242,196,107,.35)}.risk .card h3{color:var(--warn)}
 form{margin-top:40px;max-width:720px;display:grid;gap:20px}
 label,.lab{display:block;font-weight:600;margin:0 0 8px}
@@ -94,6 +103,10 @@ h1,h2,h3{font-weight:700}
 <p class="small" style="margin-top:6px">{{ t.trust }}</p>
 
 </div></section>
+<section class="logos" aria-label="{{ t.logos_label }}"><div class="wrap"><p class="mono">{{ t.logos_label }}</p></div>
+<div class="marq"><ul class="track">{% for pass in [0, 1] %}{% for l in logos %}<li{% if pass %} aria-hidden="true"{% endif %}>{% if l.img %}<img src="https://huzro.com/business/logos/{{ l.img }}" alt="{{ '' if l.name else l.alt }}" style="height:{{ l.h }}px" loading="lazy" decoding="async">{% endif %}{% if l.name %}<span>{{ l.name }}</span>{% endif %}</li>{% endfor %}{% endfor %}</ul></div>
+<div class="wrap"><p class="small lnote">{{ t.logos_note }}</p></div></section>
+
 
 <section class="sec"><div class="wrap">
 <p class="mono">{{ t.pain_label }}</p><h2 class="h2" style="margin-top:12px">{{ t.pain_h }}</h2>

@@ -145,6 +145,16 @@ def main():
     build_business(env, Markup)
 
 
+# The "works with" strip on the business page: our own brands first, then the apps and chain Huzro works with.
+# img is a file in logos/ (copied to /business/logos/); name is shown next to it; a logo without a name is a wordmark.
+LOGOS = [
+    {"img": "huzra.svg", "name": "Huzra", "h": 18}, {"img": "kypso.png", "alt": "Kypso", "h": 16},
+    {"img": "huzro.svg", "name": "Huzro Coin", "h": 22}, {"img": "solana.svg", "name": "Solana", "h": 18},
+    {"img": "whatsapp.svg", "name": "WhatsApp Business", "h": 22}, {"img": "shopee.svg", "name": "Shopee", "h": 22},
+    {"name": "Tokopedia"}, {"img": "tiktok.svg", "name": "TikTok Shop", "h": 20},
+]
+
+
 def build_business(env, Markup):
     """Huzro for business (paid app, sold directly): huzro.com/business/ and id.huzro.com/bisnis/."""
     from strings_biz import BIZ
@@ -167,12 +177,14 @@ def build_business(env, Markup):
              "publisher": {"@type": "Organization", "name": "Huzro", "url": "https://huzro.com/"}}]}
         data = {k: t[k] for k in ("lang", "need_name", "need_email", "need_wa", "need_other", "ok", "ok_already", "err_generic", "err_rate", "f_sending")}
         data["api"] = API
-        html = tpl.render(t=t, pages=pages,
+        html = tpl.render(t=t, pages=pages, logos=LOGOS,
                           jsonld=Markup(json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")),
                           jsdata=Markup(json.dumps(data, ensure_ascii=False).replace("</", "<\\/")))
         html = re.sub(r"\n\s*\n", "\n", html)
         d = os.path.join(OUT, t["path"])
         os.makedirs(d, exist_ok=True)
+        if t["lang"] == "en":
+            shutil.copytree(os.path.join(HERE, "logos"), os.path.join(d, "logos"), dirs_exist_ok=True)
         with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
             f.write(html)
         print(f"business {t['lang']:3} {len(html):>7} bytes  {t['url']}")
