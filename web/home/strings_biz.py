@@ -109,16 +109,17 @@ BIZ = {'en': {'lang': 'en',
                 ['How do I pay?', "By bank transfer or in USDT. After you sign up we contact you on WhatsApp, and you pay only once you've agreed."],
                 ['Can it run without me?', 'Yes. You choose which work runs on its own. Anything about money, discounts, refunds or shipping still asks you first.'],
                 ['Is my Google data safe?',
-                 'Huzro asks Google only for your email and for the files you pick or that it creates. It cannot see the rest of your Drive, the access stays encrypted on your phone, and you can '
-                 'disconnect it any time. Our privacy policy has the details.']],
-        'privacy': 'Privacy policy'},
+                 'Huzro asks Google only for your email address, used just to show which Google account is connected, and for the files you pick or that it creates. It cannot see the rest of your '
+                 'Drive, the access stays encrypted on your phone, and you can disconnect it any time. Our privacy policy has the details.']],
+        'privacy': 'Privacy policy',
+        'support': 'Support: support@huzro.com'},
  'id': {'lang': 'id',
         'path': 'id/bisnis/',
         'url': 'https://id.huzro.com/bisnis/',
         'home': 'https://id.huzro.com/',
         'title': 'Huzro untuk bisnis: tim AI yang balas pelangganmu 24 jam',
-        'desc': 'Huzro itu tim AI di HP Android-mu sendiri. Ia balas pelanggan di WhatsApp Business, Shopee, Tokopedia dan TikTok Shop siang malam, dan nanya kamu dulu soal uang. Promo akhir tahun: Rp1.500.000 '
-                'sekali bayar (normalnya Rp3.200.000), sampai 15 Januari 2027.',
+        'desc': 'Huzro itu tim AI di HP Android-mu sendiri. Ia balas pelanggan di WhatsApp Business, Shopee, Tokopedia dan TikTok Shop siang malam, dan nanya kamu dulu soal uang. Promo akhir tahun: '
+                'Rp1.500.000 sekali bayar (normalnya Rp3.200.000), sampai 15 Januari 2027.',
         'kick': 'Huzro untuk bisnis · Android',
         'h1': 'Semua chat pelanggan kebalas, jam 2 pagi sekalipun, tanpa nambah admin.',
         'sub': 'Huzro ngasih kamu tim AI di HP Android-mu sendiri. Bilang ke Manajer apa yang kamu butuhin, lalu timmu balas chat di WhatsApp Business, Shopee, Tokopedia dan TikTok Shop 24 jam. '
@@ -147,7 +148,8 @@ BIZ = {'en': {'lang': 'en',
                   ['Apa yang keluar dari HP-mu', 'Huzro jalan di HP-mu, tapi buat nulis balasan, isi chat dikirim ke layanan AI. Kami jelasin apa aja yang dikirim dan ke mana.']],
         'price_label': 'Harga · promo akhir tahun',
         'price_h': 'Rp1.500.000, sekali bayar, seumur hidup.',
-        'price_p': 'Harga normalnya Rp3.200.000. Beli sampai 15 Januari 2027 dan cukup bayar Rp1.500.000, hemat Rp1.700.000. Nggak ada langganan bulanan, dan sudah termasuk dukungan serta update app terbaru.',
+        'price_p': 'Harga normalnya Rp3.200.000. Beli sampai 15 Januari 2027 dan cukup bayar Rp1.500.000, hemat Rp1.700.000. Nggak ada langganan bulanan, dan sudah termasuk dukungan serta update app '
+                   'terbaru.',
         'form_label': 'Daftar',
         'form_h': 'Daftar sekarang, nanti kami chat kamu di WhatsApp.',
         'form_p': 'Isi form ini. Kami chat kamu lewat WhatsApp buat jelasin cara kerjanya dan jawab pertanyaanmu. Kamu baru bayar kalau udah yakin.',
@@ -217,6 +219,7 @@ BIZ = {'en': {'lang': 'en',
                 ['Bayarnya gimana?', 'Lewat transfer bank atau USDT. Setelah daftar, kami chat kamu di WhatsApp, dan kamu baru bayar kalau udah setuju.'],
                 ['Bisa jalan tanpa aku?', 'Bisa. Kamu yang milih kerjaan mana yang jalan sendiri. Soal uang, diskon, refund atau ongkir tetap nanya kamu dulu.'],
                 ['Data Google-ku aman?',
-                 'Huzro cuma minta ke Google alamat email dan akses ke file yang kamu pilih atau yang dibuatnya sendiri. Ia nggak bisa lihat isi Drive yang lain, aksesnya tersimpan terenkripsi di '
-                 'HP, dan bisa kamu putuskan kapan aja. Detailnya ada di kebijakan privasi.']],
-        'privacy': 'Kebijakan privasi'}}
+                 'Huzro cuma minta ke Google alamat email, yang dipakai buat nunjukin akun Google mana yang tersambung, dan akses ke file yang kamu pilih atau yang dibuatnya sendiri. Ia nggak bisa '
+                 'lihat isi Drive yang lain, aksesnya tersimpan terenkripsi di HP, dan bisa kamu putuskan kapan aja. Detailnya ada di kebijakan privasi.']],
+        'privacy': 'Kebijakan privasi',
+        'support': 'Bantuan: support@huzro.com'}}
