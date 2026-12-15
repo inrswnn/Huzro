@@ -182,7 +182,7 @@ def build_business(env, Markup):
              "publisher": {"@type": "Organization", "name": "Huzro", "url": "https://huzro.com/"}}]}
         data = {k: t[k] for k in ("lang", "need_name", "need_email", "need_wa", "need_other", "ok", "ok_already", "err_generic", "err_rate", "f_sending")}
         data["api"] = API
-        html = tpl.render(t=t, pages=pages, logos=LOGOS, docs=DOCS,
+        html = tpl.render(t=t, pages=pages, logos=LOGOS, docs=[d for d in DOCS if d["lang"] == t["lang"]],
                           jsonld=Markup(json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")),
                           jsdata=Markup(json.dumps(data, ensure_ascii=False).replace("</", "<\\/")))
         html = re.sub(r"\n\s*\n", "\n", html)
@@ -195,36 +195,55 @@ def build_business(env, Markup):
         print(f"business {t['lang']:3} {len(html):>7} bytes  {t['url']}")
 
 
-# Company profile and business proposal (Indonesian): PDFs and page images are made by docs-huzro/render.py into docs/.
+# Company profile and business proposal in Indonesian and English: PDFs and page images are made by tools/docs/render.py into docs/.
 DOCS = [
-    {"slug": "huzro-company-profile", "title": "Company Profile", "path": "id/bisnis/profil/", "url": "https://id.huzro.com/bisnis/profil/",
+    {"slug": "huzro-company-profile", "kind": "profile", "lang": "id", "title": "Company Profile", "path": "id/bisnis/profil/", "url": "https://id.huzro.com/bisnis/profil/",
      "desc": "Siapa Huzro, produk kami, cara kerja Manajer dan karyawan AI, serta keamanan dan privasinya."},
-    {"slug": "huzro-proposal-bisnis", "title": "Proposal Bisnis", "path": "id/bisnis/proposal/", "url": "https://id.huzro.com/bisnis/proposal/",
-     "desc": "Masalah yang Huzro selesaikan, untuk siapa, paket dan harga, setup tiga langkah, dan langkah berikutnya."},
+    {"slug": "huzro-proposal-bisnis", "kind": "proposal", "lang": "id", "title": "Proposal Bisnis", "path": "id/bisnis/proposal/", "url": "https://id.huzro.com/bisnis/proposal/",
+     "desc": "Masalah yang Huzro selesaikan, untuk siapa, kompetitor, paket dan harga, setup tiga langkah, dan langkah berikutnya."},
+    {"slug": "huzro-company-profile-en", "kind": "profile", "lang": "en", "title": "Company Profile", "path": "business/company-profile/", "url": "https://huzro.com/business/company-profile/",
+     "desc": "Who Huzro is, our products, how the Manager and AI team members work, and security and privacy."},
+    {"slug": "huzro-business-proposal-en", "kind": "proposal", "lang": "en", "title": "Business Proposal", "path": "business/proposal/", "url": "https://huzro.com/business/proposal/",
+     "desc": "The problem Huzro solves, who it is for, competitors, plans and pricing, the three-step setup and next steps."},
 ]
 for _d in DOCS:
     _d["base"] = f"https://huzro.com/docs/{_d['slug']}"
     _d["pdf"] = f"https://huzro.com/docs/{_d['slug']}.pdf"
-    _d["n"] = len([f for f in os.listdir(os.path.join(HERE, "docs", _d["slug"])) if f.endswith(".webp")])
-    _d["kb"] = os.path.getsize(os.path.join(HERE, "docs", _d["slug"] + ".pdf")) // 1024
+    _dir = os.path.join(HERE, "docs", _d["slug"])  # missing until tools/docs/render.py web has run
+    _d["n"] = len([f for f in os.listdir(_dir) if f.endswith(".webp")]) if os.path.isdir(_dir) else 0
+    _d["kb"] = os.path.getsize(_dir + ".pdf") // 1024 if os.path.exists(_dir + ".pdf") else 0
+
+DOC_UI = {
+    "id": {"biz": "https://id.huzro.com/bisnis/", "biz_name": "Huzro untuk bisnis", "dl": "Unduh PDF", "read": "Baca",
+           "meta": "{n} halaman, edisi Desember 2026. PDF {kb} KB.", "pages": "Isi dokumen", "alt": "{title} Huzro, halaman {i} dari {n}",
+           "end_h": "Tertarik pakai Huzro?", "end_p": "Isi formulir singkat, tim Huzro akan menghubungi kamu lewat WhatsApp.",
+           "cta": "Daftar sekarang", "privacy": "Privasi"},
+    "en": {"biz": "https://huzro.com/business/", "biz_name": "Huzro for business", "dl": "Download PDF", "read": "Read",
+           "meta": "{n} pages, December 2026 edition. PDF {kb} KB.", "pages": "Document pages", "alt": "Huzro {title}, page {i} of {n}",
+           "end_h": "Interested in Huzro?", "end_p": "Fill in a short form and the Huzro team will contact you on WhatsApp.",
+           "cta": "Sign up now", "privacy": "Privacy"},
+}
 
 
 def build_docs(env, Markup):
     """Reader pages: each PDF page as an image (embedded PDFs download instead of showing in Chrome on Android)."""
+    if any(d["n"] == 0 for d in DOCS):
+        raise SystemExit("docs: run tools/docs/render.py and then render.py web first")
     shutil.copytree(os.path.join(HERE, "docs"), os.path.join(OUT, "docs"), dirs_exist_ok=True)
     tpl = env.get_template("doc.html.j2")
-    for i, d in enumerate(DOCS):
-        other = DOCS[1 - i]
+    for d in DOCS:
+        other = next(o for o in DOCS if o["lang"] == d["lang"] and o is not d)
+        alt = next(o for o in DOCS if o["lang"] != d["lang"] and o["kind"] == d["kind"])
         ld = {"@context": "https://schema.org", "@type": "DigitalDocument", "name": f"Huzro {d['title']}", "description": d["desc"],
-              "url": d["url"], "inLanguage": "id", "encodingFormat": "application/pdf", "contentUrl": d["pdf"], "numberOfPages": d["n"],
+              "url": d["url"], "inLanguage": d["lang"], "encodingFormat": "application/pdf", "contentUrl": d["pdf"], "numberOfPages": d["n"],
               "publisher": {"@type": "Organization", "name": "Huzro", "url": "https://huzro.com/"}}
-        html = tpl.render(d=d, other=other, biz="https://id.huzro.com/bisnis/",
+        html = tpl.render(d=d, other=other, alt=alt, L=DOC_UI[d["lang"]],
                           jsonld=Markup(json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")))
         out = os.path.join(OUT, d["path"])
         os.makedirs(out, exist_ok=True)
         with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
             f.write(re.sub(r"\n\s*\n", "\n", html))
-        print(f"doc {d['slug']:24} {d['n']} pages  {d['url']}")
+        print(f"doc {d['slug']:28} {d['n']} pages  {d['url']}")
 
 
 if __name__ == "__main__":

@@ -1,11 +1,13 @@
 <!doctype html>
-<html lang="id">
+<html lang="{{ d.lang }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ d.title }} | Huzro</title>
 <meta name="description" content="{{ d.desc }}">
 <link rel="canonical" href="{{ d.url }}">
+<link rel="alternate" hreflang="{{ d.lang }}" href="{{ d.url }}">
+<link rel="alternate" hreflang="{{ alt.lang }}" href="{{ alt.url }}">
 <meta name="theme-color" content="#FFFFFF">
 <meta property="og:site_name" content="Huzro">
 <meta property="og:type" content="article">
@@ -50,27 +52,27 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:20px}
 </head>
 <body>
 <header class="top"><div class="wrap">
-<a class="logo" href="{{ biz }}" aria-label="Huzro"><svg width="24" height="24" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#0A0A0A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M48 34V166M152 34V166"/><path d="M48 100C72 64 88 64 100 100S128 136 152 100"/><path d="M48 100C72 136 88 136 100 100S128 64 152 100"/></g></svg>Huzro</a>
+<a class="logo" href="{{ L.biz }}" aria-label="Huzro"><svg width="24" height="24" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#0A0A0A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M48 34V166M152 34V166"/><path d="M48 100C72 64 88 64 100 100S128 136 152 100"/><path d="M48 100C72 136 88 136 100 100S128 64 152 100"/></g></svg>Huzro</a>
 <span class="sp"></span>
-<a class="btn pri" href="{{ d.pdf }}" download>Unduh PDF</a>
+<a class="btn pri" href="{{ d.pdf }}" download>{{ L.dl }}</a>
 </div></header>
 <main>
 <section class="head"><div class="wrap">
-<a class="back" href="{{ biz }}">Huzro untuk bisnis</a>
+<a class="back" href="{{ L.biz }}">{{ L.biz_name }}</a>
 <h1>{{ d.title }}</h1>
 <p class="lead">{{ d.desc }}</p>
-<p class="meta">{{ d.n }} halaman, edisi Desember 2026. PDF {{ d.kb }} KB.</p>
-<div class="row"><a class="btn pri" href="{{ d.pdf }}" download>Unduh PDF</a><a class="btn sec2" href="{{ other.url }}">Baca {{ other.title }}</a></div>
+<p class="meta">{{ L.meta.format(n=d.n, kb=d.kb) }} <a href="{{ alt.url }}" hreflang="{{ alt.lang }}" lang="{{ alt.lang }}">{{ "Bahasa Indonesia" if alt.lang == "id" else "English" }}</a></p>
+<div class="row"><a class="btn pri" href="{{ d.pdf }}" download>{{ L.dl }}</a><a class="btn sec2" href="{{ other.url }}">{{ L.read }} {{ other.title }}</a></div>
 </div></section>
-<section class="pages" aria-label="Isi dokumen"><div class="wrap">
-{% for i in range(1, d.n + 1) %}<figure><img src="{{ d.base }}/p{{ i }}.webp" width="1240" height="1754" alt="{{ d.title }} Huzro, halaman {{ i }} dari {{ d.n }}"{% if i > 1 %} loading="lazy"{% endif %} decoding="async"><figcaption>{{ i }} / {{ d.n }}</figcaption></figure>
+<section class="pages" aria-label="{{ L.pages }}"><div class="wrap">
+{% for i in range(1, d.n + 1) %}<figure><img src="{{ d.base }}/p{{ i }}.webp" width="1240" height="1754" alt="{{ L.alt.format(title=d.title, i=i, n=d.n) }}"{% if i > 1 %} loading="lazy"{% endif %} decoding="async"><figcaption>{{ i }} / {{ d.n }}</figcaption></figure>
 {% endfor %}</div></section>
 <section class="end"><div class="wrap">
-<h2>Tertarik pakai Huzro?</h2>
-<p class="lead">Isi formulir singkat, tim Huzro akan menghubungi kamu lewat WhatsApp.</p>
-<div class="row"><a class="btn pri" href="{{ biz }}#join">Daftar sekarang</a><a class="btn sec2" href="{{ d.pdf }}" download>Unduh PDF</a></div>
+<h2>{{ L.end_h }}</h2>
+<p class="lead">{{ L.end_p }}</p>
+<div class="row"><a class="btn pri" href="{{ L.biz }}#join">{{ L.cta }}</a><a class="btn sec2" href="{{ d.pdf }}" download>{{ L.dl }}</a></div>
 </div></section>
 </main>
-<footer><div class="wrap"><span>Huzro</span><a href="{{ biz }}">Huzro untuk bisnis</a><a href="https://huzro.com/privacy/">Privasi</a><a href="mailto:support@huzro.com">support@huzro.com</a></div></footer>
+<footer><div class="wrap"><span>Huzro</span><a href="{{ L.biz }}">{{ L.biz_name }}</a><a href="https://huzro.com/privacy/">{{ L.privacy }}</a><a href="mailto:support@huzro.com">support@huzro.com</a></div></footer>
 </body>
 </html>

@@ -4,6 +4,9 @@
 
 COMPANY = {
     "slug": "huzro-company-profile",
+    "lang": "id",
+    "works": "Bekerja dengan",
+    "edition": "Edisi Desember 2026",
     "title": "Company Profile",
     "running": "Huzro · Company Profile",
     "cover_sub": "Tim AI di HP pemilik usaha. Chat pelanggan, posting produk dan cek pesanan tetap jalan 24 jam, tanpa menambah admin.",
@@ -79,6 +82,9 @@ COMPANY = {
 
 PROPOSAL = {
     "slug": "huzro-proposal-bisnis",
+    "lang": "id",
+    "works": "Bekerja dengan",
+    "edition": "Edisi Desember 2026",
     "title": "Proposal Bisnis",
     "running": "Huzro · Proposal Bisnis",
     "cover_sub": "Satu Manajer dan beberapa karyawan AI di HP Anda, yang membalas chat pelanggan, memposting produk dan mengecek pesanan 24 jam.",
@@ -86,7 +92,8 @@ PROPOSAL = {
         [("h", "Ringkasan"),
          ("lead", "Huzro adalah aplikasi Android yang memberi pemilik usaha tim AI di HP-nya sendiri: satu Manajer dan beberapa karyawan AI "
                   "yang membalas chat pelanggan, memposting produk dan mengecek pesanan 24 jam."),
-         ("price",),
+         ("price", "Lisensi seumur hidup, promo akhir tahun", "Rp1.500.000",
+          "Sekali bayar, termasuk dukungan dan update aplikasi. Harga normal ", "Rp3.200.000", ". Berlaku untuk pembelian sampai 15 Januari 2027."),
          ("p", "Proposal ini untuk calon pelanggan, dari toko kecil sampai usaha yang lebih besar. Profil perusahaan, detail produk "
                "serta keamanan dan privasi ada di dokumen terpisah, Company Profile Huzro."),
          ("h", "Masalah yang kami selesaikan"),

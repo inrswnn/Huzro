@@ -142,7 +142,7 @@ h1,h2,h3{font-weight:700}
 <section class="sec" id="docs"><div class="wrap">
 <p class="mono">{{ t.docs_label }}</p><h2 class="h2" style="margin-top:12px">{{ t.docs_h }}</h2>
 <p class="lead">{{ t.docs_p }}</p>
-<div class="grid g3 docs">{% for d in docs %}<div class="card"><h3>{{ d.title }}</h3><p>{{ t.docs_desc[loop.index0] }}</p><p class="dmeta">{{ t.docs_meta.format(n=d.n, kb=d.kb) }}</p>
+<div class="grid g3 docs">{% for d in docs %}<div class="card"><h3>{{ d.title }}</h3><p>{{ d.desc }}</p><p class="dmeta">{{ t.docs_meta.format(n=d.n, kb=d.kb) }}</p>
 <div class="row"><a class="btn pri" href="{{ d.url }}">{{ t.docs_read }}</a><a class="btn sec2" href="{{ d.pdf }}" download>{{ t.docs_dl }}</a></div></div>{% endfor %}</div>
 </div></section>
 

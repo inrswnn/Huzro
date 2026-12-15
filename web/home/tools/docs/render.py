@@ -8,6 +8,9 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(__file__))
 from content import COMPANY, PROPOSAL
+from content_en import COMPANY_EN, PROPOSAL_EN
+
+DOCS = (COMPANY, PROPOSAL, COMPANY_EN, PROPOSAL_EN)
 
 HERE = Path(__file__).parent
 LOGOS = HERE.parent.parent / "logos"
@@ -120,6 +123,8 @@ def link(v):
     for part in v.split(" / "):
         if re.fullmatch(r"08[0-9-]+", part):
             out.append(f'<a href="https://wa.me/62{part[1:].replace("-", "")}">{esc(part)}</a>')
+        elif re.fullmatch(r"\+62 [0-9-]+", part):
+            out.append(f'<a href="https://wa.me/62{part[4:].replace("-", "")}">{esc(part)}</a>')
         elif "@huzro.com" in part:
             out.append(f'<a href="mailto:{part}">{esc(part)}</a>')
         elif re.fullmatch(r"(ai\.)?huzro\.com(/[a-z/]*)?", part):
@@ -169,9 +174,9 @@ def block(b):
         size = ' style="font-size:8.4pt"' if len(head) >= 5 else ""
         return f'<table class="t"{size}><colgroup>{cg}</colgroup><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table>'
     if k == "price":
-        return ('<div class="price"><div class="n"><small>Lisensi seumur hidup, promo akhir tahun</small>Rp1.500.000</div>'
-                '<p>Sekali bayar, termasuk dukungan dan update aplikasi. Harga normal <s>Rp3.200.000</s>. '
-                'Berlaku untuk pembelian sampai 15 Januari 2027.</p></div>')
+        _, label, big, before, struck, after = b
+        return (f'<div class="price"><div class="n"><small>{esc(label)}</small>{esc(big)}</div>'
+                f'<p>{esc(before)}<s>{esc(struck)}</s>{esc(after)}</p></div>')
     if k == "timeline":
         return '<div class="tl">' + "".join(f"<div><b>{esc(t)}</b><span>{esc(d)}</span></div>" for t, d in b[1]) + "</div>"
     raise ValueError(k)
@@ -188,12 +193,12 @@ def logos_grid():
 
 def page(doc):
     secs = "".join("<section>" + "".join(block(b) for b in s) + "</section>" for s in doc["sections"])
-    return f"""<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Huzro — {esc(doc['title'])}</title>
+    return f"""<!doctype html><html lang="{doc['lang']}"><head><meta charset="utf-8"><title>Huzro — {esc(doc['title'])}</title>
 <style>{CSS.replace("{FONTS}", str(HERE / "fonts"))}</style></head><body>
 <div class="cover"><div class="brand">{MARK}Huzro</div>
 <h1>{esc(doc['title'])}</h1><p class="sub">{esc(doc['cover_sub'])}</p>
-<div class="works"><h3>Bekerja dengan</h3>{logos_grid()}</div>
-<div class="foot"><span>Edisi Desember 2026</span><span>huzro.com</span></div></div>
+<div class="works"><h3>{esc(doc['works'])}</h3>{logos_grid()}</div>
+<div class="foot"><span>{esc(doc['edition'])}</span><span>huzro.com</span></div></div>
 {secs}</body></html>"""
 
 
@@ -207,7 +212,7 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch()
         pg = b.new_page()
-        for doc in (COMPANY, PROPOSAL):
+        for doc in DOCS:
             src = OUT / f"{doc['slug']}.html"
             src.write_text(page(doc))
             pg.goto(f"file://{src}")
@@ -237,7 +242,7 @@ def web(dest=str(HERE.parent.parent / "docs")):
     """Pages as WebP for the reader pages, plus the PDF, into the site source."""
     import glob, shutil
     from PIL import Image
-    for doc in (COMPANY, PROPOSAL):
+    for doc in DOCS:
         pdf = OUT / f"{doc['slug']}.pdf"
         d = Path(dest) / doc["slug"]
         shutil.rmtree(d, ignore_errors=True)
