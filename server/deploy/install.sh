@@ -104,7 +104,9 @@ grep -q '^WHATSAPP=' /etc/huzro/huzro.env || cat >> /etc/huzro/huzro.env <<'ENV'
 # WhatsApp channel through linked devices: on/off. WA_MEMBERS=on also lets buyer accounts link their own number.
 WHATSAPP=on
 ENV
-grep -q '^WA_MEMBERS=' /etc/huzro/huzro.env || echo 'WA_MEMBERS=off' >> /etc/huzro/huzro.env
+# Buyers may link their own number (on). Set only when missing or empty; a value you chose is never changed.
+if ! grep -q '^WA_MEMBERS=' /etc/huzro/huzro.env; then echo 'WA_MEMBERS=on' >> /etc/huzro/huzro.env
+elif grep -q '^WA_MEMBERS=$' /etc/huzro/huzro.env; then sed -i 's/^WA_MEMBERS=$/WA_MEMBERS=on/' /etc/huzro/huzro.env; fi
 # A chat.key file next to this script fills CHAT_KEY once, then is removed from the VPS.
 if [ -s chat.key ]; then
   KEY=$(tr -d ' \r\n' < chat.key)
