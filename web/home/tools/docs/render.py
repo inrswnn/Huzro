@@ -74,6 +74,7 @@ dl dd { margin: 0; }
 .kv tr:first-child td { border-top: 0.6pt solid #D4D4D2; }
 .kv td:first-child { width: 46mm; color: #6B6B68; }
 .kv td:last-child { font-weight: 600; }
+.kv a { color: inherit; text-decoration: none; }
 table.t { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm; font-size: 9pt; line-height: 1.45; }
 table.t th { text-align: left; font-weight: 700; padding: 2.4mm 3mm 2.4mm 0; border-bottom: 1.2pt solid #0A0A0A; }
 table.t td { padding: 2.6mm 3mm 2.6mm 0; border-bottom: 0.6pt solid #D4D4D2; vertical-align: top; }
@@ -113,6 +114,21 @@ def cell(s):
     return "<br>".join(esc(p) for p in parts)
 
 
+def link(v):
+    """Clickable values in the PDF: WhatsApp numbers, email and huzro.com addresses."""
+    out = []
+    for part in v.split(" / "):
+        if re.fullmatch(r"08[0-9-]+", part):
+            out.append(f'<a href="https://wa.me/62{part[1:].replace("-", "")}">{esc(part)}</a>')
+        elif "@huzro.com" in part:
+            out.append(f'<a href="mailto:{part}">{esc(part)}</a>')
+        elif re.fullmatch(r"(ai\.)?huzro\.com(/[a-z/]*)?", part):
+            out.append(f'<a href="https://{part}">{esc(part)}</a>')
+        else:
+            out.append(esc(part))
+    return " / ".join(out)
+
+
 def block(b):
     k = b[0]
     if k == "brk":
@@ -135,7 +151,7 @@ def block(b):
     if k == "defs":
         return "<dl>" + "".join(f"<div><dt>{esc(t)}</dt><dd>{esc(d)}</dd></div>" for t, d in b[1]) + "</dl>"
     if k == "kv":
-        return '<table class="kv">' + "".join(f"<tr><td>{esc(a)}</td><td>{esc(v)}</td></tr>" for a, v in b[1]) + "</table>"
+        return '<table class="kv">' + "".join(f"<tr><td>{esc(a)}</td><td>{link(v)}</td></tr>" for a, v in b[1]) + "</table>"
     if k == "cols":
         return '<div class="cols">' + "".join(f"<div><b>{esc(t)}</b>{esc(d)}</div>" for t, d in b[1]) + "</div>"
     if k == "table":
