@@ -18,6 +18,22 @@ install -d -m 755 /opt/huzro
 install -d -m 750 /etc/huzro
 
 systemctl stop huzro 2>/dev/null || true
+# Before the binary is replaced: back up the data (the 5 newest backups are kept) and the settings file, both in
+# /root and readable by root only. The settings hold the keys; DATA_KEY is never changed by this script.
+if [ -n "$(ls -A /var/lib/huzro 2>/dev/null)" ]; then
+  BACKUP=/root/huzro-backup-$(date +%Y%m%d-%H%M%S).tgz
+  if ! (umask 077 && tar -czf "$BACKUP" -C /var/lib huzro); then
+    rm -f "$BACKUP"
+    echo "Backup of /var/lib/huzro failed (disk full?). Nothing was changed; starting the old server again."
+    systemctl start huzro 2>/dev/null || true
+    exit 1
+  fi
+  echo "Backup: $BACKUP"
+  ls -1t /root/huzro-backup-*.tgz 2>/dev/null | tail -n +6 | xargs -r rm -f
+fi
+if [ -f /etc/huzro/huzro.env ]; then
+  install -m 600 /etc/huzro/huzro.env /root/huzro.env.backup
+fi
 install -m 755 "$BIN" /opt/huzro/huzro-server
 
 if [ ! -f /etc/huzro/huzro.env ]; then
@@ -83,6 +99,12 @@ grep -q '^WORLD_DIALOGUE=' /etc/huzro/huzro.env || cat >> /etc/huzro/huzro.env <
 WORLD_DIALOGUE=on
 DIALOGUE_PER_HOUR=12
 ENV
+# WhatsApp (1.6.0; paid Huzro server build only, the open server ignores these). Added on upgrade if missing.
+grep -q '^WHATSAPP=' /etc/huzro/huzro.env || cat >> /etc/huzro/huzro.env <<'ENV'
+# WhatsApp channel through linked devices: on/off. WA_MEMBERS=on also lets buyer accounts link their own number.
+WHATSAPP=on
+ENV
+grep -q '^WA_MEMBERS=' /etc/huzro/huzro.env || echo 'WA_MEMBERS=off' >> /etc/huzro/huzro.env
 # A chat.key file next to this script fills CHAT_KEY once, then is removed from the VPS.
 if [ -s chat.key ]; then
   KEY=$(tr -d ' \r\n' < chat.key)
@@ -147,6 +169,21 @@ if curl -fsS http://127.0.0.1:8787/healthz >/dev/null; then
   echo "HUZRO-OK  $(/opt/huzro/huzro-server -version)"
 else
   echo "Server did not start. Logs:"; journalctl -u huzro -n 30 --no-pager; exit 1
+fi
+# WhatsApp check (paid build): the channel logs "whatsapp: channel on" once it is up. The server stays up either way.
+if grep -q '^WHATSAPP=on$' /etc/huzro/huzro.env; then
+  STARTED=$(systemctl show huzro -p ActiveEnterTimestamp --value)
+  WA=""
+  for _ in $(seq 1 20); do
+    WA=$(journalctl -u huzro --since "$STARTED" --no-pager -o cat 2>/dev/null | grep 'whatsapp: channel' | tail -n 1 || true)
+    [ -n "$WA" ] && break
+    sleep 1
+  done
+  case "$WA" in
+    *"whatsapp: channel on"*) echo "WHATSAPP-OK" ;;
+    "") echo "WhatsApp: no channel line in the log (this build may not have WhatsApp)." ;;
+    *) echo "WHATSAPP-OFF  $WA" ;;
+  esac
 fi
 if [ "${NEW:-0}" = 1 ]; then
   echo
