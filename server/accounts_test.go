@@ -219,3 +219,35 @@ func TestUpgradeKeepsOwnerData(t *testing.T) {
 		t.Fatalf("owner account missing: %v", r)
 	}
 }
+
+func TestNormCodeKeepsHZInsideTheCode(t *testing.T) {
+	cases := []struct{ in, want string }{
+		{"HZ-ABCDE-FGHJK", "ABCDEFGHJK"},
+		{"hz-abcde-fghjk", "ABCDEFGHJK"},
+		{"HZ-AHZBC-DEFGH", "AHZBCDEFGH"},
+		{"HZ-HZABC-DEFHZ", "HZABCDEFHZ"},
+		{"HZABCDEFGH", "HZABCDEFGH"},
+		{" hzab cdef gh ", "HZABCDEFGH"},
+		{"ABCDE-FGHJK", "ABCDEFGHJK"},
+	}
+	for _, c := range cases {
+		if got := normCode(c.in, inviteCodeLen); got != c.want {
+			t.Errorf("normCode(%q) = %q, want %q", c.in, got, c.want)
+		}
+	}
+}
+
+func TestInviteWithHZInsideCanBeRedeemed(t *testing.T) {
+	s, _ := newTestServer(t)
+	id, err := s.db.Exec(`INSERT INTO accounts(name,role,status,licence_until,created_at) VALUES(?,?,?,?,?)`, "Sari", "member", "active", 0, now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	code := "AHZBCDEFHZ"
+	if _, err := s.db.Exec(`INSERT INTO invites(code_hash,account_id,expires,created_at) VALUES(?,?,?,?)`, hashToken(code), id, now()+3600, now()); err != nil {
+		t.Fatal(err)
+	}
+	if _, tok, err := s.RedeemInvite("HZ-" + code[:5] + "-" + code[5:]); err != nil || tok == "" {
+		t.Fatalf("redeem: %v", err)
+	}
+}
