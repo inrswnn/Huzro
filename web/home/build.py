@@ -153,7 +153,7 @@ LOGO_ROWS = [  # three rows, no logo in two rows
     [("kypso.png", "Kypso", 20), ("whatsapp.svg", "WhatsApp Business", 30), ("bri.png", "BRI", 32), ("tokopedia.svg", "Tokopedia", 24),
      ("googlesheets.svg", "Google Sheets", 28), ("tether.svg", "USDT", 28), ("bukalapak.svg", "Bukalapak", 28)],
     [("ocbc.png", "OCBC", 22), ("tiktok.svg", "TikTok Shop", 30), ("bni.svg", "BNI", 26), ("lazada.png", "Lazada", 30),
-     ("googledrive.svg", "Google Drive", 28), ("facebook.svg", "Facebook", 28), ("android.svg", "Android", 28)],
+     ("googledrive.svg", "Google Drive", 28), ("facebook.svg", "Facebook", 28)],
 ]
 LOGOS = [[{"img": a, "alt": b, "h": c} for a, b, c in row] for row in LOGO_ROWS]
 
