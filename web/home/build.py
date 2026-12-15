@@ -146,12 +146,12 @@ def main():
 
 
 # The "works with" strip on the business page: our own brands first, then the apps and chain Huzro works with.
-# img is a file in logos/ (copied to /business/logos/); name is shown next to it; a logo without a name is a wordmark.
+# img is a file in logos/ (copied to /business/logos/); logos only, the name goes in alt.
 LOGOS = [
-    {"img": "huzra.svg", "name": "Huzra", "h": 18}, {"img": "kypso.png", "alt": "Kypso", "h": 16},
-    {"img": "huzro.svg", "name": "Huzro Coin", "h": 22}, {"img": "solana.svg", "name": "Solana", "h": 18},
-    {"img": "whatsapp.svg", "name": "WhatsApp Business", "h": 22}, {"img": "shopee.svg", "name": "Shopee", "h": 22},
-    {"name": "Tokopedia"}, {"img": "tiktok.svg", "name": "TikTok Shop", "h": 20},
+    {"img": "huzra.svg", "alt": "Huzra", "h": 26}, {"img": "kypso.png", "alt": "Kypso", "h": 20},
+    {"img": "huzro.svg", "alt": "Huzro Coin", "h": 34}, {"img": "solana.svg", "alt": "Solana", "h": 26},
+    {"img": "whatsapp.svg", "alt": "WhatsApp Business", "h": 30}, {"img": "shopee.svg", "alt": "Shopee", "h": 30},
+    {"img": "tokopedia.svg", "alt": "Tokopedia", "h": 24}, {"img": "tiktok.svg", "alt": "TikTok Shop", "h": 30},
 ]
 
 

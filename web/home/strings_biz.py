@@ -115,9 +115,7 @@ BIZ = {'en': {'lang': 'en',
                  'Drive, the access stays encrypted on your phone, and you can disconnect it any time. Our privacy policy has the details.']],
         'privacy': 'Privacy policy',
         'support': 'Support: support@huzro.com',
-        'logos_label': 'Works with',
-        'logos_note': 'Huzra, Kypso and Huzro Coin are run by the founder of Huzro. WhatsApp, Shopee, Tokopedia, TikTok Shop and Solana are trademarks of their owners; Huzro works with their apps '
-                      'and is not affiliated with them.'},
+        'logos_label': 'Works with'},
  'id': {'lang': 'id',
         'path': 'id/bisnis/',
         'url': 'https://id.huzro.com/bisnis/',
@@ -230,6 +228,4 @@ BIZ = {'en': {'lang': 'en',
                  'lihat isi Drive yang lain, aksesnya tersimpan terenkripsi di HP, dan bisa kamu putuskan kapan aja. Detailnya ada di kebijakan privasi.']],
         'privacy': 'Kebijakan privasi',
         'support': 'Bantuan: support@huzro.com',
-        'logos_label': 'Bekerja dengan',
-        'logos_note': 'Huzra, Kypso dan Huzro Coin dijalankan oleh pendiri Huzro. WhatsApp, Shopee, Tokopedia, TikTok Shop dan Solana adalah merek milik pemiliknya masing-masing; Huzro bekerja '
-                      'dengan aplikasi mereka dan tidak berafiliasi dengan mereka.'}}
+        'logos_label': 'Bekerja dengan'}}
