@@ -52,6 +52,9 @@ header.top .wrap{display:flex;align-items:center;gap:20px;padding-top:14px;paddi
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:24px}
 .card h3{font-size:19px;margin:0 0 8px}.card p{margin:0;color:var(--sub)}
 .num{font-family:var(--mono);color:var(--ember);font-size:13px;margin:0 0 14px}
+.howgrid{display:grid;gap:32px;margin-top:40px;align-items:start}@media (min-width:900px){.howgrid{grid-template-columns:1fr 420px}}
+.demo{margin:0;max-width:420px}.demo video{display:block;width:100%;height:auto;aspect-ratio:4/5;border-radius:20px;background:#000;border:1px solid var(--line)}
+.demo figcaption{margin-top:10px;color:var(--dim);font-size:14px}
 .risk .card{border-color:rgba(242,196,107,.35)}.risk .card h3{color:var(--warn)}
 form{margin-top:40px;max-width:720px;display:grid;gap:20px}
 label,.lab{display:block;font-weight:600;margin:0 0 8px}
@@ -86,7 +89,11 @@ footer{border-top:1px solid var(--line);padding:40px 0;color:var(--dim);font-siz
 
 <section class="sec alt" id="how"><div class="wrap">
 <p class="mono">{{ t.how_label }}</p><h2 class="h2" style="margin-top:12px">{{ t.how_h }}</h2>
-<div class="grid g3">{% for s in t.steps %}<div class="card"><p class="num">0{{ loop.index }}</p><h3>{{ s[0] }}</h3><p>{{ s[1] }}</p></div>{% endfor %}</div>
+<div class="howgrid">
+<div class="grid" style="margin-top:0">{% for s in t.steps %}<div class="card"><p class="num">0{{ loop.index }}</p><h3>{{ s[0] }}</h3><p>{{ s[1] }}</p></div>{% endfor %}</div>
+<figure class="demo"><video id="demo" src="https://huzro.com/business/huzro-business-{{ t.lang }}.mp4" poster="https://huzro.com/business/huzro-business-{{ t.lang }}.jpg" width="1080" height="1350" muted loop playsinline preload="none" aria-label="{{ t.demo_alt }}"></video>
+<figcaption>{{ t.demo_cap }}</figcaption></figure>
+</div>
 </div></section>
 
 <section class="sec"><div class="wrap">
@@ -138,6 +145,14 @@ footer{border-top:1px solid var(--line);padding:40px 0;color:var(--dim);font-siz
 <script>
 (function () {
   var T = {{ jsdata }};
+  var demo = document.getElementById('demo');
+  if (demo) {
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) demo.controls = true;
+    else if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { demo.preload = 'auto'; var p = demo.play(); if (p && p.catch) p.catch(function () { demo.controls = true; }); } else demo.pause(); }); }, { threshold: .35 }).observe(demo);
+    } else demo.controls = true;
+  }
   var form = document.getElementById('bz'), err = document.getElementById('bz-err'), go = document.getElementById('bz-go');
   function fail(msg, f) { err.textContent = msg; err.hidden = false; if (f) { f.setAttribute('aria-invalid', 'true'); f.focus(); } }
   form.addEventListener('input', function (e) { if (e.target.getAttribute('aria-invalid')) { e.target.removeAttribute('aria-invalid'); err.hidden = true; } });
