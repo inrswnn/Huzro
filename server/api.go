@@ -25,7 +25,7 @@ import (
 var staticFS embed.FS
 
 // Version is the server version reported by /api/health.
-const Version = "1.7.1"
+const Version = "1.7.2"
 
 const maxMemoryBytes = 64 << 20
 
