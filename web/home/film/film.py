@@ -1,5 +1,8 @@
 """Film the "how it works" video for the business page: python3 film.py id  (or en).
 
+The screens are the official app screenshots from the huzro-app CI artifact "huzro-screenshots"
+(branch feat/employee-jobdesks), put in img/ as described in film.html; they are not kept in this repo.
+
 Steps film.html's clock frame by frame (30 fps), then encodes huzro-business-<lang>.mp4 next to this file.
 Upload the mp4 and a poster frame (ffmpeg -ss 9.95 -i X.mp4 -frames:v 1 -q:v 4 X.jpg) to /business/ on huzro.com.
 """
@@ -16,7 +19,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     pg = b.new_page(viewport={"width": 1080, "height": 1350})
     pg.goto(f"file://{HERE}/film.html?lang={lang}")
-    pg.evaluate("document.fonts.ready")
+    pg.evaluate("window.ready")
     for i in range(int(pg.evaluate("DURATION") * fps)):
         pg.evaluate(f"render({i / fps})")
         pg.screenshot(path=f"{frames}/{i:05d}.jpg", type="jpeg", quality=92)

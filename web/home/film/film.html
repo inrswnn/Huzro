@@ -3,131 +3,35 @@
 <style>
 @font-face{font-family:FG;src:url(fonts/familjen-grotesk-latin-400-normal.woff2);font-weight:400}
 @font-face{font-family:FG;src:url(fonts/familjen-grotesk-latin-600-normal.woff2);font-weight:600}
-@font-face{font-family:FG;src:url(fonts/familjen-grotesk-latin-700-normal.woff2);font-weight:700}
-:root{--bg:#0E0E0D;--ink:#ECECE9;--sub:#A9A9A3;--ember:#FFAE2B;
- --aBg:#F2F8F4;--aInk:#0E2A1C;--aSub:#3D5A4A;--aDim:#587062;--aAcc:#0F8A45;--aMint:#7FE0A8}
+:root{--bg:#0E0E0D;--ink:#ECECE9;--sub:#A9A9A3;--ember:#FFAE2B;--green:#1E9E5A}
 *{box-sizing:border-box}
 html,body{margin:0;width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
 #stage{position:relative;width:1080px;height:1350px;overflow:hidden;font-family:FG,sans-serif;color:var(--ink)}
-.glow{position:absolute;width:900px;height:900px;left:90px;top:420px;border-radius:50%;
- background:radial-gradient(circle,rgba(255,174,43,.22),rgba(255,174,43,0) 62%)}
+.glow{position:absolute;width:900px;height:900px;left:90px;top:430px;border-radius:50%;background:radial-gradient(circle,rgba(255,174,43,.2),rgba(255,174,43,0) 62%)}
 .cap{position:absolute;left:96px;right:96px;top:92px}
-.cap .n{font-size:26px;color:var(--ember);font-weight:600;letter-spacing:.01em}
-.cap .t{font-size:58px;line-height:1.04;font-weight:600;letter-spacing:-.02em;margin-top:12px;max-width:17ch}
+.cap .n{font-size:26px;color:var(--ember);font-weight:600}
+.cap .t{font-size:56px;line-height:1.05;font-weight:600;letter-spacing:-.02em;margin-top:12px;max-width:24ch}
 .capw{position:absolute;inset:0}
 .tag{position:absolute;right:40px;top:40px;font-size:19px;color:#6d6d68}
-/* phone */
-#phone{position:absolute;left:300px;top:330px;width:480px;height:980px;border-radius:66px;background:#1b1b1a;
- box-shadow:0 0 0 2px #3a3a37,0 50px 120px rgba(0,0,0,.6);padding:14px;transform-origin:50% 0%}
-#scr{position:relative;width:100%;height:100%;border-radius:54px;overflow:hidden;background:var(--aBg);font-family:Roboto,sans-serif;color:var(--aInk)}
-.blob{position:absolute;border-radius:50%;filter:blur(40px)}
-.sb{position:absolute;top:0;left:0;right:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 34px;font-size:17px;font-weight:500;z-index:5}
-.island{position:absolute;top:12px;left:50%;width:110px;height:30px;margin-left:-55px;border-radius:20px;background:#111;z-index:6}
-.layer{position:absolute;inset:46px 0 0 0;padding:18px 22px}
-.h1a{font-size:38px;font-weight:600;letter-spacing:-.01em}
-.suba{font-size:19px;color:var(--aSub);margin-top:4px}
-.glass{background:rgba(255,255,255,.9);border:1px solid rgba(15,138,69,.18);border-radius:22px;box-shadow:0 8px 24px rgba(14,42,28,.06)}
-.input{margin-top:24px;padding:18px 18px 70px 20px;font-size:21px;line-height:1.38;min-height:150px;position:relative}
-.input .ph{color:var(--aDim)}
-.caret{display:inline-block;width:2px;height:20px;background:var(--aAcc);vertical-align:-3px;margin-left:1px}
-.run{position:absolute;right:14px;bottom:14px;background:var(--aAcc);color:#fff;font-weight:600;font-size:18px;padding:12px 22px;border-radius:999px}
-.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-size:17px;font-weight:600;background:rgba(15,138,69,.1);color:var(--aAcc)}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--aAcc)}
-.card{margin-top:18px;padding:20px 20px}
-.card .k{font-size:16px;color:var(--aDim);font-weight:500}
-.card .v{font-size:22px;font-weight:600;margin-top:4px}
-.card .s{font-size:17px;color:var(--aSub);margin-top:6px;line-height:1.35}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.sw{width:54px;height:32px;border-radius:999px;background:#d3e0d8;position:relative;flex:none}
-.sw i{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.seg{display:flex;background:rgba(14,42,28,.06);border-radius:999px;padding:4px;margin-top:12px;position:relative}
-.seg div{flex:1;text-align:center;font-size:17px;font-weight:600;padding:10px 6px;border-radius:999px;position:relative;z-index:1;color:var(--aSub)}
-.seg .pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--aAcc);z-index:0}
-.note{font-size:16px;color:var(--aSub);line-height:1.4;margin-top:12px;display:flex;gap:8px}
-.tabbar{position:absolute;left:16px;right:16px;bottom:16px;height:72px;border-radius:26px;display:flex;justify-content:space-around;align-items:center;z-index:4}
-.tab{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;color:var(--aDim);font-weight:500}
-.tab b{width:22px;height:22px;border-radius:7px;border:2px solid currentColor;opacity:.8}
-.tab.on{color:var(--aAcc)} .tab.on b{background:var(--aAcc);border-color:var(--aAcc);opacity:1}
-/* chat */
-.chathead{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid rgba(14,42,28,.08)}
-.av{width:52px;height:52px;border-radius:50%;background:#e3c6a8;display:flex;align-items:center;justify-content:center;font-weight:600;color:#5a3d22}
-.msg{max-width:80%;padding:13px 16px;border-radius:20px;font-size:20px;line-height:1.35;margin-top:12px}
-.in{background:#fff;border:1px solid rgba(14,42,28,.08);border-bottom-left-radius:6px}
-.out{background:#d7f2e2;margin-left:auto;border-bottom-right-radius:6px}
-.by{font-size:14px;color:var(--aAcc);font-weight:600;margin-top:5px;text-align:right}
-.typing{display:inline-flex;gap:5px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--aDim)}
-.notif{position:absolute;left:14px;right:14px;top:300px;padding:16px 18px;border-radius:24px;background:rgba(255,255,255,.95);box-shadow:0 14px 34px rgba(0,0,0,.25);z-index:7;font-size:18px;color:var(--aInk)}
-.notif .a{font-size:15px;color:var(--aDim);font-weight:600;display:flex;gap:8px;align-items:center}
-.ico{width:18px;height:18px;border-radius:5px;background:var(--aAcc)}
-.ask{border:1.5px solid #f2c46b;background:#fffaf0}
-.btns{display:flex;gap:10px;margin-top:14px}
-.btns div{flex:1;text-align:center;padding:14px;border-radius:999px;font-weight:600;font-size:18px}
-.no{background:rgba(14,42,28,.07);color:var(--aSub)}.yes{background:var(--aAcc);color:#fff}
-.lock{position:absolute;inset:0;z-index:6;background:radial-gradient(120% 80% at 50% 0%,#1d4a33,#06120c 70%);color:#e6fff0;text-align:center;font-family:Roboto,sans-serif}
-.lock .bt{font-size:104px;font-weight:300;margin-top:110px;letter-spacing:-2px}.lock .dt{font-size:20px;opacity:.75}
-.tap{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid rgba(15,138,69,.8);background:rgba(15,138,69,.15);z-index:9}
-/* title & end */
+#phone{position:absolute;left:300px;top:312px;width:480px;height:1008px;border-radius:64px;background:#1b1b1a;
+ box-shadow:0 0 0 2px #3a3a37,0 50px 120px rgba(0,0,0,.6);padding:14px}
+#scr{position:relative;width:452px;height:980px;border-radius:52px;overflow:hidden;background:#FCFDFC}
+.shot{position:absolute;left:0;top:0;width:452px;height:980px;background-size:452px auto;background-repeat:no-repeat}
+.piece{position:absolute;left:0;width:452px;background-size:452px auto;background-repeat:no-repeat}
+.tap{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:3px solid rgba(30,158,90,.85);background:rgba(30,158,90,.18);z-index:9;opacity:0}
+.ring{position:absolute;border:3px solid var(--ember);border-radius:999px;z-index:8;opacity:0}
 .mark{position:absolute;left:96px;top:96px;display:flex;align-items:center;gap:18px;font-size:44px;font-weight:600}
 .big{position:absolute;left:96px;right:96px;font-weight:600;letter-spacing:-.03em}
 .btnE{display:inline-flex;padding:22px 40px;border-radius:999px;background:var(--ember);color:var(--bg);font-weight:600;font-size:34px}
 </style></head>
 <body><div id="stage">
 <div class="glow" id="glow"></div>
-
 <div class="capw" id="title">
- <div class="mark" id="mk"><svg width="54" height="54" viewBox="0 0 200 200"><g fill="none" stroke="#ECECE9" stroke-width="14" stroke-linecap="round"><path d="M48 34V166M152 34V166"/><path d="M48 100C72 64 88 64 100 100S128 136 152 100"/><path d="M48 100C72 136 88 136 100 100S128 64 152 100" stroke="#FFAE2B"/></g></svg>Huzro</div>
+ <div class="mark"><svg width="54" height="54" viewBox="0 0 200 200"><g fill="none" stroke="#ECECE9" stroke-width="14" stroke-linecap="round"><path d="M48 34V166M152 34V166"/><path d="M48 100C72 64 88 64 100 100S128 136 152 100"/><path d="M48 100C72 136 88 136 100 100S128 64 152 100" stroke="#FFAE2B"/></g></svg>Huzro</div>
  <div class="big" id="tt" style="top:168px;font-size:68px;line-height:1.02;max-width:16ch"></div>
 </div>
-
 <div class="capw" id="caps"></div>
-
-<div id="phone"><div id="scr">
- <div class="blob" style="width:300px;height:300px;left:-80px;top:120px;background:#d7f2e2"></div>
- <div class="blob" style="width:260px;height:260px;right:-90px;top:520px;background:#e6fff0"></div>
- <div class="island"></div>
- <div class="sb"><span id="clock">09:41</span><span>●●● ▮</span></div>
-
- <div class="layer" id="L1">
-  <div class="h1a" id="hi"></div><div class="suba" id="ready"></div>
-  <div class="glass input"><span id="typed"></span><span class="caret" id="caret"></span><span class="ph" id="ph"></span><div class="run" id="run"></div></div>
-  <div style="margin-top:16px"><span class="chip" id="state"><span class="dot"></span><span id="stateT"></span></span></div>
-  <div class="glass card" id="agent"><div class="k" id="agK"></div><div class="v" id="agV"></div><div class="s" id="agS"></div></div>
-  <div class="glass card" id="learn"><div class="k" id="lnK"></div><div class="v" id="lnV"></div><div class="s" id="lnS"></div></div>
- </div>
-
- <div class="layer" id="L2">
-  <div class="h1a" id="setT"></div><div class="suba" id="setS"></div>
-  <div class="glass card"><div class="row"><div><div class="v" style="font-size:17px" id="swT"></div><div class="s" id="swS"></div></div><div class="sw" id="sw"><i id="swk"></i></div></div></div>
-  <div class="glass card"><div class="v" style="font-size:17px" id="modeT"></div>
-   <div class="seg"><span class="pill" id="pill"></span><div id="m1"></div><div id="m2"></div></div>
-   <div class="note" id="moneyNote"><span>🔒</span><span id="moneyT"></span></div></div>
-  <div class="glass card"><div class="v" style="font-size:17px" id="appsT"></div>
-   <div class="row" style="margin-top:14px"><span class="s" style="margin:0;font-size:18px;color:var(--aInk)">WhatsApp Business</span><div class="sw" style="background:#0F8A45"><i style="transform:translateX(22px)"></i></div></div>
-   <div class="row" style="margin-top:12px"><span class="s" style="margin:0;font-size:18px;color:var(--aInk)">Shopee</span><div class="sw" style="background:#0F8A45"><i style="transform:translateX(22px)"></i></div></div>
-   <div class="row" style="margin-top:12px"><span class="s" style="margin:0;font-size:18px;color:var(--aInk)">Tokopedia</span><div class="sw"><i></i></div></div></div>
- </div>
-
- <div class="layer" id="L3">
-  <div class="chathead"><div class="av">R</div><div><div style="font-weight:600;font-size:21px">Rina</div><div style="font-size:16px;color:var(--aDim)" id="via"></div></div></div>
-  <div id="c1" class="msg in"></div>
-  <div id="c2" class="msg out"><span id="c2t"></span></div><div class="by" id="c2by"></div>
-  <div id="c3" class="msg in"></div>
-  <div id="c4" class="glass card ask" style="font-size:14px"><div class="k" style="color:#9a6a12" id="waitK"></div><div class="s" style="margin-top:4px" id="waitS"></div></div>
- </div>
-
- <div class="layer" id="L4">
-  <div class="h1a" id="morT"></div><div class="suba" id="morS"></div>
-  <div class="glass card ask" id="ap"><div class="k" style="color:#9a6a12" id="apK"></div><div class="v" style="font-size:17px" id="apV"></div>
-   <div class="s" id="apS"></div><div class="btns"><div class="no" id="bNo"></div><div class="yes" id="bYes"></div></div></div>
-  <div class="glass card" id="sum"><div class="k" id="sumK"></div><div class="v" id="sumV"></div><div class="s" id="sumS"></div></div>
- </div>
-
- <div class="lock" id="lock"><div class="bt">02.14</div><div class="dt" id="lkD"></div></div>
- <div class="notif" id="notif"><div class="a"><span class="ico"></span><span id="nA"></span></div><div style="margin-top:6px"><b>Rina</b> · <span id="nT"></span></div></div>
- <div class="glass tabbar" id="tabbar"></div>
- <div class="tap" id="tap"></div>
-</div></div>
-
+<div id="phone"><div id="scr"></div></div>
 <div class="capw" id="end">
  <div class="mark"><svg width="54" height="54" viewBox="0 0 200 200"><g fill="none" stroke="#ECECE9" stroke-width="14" stroke-linecap="round"><path d="M48 34V166M152 34V166"/><path d="M48 100C72 64 88 64 100 100S128 136 152 100"/><path d="M48 100C72 136 88 136 100 100S128 64 152 100" stroke="#FFAE2B"/></g></svg>Huzro</div>
  <div class="big" id="e1" style="top:330px;font-size:92px;line-height:1"></div>
@@ -138,149 +42,99 @@ html,body{margin:0;width:1080px;height:1350px;overflow:hidden;background:var(--b
 <div class="tag" id="tag"></div>
 </div>
 <script>
+const lang = new URLSearchParams(location.search).get('lang') || 'id';
 const L = {
- id: {
-  title:"Cara pakai Huzro untuk bisnis", hi:"Halo, Dewi", ready:"Representasi digital Anda siap.", ph:"Beri perintah…", run:"Jalankan",
-  cmd:"Balas pelanggan Toko Dewi di WhatsApp Business dan Shopee. Stok dan harga ada di katalog.",
-  st:["Berpikir","Selesai"], agK:"Agen baru", agV:"Admin chat Toko Dewi", agS:"WhatsApp Business · Shopee · 24 jam", lnK:"Dari katalogmu", lnV:"48 produk dipelajari", lnS:"Harga, stok, ukuran dan warna", appsT:"Aplikasi yang dibalas",
-  setT:"Setelan", setS:"Balasan pelanggan", swT:"Balas pelanggan otomatis 24/7", swS:"Jalan terus walau layar mati",
-  modeT:"Sebelum bertindak", m1:"Tanya dulu", m2:"Otomatis", money:"Uang, diskon, refund dan ongkir tetap ditanyakan ke kamu.",
-  lkD:"Rabu, 16 Desember", via:"WhatsApp Business", nA:"WhatsApp Business · baru saja", c1:"Kak, tas hitam yang kecil masih ada?",
-  c2:"Masih ada kak, tinggal 3. Mau dikirim ke mana?", by:"Dibalas Huzro · 02.14", c3:"Bisa diskon nggak kak?",
-  waitK:"Menunggu persetujuanmu", waitS:"Soal diskon, Huzro tanya kamu dulu.",
-  morT:"Selamat pagi", morS:"Aktivitas semalam", apK:"Perlu persetujuan", apV:"Rina minta diskon",
-  apS:"Usulan balasan: “Bisa kak, diskon 5% untuk pembelian pertama.”", no:"Tolak", yes:"Setujui", sent:"Terkirim ✓",
-  sumK:"Semalam", sumV:"23 chat dibalas", sumS:"1 menunggu kamu · 0 urusan uang tanpa izin",
-  tabs:["Beranda","Aktivitas","Agen","Memori","Setelan"],
-  caps:[["1","Ceritain usahamu ke Huzro."],["2","Pilih: tanya dulu, atau langsung jalan."],["3","Jam 2 pagi, kamu tidur. Huzro yang balas."],["4","Paginya, kamu yang putuskan."]],
-  e1:"Admin AI di HP-mu sendiri.", e2:"Rp3.200.000 sekali bayar, seumur hidup.<br>Bayar lewat transfer bank atau USDT.", e3:"Ikut pilot", e4:"huzro.com/business",
-  tag:"Ilustrasi · nama dan angka hanya contoh"
- },
- en: {
-  title:"How Huzro for business works", hi:"Hello, Dewi", ready:"Your digital representation is ready.", ph:"Give a command…", run:"Run",
-  cmd:"Answer customers of Dewi's Shop on WhatsApp Business and Shopee. Stock and prices are in the catalogue.",
-  st:["Thinking","Done"], agK:"New agent", agV:"Chat admin, Dewi's Shop", agS:"WhatsApp Business · Shopee · 24/7", lnK:"From your catalogue", lnV:"48 products learned", lnS:"Prices, stock, sizes and colours", appsT:"Apps it answers",
-  setT:"Settings", setS:"Customer replies", swT:"Auto-reply to customers 24/7", swS:"Keeps going with the screen off",
-  modeT:"Before it acts", m1:"Ask first", m2:"Automatic", money:"Money, discounts, refunds and shipping still come to you.",
-  lkD:"Wednesday, 16 December", via:"WhatsApp Business", nA:"WhatsApp Business · now", c1:"Hi, is the small black bag still in stock?",
-  c2:"Yes, 3 left! Where should we send it?", by:"Answered by Huzro · 2:14 am", c3:"Any discount?",
-  waitK:"Waiting for you", waitS:"For discounts, Huzro asks you first.",
-  morT:"Good morning", morS:"Last night", apK:"Needs your OK", apV:"Rina asked for a discount",
-  apS:"Suggested reply: “Sure, 5% off your first order.”", no:"Decline", yes:"Approve", sent:"Sent ✓",
-  sumK:"Last night", sumV:"23 chats answered", sumS:"1 waiting for you · no money moved without you",
-  tabs:["Home","Activity","Agents","Memory","Settings"],
-  caps:[["1","Tell Huzro about your shop."],["2","Choose: ask first, or just do it."],["3","2 am. You're asleep. Huzro answers."],["4","In the morning, you decide."]],
-  e1:"An AI admin on your own phone.", e2:"Rp3,200,000, paid once, yours for life.<br>Pay by bank transfer or in USDT.", e3:"Join the pilot", e4:"huzro.com/business",
-  tag:"Illustration · names and numbers are examples"
- }
-};
-const T = L[new URLSearchParams(location.search).get('lang') || 'id'];
+ id: { title: "Cara pakai Huzro untuk bisnis",
+  caps: ["Bilang ke Manajer apa yang perlu dikerjain.", "Tiap karyawan punya jobdesk sendiri, jalan 24/7.", "Kalau ada yang belum dia tahu, dia nanya kamu dulu.", "Pantau semuanya dari laporan."],
+  e1: "Tim AI di HP-mu sendiri.", e2: "Rp3.200.000 sekali bayar, seumur hidup.<br>Bayar lewat transfer bank atau USDT.", e3: "Ikut pilot", e4: "huzro.com/business",
+  tag: "Tampilan asli app · data contoh", cardEnd: 1535, btnY: 1370, chipX: [285, 454] },
+ en: { title: "How Huzro for business works",
+  caps: ["Tell the Manager what needs doing.", "Each team member has a job, running 24/7.", "If they don't know something, they ask you first.", "Keep an eye on it all in the report."],
+  e1: "An AI team on your own phone.", e2: "Rp3,200,000, paid once, yours for life.<br>Pay by bank transfer or in USDT.", e3: "Join the pilot", e4: "huzro.com/business",
+  tag: "Real app screens · sample data", cardEnd: 1435, btnY: 1294, chipX: [283, 469] }
+}[lang];
+const K = 452 / 1233;                      // screenshot px -> screen px
 const $ = id => document.getElementById(id);
-const set = (id, v) => { $(id).innerHTML = v; };
-['lnK','lnV','lnS','appsT','hi','ready','run','agK','agV','agS','setT','setS','swT','swS','modeT','m1','m2','via','lkD','nA','c1','c3','waitK','waitS','morT','morS','apK','apV','apS','sumK','sumV','sumS','e1','e2','e4','tag'].forEach(k => set(k, T[k]));
-set('moneyT', T.money); set('nT', T.c1); set('c2by', T.by); set('bNo', T.no); set('e3b', T.e3);
-set('tt', T.title);
-$('tabbar').innerHTML = T.tabs.map((x, i) => `<div class="tab" data-i="${i}"><b></b>${x}</div>`).join('');
-$('caps').innerHTML = T.caps.map((c, i) => `<div class="cap" id="cap${i}"><div class="n">${c[0]} / 4</div><div class="t">${c[1]}</div></div>`).join('');
+const scr = $('scr');
+function shot(id, file) { const d = document.createElement('div'); d.className = 'shot'; d.id = id; d.style.backgroundImage = `url(img/${file})`; scr.appendChild(d); return d; }
+function piece(id, file, y0, y1) {
+  const d = document.createElement('div'); d.className = 'piece'; d.id = id;
+  d.style.top = (y0 * K) + 'px'; d.style.height = ((y1 - y0) * K) + 'px';
+  d.style.backgroundImage = `url(img/${file})`; d.style.backgroundPosition = `0 ${-y0 * K}px`; scr.appendChild(d); return d;
+}
+// scene 1: chat with the Manager
+shot('A', `02_chat_manager_${lang}_base.jpg`);
+piece('A1', `02_chat_manager_${lang}.jpg`, 200, 445);
+piece('A2', `02_chat_manager_${lang}.jpg`, 460, L.cardEnd);
+piece('A3', `02_chat_manager_${lang}.jpg`, 2350, 2420);
+// scene 2: the team
+shot('B', `04_team_${lang}_base.jpg`);
+[[60, 545], [600, 1035], [1090, 1525], [1580, 1760]].forEach((r, i) => piece('B' + (i + 1), `04_team_${lang}.jpg`, r[0], r[1]));
+// scene 3: asks you
+shot('C', `15_chat_knowledge_${lang}_base.jpg`);
+[[200, 775], [785, 1035], [1045, 1310], [1320, 1570], [1580, 1760]].forEach((r, i) => piece('C' + (i + 1), `15_chat_knowledge_${lang}.jpg`, r[0], r[1]));
+// scene 4: report
+shot('D', `06_report_${lang}.jpg`);
+const tap = document.createElement('div'); tap.className = 'tap'; scr.appendChild(tap);
+const ring = document.createElement('div'); ring.className = 'ring'; scr.appendChild(ring);
+
+$('tt').textContent = L.title; $('tag').textContent = L.tag;
+['e1', 'e2', 'e4'].forEach(k => $(k).innerHTML = L[k]); $('e3b').textContent = L.e3;
+$('caps').innerHTML = L.caps.map((c, i) => `<div class="cap" id="cap${i}"><div class="n">${i + 1} / 4</div><div class="t">${c}</div></div>`).join('');
 
 const cl = x => Math.max(0, Math.min(1, x));
 const seg = (t, a, b) => cl((t - a) / (b - a));
-const eo = x => 1 - Math.pow(1 - x, 3);            // ease out
-const eio = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
-const spring = x => x >= 1 ? 1 : 1 - Math.exp(-6*x) * Math.cos(9*x);
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const spring = x => x >= 1 ? 1 : 1 - Math.exp(-6 * x) * Math.cos(9 * x);
 const op = (id, v) => { $(id).style.opacity = v; };
 const tf = (id, v) => { $(id).style.transform = v; };
-// a block that fades and rises in between a and b, and out between c and d
-function inout(t, a, b, c, d) { return Math.min(eo(seg(t, a, b)), 1 - seg(t, c, d)); }
+const inout = (t, a, b, c, d) => Math.min(eo(seg(t, a, b)), 1 - seg(t, c, d));
+function rise(id, t, a, d = .45) { const v = eo(seg(t, a, a + d)); op(id, v); tf(id, `translateY(${(1 - v) * 26}px)`); }
 
-// timeline (seconds)
-const S = { title: [0, 3.2], s1: [3.2, 10.2], s2: [10.2, 15.6], s3: [15.6, 24.6], s4: [24.6, 31.2], end: [31.2, 36] };
-window.DURATION = 36;
-
+window.DURATION = 39;
+const SC = [[3.2, 12.0], [12.0, 19.5], [19.5, 29.5], [29.5, 34.4]];
 function render(t) {
-  // title
-  const ti = inout(t, 0, .7, 2.6, 3.2);
-  op('title', ti); tf('tt', `translateY(${(1 - eo(seg(t, .15, .9))) * 40}px)`);
-  // phone: rises in, then gently floats; scenes zoom
-  const pin = spring(seg(t, 1.6, 3.6));
-  const pout = seg(t, 31.0, 31.8);
-  let sc = .92 + .08 * pin;
-  let ty = (1 - pin) * 520 + eio(pout) * 700;
-  let rx = (1 - pin) * 18;
-  const zoom = eio(seg(t, 26.6, 27.6)) * (1 - eio(seg(t, 29.6, 30.6)));
-  sc += .12 * zoom; ty += 10 * zoom;
-  const fl = Math.sin(t * 1.1) * 6;
-  tf('phone', `perspective(1800px) translateY(${ty + fl}px) rotateX(${rx}deg) scale(${sc})`);
+  op('title', inout(t, 0, .7, 2.6, 3.2));
+  tf('tt', `translateY(${(1 - eo(seg(t, .15, .9))) * 40}px)`);
+  // phone in / out
+  const pin = spring(seg(t, 1.4, 3.4)), pout = seg(t, 34.2, 35.0);
+  // camera zoom per scene: [start, end, scale, ox, oy] (screen px)
+  const cams = [[6.8, 11.4, 1.3, 226, 0], [14.2, 18.8, 1.3, 226, 0], [30.2, 35.0, 1.1, 226, 0]];
+  let s = 1, ox = 226, oy = 490;
+  cams.forEach(c => { const z = eio(seg(t, c[0], c[0] + .9)) * (1 - eio(seg(t, c[1] - .9, c[1]))); if (z > 0) { s = 1 + (c[2] - 1) * z; ox = c[3]; oy = c[4]; } });
+  $('phone').style.transformOrigin = `${ox + 14}px ${oy + 14}px`;
+  const fl = Math.sin(t * 1.1) * 5;
+  tf('phone', `perspective(1800px) translateY(${(1 - pin) * 520 + eio(pout) * 700 + fl}px) rotateX(${(1 - pin) * 18}deg) scale(${(.92 + .08 * pin) * s})`);
   op('phone', 1 - eo(pout)); op('glow', .4 + .6 * pin - pout);
-
   // captions
-  const capT = [[3.2, 3.8, 9.7, 10.2], [10.2, 10.8, 15.1, 15.6], [15.6, 16.2, 24.1, 24.6], [24.6, 25.2, 30.7, 31.2]];
-  capT.forEach((c, i) => { const v = inout(t, ...c); op('cap' + i, v); tf('cap' + i, `translateY(${(1 - eo(seg(t, c[0], c[1]))) * 30}px)`); });
-
-  // layers
-  const lay = { L1: [0, 0, 10.0, 10.5], L2: [10.0, 10.5, 15.4, 15.9], L3: [15.4, 16.6, 24.4, 24.9], L4: [24.4, 24.9, 99, 99] };
-  for (const k in lay) { const v = inout(t, ...lay[k]); op(k, v); tf(k, `translateX(${(1 - v) * (t < lay[k][2] ? 40 : -40)}px)`); }
-  // tab bar
-  const tabOn = t < 10.0 ? 0 : t < 15.6 ? 4 : t < 24.6 ? 1 : 1;
-  document.querySelectorAll('.tab').forEach(e => e.classList.toggle('on', +e.dataset.i === tabOn));
-  op('tabbar', t > 15.8 && t < 24.4 ? 0 : 1);
-
-  // scene 1: typing the command
-  const n = Math.floor(T.cmd.length * seg(t, 4.2, 7.6));
-  set('typed', T.cmd.slice(0, n)); set('ph', n ? '' : T.ph);
-  op('caret', (t < 7.9 && Math.floor(t * 2.4) % 2 === 0) || (t > 4.2 && t < 7.6) ? 1 : 0);
-  const pressed = seg(t, 7.9, 8.1) * (1 - seg(t, 8.1, 8.3));
-  tf('run', `scale(${1 - .08 * pressed})`);
-  op('state', seg(t, 8.2, 8.5)); set('stateT', t < 9.0 ? T.st[0] : T.st[1]);
-  op('agent', eo(seg(t, 9.0, 9.5))); tf('agent', `translateY(${(1 - eo(seg(t, 9.0, 9.5))) * 20}px)`);
-
-  op('learn', eo(seg(t, 9.4, 9.9))); tf('learn', `translateY(${(1 - eo(seg(t, 9.4, 9.9))) * 20}px)`);
-  // scene 2: switch on, choose automatic
-  const swv = eo(seg(t, 11.4, 11.8));
-  $('sw').style.background = swv > .5 ? '#0F8A45' : '#d3e0d8'; tf('swk', `translateX(${swv * 22}px)`);
-  const pv = eio(seg(t, 12.6, 13.0));
-  tf('pill', `translateX(${pv * 100}%)`);
-  $('m1').style.color = pv < .5 ? '#fff' : '#3D5A4A'; $('m2').style.color = pv >= .5 ? '#fff' : '#3D5A4A';
-  op('moneyNote', eo(seg(t, 13.4, 13.9)));
-
-  // scene 3: night
-  const lk = seg(t, 15.5, 16.0) * (1 - seg(t, 17.7, 18.2));
-  op('lock', lk); tf('lock', `translateY(${-seg(t, 17.7, 18.2) * 120}px)`);
-  const nf = eo(seg(t, 16.3, 16.8)) * (1 - seg(t, 17.6, 18.0));
-  op('notif', nf); tf('notif', `translateY(${(1 - eo(seg(t, 16.3, 16.8))) * -60}px) scale(${.96 + .04 * eo(seg(t, 16.3, 16.8))})`);
-  op('c1', seg(t, 18.0, 18.3));
-  const typingOn = t > 18.6 && t < 19.9;
-  if (typingOn) set('c2t', '<span class="typing"><i></i><i></i><i></i></span>'); else set('c2t', T.c2);
-  op('c2', seg(t, 18.6, 18.9)); op('c2by', seg(t, 19.9, 20.2));
-  if (typingOn) document.querySelectorAll('.typing i').forEach((e, i) => e.style.opacity = .35 + .65 * (Math.sin(t * 9 - i) > 0));
-  op('c3', seg(t, 21.0, 21.3)); op('c4', eo(seg(t, 22.0, 22.5))); tf('c4', `translateY(${(1 - eo(seg(t, 22.0, 22.5))) * 20}px)`);
-
-  // clock
-  set('clock', t < 15.6 ? '09.41' : t < 24.6 ? '02.14' : '07.30');
-
-  // scene 4: approve
-  const yes = t > 28.6;
-  set('bYes', yes ? T.sent : T.yes);
-  tf('bYes', `scale(${1 - .07 * seg(t, 28.3, 28.45) * (1 - seg(t, 28.45, 28.6))})`);
-  op('sum', eo(seg(t, 29.2, 29.7))); tf('sum', `translateY(${(1 - eo(seg(t, 29.2, 29.7))) * 20}px)`);
-
-  // taps (positions in screen px of the phone; drawn inside the screen)
-  const taps = [[7.75, 8.35, 'run'], [11.2, 11.8, 'sw'], [12.4, 13.0, 'm2'], [28.1, 28.7, 'bYes']];
-  let tp = null; taps.forEach(x => { if (t >= x[0] && t <= x[1]) tp = x; });
-  const tap = $('tap');
-  if (tp) {
-    const k = seg(t, tp[0], tp[1]), sr = $('scr').getBoundingClientRect(), er = $(tp[2]).getBoundingClientRect(), f = sr.width / $('scr').offsetWidth;
-    tap.style.left = ((er.left + er.width / 2 - sr.left) / f) + 'px'; tap.style.top = ((er.top + er.height / 2 - sr.top) / f) + 'px';
-    tap.style.opacity = Math.sin(k * Math.PI); tap.style.transform = `scale(${.7 + .5 * k})`;
-  } else tap.style.opacity = 0;
-
+  SC.forEach((c, i) => { const v = inout(t, c[0], c[0] + .6, c[1] - .5, c[1]); op('cap' + i, v); tf('cap' + i, `translateY(${(1 - eo(seg(t, c[0], c[0] + .6))) * 30}px)`); });
+  // screens
+  const show = (id, a, b) => { const v = inout(t, a, a + .5, b, b + .5); op(id, v); return v; };
+  show('A', -1, 11.8); show('B', 11.8, 19.3); show('C', 19.3, 29.3); show('D', 29.3, 99);
+  // scene 1 pieces
+  rise('A1', t, 4.0); rise('A2', t, 5.4, .6); rise('A3', t, 9.9);
+  ['A1', 'A2', 'A3'].forEach(k => { $(k).style.opacity *= (1 - seg(t, 11.8, 12.3)); });
+  // scene 2 pieces
+  [12.6, 13.0, 13.4, 13.8].forEach((a, i) => rise('B' + (i + 1), t, a));
+  ['B1', 'B2', 'B3', 'B4'].forEach(k => { $(k).style.opacity *= (1 - seg(t, 19.3, 19.8)); });
+  // scene 3 pieces
+  [20.3, 22.6, 24.0, 25.6, 27.0].forEach((a, i) => rise('C' + (i + 1), t, a));
+  ['C1', 'C2', 'C3', 'C4', 'C5'].forEach(k => { $(k).style.opacity *= (1 - seg(t, 29.3, 29.8)); });
+  // tap on "add to team"
+  if (t > 8.6 && t < 9.4) { const k = seg(t, 8.6, 9.4); tap.style.left = 440 * K + 'px'; tap.style.top = L.btnY * K + 'px'; tap.style.opacity = Math.sin(k * Math.PI); tap.style.transform = `scale(${.7 + .5 * k})`; }
+  else tap.style.opacity = 0;
+  // ring around the Automatic chip in scene 2
+  const rv = inout(t, 15.2, 15.6, 18.0, 18.5);
+  ring.style.left = (L.chipX[0] - 14) * K + 'px'; ring.style.width = (L.chipX[1] - L.chipX[0] + 28) * K + 'px';
+  ring.style.top = 444 * K + 'px'; ring.style.height = 56 * K + 'px'; ring.style.opacity = rv * (.75 + .25 * Math.sin(t * 6));
   // end
-  const ev = eo(seg(t, 31.4, 32.2));
-  op('end', ev);
-  ['e1', 'e2', 'e3', 'e4'].forEach((k, i) => { const v = eo(seg(t, 31.5 + i * .25, 32.3 + i * .25)); op(k, v); tf(k, `translateY(${(1 - v) * 36}px)`); });
-  op('tag', t > 3.2 && t < 31.2 ? 1 : 0);
+  op('end', eo(seg(t, 34.6, 35.4)));
+  ['e1', 'e2', 'e3', 'e4'].forEach((k, i) => { const v = eo(seg(t, 34.7 + i * .25, 35.5 + i * .25)); op(k, v); tf(k, `translateY(${(1 - v) * 36}px)`); });
+  op('tag', t > 3.2 && t < 34.4 ? 1 : 0);
 }
 window.render = render;
+window.ready = Promise.all([...document.querySelectorAll('.shot,.piece')].map(d => new Promise(r => { const i = new Image(); i.onload = r; i.onerror = r; i.src = d.style.backgroundImage.slice(5, -2); }))).then(() => document.fonts.ready);
 render(+(new URLSearchParams(location.search).get('t') || 0));
 </script>
 </body></html>
