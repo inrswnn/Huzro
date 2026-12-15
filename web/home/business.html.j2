@@ -59,11 +59,10 @@ header.top .wrap{display:flex;align-items:center;gap:20px;padding-top:14px;paddi
 #price .row{margin-top:32px}
 .logos{padding:36px 0 40px;border-top:1px solid var(--line)}
 .marq{overflow:hidden;margin-top:28px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.track{display:flex;align-items:center;gap:72px;width:max-content;list-style:none;margin:0;padding:6px 0;animation:marq 38s linear infinite}
-.marq:hover .track{animation-play-state:paused}
-.marq.r0{margin-top:24px}.marq.r1 .track{animation-duration:46s;animation-delay:-17s;padding-left:120px}.marq.r2 .track{animation-duration:41s;animation-delay:-29s;padding-left:56px}
-.track li{display:flex;align-items:center;gap:10px;opacity:.5;transition:opacity .2s;white-space:nowrap;font-weight:700;font-size:20px;letter-spacing:-.01em;color:var(--ink)}
-.track li:hover{opacity:1}.track img{display:block;width:auto}
+.track{display:flex;align-items:center;gap:72px;width:max-content;list-style:none;margin:0;padding:6px 0;animation:marq 70s linear infinite}
+.marq.r0{margin-top:24px}.marq.r1 .track{animation-duration:84s;animation-delay:-31s;padding-left:120px}.marq.r2 .track{animation-duration:76s;animation-delay:-53s;padding-left:56px}
+.track li{display:flex;align-items:center;gap:10px;opacity:.55;white-space:nowrap;font-weight:700;font-size:20px;letter-spacing:-.01em;color:var(--ink)}
+.track img{display:block;width:auto;filter:grayscale(1)}
 @keyframes marq{to{transform:translateX(calc(-50% - 36px))}}
 @media (prefers-reduced-motion:reduce){.track{animation:none;flex-wrap:wrap;width:auto;row-gap:20px;padding-left:var(--pad)}.track li[aria-hidden]{display:none}}
 .risk .card{border-color:rgba(242,196,107,.35)}.risk .card h3{color:var(--warn)}
@@ -104,7 +103,7 @@ h1,h2,h3{font-weight:700}
 
 </div></section>
 <section class="logos" aria-label="{{ t.logos_label }}"><div class="wrap"><p class="mono">{{ t.logos_label }}</p></div>
-{% for r in [0, 1, 2] %}{% set row = logos[r*3:] + logos[:r*3] %}<div class="marq r{{ r }}"><ul class="track">{% for pass in [0, 1] %}{% for l in row %}<li{% if pass or r %} aria-hidden="true"{% endif %}><img src="https://huzro.com/business/logos/{{ l.img }}" alt="{{ '' if (pass or r) else l.alt }}" title="{{ l.alt }}" style="height:{{ l.h }}px" loading="lazy" decoding="async"></li>{% endfor %}{% endfor %}</ul></div>{% endfor %}
+{% for row in logos %}{% set r = loop.index0 %}<div class="marq r{{ r }}"><ul class="track">{% for pass in [0, 1] %}{% for l in row + row %}<li{% if pass or r or loop.index > row|length %} aria-hidden="true"{% endif %}><img src="https://huzro.com/business/logos/{{ l.img }}" alt="{{ '' if (pass or r or loop.index > row|length) else l.alt }}" title="{{ l.alt }}" style="height:{{ l.h }}px" loading="lazy" decoding="async"></li>{% endfor %}{% endfor %}</ul></div>{% endfor %}
 </section>
 
 

@@ -147,12 +147,15 @@ def main():
 
 # The "works with" strip on the business page: our own brands first, then the apps and chain Huzro works with.
 # img is a file in logos/ (copied to /business/logos/); logos only, the name goes in alt.
-LOGOS = [
-    {"img": "huzra.svg", "alt": "Huzra", "h": 26}, {"img": "kypso.png", "alt": "Kypso", "h": 20},
-    {"img": "huzro.svg", "alt": "Huzro Coin", "h": 34}, {"img": "solana.svg", "alt": "Solana", "h": 26},
-    {"img": "whatsapp.svg", "alt": "WhatsApp Business", "h": 30}, {"img": "shopee.svg", "alt": "Shopee", "h": 30},
-    {"img": "tokopedia.svg", "alt": "Tokopedia", "h": 24}, {"img": "tiktok.svg", "alt": "TikTok Shop", "h": 30},
+LOGO_ROWS = [  # three rows, no logo in two rows
+    [("huzra.svg", "Huzra", 26), ("bca.svg", "BCA", 26), ("shopee.svg", "Shopee", 30), ("telegram.svg", "Telegram", 28),
+     ("solana.svg", "Solana", 26), ("instagram.svg", "Instagram", 28), ("blibli.svg", "Blibli", 28)],
+    [("kypso.png", "Kypso", 20), ("whatsapp.svg", "WhatsApp Business", 30), ("bri.png", "BRI", 32), ("tokopedia.svg", "Tokopedia", 24),
+     ("googlesheets.svg", "Google Sheets", 28), ("tether.svg", "USDT", 28), ("bukalapak.svg", "Bukalapak", 28)],
+    [("ocbc.png", "OCBC", 22), ("tiktok.svg", "TikTok Shop", 30), ("bni.svg", "BNI", 26), ("lazada.png", "Lazada", 30),
+     ("googledrive.svg", "Google Drive", 28), ("facebook.svg", "Facebook", 28), ("android.svg", "Android", 28)],
 ]
+LOGOS = [[{"img": a, "alt": b, "h": c} for a, b, c in row] for row in LOGO_ROWS]
 
 
 def build_business(env, Markup):
