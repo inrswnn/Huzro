@@ -8,7 +8,7 @@
 <link rel="canonical" href="{{ t.url }}">
 {% for o in pages %}<link rel="alternate" hreflang="{{ o.lang }}" href="{{ o.url }}">
 {% endfor %}<link rel="alternate" hreflang="x-default" href="https://huzro.com/business/">
-<meta name="theme-color" content="#0E0E0D">
+<meta name="theme-color" content="#FFFFFF">
 <meta property="og:site_name" content="Huzro">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{ t.title }}">
@@ -21,11 +21,8 @@
 <link rel="preconnect" href="https://api.huzro.com" crossorigin>
 <script type="application/ld+json">{{ jsonld }}</script>
 <style>
-@font-face{font-family:"Familjen Grotesk";src:url(/fonts/familjen-grotesk-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Familjen Grotesk";src:url(/fonts/familjen-grotesk-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
-@font-face{font-family:"Familjen Grotesk";src:url(/fonts/familjen-grotesk-latin-ext-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
-:root{--bg:#0E0E0D;--bg2:#121211;--card:#171716;--ink:#ECECE9;--sub:#B9B9B5;--dim:#8A8A86;--line:rgba(236,236,233,.12);--line2:rgba(236,236,233,.2);--ember:#FFAE2B;--warn:#F2C46B;
-  --sans:"Familjen Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--pad:clamp(20px,4vw,56px)}
+:root{--bg:#FFFFFF;--bg2:#F5F5F4;--card:#FFFFFF;--ink:#0A0A0A;--sub:#333331;--dim:#6B6B68;--line:rgba(10,10,10,.12);--line2:rgba(10,10,10,.2);--ember:#0A0A0A;--warn:#0A0A0A;
+  --sans:"Helvetica Neue",Helvetica,Arial,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--pad:clamp(20px,4vw,56px)}
 [hidden]{display:none!important}*{box-sizing:border-box}html{background:var(--bg);scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-underline-offset:3px;text-decoration-color:var(--dim)}a:hover{text-decoration-color:var(--ember)}
@@ -39,9 +36,9 @@ h1{font-size:clamp(38px,6vw,76px);line-height:1.02;letter-spacing:-.03em;max-wid
 .lead{margin:24px 0 0;max-width:640px;color:var(--sub);font-size:19px}
 .sec{padding:96px 0;border-top:1px solid var(--line)}.alt{background:var(--bg2)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;text-decoration:none;font-weight:600;border:1px solid transparent;cursor:pointer}
-.btn.pri{background:var(--ember);color:var(--bg)}.btn.sec2{border-color:rgba(236,236,233,.3);font-weight:400;background:none}
+.btn.pri{background:var(--ember);color:var(--bg)}.btn.sec2{border-color:rgba(10,10,10,.3);font-weight:400;background:none}
 .btn.pri:hover{filter:brightness(1.06)}.btn.sec2:hover{border-color:var(--ink)}.btn[disabled]{opacity:.6;cursor:wait}
-header.top{position:sticky;top:0;z-index:10;background:rgba(14,14,13,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:20px;padding-top:14px;padding-bottom:14px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:20px}
 .top .sp{flex:1}.top nav a{color:var(--sub);text-decoration:none;font-size:15px}.top nav a:hover{color:var(--ink)}
@@ -73,11 +70,16 @@ input[aria-invalid]{border-color:var(--ember)}
 .err{color:var(--ember);margin:0}.ok{margin-top:40px;max-width:720px}.ok p{font-size:19px}
 footer{border-top:1px solid var(--line);padding:40px 0;color:var(--dim);font-size:14px}footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* mono: black on white, Swiss type (tools/mono.py) */
+h1,h2,h3{font-weight:700}
+.question,.panel .q,.spanel .big{font-style:normal!important;font-weight:700!important;letter-spacing:-.025em}
+.btn,.navcta,.panel,.card,.roster,.stage,dialog.chat,.inp,.chips span,.biz{border-radius:2px!important}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-<a class="logo" href="{{ t.home }}" aria-label="Huzro"><svg width="24" height="24" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#ECECE9" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M48 34V166M152 34V166"/><path d="M48 100C72 64 88 64 100 100S128 136 152 100"/><path d="M48 100C72 136 88 136 100 100S128 64 152 100" stroke="#FFAE2B"/></g></svg>Huzro</a>
+<a class="logo" href="{{ t.home }}" aria-label="Huzro"><svg width="24" height="24" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#0A0A0A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M48 34V166M152 34V166"/><path d="M48 100C72 64 88 64 100 100S128 136 152 100"/><path d="M48 100C72 136 88 136 100 100S128 64 152 100" stroke="#0A0A0A"/></g></svg>Huzro</a>
 <span class="sp"></span>
 <nav aria-label="Language">{% for o in pages if o.lang != t.lang %}<a href="{{ o.url }}" hreflang="{{ o.lang }}" lang="{{ o.lang }}">{{ t.other_lang }}</a>{% endfor %}</nav>
 <a class="btn pri" href="#join">{{ t.cta }}</a>
@@ -102,7 +104,7 @@ footer{border-top:1px solid var(--line);padding:40px 0;color:var(--dim);font-siz
 <p class="mono">{{ t.how_label }}</p><h2 class="h2" style="margin-top:12px">{{ t.how_h }}</h2>
 <div class="howgrid">
 <div class="grid" style="margin-top:0">{% for s in t.steps %}<div class="card"><p class="num">0{{ loop.index }}</p><h3>{{ s[0] }}</h3><p>{{ s[1] }}</p></div>{% endfor %}</div>
-<figure class="demo"><video id="demo" src="https://huzro.com/business/huzro-business-{{ t.lang }}.mp4?v=4" poster="https://huzro.com/business/huzro-business-{{ t.lang }}.jpg?v=4" width="1080" height="1350" muted loop playsinline preload="none" aria-label="{{ t.demo_alt }}"></video>
+<figure class="demo"><video id="demo" src="https://huzro.com/business/huzro-business-{{ t.lang }}.mp4?v=5" poster="https://huzro.com/business/huzro-business-{{ t.lang }}.jpg?v=5" width="1080" height="1350" muted loop playsinline preload="none" aria-label="{{ t.demo_alt }}"></video>
 <figcaption>{{ t.demo_cap }}</figcaption></figure>
 </div>
 </div></section>
