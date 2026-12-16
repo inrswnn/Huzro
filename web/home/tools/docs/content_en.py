@@ -8,10 +8,10 @@ COMPANY_EN = {
     "running": "Huzro · Company Profile",
     "works": "Works with",
     "edition": "December 2026 edition",
-    "cover_sub": "An AI team on the business owner's phone. Customer chats, product posts and order checks keep running 24 hours a day, with no extra admin staff.",
+    "cover_sub": "An AI team on the business owner's phone and computer. Customer chats, product posts and order checks keep running 24 hours a day, with no extra admin staff.",
     "sections": [
         [("h", "About Huzro"),
-         ("lead", "Huzro makes an Android app that gives business owners an AI team on their own phone, so customer chats, "
+         ("lead", "Huzro makes an app for Android, Windows, macOS, Linux and SteamOS that gives business owners an AI team on their own phone and computer, so customer chats, "
                   "product posts and order checks keep running 24 hours a day without hiring more admin staff."),
          ("p", "Our main product is Huzro, the paid app for business. Huzro Legacy is the free, open-source edition "
                "for general users and developers."),
@@ -44,12 +44,12 @@ COMPANY_EN = {
            ["Huzro Legacy", "General users and developers", "Free, open-source edition", "Free"]],
           [20, 20, 40, 20]),
          ("h2", "Requirements"),
-         ("ul", ["An Android phone on Android 13 or newer.",
+         ("ul", ["An Android phone on Android 13 or newer, or a computer with Windows, macOS, Linux or SteamOS.",
                  "An AI credit account at ai.huzro.com, or your own AI API key.",
                  "For WhatsApp through the server: an account on the Huzro server, created with an activation code."])],
         [("brk",),
          ("h2", "Three WhatsApp modes per number"),
-         ("cols", [("Phone", "The AI team member on the phone writes the reply, and the server sends it."),
+         ("cols", [("Phone or computer", "The AI team member on the phone or computer writes the reply, and the server sends it."),
                    ("Server", "The AI on the server replies from the business knowledge, then hands over to a person when needed."),
                    ("Inbox", "No automatic replies. Staff answer from a web page.")]),
          ("note", "The second number and every number after it start in Inbox mode, so a new number never replies on its own before it is set up."),
@@ -86,10 +86,10 @@ PROPOSAL_EN = {
     "running": "Huzro · Business Proposal",
     "works": "Works with",
     "edition": "December 2026 edition",
-    "cover_sub": "A Manager and several AI team members on your phone, answering customer chats, posting products and checking orders 24 hours a day.",
+    "cover_sub": "A Manager and several AI team members on your phone and computer, answering customer chats, posting products and checking orders 24 hours a day.",
     "sections": [
         [("h", "Summary"),
-         ("lead", "Huzro is an Android app that gives business owners an AI team on their own phone: a Manager and several AI team members "
+         ("lead", "Huzro is an app for Android and computers (Windows, macOS, Linux, SteamOS) that gives business owners an AI team on their own phone and computer: a Manager and several AI team members "
                   "who answer customer chats, post products and check orders 24 hours a day."),
          ("price", "Lifetime licence, year-end promotion", "Rp1,500,000",
           "Paid once, including support and app updates. Normal price ", "Rp3,200,000", ". For purchases until 15 January 2027."),
@@ -122,7 +122,7 @@ PROPOSAL_EN = {
                "company's official website and documentation on 14 and 15 December 2026."),
          ("table", ["Product", "Pricing", "Channels", "Setup", "Who controls replies"],
           [["Huzro", "Rp1,500,000 one-time (promotion) + AI credit for what you use",
-            "WhatsApp Business, Shopee, Tokopedia, TikTok Shop, social media posting", "APK on an Android 13+ phone, activation code, no Meta API",
+            "WhatsApp Business, Shopee, Tokopedia, TikTok Shop, social media posting", "APK on an Android 13+ phone or the desktop app, activation code, no Meta API",
             "The owner, from the phone: Ask first mode for chats and other work; anything about money is always asked"],
            ["Wati", "From US$64/month (Growth plan, billed every 3 months) + WhatsApp message fees",
             "Official WhatsApp API, Instagram, Facebook, TikTok, webchat", "Web dashboard + WhatsApp Business API", "AI agent replies itself or prepares drafts for approval; handed over to an operator with a summary"],
@@ -141,7 +141,7 @@ PROPOSAL_EN = {
          ("defs", [("Paid once, not a subscription", "Huzro's promotional price is less than one month of SleekFlow Pro or Qontak Service Suite."),
                    ("No Meta per-message fees", "On the linked-device route, because it does not use the WhatsApp Business API."),
                    ("More than chat", "AI team members can also post products, check orders, and carry out tasks in other apps on the phone."),
-                   ("Marketplaces from the same phone", "Shopee, Tokopedia and TikTok Shop chats are answered from the owner's phone."),
+                   ("Any marketplace", "Shopee, Tokopedia, TikTok Shop and other marketplace chats are answered from the owner's phone, or from a Chrome tab on the computer."),
                    ("Fits a one-person business", "No minimum number of users and no need to register for the Meta API."),
                    ("Approval straight from the owner's phone", "Competitors use web dashboards and agent teams. With Huzro, the owner approves from their own phone, and approval covers product posts and work in other apps as well, not only chats."),
                    ("Firm rules about money", "Messages with a link, an OTP or PIN, a transfer, a price not on the list, a discount, a refund or shipping costs are always asked first, even in Automatic mode."),

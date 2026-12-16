@@ -9,10 +9,10 @@ COMPANY = {
     "edition": "Edisi Desember 2026",
     "title": "Company Profile",
     "running": "Huzro · Company Profile",
-    "cover_sub": "Tim AI di HP pemilik usaha. Chat pelanggan, posting produk dan cek pesanan tetap jalan 24 jam, tanpa menambah admin.",
+    "cover_sub": "Tim AI di HP dan komputer pemilik usaha. Chat pelanggan, posting produk dan cek pesanan tetap jalan 24 jam, tanpa menambah admin.",
     "sections": [
         [("h", "Tentang Huzro"),
-         ("lead", "Huzro membuat aplikasi Android yang memberi pemilik usaha tim AI di HP mereka sendiri, supaya chat pelanggan, "
+         ("lead", "Huzro membuat aplikasi untuk Android, Windows, macOS, Linux dan SteamOS yang memberi pemilik usaha tim AI di HP dan komputer mereka sendiri, supaya chat pelanggan, "
                   "posting produk dan cek pesanan tetap jalan 24 jam tanpa harus menambah admin."),
          ("p", "Produk utama kami adalah Huzro, aplikasi berbayar untuk bisnis. Huzro Legacy adalah versi gratis dan open source "
                "untuk pengguna umum dan pengembang."),
@@ -45,12 +45,12 @@ COMPANY = {
            ["Huzro Legacy", "Pengguna umum dan pengembang", "Versi gratis dan open source", "Gratis"]],
           [20, 20, 40, 20]),
          ("h2", "Kebutuhan perangkat"),
-         ("ul", ["HP Android 13 atau lebih baru.",
+         ("ul", ["HP Android 13 atau lebih baru, atau komputer Windows, macOS, Linux atau SteamOS.",
                  "Akun kredit AI di ai.huzro.com, atau API key AI milik sendiri.",
                  "Untuk WhatsApp lewat server: akun di server Huzro, dibuat lewat kode aktivasi."]),
          ("brk",),
          ("h2", "Tiga mode WhatsApp per nomor"),
-         ("cols", [("HP", "Karyawan AI di HP menulis balasan, server yang mengirim."),
+         ("cols", [("HP atau komputer", "Karyawan AI di HP atau komputer menulis balasan, server yang mengirim."),
                    ("Server", "AI di server membalas dari pengetahuan bisnis, lalu mengoper ke orang kalau perlu."),
                    ("Inbox", "Tanpa balasan otomatis. Staf membalas lewat halaman web.")]),
          ("note", "Nomor kedua dan seterusnya mulai di mode Inbox, jadi nomor baru tidak pernah membalas sendiri sebelum diatur.")],
@@ -87,10 +87,10 @@ PROPOSAL = {
     "edition": "Edisi Desember 2026",
     "title": "Proposal Bisnis",
     "running": "Huzro · Proposal Bisnis",
-    "cover_sub": "Satu Manajer dan beberapa karyawan AI di HP Anda, yang membalas chat pelanggan, memposting produk dan mengecek pesanan 24 jam.",
+    "cover_sub": "Satu Manajer dan beberapa karyawan AI di HP dan komputer Anda, yang membalas chat pelanggan, memposting produk dan mengecek pesanan 24 jam.",
     "sections": [
         [("h", "Ringkasan"),
-         ("lead", "Huzro adalah aplikasi Android yang memberi pemilik usaha tim AI di HP-nya sendiri: satu Manajer dan beberapa karyawan AI "
+         ("lead", "Huzro adalah aplikasi untuk Android dan komputer (Windows, macOS, Linux, SteamOS) yang memberi pemilik usaha tim AI di HP dan komputernya sendiri: satu Manajer dan beberapa karyawan AI "
                   "yang membalas chat pelanggan, memposting produk dan mengecek pesanan 24 jam."),
          ("price", "Lisensi seumur hidup, promo akhir tahun", "Rp1.500.000",
           "Sekali bayar, termasuk dukungan dan update aplikasi. Harga normal ", "Rp3.200.000", ". Berlaku untuk pembelian sampai 15 Januari 2027."),
@@ -121,7 +121,7 @@ PROPOSAL = {
                "Jubelio. Huzro berbeda karena sekali bayar dan bekerja langsung di HP pemilik. Semua pesaing di bawah juga melibatkan manusia, lewat draft yang disetujui atau chat yang dioper ke agen. Data diambil dari situs dan dokumentasi resmi masing-masing pada 14 sampai 15 Desember 2026."),
          ("table", ["Produk", "Model harga", "Kanal", "Setup", "Yang mengendalikan balasan"],
           [["Huzro", "Rp1.500.000 sekali bayar (promo) + kredit AI sesuai pemakaian",
-            "WhatsApp Business, Shopee, Tokopedia, TikTok Shop, posting media sosial", "APK di HP Android 13+, kode aktivasi, tanpa API Meta",
+            "WhatsApp Business, Shopee, Tokopedia, TikTok Shop, posting media sosial", "APK di HP Android 13+ atau aplikasi komputer, kode aktivasi, tanpa API Meta",
             "Pemilik, langsung dari HP: mode Tanya dulu untuk chat dan pekerjaan lain; hal soal uang selalu ditanyakan"],
            ["Wati", "Mulai US$64/bulan (paket Growth, ditagih per 3 bulan) + biaya pesan WhatsApp",
             "WhatsApp API resmi, Instagram, Facebook, TikTok, webchat", "Dasbor web + WhatsApp Business API", "Agen AI membalas sendiri atau menyiapkan draft untuk disetujui; dioper ke operator dengan ringkasan"],
@@ -140,7 +140,7 @@ PROPOSAL = {
          ("defs", [("Sekali bayar, bukan langganan", "Harga promo Huzro setara kurang dari satu bulan paket Pro SleekFlow atau Service Suite Qontak."),
                    ("Tanpa biaya per pesan dari Meta", "Di jalur perangkat tertaut, karena tidak memakai WhatsApp Business API."),
                    ("Lebih dari sekadar chat", "Karyawan AI juga bisa posting produk, cek pesanan, dan menjalankan perintah di aplikasi lain di HP."),
-                   ("Marketplace lewat HP yang sama", "Chat Shopee, Tokopedia dan TikTok Shop dijawab dari HP pemilik."),
+                   ("Marketplace apa saja", "Chat Shopee, Tokopedia, TikTok Shop dan marketplace lain dijawab dari HP pemilik, atau dari tab Chrome di komputer."),
                    ("Cocok untuk usaha satu orang", "Tidak ada minimum pengguna dan tidak perlu mendaftar API Meta."),
                    ("Persetujuan langsung dari HP pemilik", "Pesaing memakai dasbor web dan tim agen. Di Huzro, pemilik menyetujui dari HP-nya sendiri, dan persetujuan berlaku juga untuk posting produk dan pekerjaan di aplikasi lain, bukan cuma chat."),
                    ("Aturan tegas soal uang", "Pesan berisi link, kode OTP/PIN, transfer, harga di luar daftar, diskon, refund atau ongkir selalu ditanyakan dulu, bahkan di mode Otomatis."),
