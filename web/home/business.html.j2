@@ -66,7 +66,7 @@ header.top .wrap{display:flex;align-items:center;gap:20px;padding-top:14px;paddi
 .track img{display:block;width:auto;filter:grayscale(1)}
 @keyframes marq{to{transform:translateX(calc(-50% - 36px))}}
 @media (prefers-reduced-motion:reduce){.track{animation:none;flex-wrap:wrap;width:auto;row-gap:20px;padding-left:var(--pad)}.track li[aria-hidden]{display:none}}
-.risk .card{border-color:rgba(242,196,107,.35)}.risk .card h3{color:var(--warn)}
+
 form{margin-top:40px;max-width:720px;display:grid;gap:20px}
 label,.lab{display:block;font-weight:600;margin:0 0 8px}
 input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;min-height:48px;padding:12px 14px;background:var(--card);border:1px solid var(--line2);border-radius:8px}
@@ -146,10 +146,6 @@ h1,h2,h3{font-weight:700}
 <div class="row"><a class="btn pri" href="{{ d.url }}">{{ t.docs_read }}</a><a class="btn sec2" href="{{ d.pdf }}" download>{{ t.docs_dl }}</a></div></div>{% endfor %}</div>
 </div></section>
 
-<section class="sec alt risk" id="risk"><div class="wrap">
-<p class="mono">{{ t.risk_label }}</p><h2 class="h2" style="margin-top:12px">{{ t.risk_h }}</h2>
-<div class="grid g3">{% for s in t.risks %}<div class="card"><h3>{{ s[0] }}</h3><p>{{ s[1] }}</p></div>{% endfor %}</div>
-</div></section>
 
 
 <section class="sec" id="faq"><div class="wrap">
