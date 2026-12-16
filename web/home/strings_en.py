@@ -1,7 +1,7 @@
 EN = {
  "lang": "en", "dir": "ltr", "og_locale": "en_US", "host": "https://huzro.com/",
  "title": "Huzro: Open-Source Digital Representation Engine, and AI Employees for Business",
- "desc": "Huzro builds a digital representation of you, with your consent, and a Digital World where it lives. The engine and Huzro Legacy are free and open source. Huzro for business is a paid Android app: Rp1,500,000, paid once, until 15 January 2027 (normally Rp3,200,000).",
+ "desc": "Huzro builds a digital representation of you, with your consent, and a Digital World where it lives. The engine and Huzro Legacy are free and open source. Huzro for business is a paid app for Android, Windows, macOS, Linux and SteamOS: Rp1,500,000, paid once, until 15 January 2027 (normally Rp3,200,000).",
  "og_title": "Huzro: your life, continued",
  "og_desc": "An open-source Digital Representation Engine and the Digital World where representations live, plus Huzro: AI employees on your business phone.",
  "og_alt": "Huzro: a thread of chained snapshots of a life, ending in an amber point labelled now",
@@ -51,7 +51,7 @@ EN = {
  "pr_label": "Products", "pr_h": ["Two products.", "One you."],
  "dre": ["Core · DRE", "Digital Representation Engine", "Turns your identity, memories, values, voice and way of thinking into a verifiable representation, built while you are alive and only with your consent. It plans, acts and learns inside the limits you set, and always says it is digital.", "How the engine works"],
  "dw": ["Core · World", "Digital World", "One shared, persistent world where representations live, work and meet: residents, places, events, relationships, professions and an economy. It keeps running, and keeps its history, when you are offline.", "Inside the Digital World"],
- "apps": [["Paid · Android", "Huzro", "AI employees on your business phone. Tell the Manager what you need, and it sets up employees that answer customers on WhatsApp and marketplaces day and night. Anything about money waits for you."],
+ "apps": [["Paid · Android & desktop", "Huzro", "AI employees on your business phone or computer. Tell the Manager what you need, and it sets up employees that answer customers on WhatsApp and marketplaces day and night. Anything about money waits for you."],
           ["Powered by DRE · free, open source", "Huzro Legacy", "An identity vault of signed, chained snapshots your family can verify. Activation needs documents and authorisation, and every step is audited."],
           ["The Digital World, in 3D", "Huzro World", "Walk the world the residents live in: places, events and a history you can follow."]],
  "pp_label": "Principles", "pp_h": ["Honest by design.", "Never pretending."],

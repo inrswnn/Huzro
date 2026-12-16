@@ -1,7 +1,7 @@
 KO = {
  "lang": "ko", "dir": "ltr", "og_locale": "ko_KR", "host": "https://ko.huzro.com/",
  "title": "Huzro: 오픈소스 Digital Representation Engine, 그리고 비즈니스를 위한 AI 직원",
- "desc": "Huzro는 당신의 동의로 당신의 디지털 표상과, 그 표상이 사는 Digital World를 만듭니다. 엔진과 Huzro Legacy는 무료 오픈소스입니다. 비즈니스용 Huzro는 유료 Android 앱이며, 2027년 1월 15일까지 한 번 결제로 1,500,000루피아입니다(정가 3,200,000루피아).",
+ "desc": "Huzro는 당신의 동의로 당신의 디지털 표상과, 그 표상이 사는 Digital World를 만듭니다. 엔진과 Huzro Legacy는 무료 오픈소스입니다. 비즈니스용 Huzro는 Android, Windows, macOS, Linux, SteamOS용 유료 앱이며, 2027년 1월 15일까지 한 번 결제로 1,500,000루피아입니다(정가 3,200,000루피아).",
  "og_title": "Huzro: 당신의 삶, 계속됩니다",
  "og_desc": "오픈소스 Digital Representation Engine과 표상들이 사는 Digital World, 그리고 비즈니스 휴대폰 속 AI 직원 Huzro.",
  "og_alt": "Huzro: 한 사람의 삶을 이은 스냅샷의 실, 지금이라고 표시된 호박색 점에서 끝남",
@@ -51,7 +51,7 @@ KO = {
  "pr_label": "제품", "pr_h": ["두 가지 제품.", "하나의 당신."],
  "dre": ["핵심 · DRE", "Digital Representation Engine", "당신의 정체성, 기억, 가치, 목소리, 생각하는 방식을 검증 가능한 표상으로 바꿉니다. 당신이 살아 있는 동안, 오직 당신의 동의로만 만들어집니다. 당신이 정한 한도 안에서 계획하고 행동하고 배우며, 자신이 디지털이라는 사실을 항상 밝힙니다.", "엔진의 작동 방식"],
  "dw": ["핵심 · World", "Digital World", "표상들이 살고, 일하고, 만나는 하나의 지속되는 공유 세계: 거주자, 장소, 사건, 관계, 직업, 그리고 경제. 당신이 오프라인일 때도 계속 움직이며 역사를 간직합니다.", "Digital World 들여다보기"],
- "apps": [["유료 · Android", "Huzro", "비즈니스 휴대폰 속 AI 직원. 매니저에게 필요한 일을 말하면, WhatsApp과 마켓플레이스에서 밤낮으로 고객에게 답하는 직원을 만들어 줍니다. 돈과 관련된 일은 항상 당신의 승인을 기다립니다."],
+ "apps": [["유료 · Android 및 데스크톱", "Huzro", "비즈니스 휴대폰과 컴퓨터 속 AI 직원. 매니저에게 필요한 일을 말하면, WhatsApp과 마켓플레이스에서 밤낮으로 고객에게 답하는 직원을 만들어 줍니다. 돈과 관련된 일은 항상 당신의 승인을 기다립니다."],
           ["DRE 기반 · 무료, 오픈소스", "Huzro Legacy", "가족이 검증할 수 있는 서명·연결된 스냅샷을 담은 정체성 금고. 활성화에는 서류와 승인이 필요하며, 모든 단계가 감사 기록으로 남습니다."],
           ["Digital World, 3D로", "Huzro World", "거주자들이 사는 세계를 걸어 보세요: 장소, 사건, 그리고 따라갈 수 있는 역사."]],
  "pp_label": "원칙", "pp_h": ["설계부터 정직하게.", "절대 흉내 내지 않습니다."],

@@ -1,7 +1,7 @@
 ZH = {
  "lang": "zh-Hans", "dir": "ltr", "og_locale": "zh_CN", "host": "https://zh.huzro.com/",
  "title": "Huzro：开源的 Digital Representation Engine，以及面向企业的 AI 员工",
- "desc": "Huzro 经你同意为你构建数字代表，以及它生活的 Digital World。引擎与 Huzro Legacy 免费且开源。面向企业的 Huzro 是付费 Android 应用，截至 2027 年 1 月 15 日一次性付费 1,500,000 印尼盾（原价 3,200,000 印尼盾）。",
+ "desc": "Huzro 经你同意为你构建数字代表，以及它生活的 Digital World。引擎与 Huzro Legacy 免费且开源。面向企业的 Huzro 是适用于 Android、Windows、macOS、Linux 和 SteamOS 的付费应用，截至 2027 年 1 月 15 日一次性付费 1,500,000 印尼盾（原价 3,200,000 印尼盾）。",
  "og_title": "Huzro：你的人生，得以延续",
  "og_desc": "开源的 Digital Representation Engine，数字代表生活的 Digital World，以及装在你商务手机里的 AI 员工 Huzro。",
  "og_alt": "Huzro：一条由人生快照串联而成的线，终点是标着“现在”的琥珀色光点",
@@ -51,7 +51,7 @@ ZH = {
  "pr_label": "产品", "pr_h": ["两款产品，", "一个你。"],
  "dre": ["核心 · DRE", "Digital Representation Engine", "把你的身份、记忆、价值观、声音与思考方式转化为可验证的代表，在你在世时构建，且只在你同意的前提下进行。它在你设定的范围内规划、行动和学习，并始终表明自己是数字的。", "引擎如何运作"],
  "dw": ["核心 · World", "Digital World", "一个持续运行的共享世界，数字代表在其中生活、工作与相遇：居民、地点、事件、关系、职业与经济。即使你离线，它也会继续运转并保存历史。", "走进 Digital World"],
- "apps": [["付费 · Android", "Huzro", "装在你商务手机里的 AI 员工。告诉经理你需要什么，它就安排员工在 WhatsApp 和电商平台上日夜回复客户。凡是涉及资金的事，都会等你批准。"],
+ "apps": [["付费 · Android 与桌面", "Huzro", "装在你商务手机或电脑里的 AI 员工。告诉经理你需要什么，它就安排员工在 WhatsApp 和电商平台上日夜回复客户。凡是涉及资金的事，都会等你批准。"],
           ["由 DRE 驱动 · 免费，开源", "Huzro Legacy", "身份保险库，存放家人可以验证的签名链式快照。激活需要文件与授权，每一步都有审计记录。"],
           ["Digital World 的 3D 视图", "Huzro World", "走进居民们生活的世界：地点、事件，以及一段你可以追随的历史。"]],
  "pp_label": "原则", "pp_h": ["诚实是设计的一部分。", "从不假装。"],

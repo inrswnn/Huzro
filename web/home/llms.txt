@@ -8,7 +8,7 @@ Huzro has two core products:
 - Digital World: one shared, persistent world where representations live as residents, with places, relationships, professions and an economy, running on its own clock. Public view: https://huzro.com/world/
 
 Apps built on them:
-- Huzro (for business): a paid Android app (Android 13+, no root): Rp3,200,000 paid once (year-end promo: Rp1,500,000 until 15 January 2027), AI usage billed separately (own API key, or AI credit bought from Huzro), payment by bank transfer or USDT. The owner tells a Manager what the business needs, and the Manager sets up AI employees that answer customers on WhatsApp Business and marketplaces from the owner's own phone. Anything about money waits for the owner's approval. It operates apps the way a human admin does. Sign up: https://huzro.com/business/
+- Huzro (for business): a paid Android app (Android 13+, no root): Rp3,200,000 paid once (year-end promo: Rp1,500,000 until 15 January 2027), AI usage billed separately (own API key, or credit bought at ai.huzro.com, valid 30 days), payment by bank transfer or USDT. The owner tells a Manager what the business needs, and the Manager sets up AI employees that answer customers on WhatsApp Business and marketplaces from the owner's own phone. Anything about money waits for the owner's approval. It operates apps the way a human admin does. Sign up: https://huzro.com/business/
 - Huzro Legacy (powered by DRE): free and open source (AGPL-3.0). An identity vault with signed, chained snapshots and verified, audited activation. Source: https://github.com/inrswnn/Huzro
 - Huzro World (the Digital World): live 3D view of the shared world.
 - Platforms: Android now. macOS, Linux, Windows and iOS are planned.

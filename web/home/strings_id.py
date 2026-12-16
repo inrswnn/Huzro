@@ -1,7 +1,7 @@
 ID = {
  "lang": "id", "dir": "ltr", "og_locale": "id_ID", "host": "https://id.huzro.com/",
  "title": "Huzro: Digital Representation Engine Open Source, dan Karyawan AI untuk Bisnis",
- "desc": "Huzro membangun representasi digital dirimu, dengan persetujuanmu, dan Digital World tempat ia hidup. Engine dan Huzro Legacy gratis dan open source. Huzro untuk bisnis adalah aplikasi Android berbayar: Rp1.500.000 sekali bayar sampai 15 Januari 2027 (normalnya Rp3.200.000).",
+ "desc": "Huzro membangun representasi digital dirimu, dengan persetujuanmu, dan Digital World tempat ia hidup. Engine dan Huzro Legacy gratis dan open source. Huzro untuk bisnis adalah aplikasi berbayar untuk Android, Windows, macOS, Linux dan SteamOS: Rp1.500.000 sekali bayar sampai 15 Januari 2027 (normalnya Rp3.200.000).",
  "og_title": "Huzro: hidupmu, berlanjut",
  "og_desc": "Digital Representation Engine open source dan Digital World tempat representasi hidup, plus Huzro: karyawan AI di HP bisnismu.",
  "og_alt": "Huzro: benang snapshot sebuah kehidupan yang berantai, berakhir di titik amber bertuliskan sekarang",
@@ -51,7 +51,7 @@ ID = {
  "pr_label": "Produk", "pr_h": ["Dua produk.", "Satu dirimu."],
  "dre": ["Inti · DRE", "Digital Representation Engine", "Mengubah identitas, memori, nilai, suara, dan cara berpikirmu menjadi representasi yang bisa diverifikasi, dibangun selagi kamu hidup dan hanya dengan persetujuanmu. Ia merencanakan, bertindak, dan belajar dalam batas yang kamu tetapkan, dan selalu mengaku bahwa ia digital.", "Cara kerja mesinnya"],
  "dw": ["Inti · World", "Digital World", "Satu dunia bersama yang terus hidup, tempat representasi tinggal, bekerja, dan bertemu: penghuni, tempat, peristiwa, hubungan, profesi, dan ekonomi. Dunia ini terus berjalan dan menyimpan sejarahnya saat kamu offline.", "Di dalam Digital World"],
- "apps": [["Berbayar · Android", "Huzro", "Karyawan AI di HP bisnismu. Bilang ke Manajer apa yang kamu butuhkan, lalu ia menyiapkan karyawan yang membalas pelanggan di WhatsApp dan marketplace siang dan malam. Semua yang menyangkut uang menunggu persetujuanmu."],
+ "apps": [["Berbayar · Android & komputer", "Huzro", "Karyawan AI di HP atau komputer bisnismu. Bilang ke Manajer apa yang kamu butuhkan, lalu ia menyiapkan karyawan yang membalas pelanggan di WhatsApp dan marketplace siang dan malam. Semua yang menyangkut uang menunggu persetujuanmu."],
           ["Didukung DRE · gratis, open source", "Huzro Legacy", "Brankas identitas berisi snapshot bertanda tangan dan berantai yang bisa diverifikasi keluargamu. Aktivasi butuh dokumen dan otorisasi, dan setiap langkah diaudit."],
           ["Digital World, dalam 3D", "Huzro World", "Jelajahi dunia tempat para penghuni tinggal: tempat, peristiwa, dan sejarah yang bisa kamu ikuti."]],
  "pp_label": "Prinsip", "pp_h": ["Jujur sejak dirancang.", "Tidak pernah berpura-pura."],
