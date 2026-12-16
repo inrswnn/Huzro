@@ -50,10 +50,10 @@ import androidx.compose.ui.unit.sp
  */
 enum class GuideMood { HAPPY, THINKING, CHEER }
 
-private val Body1 = Color(0xFF5EE39A)
-private val Body2 = Color(0xFF12A150)
-private val Ink = Color(0xFF0E2A1C)
-private val Cheek = Color(0xFFFF7A59)
+private val Body1 = Color(0xFFE5E5E5)
+private val Body2 = Color(0xFFA3A3A3)
+private val Ink = Color(0xFF0A0A0A)
+private val Cheek = Color(0xFFD4D4D4)
 
 @Composable
 fun GuideBuddy(mood: GuideMood = GuideMood.HAPPY, size: Dp = 96.dp, modifier: Modifier = Modifier) {
@@ -82,7 +82,7 @@ fun GuideBuddy(mood: GuideMood = GuideMood.HAPPY, size: Dp = 96.dp, modifier: Mo
         drawLine(Body2, Offset(cx, cy - r * 0.95f), Offset(cx + r * 0.12f, cy - r * 1.42f), strokeWidth = w * 0.025f, cap = StrokeCap.Round)
         val tip = Offset(cx + r * 0.12f, cy - r * 1.48f)
         drawCircle(Mono.Accent.copy(alpha = 0.35f * (if (still) 0.7f else glow)), radius = w * 0.07f, center = tip)
-        drawCircle(Color(0xFFE6FFF0), radius = w * 0.035f, center = tip)
+        drawCircle(Color(0xFFFFFFFF), radius = w * 0.035f, center = tip)
 
         // arms: the right one waves when happy or cheering
         arm(cx - r * 0.95f, cy + r * 0.15f, -20f, w)
