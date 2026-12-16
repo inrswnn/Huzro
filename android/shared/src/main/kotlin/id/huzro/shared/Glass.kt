@@ -92,23 +92,23 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * Palette: fresh green and white. Light, calm background; white cards; deep green text; one green accent
+ * Palette: black on white, like huzro.com. White background and cards, near-black text, and black
  * for what you can press and what is switched on. (The object keeps its old name so every screen still compiles.)
  */
 object Mono {
     /** App background: white with a hint of green. */
-    val Bg = Color(0xFFF2F8F4)
+    val Bg = Color(0xFFFFFFFF)
     /** Main text: deep green-black (about 15:1 on the background). */
-    val Ink = Color(0xFF0E2A1C)
+    val Ink = Color(0xFF0A0A0A)
     /** Secondary text (about 8:1). */
-    val Sub = Color(0xFF3D5A4A)
+    val Sub = Color(0xFF525252)
     /** Hints and captions (about 5:1, still readable outdoors). */
-    val Dim = Color(0xFF587062)
+    val Dim = Color(0xFF737373)
     /** Brand green: buttons, selected chips, switches, focus. White text on it is about 4.7:1. */
-    val Accent = Color(0xFF0F8A45)
+    val Accent = Color(0xFF0A0A0A)
     val OnAccent = Color.White
     /** Soft green for highlights and the guide's glow. */
-    val Mint = Color(0xFF7FE0A8)
+    val Mint = Color(0xFFE5E5E5)
     /** Solid surface for sheets and dialogs. */
     val Surface = Color.White
     val GlassTop = Color.White.copy(alpha = 0.96f)
@@ -222,7 +222,7 @@ fun GlassCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(corner)
-    val top = if (highlight) Color(0xFFE6F6EC) else Mono.GlassTop
+    val top = if (highlight) Color(0xFFF2F2F2) else Mono.GlassTop
     val order = LocalStagger.current.let { s -> remember { s?.next() ?: 0 } }
     val glow = LocalGlow.current
     val src = remember { MutableInteractionSource() }
