@@ -71,7 +71,7 @@ COMPANY = {
                    ("Google seperlunya", "Huzro hanya meminta email dan akses ke file yang dipilih pemilik atau dibuat Huzro sendiri (scope drive.file)."),
                    ("Penyimpanan terenkripsi", "Kunci API disimpan terenkripsi di HP. Sesi WhatsApp di server disimpan terenkripsi, kunci staf disimpan sebagai hash, dan kunci AI dari aktivasi dihapus dari server setelah sampai di aplikasi."),
                    ("Kode aktivasi", "Hanya bisa dipakai sekali, berlaku 7 hari, dan dibatasi 10 percobaan per jam."),
-                   ("Transparan soal AI", "Isi chat dikirim ke layanan AI untuk menulis balasan. Kebijakan privasi ada di huzro.com/privacy.")])],
+                   ("Transparan soal AI", "Isi chat dikirim ke layanan AI pihak ketiga untuk menulis balasan. NIK dan nomor kartu disamarkan otomatis, email dan nomor HP bisa ikut disamarkan. Detailnya di huzro.com/privacy.")])],
         [("brk",), ("h", "Kontak"),
          ("kv", [("Situs", "huzro.com"), ("Halaman bisnis", "huzro.com/id/bisnis"), ("Kredit AI", "ai.huzro.com"),
                  ("Email", "support@huzro.com"), ("WhatsApp", "0895-6037-88326 / 0895-3834-13520"),

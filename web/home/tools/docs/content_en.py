@@ -70,7 +70,7 @@ COMPANY_EN = {
                    ("Only the Google access needed", "Huzro asks only for the email address and access to files the owner picks or that Huzro created (the drive.file scope)."),
                    ("Encrypted storage", "API keys are stored encrypted on the phone. WhatsApp sessions on the server are stored encrypted, staff keys are stored as hashes, and the AI key from activation is deleted from the server once it reaches the app."),
                    ("Activation codes", "Single use, valid for 7 days, and limited to 10 attempts per hour."),
-                   ("Open about AI", "Chat content is sent to an AI service to write replies. The privacy policy is at huzro.com/privacy.")]),
+                   ("Open about AI", "Chat content goes to a third-party AI service to write replies. ID and card numbers are hidden automatically; e-mail and phone numbers can be hidden too. Details at huzro.com/privacy.")]),
          ("h", "Contact"),
          ("kv", [("Website", "huzro.com"), ("Business page", "huzro.com/business"), ("AI credit", "ai.huzro.com"),
                  ("Email", "support@huzro.com"), ("WhatsApp", WA),
