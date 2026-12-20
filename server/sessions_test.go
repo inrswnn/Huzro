@@ -137,6 +137,49 @@ func TestDeviceSessionsRolesAndRevoke(t *testing.T) {
 	if code, _ := callH(t, ts, "POST", "/api/approvals/a1", map[string]any{"ok": true, "hash": item["hash"]}, approver, pin); code != 404 {
 		t.Fatalf("an approval can be answered only once, got %d", code)
 	}
+	// an edited yes: only for a drafted reply; the device gets the owner's words
+	wait := func(id string) map[string]any {
+		for i := 0; i < 50; i++ {
+			time.Sleep(20 * time.Millisecond)
+			for _, a := range s.hub.Approvals(ownerID) {
+				if a["id"] == id {
+					return a
+				}
+			}
+		}
+		return nil
+	}
+	req2, _ := json.Marshal(map[string]any{"type": "approval_request", "id": "a2", "title": "t", "reason": "r", "kind": "reply", "draft": "Bisa kak", "timeout_ms": 60000})
+	_ = ws.Write(ctx, websocket.MessageText, req2)
+	it2 := wait("a2")
+	req3, _ := json.Marshal(map[string]any{"type": "approval_request", "id": "a3", "title": "t", "reason": "r", "kind": "web", "timeout_ms": 60000})
+	_ = ws.Write(ctx, websocket.MessageText, req3)
+	it3 := wait("a3")
+	if code, _ := callH(t, ts, "POST", "/api/approvals/a3", map[string]any{"ok": true, "hash": it3["hash"], "text": "x"}, approver, pin); code != 400 {
+		t.Fatalf("editing a Chrome step should be 400, got %d", code)
+	}
+	if code, _ := callH(t, ts, "POST", "/api/approvals/a2", map[string]any{"ok": false, "hash": it2["hash"], "text": "x"}, approver, pin); code != 400 {
+		t.Fatalf("an edited no should be 400, got %d", code)
+	}
+	if code, b := callH(t, ts, "POST", "/api/approvals/a2", map[string]any{"ok": true, "hash": it2["hash"], "text": "Bisa kak, dikirim hari ini"}, approver, pin); code != 200 {
+		t.Fatalf("an edited yes should pass, got %d %s", code, b)
+	}
+	for {
+		rctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+		_, data, err := ws.Read(rctx)
+		cancel()
+		if err != nil {
+			t.Fatal("no approval_answer reached the computer")
+		}
+		var m map[string]any
+		_ = json.Unmarshal(data, &m)
+		if m["type"] == "approval_answer" && m["id"] == "a2" {
+			if m["text"] != "Bisa kak, dikirim hari ini" || m["ok"] != true {
+				t.Fatalf("edited answer: %v", m)
+			}
+			break
+		}
+	}
 	// approver cannot use routes outside its list, even ones that share a prefix
 	if code, _ := call(t, ts, "POST", "/api/schedules", map[string]any{"device": "Phone", "goal": "x", "cron": "0 9 * * *"}, approver); code != 403 {
 		t.Fatalf("approver settings should be 403, got %d", code)

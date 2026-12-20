@@ -10,6 +10,7 @@ import (
 	"errors"
 	"log"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -414,7 +415,11 @@ var errNoApproval = errors.New("no such request (it may have been answered or cl
 // AnswerApprovalHash answers one approval: in one step it checks that the request still exists, has not expired
 // and (when a hash is given) still has the content that was shown, and takes it out, so the answer can only reach
 // exactly that request and only once.
-func (h *Hub) AnswerApprovalHash(acct int64, id string, ok bool, hash string) (bool, error) {
+func (h *Hub) AnswerApprovalHash(acct int64, id string, ok bool, hash string, edited ...string) (bool, error) {
+	text := ""
+	if len(edited) > 0 {
+		text = strings.TrimSpace(edited[0])
+	}
 	h.mu.Lock()
 	k := apKey(acct, id)
 	item := h.approvals[k]
@@ -431,10 +436,19 @@ func (h *Hub) AnswerApprovalHash(acct int64, id string, ok bool, hash string) (b
 		h.mu.Unlock()
 		return false, errors.New("the request changed after you saw it; look again")
 	}
+	// an edited reply: only a yes to a drafted reply may carry the owner's own words, and they replace the draft as sent
+	if text != "" && (!ok || str(item["kind"]) != "reply") {
+		h.mu.Unlock()
+		return false, errNotEditable
+	}
 	delete(h.approvals, k)
 	device := str(item["device"])
 	h.mu.Unlock()
-	return h.Send(device, map[string]any{"type": "approval_answer", "id": id, "ok": ok}), nil
+	msg := map[string]any{"type": "approval_answer", "id": id, "ok": ok}
+	if text != "" {
+		msg["text"] = clip(text, approvalParts["draft"])
+	}
+	return h.Send(device, msg), nil
 }
 
 // DropSession closes every connection opened with a revoked device session and refuses new ones.
@@ -549,4 +563,7 @@ func (h *Hub) Snapshot(acct int64) map[string]any {
 }
 
 // approvalParts are the optional fields of an approval request and their longest length in characters.
+// errNotEditable answers an edited text sent with a no, or for something other than a drafted reply.
+var errNotEditable = errors.New("only a drafted reply can be edited, and only with a yes")
+
 var approvalParts = map[string]int{"kind": 16, "channel": 40, "contact": 120, "by": 60, "customer": 2000, "draft": 2000, "held": 300}

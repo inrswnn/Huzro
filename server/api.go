@@ -304,9 +304,10 @@ func (s *Server) Routes() http.Handler {
 		var b struct {
 			Ok   *bool
 			Hash string
+			Text string
 		}
-		if readJSON(r, 1<<12, &b) != nil || b.Ok == nil {
-			fail(w, 400, "send {\"ok\": true|false, \"hash\": \"…\"}")
+		if readJSON(r, 1<<14, &b) != nil || b.Ok == nil {
+			fail(w, 400, "send {\"ok\": true|false, \"hash\": \"…\"} (and \"text\" for an edited reply)")
 			return
 		}
 		acct := acctOf(r)
@@ -315,7 +316,11 @@ func (s *Server) Routes() http.Handler {
 			fail(w, 400, "hash required")
 			return
 		}
-		sent, err := s.hub.AnswerApprovalHash(acct.ID, r.PathValue("id"), *b.Ok, b.Hash)
+		sent, err := s.hub.AnswerApprovalHash(acct.ID, r.PathValue("id"), *b.Ok, b.Hash, b.Text)
+		if errors.Is(err, errNotEditable) {
+			fail(w, 400, err.Error())
+			return
+		}
 		if errors.Is(err, errNoApproval) {
 			fail(w, 404, err.Error())
 			return
