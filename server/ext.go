@@ -27,6 +27,8 @@ var (
 	onInvite func(s *Server, acct int64, days int)
 	// onStart runs once at start-up, after the database is open.
 	onStart []func(s *Server)
+	// onPauseAll runs when an account pauses or resumes all its work (POST /api/pause-all).
+	onPauseAll []func(s *Server, acct int64, paused bool)
 )
 
 func (s *Server) addAccountFields(acct int64, out map[string]any) {

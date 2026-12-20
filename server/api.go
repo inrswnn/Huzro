@@ -110,6 +110,9 @@ func (s *Server) auth(next http.HandlerFunc) http.HandlerFunc {
 			fail(w, 403, "this device may not do that (role: "+acct.Scope+")")
 			return
 		}
+		if acct.Scope != "" && !s.deviceProof(w, r, acct) {
+			return
+		}
 		next(w, withAccount(r, acct))
 	}
 }
@@ -513,6 +516,7 @@ func (s *Server) Routes() http.Handler {
 	s.worldRoutes(m, a, o)
 	s.accountRoutes(m, a, o)
 	s.sessionRoutes(m, a)
+	s.policyRoutes(m, a)
 	for _, f := range extraRoutes {
 		f(s, m, a, o)
 	}

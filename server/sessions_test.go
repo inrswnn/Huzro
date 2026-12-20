@@ -10,7 +10,7 @@ import (
 )
 
 // pairDevice runs the whole pairing as the desktop (owner token) and the phone (no token) would.
-func pairDevice(t *testing.T, ts interface{ URLFor(string) string }, call2 func(method, path string, body any, token string) (int, map[string]any), role string) (string, string) {
+func pairDevice(t *testing.T, ts interface{ URLFor(string) string }, call2 func(method, path string, body any, token string) (int, map[string]any), role string, proof ...map[string]any) (string, string) {
 	t.Helper()
 	code, p := call2("POST", "/api/pairing", map[string]any{}, tok)
 	if code != 200 {
@@ -20,7 +20,13 @@ func pairDevice(t *testing.T, ts interface{ URLFor(string) string }, call2 func(
 	if code, _ := call2("POST", "/api/pairing/"+id+"/claim", map[string]any{"secret": "wrong", "name": "x"}, ""); code != 404 {
 		t.Fatalf("wrong secret should fail, got %d", code)
 	}
-	code, c := call2("POST", "/api/pairing/"+id+"/claim", map[string]any{"secret": secret, "name": "Risky's phone", "platform": "android"}, "")
+	cb := map[string]any{"secret": secret, "name": "Risky's phone", "platform": "android"}
+	for _, p := range proof {
+		for k, v := range p {
+			cb[k] = v
+		}
+	}
+	code, c := call2("POST", "/api/pairing/"+id+"/claim", cb, "")
 	if code != 200 || len(c["match"].(string)) != 6 {
 		t.Fatalf("claim: %d %v", code, c)
 	}
@@ -64,7 +70,8 @@ func TestDeviceSessionsRolesAndRevoke(t *testing.T) {
 		return code, out
 	}
 	viewer, _ := pairDevice(t, tsURL{ts.URL}, call2, "viewer")
-	approver, _ := pairDevice(t, tsURL{ts.URL}, call2, "approver")
+	pin := map[string]string{"X-Huzro-Pin": "246810"}
+	approver, _ := pairDevice(t, tsURL{ts.URL}, call2, "approver", map[string]any{"pin": "246810"})
 
 	// viewer reads, cannot write
 	if code, _ := call(t, ts, "GET", "/api/approvals", nil, viewer); code != 200 {
@@ -86,13 +93,13 @@ func TestDeviceSessionsRolesAndRevoke(t *testing.T) {
 	if code, _ := call(t, ts, "GET", "/api/sessions", nil, approver); code != 403 {
 		t.Fatalf("device must not list sessions, got %d", code)
 	}
-	if code, _ := call(t, ts, "POST", "/api/approvals/none", map[string]any{"hash": "x"}, approver); code != 400 {
+	if code, _ := callH(t, ts, "POST", "/api/approvals/none", map[string]any{"hash": "x"}, approver, pin); code != 400 {
 		t.Fatalf("answer without ok should be 400, got %d", code)
 	}
-	if code, _ := call(t, ts, "POST", "/api/approvals/none", map[string]any{"ok": true, "hash": "x"}, approver); code != 404 {
+	if code, _ := callH(t, ts, "POST", "/api/approvals/none", map[string]any{"ok": true, "hash": "x"}, approver, pin); code != 404 {
 		t.Fatalf("unknown approval should be 404, got %d", code)
 	}
-	if code, _ := call(t, ts, "POST", "/api/approvals/none", map[string]any{"ok": true}, approver); code != 400 {
+	if code, _ := callH(t, ts, "POST", "/api/approvals/none", map[string]any{"ok": true}, approver, pin); code != 400 {
 		t.Fatalf("device answer without hash should be 400, got %d", code)
 	}
 
@@ -118,13 +125,16 @@ func TestDeviceSessionsRolesAndRevoke(t *testing.T) {
 	if item == nil || item["hash"] == "" {
 		t.Fatalf("approval with hash expected: %v", item)
 	}
-	if code, b := call(t, ts, "POST", "/api/approvals/a1", map[string]any{"ok": true, "hash": "0000"}, approver); code != 409 {
+	if code, _ := callH(t, ts, "POST", "/api/approvals/a1", map[string]any{"ok": true, "hash": item["hash"]}, approver, map[string]string{"X-Huzro-Pin": "111111"}); code != 401 {
+		t.Fatalf("wrong PIN should be 401, got %d", code)
+	}
+	if code, b := callH(t, ts, "POST", "/api/approvals/a1", map[string]any{"ok": true, "hash": "0000"}, approver, pin); code != 409 {
 		t.Fatalf("wrong hash should be 409, got %d %s", code, b)
 	}
-	if code, b := call(t, ts, "POST", "/api/approvals/a1", map[string]any{"ok": true, "hash": item["hash"]}, approver); code != 200 {
+	if code, b := callH(t, ts, "POST", "/api/approvals/a1", map[string]any{"ok": true, "hash": item["hash"]}, approver, pin); code != 200 {
 		t.Fatalf("right hash should pass, got %d %s", code, b)
 	}
-	if code, _ := call(t, ts, "POST", "/api/approvals/a1", map[string]any{"ok": true, "hash": item["hash"]}, approver); code != 404 {
+	if code, _ := callH(t, ts, "POST", "/api/approvals/a1", map[string]any{"ok": true, "hash": item["hash"]}, approver, pin); code != 404 {
 		t.Fatalf("an approval can be answered only once, got %d", code)
 	}
 	// approver cannot use routes outside its list, even ones that share a prefix

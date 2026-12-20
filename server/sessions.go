@@ -27,7 +27,8 @@ import (
 const sessionsSchema = `
 CREATE TABLE IF NOT EXISTS sessions (
   id TEXT PRIMARY KEY, account_id INTEGER NOT NULL, name TEXT, platform TEXT, role TEXT NOT NULL,
-  token_hash TEXT NOT NULL, created_at REAL, last_seen REAL DEFAULT 0, revoked_at REAL DEFAULT 0);
+  token_hash TEXT NOT NULL, created_at REAL, last_seen REAL DEFAULT 0, revoked_at REAL DEFAULT 0,
+  key_pub TEXT DEFAULT '', pin_hash TEXT DEFAULT '', pin_salt TEXT DEFAULT '', pin_fail INTEGER DEFAULT 0, pin_lock REAL DEFAULT 0);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token_hash);
 CREATE INDEX IF NOT EXISTS idx_sessions_acct ON sessions(account_id);`
 
@@ -44,6 +45,7 @@ func validScope(s string) bool { return s == ScopeViewer || s == ScopeApprover |
 // in the inbox (the owner answering a customer from the phone is part of the job). Anything else is refused, and
 // new routes are refused until they are added here.
 var approverPosts = map[string]bool{
+	"POST /api/pause-all":                 true,
 	"POST /api/approvals/{id}":            true,
 	"POST /api/questions/{device}":        true,
 	"POST /api/whatsapp/pause":            true,
@@ -121,6 +123,7 @@ func sixDigits() string {
 
 type pairing struct {
 	ID, secret, claim, Match, Name, Platform, State, token, Role string
+	keyPub, pinHash, pinSalt                                     string
 	Acct                                                         int64
 	Expires                                                      time.Time
 }
@@ -146,6 +149,37 @@ func (p *pairings) get(id string) *pairing {
 }
 
 func (s *Server) sessionRoutes(m *http.ServeMux, a func(http.HandlerFunc) http.HandlerFunc) {
+	// sessions made by 1.9.0 before the proof columns existed
+	for _, c := range []string{"key_pub TEXT DEFAULT ''", "pin_hash TEXT DEFAULT ''", "pin_salt TEXT DEFAULT ''", "pin_fail INTEGER DEFAULT 0", "pin_lock REAL DEFAULT 0"} {
+		_, _ = s.db.Exec("ALTER TABLE sessions ADD COLUMN " + c)
+	}
+	// Pause or resume all work of the account from any of its devices, the phone included (an approver may stop
+	// everything with one tap and without a PIN). Working devices (the computer) get {"type":"pause","on":…}.
+	m.HandleFunc("POST /api/pause-all", a(func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Paused *bool `json:"paused"`
+		}
+		if readJSON(r, 1<<10, &in) != nil || in.Paused == nil {
+			fail(w, 400, "send {\"paused\": true|false}")
+			return
+		}
+		acct := acctOf(r)
+		n := 0
+		for _, name := range s.hub.Online(acct.ID) {
+			if s.hub.Send(devKey(acct.ID, name), map[string]any{"type": "pause", "on": *in.Paused, "from": "pause-all"}) {
+				n++
+			}
+		}
+		for _, f := range onPauseAll {
+			f(s, acct.ID, *in.Paused)
+		}
+		by := "account token"
+		if acct.Session != "" {
+			by = "device " + acct.Session
+		}
+		log.Printf("pause-all: account %d paused=%v by %s (%d devices told)", acct.ID, *in.Paused, by, n)
+		writeJSON(w, 200, map[string]any{"paused": *in.Paused, "devices": n})
+	}))
 	// main returns the caller's account only when it used its own token, not a device token.
 	main := func(next func(http.ResponseWriter, *http.Request, Account)) http.HandlerFunc {
 		return a(func(w http.ResponseWriter, r *http.Request) {
@@ -175,7 +209,13 @@ func (s *Server) sessionRoutes(m *http.ServeMux, a func(http.HandlerFunc) http.H
 			return
 		}
 		pairs.mu.Lock()
-		out := map[string]any{"id": pr.ID, "state": pr.State, "name": pr.Name, "platform": pr.Platform, "match": pr.Match}
+		proof := "none"
+		if pr.keyPub != "" {
+			proof = "key"
+		} else if pr.pinHash != "" {
+			proof = "pin"
+		}
+		out := map[string]any{"id": pr.ID, "state": pr.State, "name": pr.Name, "platform": pr.Platform, "match": pr.Match, "proof": proof}
 		pairs.mu.Unlock()
 		writeJSON(w, 200, out)
 	}))
@@ -205,10 +245,14 @@ func (s *Server) sessionRoutes(m *http.ServeMux, a func(http.HandlerFunc) http.H
 			fail(w, 409, "the codes do not match; start pairing again")
 			return
 		}
+		if in.Role == ScopeApprover && pr.keyPub == "" && pr.pinHash == "" {
+			fail(w, 409, "a phone that approves needs a PIN or a device key; update the app on the phone and pair again")
+			return
+		}
 		tok := "hzd_" + randHex(24)
 		sid := "d" + randHex(6)
-		if _, err := s.db.Exec(`INSERT INTO sessions(id,account_id,name,platform,role,token_hash,created_at) VALUES(?,?,?,?,?,?,?)`,
-			sid, acct.ID, pr.Name, pr.Platform, in.Role, hashToken(tok), now()); err != nil {
+		if _, err := s.db.Exec(`INSERT INTO sessions(id,account_id,name,platform,role,token_hash,created_at,key_pub,pin_hash,pin_salt) VALUES(?,?,?,?,?,?,?,?,?,?)`,
+			sid, acct.ID, pr.Name, pr.Platform, in.Role, hashToken(tok), now(), pr.keyPub, pr.pinHash, pr.pinSalt); err != nil {
 			fail(w, 500, "could not save the device")
 			return
 		}
@@ -217,7 +261,9 @@ func (s *Server) sessionRoutes(m *http.ServeMux, a func(http.HandlerFunc) http.H
 		writeJSON(w, 200, map[string]any{"session": sid, "role": in.Role})
 	}))
 	m.HandleFunc("GET /api/sessions", main(func(w http.ResponseWriter, r *http.Request, acct Account) {
-		rows, _ := s.db.Query(`SELECT id,name,platform,role,created_at,last_seen,revoked_at FROM sessions WHERE account_id=? ORDER BY created_at DESC`, acct.ID)
+		rows, _ := s.db.Query(`SELECT id,name,platform,role,created_at,last_seen,revoked_at,
+		  CASE WHEN key_pub<>'' THEN 'key' WHEN pin_hash<>'' THEN 'pin' ELSE 'none' END AS proof
+		  FROM sessions WHERE account_id=? ORDER BY created_at DESC`, acct.ID)
 		writeJSON(w, 200, rows)
 	}))
 	m.HandleFunc("DELETE /api/sessions/{id}", main(func(w http.ResponseWriter, r *http.Request, acct Account) {
@@ -240,7 +286,11 @@ func (s *Server) sessionRoutes(m *http.ServeMux, a func(http.HandlerFunc) http.H
 
 	// The phone's side needs no token: it proves itself with the one-time secret from the QR code, and after its claim
 	// with a second secret only the claiming phone received, so someone who also saw the QR cannot collect the token.
-	type phoneIn struct{ Secret, Claim, Name, Platform string }
+	type phoneIn struct {
+		Secret, Claim, Name, Platform string
+		// Proof for later approvals (device_proof.go): a hardware public key, or a PIN for phones without one.
+		Pubkey, Pin string
+	}
 	phone := func(next func(http.ResponseWriter, *http.Request, *pairing, phoneIn)) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {
 			ip := s.clientIP(r)
@@ -277,6 +327,21 @@ func (s *Server) sessionRoutes(m *http.ServeMux, a func(http.HandlerFunc) http.H
 		if pr.State != "waiting" {
 			fail(w, 409, "this code was already used")
 			return
+		}
+		if in.Pubkey != "" {
+			if _, ok := parseDeviceKey(in.Pubkey); !ok {
+				fail(w, 400, "the device key must be an ECDSA P-256 public key (base64 SubjectPublicKeyInfo)")
+				return
+			}
+			pr.keyPub = strings.TrimSpace(in.Pubkey)
+		}
+		if in.Pin != "" {
+			if !pinRe.MatchString(in.Pin) {
+				fail(w, 400, "the PIN must be 4 to 8 digits")
+				return
+			}
+			pr.pinSalt = randHex(16)
+			pr.pinHash = pinHash(pr.pinSalt, in.Pin)
 		}
 		pr.Name, pr.Platform = clip(strings.TrimSpace(in.Name), 60), clip(strings.TrimSpace(in.Platform), 20)
 		if pr.Name == "" {

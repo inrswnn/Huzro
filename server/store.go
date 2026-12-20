@@ -58,6 +58,8 @@ CREATE INDEX IF NOT EXISTS idx_anchor_acct ON legacy_anchors(account_id, version
 	dialogueSchema,
 	// 10: device sessions with roles (sessions.go).
 	sessionsSchema,
+	// 11: policy approvals (policy.go).
+	policySchema,
 }
 
 // OpenStore opens (or creates) the database and applies pending migrations.
