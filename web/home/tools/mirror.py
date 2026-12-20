@@ -13,7 +13,9 @@ q = collections.deque(["/", "/robots.txt", "/sitemap.xml", "/llms.txt", "/404.ht
                        "/allocations.json", "/mint/", "/app/", "/blog/feed.xml", "/id/", "/ko/", "/zh/", "/hi/", "/.well-known/security.txt"])
 for l in ("id", "ko", "zh", "hi"):
     q.append(f"/{l}/sitemap.xml"); q.append(f"/{l}/blog/feed.xml")
-REF = re.compile(r'''(?:href|src|content|data-src|poster)\s*=\s*["']([^"'#?]+)''', re.I)
+REF = re.compile(r'''(?:href|src|data-src|poster)\s*=\s*["']([^"'#?]+)''', re.I)
+# content="..." is a path only for meta tags that name a file (og:image and the like): absolute or rooted values only
+CONTENT = re.compile(r'''content\s*=\s*["']((?:https?://|/)[^"'#?\s]+)''', re.I)
 SRCSET = re.compile(r'srcset\s*=\s*["\']([^"\']+)', re.I)
 CSSURL = re.compile(r'url\(\s*["\']?([^"\')#?]+)', re.I)
 STR = re.compile(r'''["'`](/[A-Za-z0-9_\-./]+\.(?:json|js|css|png|jpg|jpeg|webp|svg|woff2|woff|glb|gltf|bin|txt|xml|ico|mp4|webm|html|pdf|wasm))''')
@@ -22,6 +24,7 @@ HOSTS = {"huzro.com": "", "www.huzro.com": "", "id.huzro.com": "/id", "ko.huzro.
 
 def norm(ref, cur):
     if ref.startswith(("mailto:", "tel:", "javascript:", "data:")): return None
+    if " " in ref.strip() or len(ref) > 300: return None  # a content="..." sentence, not a path
     u = urllib.parse.urljoin(BASE + cur, ref.strip())
     p = urllib.parse.urlparse(u)
     if p.netloc not in HOSTS: return None
@@ -52,7 +55,7 @@ while q:
     open(dest, "wb").write(body)
     if not any(t in ct for t in ("html", "css", "javascript", "json", "xml", "text/plain")): continue
     text = body.decode("utf-8", "replace")
-    refs = REF.findall(text) + CSSURL.findall(text) + STR.findall(text) + LOC.findall(text)
+    refs = REF.findall(text) + CONTENT.findall(text) + CSSURL.findall(text) + STR.findall(text) + LOC.findall(text)
     for s in SRCSET.findall(text): refs += [x.strip().split(" ")[0] for x in s.split(",")]
     for r in refs:
         n = norm(r, path)
