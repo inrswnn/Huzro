@@ -300,6 +300,7 @@ func (s *Server) Routes() http.Handler {
 
 	// approvals & questions
 	m.HandleFunc("GET /api/approvals", a(func(w http.ResponseWriter, r *http.Request) { writeJSON(w, 200, s.hub.Approvals(acctOf(r).ID)) }))
+	m.HandleFunc("GET /api/approvals/recent", a(func(w http.ResponseWriter, r *http.Request) { writeJSON(w, 200, s.hub.Recent(acctOf(r).ID)) }))
 	m.HandleFunc("POST /api/approvals/{id}", a(func(w http.ResponseWriter, r *http.Request) {
 		var b struct {
 			Ok   *bool
@@ -317,6 +318,13 @@ func (s *Server) Routes() http.Handler {
 			return
 		}
 		sent, err := s.hub.AnswerApprovalHash(acct.ID, r.PathValue("id"), *b.Ok, b.Hash, b.Text)
+		if err == nil {
+			by := "dashboard"
+			if acct.Scope != "" {
+				by = "phone"
+			}
+			s.hub.RecentBy(acct.ID, r.PathValue("id"), by)
+		}
 		if errors.Is(err, errNotEditable) {
 			fail(w, 400, err.Error())
 			return

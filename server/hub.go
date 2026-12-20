@@ -51,6 +51,7 @@ type Hub struct {
 	approvals  map[string]map[string]any
 	questions  map[string]map[string]any
 	shots      map[string]chan string
+	recent     map[int64][]map[string]any // decisions closed in the last day, newest last (what happened after a yes or no)
 	listeners  []Listener
 	revoked    map[string]bool // device sessions revoked while this process runs (closes racing connections)
 }
@@ -60,7 +61,7 @@ func NewHub(db *Store) *Hub {
 	return &Hub{
 		db: db, devices: map[string]*conn{}, status: map[string]map[string]any{},
 		dashboards: map[*conn]int64{}, approvals: map[string]map[string]any{},
-		questions: map[string]map[string]any{}, shots: map[string]chan string{},
+		questions: map[string]map[string]any{}, shots: map[string]chan string{}, recent: map[int64][]map[string]any{},
 	}
 }
 
@@ -310,9 +311,13 @@ func (h *Hub) Handle(key string, msg map[string]any) {
 		item := h.approvals[apKey(acct, str(msg["id"]))]
 		if item != nil && str(item["device"]) == key {
 			delete(h.approvals, apKey(acct, str(msg["id"])))
+		} else {
+			item = nil // another device's request: never closed or described by this one
 		}
+		res := closedResult(str(msg["result"]))
+		h.noteRecent(acct, key, str(msg["id"]), res, clip(str(msg["note"]), 200), item, str(msg["decided_by"]))
 		h.mu.Unlock()
-		h.Broadcast(acct, map[string]any{"type": "approval_closed", "id": msg["id"], "result": str(msg["result"])})
+		h.Broadcast(acct, map[string]any{"type": "approval_closed", "id": msg["id"], "result": res})
 		if item != nil {
 			msg["title"] = item["title"]
 		}
@@ -443,6 +448,11 @@ func (h *Hub) AnswerApprovalHash(acct int64, id string, ok bool, hash string, ed
 	}
 	delete(h.approvals, k)
 	device := str(item["device"])
+	first := "declined"
+	if ok {
+		first = "approved"
+	}
+	h.noteRecent(acct, device, id, first, "", item, "")
 	h.mu.Unlock()
 	msg := map[string]any{"type": "approval_answer", "id": id, "ok": ok}
 	if text != "" {
@@ -567,3 +577,102 @@ func (h *Hub) Snapshot(acct int64) map[string]any {
 var errNotEditable = errors.New("only a drafted reply can be edited, and only with a yes")
 
 var approvalParts = map[string]int{"kind": 16, "channel": 40, "contact": 120, "by": 60, "customer": 2000, "draft": 2000, "held": 300}
+
+// closedResults are the words a computer or phone may use for what happened to a decision (SendRules.Result in
+// the apps). Anything else is reported as "done".
+var closedResults = map[string]bool{"approved": true, "declined": true, "sending": true, "sent": true, "failed": true,
+	"skipped": true, "held": true, "expired": true, "changed": true, "done": true}
+
+func closedResult(r string) string {
+	if closedResults[r] {
+		return r
+	}
+	return "done"
+}
+
+const recentMax = 30
+
+// noteRecent keeps what happened to one decision for a day, so a phone that was away can still see that a reply
+// went out or failed. The same id is updated in place (approved, then sending, then sent). Called with h.mu held.
+func (h *Hub) noteRecent(acct int64, device, id, result, note string, item map[string]any, by string) {
+	if id == "" {
+		return
+	}
+	list := h.recent[acct]
+	cut := now() - 24*3600
+	kept := list[:0]
+	var e map[string]any
+	for _, r := range list {
+		at, _ := num(r["at"])
+		if at < cut {
+			continue
+		}
+		if str(r["id"]) == id && str(r["device_key"]) == device {
+			e = r
+			continue
+		}
+		kept = append(kept, r)
+	}
+	if e == nil {
+		e = map[string]any{"id": id, "device_key": device, "device": devName(device), "first": now()}
+	}
+	if item != nil {
+		e["title"] = str(item["title"])
+		for _, k := range []string{"kind", "channel", "contact"} {
+			if v := str(item[k]); v != "" {
+				e[k] = v
+			}
+		}
+	}
+	if by == "phone" || by == "computer" || by == "dashboard" {
+		e["decided_by"] = by
+	}
+	e["result"] = result
+	e["at"] = now()
+	if note != "" {
+		e["note"] = note
+	} else {
+		delete(e, "note")
+	}
+	kept = append(kept, e)
+	if len(kept) > recentMax {
+		kept = kept[len(kept)-recentMax:]
+	}
+	h.recent[acct] = kept
+}
+
+// Recent lists the decisions closed in the last day, newest first, without the device key.
+func (h *Hub) Recent(acct int64) []map[string]any {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	cut := now() - 24*3600
+	out := []map[string]any{}
+	list := h.recent[acct]
+	for i := len(list) - 1; i >= 0; i-- {
+		r := list[i]
+		if at, _ := num(r["at"]); at < cut {
+			continue
+		}
+		c := map[string]any{}
+		for k, v := range r {
+			if k != "device_key" {
+				c[k] = v
+			}
+		}
+		out = append(out, c)
+	}
+	return out
+}
+
+// RecentBy records where an answer came from (a paired phone or the owner's dashboard) on the newest entry for id.
+func (h *Hub) RecentBy(acct int64, id, by string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	list := h.recent[acct]
+	for i := len(list) - 1; i >= 0; i-- {
+		if str(list[i]["id"]) == id {
+			list[i]["decided_by"] = by
+			return
+		}
+	}
+}

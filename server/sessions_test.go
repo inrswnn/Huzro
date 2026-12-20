@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 
@@ -179,6 +180,25 @@ func TestDeviceSessionsRolesAndRevoke(t *testing.T) {
 			}
 			break
 		}
+	}
+	// what happened after the yes: the computer reports it, and a phone that was away reads it back for a day
+	closed, _ := json.Marshal(map[string]any{"type": "approval_closed", "id": "a2", "result": "sent"})
+	_ = ws.Write(ctx, websocket.MessageText, closed)
+	odd, _ := json.Marshal(map[string]any{"type": "approval_closed", "id": "a3", "result": "<b>hi</b>", "decided_by": "computer"})
+	_ = ws.Write(ctx, websocket.MessageText, odd)
+	var recent []map[string]any
+	for i := 0; i < 50 && (len(recent) < 2 || recent[0]["id"] != "a3"); i++ {
+		time.Sleep(20 * time.Millisecond)
+		recent = s.hub.Recent(ownerID)
+	}
+	if len(recent) != 3 || recent[0]["id"] != "a3" || recent[0]["result"] != "done" || recent[0]["decided_by"] != "computer" {
+		t.Fatalf("recent, newest first, unknown result as done: %v", recent)
+	}
+	if r := recent[1]; r["id"] != "a2" || r["result"] != "sent" || r["decided_by"] != "phone" || r["kind"] != "reply" || r["device_key"] != nil {
+		t.Fatalf("recent a2: %v", r)
+	}
+	if code, b := callH(t, ts, "GET", "/api/approvals/recent", nil, approver, pin); code != 200 || !strings.Contains(string(b), "\"sent\"") {
+		t.Fatalf("a phone reads recent decisions: %d %s", code, b)
 	}
 	// approver cannot use routes outside its list, even ones that share a prefix
 	if code, _ := call(t, ts, "POST", "/api/schedules", map[string]any{"device": "Phone", "goal": "x", "cron": "0 9 * * *"}, approver); code != 403 {
