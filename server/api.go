@@ -25,7 +25,7 @@ import (
 var staticFS embed.FS
 
 // Version is the server version reported by /api/health.
-const Version = "1.8.0"
+const Version = "1.9.0"
 
 const maxMemoryBytes = 64 << 20
 
@@ -104,6 +104,10 @@ func (s *Server) auth(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		acct, ok := s.authenticate(w, r, bearer(r))
 		if !ok {
+			return
+		}
+		if acct.Scope != "" && !scopeAllows(acct.Scope, r) {
+			fail(w, 403, "this device may not do that (role: "+acct.Scope+")")
 			return
 		}
 		next(w, withAccount(r, acct))
@@ -294,9 +298,23 @@ func (s *Server) Routes() http.Handler {
 	// approvals & questions
 	m.HandleFunc("GET /api/approvals", a(func(w http.ResponseWriter, r *http.Request) { writeJSON(w, 200, s.hub.Approvals(acctOf(r).ID)) }))
 	m.HandleFunc("POST /api/approvals/{id}", a(func(w http.ResponseWriter, r *http.Request) {
-		var b struct{ Ok bool }
+		var b struct {
+			Ok   bool
+			Hash string
+		}
 		_ = readJSON(r, 1<<12, &b)
-		writeJSON(w, 200, map[string]any{"sent": s.hub.AnswerApproval(acctOf(r).ID, r.PathValue("id"), b.Ok)})
+		acct := acctOf(r)
+		// A device must send back the hash of what it showed, so an approval cannot be applied to changed content.
+		if acct.Scope != "" && b.Hash == "" {
+			fail(w, 400, "hash required")
+			return
+		}
+		sent, err := s.hub.AnswerApprovalHash(acct.ID, r.PathValue("id"), b.Ok, b.Hash)
+		if err != nil {
+			fail(w, 409, err.Error())
+			return
+		}
+		writeJSON(w, 200, map[string]any{"sent": sent})
 	}))
 	m.HandleFunc("GET /api/questions", a(func(w http.ResponseWriter, r *http.Request) { writeJSON(w, 200, s.hub.Questions(acctOf(r).ID)) }))
 	m.HandleFunc("POST /api/questions/{device}", a(func(w http.ResponseWriter, r *http.Request) {
@@ -487,6 +505,7 @@ func (s *Server) Routes() http.Handler {
 
 	s.worldRoutes(m, a, o)
 	s.accountRoutes(m, a, o)
+	s.sessionRoutes(m, a)
 	for _, f := range extraRoutes {
 		f(s, m, a, o)
 	}
@@ -704,6 +723,10 @@ func (s *Server) wsDevice(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if acct.Scope != "" && acct.Scope != ScopeAdmin {
+		_ = c.ws.Close(websocket.StatusPolicyViolation, "a viewer or approver cannot connect as a working device")
+		return
+	}
 	// "/" is reserved for account prefixes, so a phone name can never reach another account
 	name := strings.TrimSpace(strings.ReplaceAll(r.URL.Query().Get("name"), "/", "-"))
 	if name == "" {
@@ -742,6 +765,7 @@ func (s *Server) wsDashboard(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	go keepAlive(ctx, c)
+	c.session = acct.Session
 	s.hub.AddDashboard(c, acct.ID)
 	defer s.hub.RemoveDashboard(c)
 	c.send(s.hub.Snapshot(acct.ID))

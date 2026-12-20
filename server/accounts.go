@@ -46,6 +46,9 @@ type Account struct {
 	ID   int64
 	Name string
 	Role string
+	// Scope is set for a device session token (sessions.go): viewer, approver or admin. Empty for the account's own token.
+	Scope   string
+	Session string
 }
 
 func (a Account) Owner() bool { return a.ID == ownerID }
@@ -104,6 +107,9 @@ func normCode(s string, n int) string {
 func (s *Server) resolveToken(tok string) (Account, bool) {
 	if tok == "" {
 		return Account{}, false
+	}
+	if strings.HasPrefix(tok, "hzd_") {
+		return s.resolveSession(tok)
 	}
 	if subtle.ConstantTimeCompare([]byte(tok), []byte(s.cfg.Token)) == 1 {
 		return Account{ID: ownerID, Name: "Owner", Role: "owner"}, true

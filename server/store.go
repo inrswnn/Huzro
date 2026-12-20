@@ -56,6 +56,8 @@ CREATE INDEX IF NOT EXISTS idx_anchor_acct ON legacy_anchors(account_id, version
 	waitlistSchema,
 	// 9: resident dialogues written by a small model, outside the tick (dialogue.go).
 	dialogueSchema,
+	// 10: device sessions with roles (sessions.go).
+	sessionsSchema,
 }
 
 // OpenStore opens (or creates) the database and applies pending migrations.

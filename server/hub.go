@@ -3,8 +3,11 @@ package main
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"log"
 	"strconv"
 	"sync"
@@ -17,8 +20,9 @@ import (
 type Listener func(device string, msg map[string]any)
 
 type conn struct {
-	ws *websocket.Conn
-	mu sync.Mutex // one writer at a time
+	ws      *websocket.Conn
+	mu      sync.Mutex // one writer at a time
+	session string     // device session behind a dashboard, if any (closed when revoked)
 }
 
 func (c *conn) send(v any) bool {
@@ -277,6 +281,9 @@ func (h *Hub) Handle(key string, msg map[string]any) {
 		}
 		item := map[string]any{"id": msg["id"], "device": key, "title": str(msg["title"]), "reason": str(msg["reason"]),
 			"auto": str(msg["auto"]), "timeout_ms": timeout, "created": now()}
+		if ms, ok := num(timeout); ok && ms > 0 {
+			item["expires_at"] = now() + ms/1000
+		}
 		h.mu.Lock()
 		h.approvals[apKey(acct, str(msg["id"]))] = item // ids are chosen by phones, so they are scoped to the account
 		h.mu.Unlock()
@@ -347,7 +354,22 @@ func publicItem(item map[string]any) map[string]any {
 		out[k] = v
 	}
 	out["device"] = devName(str(item["device"]))
+	out["hash"] = approvalHash(item)
 	return out
+}
+
+// approvalHash fingerprints what an approval asks, so an answer can be bound to exactly that content.
+func approvalHash(item map[string]any) string {
+	c := map[string]any{}
+	for k, v := range item {
+		if k != "hash" && k != "device" {
+			c[k] = v
+		}
+	}
+	c["device"] = devName(str(item["device"]))
+	b, _ := json.Marshal(c) // map keys are sorted, so this is stable
+	h := sha256.Sum256(b)
+	return hex.EncodeToString(h[:16])
 }
 
 // apKey scopes a phone-chosen approval id to its account, so one account's phone cannot displace another's approval.
@@ -374,6 +396,44 @@ func (h *Hub) AnswerApproval(acct int64, id string, ok bool) bool {
 		return false
 	}
 	return h.Send(str(item["device"]), map[string]any{"type": "approval_answer", "id": id, "ok": ok})
+}
+
+// AnswerApprovalHash is AnswerApproval that first checks the content hash when one is given.
+func (h *Hub) AnswerApprovalHash(acct int64, id string, ok bool, hash string) (bool, error) {
+	if hash != "" {
+		h.mu.Lock()
+		item := h.approvals[apKey(acct, id)]
+		cur := ""
+		if item != nil {
+			cur = approvalHash(item)
+		}
+		h.mu.Unlock()
+		if item == nil {
+			return false, nil
+		}
+		if exp, ok := num(item["expires_at"]); ok && exp > 0 && now() > exp {
+			return false, errors.New("this request has expired")
+		}
+		if subtle.ConstantTimeCompare([]byte(cur), []byte(hash)) != 1 {
+			return false, errors.New("the request changed after you saw it; look again")
+		}
+	}
+	return h.AnswerApproval(acct, id, ok), nil
+}
+
+// DropSession closes the dashboards opened with a revoked device session.
+func (h *Hub) DropSession(id string) {
+	h.mu.Lock()
+	var cs []*conn
+	for c := range h.dashboards {
+		if c.session != "" && c.session == id {
+			cs = append(cs, c)
+		}
+	}
+	h.mu.Unlock()
+	for _, c := range cs {
+		_ = c.ws.Close(websocket.StatusPolicyViolation, "device removed")
+	}
 }
 
 // HasQuestion reports whether a phone (device key) is waiting for an answer.

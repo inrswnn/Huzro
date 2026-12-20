@@ -1,0 +1,167 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"testing"
+	"time"
+
+	"github.com/coder/websocket"
+)
+
+// pairDevice runs the whole pairing as the desktop (owner token) and the phone (no token) would.
+func pairDevice(t *testing.T, ts interface{ URLFor(string) string }, call2 func(method, path string, body any, token string) (int, map[string]any), role string) (string, string) {
+	t.Helper()
+	code, p := call2("POST", "/api/pairing", map[string]any{}, tok)
+	if code != 200 {
+		t.Fatalf("start pairing: %d %v", code, p)
+	}
+	id, secret := p["id"].(string), p["secret"].(string)
+	if code, _ := call2("POST", "/api/pairing/"+id+"/claim", map[string]any{"secret": "wrong", "name": "x"}, ""); code != 404 {
+		t.Fatalf("wrong secret should fail, got %d", code)
+	}
+	code, c := call2("POST", "/api/pairing/"+id+"/claim", map[string]any{"secret": secret, "name": "Risky's phone", "platform": "android"}, "")
+	if code != 200 || len(c["match"].(string)) != 6 {
+		t.Fatalf("claim: %d %v", code, c)
+	}
+	_, st := call2("GET", "/api/pairing/"+id, nil, tok)
+	if st["match"] != c["match"] || st["name"] != "Risky's phone" {
+		t.Fatalf("desktop should see the same match code: %v", st)
+	}
+	if code, _ := call2("POST", "/api/pairing/"+id+"/token", map[string]any{"secret": secret}, ""); code != 202 {
+		t.Fatalf("token before confirm should wait, got %d", code)
+	}
+	if code, cf := call2("POST", "/api/pairing/"+id+"/confirm", map[string]any{"role": role, "match": c["match"]}, tok); code != 200 {
+		t.Fatalf("confirm: %d %v", code, cf)
+	}
+	code, tk := call2("POST", "/api/pairing/"+id+"/token", map[string]any{"secret": secret}, "")
+	if code != 200 || tk["role"] != role {
+		t.Fatalf("token: %d %v", code, tk)
+	}
+	if code, _ := call2("POST", "/api/pairing/"+id+"/token", map[string]any{"secret": secret}, ""); code == 200 {
+		t.Fatal("the token must be handed out only once")
+	}
+	_, list := call2("GET", "/api/sessions", nil, tok)
+	_ = list
+	return tk["token"].(string), id
+}
+
+type tsURL struct{ base string }
+
+func (u tsURL) URLFor(p string) string { return u.base + p }
+
+func TestDeviceSessionsRolesAndRevoke(t *testing.T) {
+	s, ts := newTestServer(t)
+	call2 := func(method, path string, body any, token string) (int, map[string]any) {
+		code, b := call(t, ts, method, path, body, token)
+		out := map[string]any{}
+		_ = json.Unmarshal(b, &out)
+		return code, out
+	}
+	viewer, _ := pairDevice(t, tsURL{ts.URL}, call2, "viewer")
+	approver, _ := pairDevice(t, tsURL{ts.URL}, call2, "approver")
+
+	// viewer reads, cannot write
+	if code, _ := call(t, ts, "GET", "/api/approvals", nil, viewer); code != 200 {
+		t.Fatalf("viewer read: %d", code)
+	}
+	if code, _ := call(t, ts, "POST", "/api/tasks", map[string]any{"device": "Phone", "goal": "x"}, viewer); code != 403 {
+		t.Fatalf("viewer write should be 403, got %d", code)
+	}
+	if code, _ := call(t, ts, "POST", "/api/approvals/a1", map[string]any{"ok": true, "hash": "x"}, viewer); code != 403 {
+		t.Fatalf("viewer approve should be 403, got %d", code)
+	}
+	// approver may answer but not create work or manage devices
+	if code, _ := call(t, ts, "POST", "/api/tasks", map[string]any{"device": "Phone", "goal": "x"}, approver); code != 403 {
+		t.Fatalf("approver create task should be 403, got %d", code)
+	}
+	if code, _ := call(t, ts, "POST", "/api/pairing", map[string]any{}, approver); code != 403 {
+		t.Fatalf("device must not start pairing, got %d", code)
+	}
+	if code, _ := call(t, ts, "GET", "/api/sessions", nil, approver); code != 403 {
+		t.Fatalf("device must not list sessions, got %d", code)
+	}
+	if code, _ := call(t, ts, "POST", "/api/approvals/none", map[string]any{"ok": true}, approver); code != 400 {
+		t.Fatalf("device answer without hash should be 400, got %d", code)
+	}
+
+	// a phone asks for approval; the approver must send back the hash it saw
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	ws, _, err := websocket.Dial(ctx, "ws"+ts.URL[4:]+"/ws/device?name=Phone", authDial(tok))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ws.Close(websocket.StatusNormalClosure, "")
+	req, _ := json.Marshal(map[string]any{"type": "approval_request", "id": "a1", "title": "Send reply to Budi", "reason": "ask first", "timeout_ms": 60000})
+	_ = ws.Write(ctx, websocket.MessageText, req)
+	var item map[string]any
+	for i := 0; i < 50 && item == nil; i++ {
+		time.Sleep(20 * time.Millisecond)
+		for _, a := range s.hub.Approvals(ownerID) {
+			if a["id"] == "a1" {
+				item = a
+			}
+		}
+	}
+	if item == nil || item["hash"] == "" {
+		t.Fatalf("approval with hash expected: %v", item)
+	}
+	if code, b := call(t, ts, "POST", "/api/approvals/a1", map[string]any{"ok": true, "hash": "0000"}, approver); code != 409 {
+		t.Fatalf("wrong hash should be 409, got %d %s", code, b)
+	}
+	if code, b := call(t, ts, "POST", "/api/approvals/a1", map[string]any{"ok": true, "hash": item["hash"]}, approver); code != 200 {
+		t.Fatalf("right hash should pass, got %d %s", code, b)
+	}
+	// viewer and approver cannot register as a working phone
+	if _, _, err := websocket.Dial(ctx, "ws"+ts.URL[4:]+"/ws/device?name=Evil", authDial(viewer)); err == nil {
+		time.Sleep(50 * time.Millisecond)
+		if s.hub.Online(ownerID) != nil {
+			for _, n := range s.hub.Online(ownerID) {
+				if n == "Evil" {
+					t.Fatal("viewer must not connect as a device")
+				}
+			}
+		}
+	}
+
+	// revoke works at once
+	_, list := call(t, ts, "GET", "/api/sessions", nil, tok)
+	var rows []map[string]any
+	_ = json.Unmarshal(list, &rows)
+	if len(rows) != 2 {
+		t.Fatalf("two sessions expected, got %d", len(rows))
+	}
+	for _, r := range rows {
+		call(t, ts, "DELETE", "/api/sessions/"+r["id"].(string), nil, tok)
+	}
+	if code, _ := call(t, ts, "GET", "/api/approvals", nil, viewer); code != 401 {
+		t.Fatalf("revoked token should be 401, got %d", code)
+	}
+}
+
+func TestPairingWrongMatchEnds(t *testing.T) {
+	_, ts := newTestServer(t)
+	call2 := func(method, path string, body any, token string) (int, map[string]any) {
+		code, b := call(t, ts, method, path, body, token)
+		out := map[string]any{}
+		_ = json.Unmarshal(b, &out)
+		return code, out
+	}
+	_, p := call2("POST", "/api/pairing", map[string]any{}, tok)
+	id, secret := p["id"].(string), p["secret"].(string)
+	_, c := call2("POST", "/api/pairing/"+id+"/claim", map[string]any{"secret": secret}, "")
+	wrong := "000000"
+	if c["match"] == wrong {
+		wrong = "111111"
+	}
+	if code, _ := call2("POST", "/api/pairing/"+id+"/confirm", map[string]any{"role": "admin", "match": wrong}, tok); code != 409 {
+		t.Fatalf("wrong match should fail, got %d", code)
+	}
+	if code, _ := call2("POST", "/api/pairing/"+id+"/confirm", map[string]any{"role": "admin", "match": c["match"]}, tok); code == 200 {
+		t.Fatal("after a wrong match the pairing must be over")
+	}
+	if code, _ := call2("POST", "/api/pairing/"+id+"/claim", map[string]any{"secret": secret}, ""); code == 200 {
+		t.Fatal("a claimed pairing cannot be claimed again")
+	}
+}
