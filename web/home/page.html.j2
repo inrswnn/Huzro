@@ -157,34 +157,29 @@ h1,h2,h3{font-weight:700}
 <section class="hero" aria-labelledby="h1">
 <canvas id="thread" aria-hidden="true"></canvas>
 <div class="wrap">
-<p class="mono livebadge"><span class="dot"></span>{{ t.live }}</p>
 <h1 id="h1"><span>{{ t.h1a }}</span><span>{{ t.h1b }}</span></h1>
 <div class="herorow"><p>{{ t.hero_p }}</p>
 <div class="row"><a class="btn pri" href="#get">{{ t.cta_free }}</a><a class="btn sec2" href="#foundations">{{ t.cta_how }}</a></div></div>
 <p class="biz"><span>{{ t.biz_line }}</span> <a href="{{ t.biz_href }}">{{ t.biz_cta }} &rarr;</a></p>
-<p class="mono" style="margin:40px 0 0">{{ t.hero_note }}</p>
 </div></section>
 
 <div class="wrap promises">{% for p in t.promises %}<div><p><b>{{ p[0] }}</b></p><p>{{ p[1] }}</p></div>{% endfor %}</div>
 
 <section id="vision" style="padding:120px 0 40px"><div class="wrap">
-<p class="mono kick">{{ t.q_label }}</p>
 <p class="question">{{ t.question }}</p>
 <div class="vm"><div><p class="mono" style="margin:0;color:var(--ember)">{{ t.vis_label }}</p><p class="big">{{ t.vis }}</p><a class="more" href="/blog/vision-and-mission/">{{ t.read_vm }}</a></div>
 <div><p class="mono" style="margin:0">{{ t.mis_label }}</p><p class="big">{{ t.mis }}</p></div></div>
 </div></section>
 
 <section id="embodiment" style="padding:96px 0 120px"><div class="wrap">
-<p class="mono kick">{{ t.emb_label }}</p>
 <h2 class="h2" style="max-width:980px">{{ t.emb_h }}</h2>
 <p class="lead">{{ t.emb_p }}</p>
 <div class="stage" id="stage"><canvas id="body" role="img" aria-label="{{ t.emb_alt }}"></canvas><p class="mono">{{ t.emb_hint }}</p></div>
 <div class="cols">{% for u in t.uses %}<div><h3>{{ u[0] }}</h3><p>{{ u[1] }}</p></div>{% endfor %}</div>
-<p class="note" style="margin-top:32px;max-width:760px;font-size:14px">{{ t.emb_note }} <a href="https://www.alphaxiv.org/abs/2612.huzro-artificial-embodiment">{{ t.read_paper }}</a></p>
+<p class="note" style="margin-top:32px;max-width:760px;font-size:14px"><a href="https://www.alphaxiv.org/abs/2612.huzro-artificial-embodiment">{{ t.read_paper }}</a></p>
 </div></section>
 
 <section id="foundations" class="sec"><div class="wrap">
-<p class="mono kick">{{ t.f_label }}</p>
 <h2 class="h2">{{ t.f_h[0] }}<br>{{ t.f_h[1] }}</h2>
 <p class="lead">{{ t.f_p }}</p><a class="more" href="/blog/what-is-a-digital-representation/">{{ t.read_rep }}</a>
 <div class="split">
@@ -200,27 +195,24 @@ h1,h2,h3{font-weight:700}
 
 <section id="world" class="sec alt"><div class="wrap split" style="margin-top:0;gap:56px">
 <div>
-<p class="mono kick">{{ t.w_label }}</p>
 <h2 class="h2" style="font-size:clamp(34px,4.4vw,60px)">{{ t.w_h }}</h2>
 <p class="lead" style="margin-bottom:32px">{{ t.w_p }}</p>
 <a class="btn sec2" href="https://huzro.com/world/">{{ t.w_cta }}</a>
-<p class="note" style="margin-top:16px">{{ t.w_note }} <span id="wday"></span></p>
+<p class="note" style="margin-top:16px"><span id="wday"></span></p>
 <p class="mono" style="margin:40px 0 0;display:flex;align-items:center;gap:8px"><span class="dot"></span>{{ t.live_label }}</p>
 <ul class="events" id="events" aria-live="polite" aria-relevant="additions"><li><span>{{ t.live_wait }}</span></li></ul>
 </div>
-<div><ul class="roster" id="roster">{% for r in residents %}<li><div style="display:flex;align-items:center;gap:8px"><span class="dot"></span><b>{{ r[0] }}</b></div><div><p>{{ r[1] }}</p><em>{{ t.w_at }} {{ r[2] }}</em></div></li>{% endfor %}</ul><p class="note" style="margin-top:14px">{{ t.chat_hint }} {{ t.chat_nonprofit }}</p></div>
+<div><ul class="roster" id="roster">{% for r in residents %}<li><div style="display:flex;align-items:center;gap:8px"><span class="dot"></span><b>{{ r[0] }}</b></div><div><p>{{ r[1] }}</p><em>{{ t.w_at }} {{ r[2] }}</em></div></li>{% endfor %}</ul><p class="note" style="margin-top:14px">{{ t.chat_hint }}</p></div>
 </div></section>
 
 <section class="sec"><div class="wrap">
-<p class="mono kick">{{ t.c_label }}</p>
 <h2 class="h2">{{ t.c_h[0] }}<br>{{ t.c_h[1] }}</h2>
 <p class="lead">{{ t.c_p }}</p>
 <ol class="ladder">{% for l in t.ladder %}<li{% if loop.last %} class="last"{% endif %}><span class="mono">0{{ loop.index }}</span><b>{{ l[0] }}</b><span class="g">{{ l[1] }}</span></li>{% endfor %}</ol>
-<p class="note" style="margin-top:28px;font-size:14px">{{ t.c_note }}</p><a class="more" href="/blog/the-evolution-of-digital-intelligence/">{{ t.read_evo }}</a>
+<a class="more" style="margin-top:28px;display:inline-block" href="/blog/the-evolution-of-digital-intelligence/">{{ t.read_evo }}</a>
 </div></section>
 
 <section id="products" class="sec"><div class="wrap">
-<p class="mono kick">{{ t.pr_label }}</p>
 <h2 class="h2">{{ t.pr_h[0] }}<br>{{ t.pr_h[1] }}</h2>
 <div class="cards">
 <article class="card"><p class="mono" style="margin:0;color:var(--ember)">{{ t.dre[0] }}</p><h3>{{ t.dre[1] }}</h3><p class="t">{{ t.dre[2] }}</p><a class="more" href="/blog/what-is-the-digital-representation-engine/">{{ t.dre[3] }}</a></article>
@@ -230,13 +222,11 @@ h1,h2,h3{font-weight:700}
 </div></section>
 
 <section class="sec alt"><div class="wrap">
-<p class="mono kick">{{ t.pp_label }}</p>
 <h2 class="h2">{{ t.pp_h[0] }}<br>{{ t.pp_h[1] }}</h2>
 <div class="cols" style="margin-top:48px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">{% for p in t.principles %}<div><h3>{{ p[0] }}</h3><p>{{ p[1] }}</p></div>{% endfor %}</div>
 </div></section>
 
 <section id="existence" class="sec"><div class="wrap">
-<p class="mono kick">{{ t.ex_label }}</p>
 <h2 class="h2">{{ t.ex_h[0] }}<br>{{ t.ex_h[1] }}</h2>
 <p class="lead">{{ t.ex_p }}</p>
 <div class="states" role="tablist" aria-label="{{ t.ex_label }}">{% for s in t.states %}
@@ -246,18 +236,16 @@ h1,h2,h3{font-weight:700}
 <div>{% for s in t.states %}<div class="spanel" role="tabpanel" id="sp{{ loop.index0 }}" aria-labelledby="st{{ loop.index0 }}"{% if not loop.first %} hidden{% endif %}><p class="big">{{ s[0] }}: {{ s[1] }}</p><p class="t">{{ s[2] }}</p></div>{% endfor %}
 <a class="more" href="/blog/rest-not-erasure-the-five-existence-states/">{{ t.read_states }}</a></div>
 <div><div class="fund">{% for f in t.fund %}<div><span>{{ f[0] }}</span><span>{{ f[1] }}</span></div>{% endfor %}</div>
-<p class="note" style="margin-top:16px;font-size:14px">{{ t.token_note }} <a href="https://huzro.com/token/">{{ t.token_link }}</a></p></div>
+<p class="note" style="margin-top:16px;font-size:14px"><a href="https://huzro.com/token/">{{ t.token_link }}</a></p></div>
 </div></div></section>
 
 <section id="roadmap" class="sec alt"><div class="wrap">
-<p class="mono kick">{{ t.rm_label }}</p>
 <h2 class="h2">{{ t.rm_h[0] }}<br>{{ t.rm_h[1] }}</h2>
 <ol class="rm">{% for r in t.roadmap %}<li><span class="mono" style="font-size:13px">0{{ loop.index }}</span><span><b>{{ r[0] }}</b><span class="t">{{ r[1] }}</span></span><span class="lv">{{ t.rm_live }}</span></li>{% endfor %}</ol>
 </div></section>
 
 <section id="get" class="sec"><div class="wrap split" style="margin-top:0;gap:56px">
 <div>
-<p class="mono kick">{{ t.get_label }}</p>
 <h2 class="h2">{{ t.get_h[0] }}<br>{{ t.get_h[1] }}</h2>
 <p class="lead">{{ t.get_p }}</p>
 <div class="plat">{% for p in platforms %}<div><span style="font-weight:500">{{ p[1] }}</span><span class="mono"{% if loop.first %} style="color:var(--ember)"{% endif %}>{{ t.avail if loop.first else t.coming }}</span></div>{% endfor %}</div>
@@ -284,14 +272,13 @@ h1,h2,h3{font-weight:700}
 </div></section>
 
 <section class="sec alt"><div class="wrap">
-<p class="mono kick">{{ t.faq_label }}</p>
 <h2 class="h2">{{ t.faq_h }}</h2>
 <div class="faq">{% for q in t.faq %}<details{% if loop.first %} open{% endif %}><summary><h3>{{ q[0] }}</h3></summary><p>{{ q[1] }}</p></details>{% endfor %}</div>
 </div></section>
 <dialog class="chat" id="chat" aria-labelledby="chat-h">
 <div class="chat-head"><div><p class="mono" id="chat-prof" style="margin:0"></p><h3 id="chat-h"></h3></div><button type="button" class="btn sec2 chat-x" id="chat-x" aria-label="{{ t.chat_close }}">×</button></div>
 <p class="note" id="chat-note"></p>
-<p class="note chat-np">{{ t.chat_nonprofit }} <span id="chat-left"></span></p>
+<p class="note chat-np"><span id="chat-left"></span></p>
 <ol class="chat-log" id="chat-log" aria-live="polite"></ol>
 <form class="chat-form" id="chat-form"><label class="hp" for="chat-in">{{ t.chat_send }}</label><input class="inp" id="chat-in" maxlength="400" autocomplete="off"><button class="btn pri" type="submit" id="chat-go">{{ t.chat_send }}</button></form>
 </dialog>

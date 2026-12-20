@@ -95,26 +95,24 @@ h1,h2,h3{font-weight:700}
 </div></header>
 <main>
 <section class="hero"><div class="wrap">
-<p class="mono">{{ t.kick }}</p>
-<h1 style="margin-top:16px">{{ t.h1 }}</h1>
+<h1>{{ t.h1 }}</h1>
 <p class="lead">{{ t.sub }}</p>
 <div class="row"><a class="btn pri" href="#join">{{ t.cta }}</a><a class="btn sec2" href="#how">{{ t.cta2 }}</a></div>
 <p class="trust">{{ t.hero_price }}</p>
 <p class="small" style="margin-top:6px">{{ t.trust }}</p>
 
 </div></section>
-<section class="logos" aria-label="{{ t.logos_label }}"><div class="wrap"><p class="mono">{{ t.logos_label }}</p></div>
-{% for row in logos %}{% set r = loop.index0 %}<div class="marq r{{ r }}"><ul class="track">{% for pass in [0, 1] %}{% for l in row + row %}<li{% if pass or r or loop.index > row|length %} aria-hidden="true"{% endif %}><img src="https://huzro.com/business/logos/{{ l.img }}" alt="{{ '' if (pass or r or loop.index > row|length) else l.alt }}" title="{{ l.alt }}" style="height:{{ l.h }}px" loading="lazy" decoding="async"></li>{% endfor %}{% endfor %}</ul></div>{% endfor %}
+<section class="logos" aria-label="{{ t.logos_label }}">{% for row in logos %}{% set r = loop.index0 %}<div class="marq r{{ r }}"><ul class="track">{% for pass in [0, 1] %}{% for l in row + row %}<li{% if pass or r or loop.index > row|length %} aria-hidden="true"{% endif %}><img src="https://huzro.com/business/logos/{{ l.img }}" alt="{{ '' if (pass or r or loop.index > row|length) else l.alt }}" title="{{ l.alt }}" style="height:{{ l.h }}px" loading="lazy" decoding="async"></li>{% endfor %}{% endfor %}</ul></div>{% endfor %}
 </section>
 
 
 <section class="sec"><div class="wrap">
-<p class="mono">{{ t.pain_label }}</p><h2 class="h2" style="margin-top:12px">{{ t.pain_h }}</h2>
+<h2 class="h2">{{ t.pain_h }}</h2>
 <div class="grid g3">{% for s in t.pains %}<div class="card"><h3>{{ s[0] }}</h3><p>{{ s[1] }}</p></div>{% endfor %}</div>
 </div></section>
 
 <section class="sec alt" id="how"><div class="wrap">
-<p class="mono">{{ t.how_label }}</p><h2 class="h2" style="margin-top:12px">{{ t.how_h }}</h2>
+<h2 class="h2">{{ t.how_h }}</h2>
 <div class="howgrid">
 <div class="grid" style="margin-top:0">{% for s in t.steps %}<div class="card"><p class="num">0{{ loop.index }}</p><h3>{{ s[0] }}</h3><p>{{ s[1] }}</p></div>{% endfor %}</div>
 <figure class="demo"><video id="demo" src="https://huzro.com/business/huzro-business-{{ t.lang }}.mp4?v=5" poster="https://huzro.com/business/huzro-business-{{ t.lang }}.jpg?v=5" width="1080" height="1350" muted loop playsinline preload="none" aria-label="{{ t.demo_alt }}"></video>
@@ -123,24 +121,24 @@ h1,h2,h3{font-weight:700}
 </div></section>
 
 <section class="sec"><div class="wrap">
-<p class="mono">{{ t.feat_label }}</p><h2 class="h2" style="margin-top:12px">{{ t.feat_h }}</h2>
+<h2 class="h2">{{ t.feat_h }}</h2>
 <div class="grid g3">{% for s in t.feats %}<div class="card"><h3>{{ s[0] }}</h3><p>{{ s[1] }}</p></div>{% endfor %}</div>
 </div></section>
 
 <section class="sec alt"><div class="wrap">
-<p class="mono">{{ t.fit_label }}</p><h2 class="h2" style="margin-top:12px">{{ t.fit_h }}</h2>
+<h2 class="h2">{{ t.fit_h }}</h2>
 <div class="grid g4">{% for s in t.fit %}<div class="card"><h3>{{ s[0] }}</h3><p>{{ s[1] }}</p></div>{% endfor %}</div>
 </div></section>
 
 <section class="sec" id="price"><div class="wrap">
-<p class="mono">{{ t.price_label }}</p><h2 class="h2" style="margin-top:12px">{{ t.price_h }}</h2>
+<h2 class="h2">{{ t.price_h }}</h2>
 <p class="lead">{{ t.price_p }}</p>
 <div class="grid g3">{% for s in t.price_items %}<div class="card"><h3>{{ s[0] }}</h3><p>{{ s[1] }}</p></div>{% endfor %}</div>
 <div class="row"><a class="btn pri" href="#join">{{ t.cta }}</a></div>
 </div></section>
 
 <section class="sec" id="docs"><div class="wrap">
-<p class="mono">{{ t.docs_label }}</p><h2 class="h2" style="margin-top:12px">{{ t.docs_h }}</h2>
+<h2 class="h2">{{ t.docs_h }}</h2>
 <p class="lead">{{ t.docs_p }}</p>
 <div class="grid g3 docs">{% for d in docs %}<div class="card"><h3>{{ d.title }}</h3><p>{{ d.desc }}</p><p class="dmeta">{{ t.docs_meta.format(n=d.n, kb=d.kb) }}</p>
 <div class="row"><a class="btn pri" href="{{ d.url }}">{{ t.docs_read }}</a><a class="btn sec2" href="{{ d.pdf }}" download>{{ t.docs_dl }}</a></div></div>{% endfor %}</div>
@@ -149,12 +147,12 @@ h1,h2,h3{font-weight:700}
 
 
 <section class="sec" id="faq"><div class="wrap">
-<p class="mono">{{ t.faq_label }}</p><h2 class="h2" style="margin-top:12px">{{ t.faq_h }}</h2>
+<h2 class="h2">{{ t.faq_h }}</h2>
 <div class="faq">{% for q in t.faq %}<details><summary>{{ q[0] }}</summary><p>{{ q[1] }}</p></details>{% endfor %}</div>
 </div></section>
 
 <section class="sec alt" id="join"><div class="wrap">
-<p class="mono">{{ t.form_label }}</p><h2 class="h2" style="margin-top:12px">{{ t.form_h }}</h2>
+<h2 class="h2">{{ t.form_h }}</h2>
 <p class="lead">{{ t.form_p }}</p>
 <form id="bz" novalidate>
 <div><label for="bz-name">{{ t.f_name }}</label><input type="text" id="bz-name" name="name" maxlength="80" autocomplete="name" required></div>
