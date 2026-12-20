@@ -51,6 +51,7 @@ type Hub struct {
 	questions  map[string]map[string]any
 	shots      map[string]chan string
 	listeners  []Listener
+	revoked    map[string]bool // device sessions revoked while this process runs (closes racing connections)
 }
 
 // NewHub creates an empty hub.
@@ -131,9 +132,13 @@ func (h *Hub) Pick(acct int64, preferred string) string {
 }
 
 // Connect registers a phone (device key) and sends it any queued tasks of its account.
-func (h *Hub) Connect(key string, c *conn) {
+func (h *Hub) Connect(key string, c *conn) bool {
 	acct := devAcct(key)
 	h.mu.Lock()
+	if c.session != "" && h.revoked[c.session] {
+		h.mu.Unlock()
+		return false
+	}
 	old := h.devices[key]
 	h.devices[key] = c
 	st, _ := json.Marshal(orEmpty(h.status[key]))
@@ -148,6 +153,7 @@ func (h *Hub) Connect(key string, c *conn) {
 		id, _ := num(r["id"])
 		h.Dispatch(int64(id), key)
 	}
+	return true
 }
 
 // Disconnect removes a phone if this is still its current connection.
@@ -281,9 +287,12 @@ func (h *Hub) Handle(key string, msg map[string]any) {
 		}
 		item := map[string]any{"id": msg["id"], "device": key, "title": str(msg["title"]), "reason": str(msg["reason"]),
 			"auto": str(msg["auto"]), "timeout_ms": timeout, "created": now()}
-		if ms, ok := num(timeout); ok && ms > 0 {
-			item["expires_at"] = now() + ms/1000
+		// every request gets a deadline: the phone's own timeout, at most 30 minutes; 10 minutes when it set none
+		ms, _ := num(timeout)
+		if ms <= 0 || ms > 30*60*1000 {
+			ms = 10 * 60 * 1000
 		}
+		item["expires_at"] = now() + ms/1000
 		h.mu.Lock()
 		h.approvals[apKey(acct, str(msg["id"]))] = item // ids are chosen by phones, so they are scoped to the account
 		h.mu.Unlock()
@@ -387,46 +396,58 @@ func (h *Hub) ApprovalAccount(id string) int64 {
 	return 0
 }
 
-// AnswerApproval forwards an approval answer to the phone that asked, only if it belongs to acct.
+// AnswerApproval forwards an approval answer to the phone that asked, only if it belongs to acct and has not expired.
 func (h *Hub) AnswerApproval(acct int64, id string, ok bool) bool {
-	h.mu.Lock()
-	item := h.approvals[apKey(acct, id)]
-	h.mu.Unlock()
-	if item == nil || devAcct(str(item["device"])) != acct {
-		return false
-	}
-	return h.Send(str(item["device"]), map[string]any{"type": "approval_answer", "id": id, "ok": ok})
+	sent, _ := h.AnswerApprovalHash(acct, id, ok, "")
+	return sent
 }
 
-// AnswerApprovalHash is AnswerApproval that first checks the content hash when one is given.
+var errNoApproval = errors.New("no such request (it may have been answered or closed)")
+
+// AnswerApprovalHash answers one approval: in one step it checks that the request still exists, has not expired
+// and (when a hash is given) still has the content that was shown, and takes it out, so the answer can only reach
+// exactly that request and only once.
 func (h *Hub) AnswerApprovalHash(acct int64, id string, ok bool, hash string) (bool, error) {
-	if hash != "" {
-		h.mu.Lock()
-		item := h.approvals[apKey(acct, id)]
-		cur := ""
-		if item != nil {
-			cur = approvalHash(item)
-		}
+	h.mu.Lock()
+	k := apKey(acct, id)
+	item := h.approvals[k]
+	if item == nil || devAcct(str(item["device"])) != acct {
 		h.mu.Unlock()
-		if item == nil {
-			return false, nil
-		}
-		if exp, ok := num(item["expires_at"]); ok && exp > 0 && now() > exp {
-			return false, errors.New("this request has expired")
-		}
-		if subtle.ConstantTimeCompare([]byte(cur), []byte(hash)) != 1 {
-			return false, errors.New("the request changed after you saw it; look again")
-		}
+		return false, errNoApproval
 	}
-	return h.AnswerApproval(acct, id, ok), nil
+	if exp, has := num(item["expires_at"]); has && exp > 0 && now() >= exp {
+		delete(h.approvals, k)
+		h.mu.Unlock()
+		return false, errors.New("this request has expired")
+	}
+	if hash != "" && subtle.ConstantTimeCompare([]byte(approvalHash(item)), []byte(hash)) != 1 {
+		h.mu.Unlock()
+		return false, errors.New("the request changed after you saw it; look again")
+	}
+	delete(h.approvals, k)
+	device := str(item["device"])
+	h.mu.Unlock()
+	return h.Send(device, map[string]any{"type": "approval_answer", "id": id, "ok": ok}), nil
 }
 
-// DropSession closes the dashboards opened with a revoked device session.
+// DropSession closes every connection opened with a revoked device session and refuses new ones.
 func (h *Hub) DropSession(id string) {
+	if id == "" {
+		return
+	}
 	h.mu.Lock()
+	if h.revoked == nil {
+		h.revoked = map[string]bool{}
+	}
+	h.revoked[id] = true
 	var cs []*conn
 	for c := range h.dashboards {
-		if c.session != "" && c.session == id {
+		if c.session == id {
+			cs = append(cs, c)
+		}
+	}
+	for _, c := range h.devices {
+		if c.session == id {
 			cs = append(cs, c)
 		}
 	}
@@ -479,8 +500,16 @@ func (h *Hub) Questions(acct int64) []map[string]any {
 }
 
 // AddDashboard / RemoveDashboard track open dashboards per account.
-func (h *Hub) AddDashboard(c *conn, acct int64) { h.mu.Lock(); h.dashboards[c] = acct; h.mu.Unlock() }
-func (h *Hub) RemoveDashboard(c *conn)          { h.mu.Lock(); delete(h.dashboards, c); h.mu.Unlock() }
+func (h *Hub) AddDashboard(c *conn, acct int64) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if c.session != "" && h.revoked[c.session] {
+		return false
+	}
+	h.dashboards[c] = acct
+	return true
+}
+func (h *Hub) RemoveDashboard(c *conn) { h.mu.Lock(); delete(h.dashboards, c); h.mu.Unlock() }
 
 // Broadcast sends a message to every open dashboard of one account.
 func (h *Hub) Broadcast(acct int64, msg map[string]any) {

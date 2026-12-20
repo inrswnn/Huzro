@@ -299,17 +299,24 @@ func (s *Server) Routes() http.Handler {
 	m.HandleFunc("GET /api/approvals", a(func(w http.ResponseWriter, r *http.Request) { writeJSON(w, 200, s.hub.Approvals(acctOf(r).ID)) }))
 	m.HandleFunc("POST /api/approvals/{id}", a(func(w http.ResponseWriter, r *http.Request) {
 		var b struct {
-			Ok   bool
+			Ok   *bool
 			Hash string
 		}
-		_ = readJSON(r, 1<<12, &b)
+		if readJSON(r, 1<<12, &b) != nil || b.Ok == nil {
+			fail(w, 400, "send {\"ok\": true|false, \"hash\": \"…\"}")
+			return
+		}
 		acct := acctOf(r)
 		// A device must send back the hash of what it showed, so an approval cannot be applied to changed content.
 		if acct.Scope != "" && b.Hash == "" {
 			fail(w, 400, "hash required")
 			return
 		}
-		sent, err := s.hub.AnswerApprovalHash(acct.ID, r.PathValue("id"), b.Ok, b.Hash)
+		sent, err := s.hub.AnswerApprovalHash(acct.ID, r.PathValue("id"), *b.Ok, b.Hash)
+		if errors.Is(err, errNoApproval) {
+			fail(w, 404, err.Error())
+			return
+		}
 		if err != nil {
 			fail(w, 409, err.Error())
 			return
@@ -739,7 +746,11 @@ func (s *Server) wsDevice(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	go keepAlive(ctx, c)
-	s.hub.Connect(name, c)
+	c.session = acct.Session
+	if !s.hub.Connect(name, c) {
+		_ = c.ws.Close(websocket.StatusPolicyViolation, "device removed")
+		return
+	}
 	defer s.hub.Disconnect(name, c)
 	for {
 		_, data, err := c.ws.Read(ctx)
@@ -766,7 +777,10 @@ func (s *Server) wsDashboard(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	go keepAlive(ctx, c)
 	c.session = acct.Session
-	s.hub.AddDashboard(c, acct.ID)
+	if !s.hub.AddDashboard(c, acct.ID) {
+		_ = c.ws.Close(websocket.StatusPolicyViolation, "device removed")
+		return
+	}
 	defer s.hub.RemoveDashboard(c)
 	c.send(s.hub.Snapshot(acct.ID))
 	for {

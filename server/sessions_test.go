@@ -28,17 +28,22 @@ func pairDevice(t *testing.T, ts interface{ URLFor(string) string }, call2 func(
 	if st["match"] != c["match"] || st["name"] != "Risky's phone" {
 		t.Fatalf("desktop should see the same match code: %v", st)
 	}
-	if code, _ := call2("POST", "/api/pairing/"+id+"/token", map[string]any{"secret": secret}, ""); code != 202 {
+	claim := c["claim"].(string)
+	if code, _ := call2("POST", "/api/pairing/"+id+"/token", map[string]any{"secret": secret, "claim": claim}, ""); code != 202 {
 		t.Fatalf("token before confirm should wait, got %d", code)
 	}
 	if code, cf := call2("POST", "/api/pairing/"+id+"/confirm", map[string]any{"role": role, "match": c["match"]}, tok); code != 200 {
 		t.Fatalf("confirm: %d %v", code, cf)
 	}
-	code, tk := call2("POST", "/api/pairing/"+id+"/token", map[string]any{"secret": secret}, "")
+	// someone else who saw the QR code cannot collect the token
+	if code, _ := call2("POST", "/api/pairing/"+id+"/token", map[string]any{"secret": secret}, ""); code != 403 {
+		t.Fatalf("token without the claim secret should be 403, got %d", code)
+	}
+	code, tk := call2("POST", "/api/pairing/"+id+"/token", map[string]any{"secret": secret, "claim": claim}, "")
 	if code != 200 || tk["role"] != role {
 		t.Fatalf("token: %d %v", code, tk)
 	}
-	if code, _ := call2("POST", "/api/pairing/"+id+"/token", map[string]any{"secret": secret}, ""); code == 200 {
+	if code, _ := call2("POST", "/api/pairing/"+id+"/token", map[string]any{"secret": secret, "claim": claim}, ""); code == 200 {
 		t.Fatal("the token must be handed out only once")
 	}
 	_, list := call2("GET", "/api/sessions", nil, tok)
@@ -81,6 +86,12 @@ func TestDeviceSessionsRolesAndRevoke(t *testing.T) {
 	if code, _ := call(t, ts, "GET", "/api/sessions", nil, approver); code != 403 {
 		t.Fatalf("device must not list sessions, got %d", code)
 	}
+	if code, _ := call(t, ts, "POST", "/api/approvals/none", map[string]any{"hash": "x"}, approver); code != 400 {
+		t.Fatalf("answer without ok should be 400, got %d", code)
+	}
+	if code, _ := call(t, ts, "POST", "/api/approvals/none", map[string]any{"ok": true, "hash": "x"}, approver); code != 404 {
+		t.Fatalf("unknown approval should be 404, got %d", code)
+	}
 	if code, _ := call(t, ts, "POST", "/api/approvals/none", map[string]any{"ok": true}, approver); code != 400 {
 		t.Fatalf("device answer without hash should be 400, got %d", code)
 	}
@@ -112,6 +123,13 @@ func TestDeviceSessionsRolesAndRevoke(t *testing.T) {
 	}
 	if code, b := call(t, ts, "POST", "/api/approvals/a1", map[string]any{"ok": true, "hash": item["hash"]}, approver); code != 200 {
 		t.Fatalf("right hash should pass, got %d %s", code, b)
+	}
+	if code, _ := call(t, ts, "POST", "/api/approvals/a1", map[string]any{"ok": true, "hash": item["hash"]}, approver); code != 404 {
+		t.Fatalf("an approval can be answered only once, got %d", code)
+	}
+	// approver cannot use routes outside its list, even ones that share a prefix
+	if code, _ := call(t, ts, "POST", "/api/schedules", map[string]any{"device": "Phone", "goal": "x", "cron": "0 9 * * *"}, approver); code != 403 {
+		t.Fatalf("approver settings should be 403, got %d", code)
 	}
 	// viewer and approver cannot register as a working phone
 	if _, _, err := websocket.Dial(ctx, "ws"+ts.URL[4:]+"/ws/device?name=Evil", authDial(viewer)); err == nil {

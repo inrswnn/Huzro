@@ -16,6 +16,7 @@ import (
 	"crypto/subtle"
 	"encoding/hex"
 	"fmt"
+	"log"
 	"math/big"
 	"net/http"
 	"strings"
@@ -39,44 +40,41 @@ const (
 
 func validScope(s string) bool { return s == ScopeViewer || s == ScopeApprover || s == ScopeAdmin }
 
-// approverPosts are the write routes an approver may use: answer, pause, stop. Nothing that sends new text
-// of its own choosing except replying in the inbox, which is how a held draft is approved.
-var approverPosts = []string{
-	"/api/approvals/", "/api/questions/", "/api/whatsapp/pause", "/api/whatsapp/inbox/reply",
-	"/api/whatsapp/inbox/state", "/api/browser-tasks/", "/api/broadcasts/", "/api/channels/",
+// approverPosts are the exact routes (ServeMux patterns) an approver may POST to: answer, pause, stop, and reply
+// in the inbox (the owner answering a customer from the phone is part of the job). Anything else is refused, and
+// new routes are refused until they are added here.
+var approverPosts = map[string]bool{
+	"POST /api/approvals/{id}":            true,
+	"POST /api/questions/{device}":        true,
+	"POST /api/whatsapp/pause":            true,
+	"POST /api/whatsapp/inbox/reply":      true,
+	"POST /api/whatsapp/inbox/state":      true,
+	"POST /api/browser-tasks/{id}/answer": true,
+	"POST /api/browser-tasks/{id}/cancel": true,
+	"POST /api/broadcasts/{id}/stop":      true,
+	"POST /api/channels/{line}/pause":     true,
 }
 
-// scopeAllows decides whether a device session with this scope may make this request.
+// deviceHidden are read routes no device session may use (they would hand out secrets or other accounts' data).
+var deviceHidden = []string{"/api/sessions", "/api/pairing", "/api/admin/", "/api/activation", "/api/whatsapp/cloud"}
+
+// scopeAllows decides whether a device session with this scope may make this request. r.Pattern is the route
+// the ServeMux matched, so the check names exact routes, not URL prefixes.
 func scopeAllows(scope string, r *http.Request) bool {
 	p := r.URL.Path
-	if strings.HasPrefix(p, "/api/sessions") || strings.HasPrefix(p, "/api/pairing") ||
-		strings.HasPrefix(p, "/api/admin/") {
-		return false // devices never manage devices or buyers
-	}
-	if r.Method == http.MethodGet || r.Method == http.MethodHead {
-		return true
+	for _, h := range deviceHidden {
+		if strings.HasPrefix(p, h) {
+			return false
+		}
 	}
 	switch scope {
 	case ScopeAdmin:
 		return true
-	case ScopeApprover:
-		if r.Method != http.MethodPost {
-			return false
-		}
-		for _, pre := range approverPosts {
-			if !strings.HasPrefix(p, pre) {
-				continue
-			}
-			switch pre {
-			case "/api/browser-tasks/":
-				return strings.HasSuffix(p, "/answer") || strings.HasSuffix(p, "/cancel")
-			case "/api/broadcasts/":
-				return strings.HasSuffix(p, "/stop")
-			case "/api/channels/":
-				return strings.HasSuffix(p, "/pause")
-			}
+	case ScopeViewer, ScopeApprover:
+		if r.Method == http.MethodGet || r.Method == http.MethodHead {
 			return true
 		}
+		return scope == ScopeApprover && approverPosts[r.Pattern]
 	}
 	return false
 }
@@ -103,7 +101,10 @@ func (s *Server) resolveSession(tok string) (Account, bool) {
 		acct = Account{ID: id, Name: str(a["name"]), Role: str(a["role"])}
 	}
 	acct.Scope, acct.Session = str(row["role"]), str(row["id"])
-	_, _ = s.db.Exec(`UPDATE sessions SET last_seen=? WHERE id=?`, now(), acct.Session)
+	if !validScope(acct.Scope) {
+		return Account{}, false
+	}
+	_, _ = s.db.Exec(`UPDATE sessions SET last_seen=? WHERE id=? AND last_seen<?`, now(), acct.Session, now()-60)
 	return acct, true
 }
 
@@ -119,10 +120,12 @@ func sixDigits() string {
 }
 
 type pairing struct {
-	ID, secret, Match, Name, Platform, State, token, Role string
-	Acct                                                  int64
-	Expires                                               time.Time
+	ID, secret, claim, Match, Name, Platform, State, token, Role string
+	Acct                                                         int64
+	Expires                                                      time.Time
 }
+
+func (p *pairing) live() bool { return time.Now().Before(p.Expires) }
 
 type pairings struct {
 	mu sync.Mutex
@@ -189,6 +192,10 @@ func (s *Server) sessionRoutes(m *http.ServeMux, a func(http.HandlerFunc) http.H
 		}
 		pairs.mu.Lock()
 		defer pairs.mu.Unlock()
+		if !pr.live() {
+			fail(w, 404, "this pairing has expired; start again")
+			return
+		}
 		if pr.State != "claimed" {
 			fail(w, 409, "the phone has not scanned the code yet")
 			return
@@ -206,6 +213,7 @@ func (s *Server) sessionRoutes(m *http.ServeMux, a func(http.HandlerFunc) http.H
 			return
 		}
 		pr.State, pr.token, pr.Role = "confirmed", tok, in.Role
+		log.Printf("devices: account %d added %q (%s) as %s, session %s", acct.ID, pr.Name, pr.Platform, in.Role, sid)
 		writeJSON(w, 200, map[string]any{"session": sid, "role": in.Role})
 	}))
 	m.HandleFunc("GET /api/sessions", main(func(w http.ResponseWriter, r *http.Request, acct Account) {
@@ -213,51 +221,85 @@ func (s *Server) sessionRoutes(m *http.ServeMux, a func(http.HandlerFunc) http.H
 		writeJSON(w, 200, rows)
 	}))
 	m.HandleFunc("DELETE /api/sessions/{id}", main(func(w http.ResponseWriter, r *http.Request, acct Account) {
-		_, _ = s.db.Exec(`UPDATE sessions SET revoked_at=? WHERE id=? AND account_id=? AND revoked_at=0`, now(), r.PathValue("id"), acct.ID)
-		s.hub.DropSession(r.PathValue("id"))
-		writeJSON(w, 200, map[string]any{"revoked": r.PathValue("id")})
+		id := r.PathValue("id")
+		row := s.db.One(`SELECT revoked_at FROM sessions WHERE id=? AND account_id=?`, id, acct.ID)
+		if row == nil {
+			fail(w, 404, "no such device")
+			return
+		}
+		if rv, _ := num(row["revoked_at"]); rv == 0 {
+			if _, err := s.db.Exec(`UPDATE sessions SET revoked_at=? WHERE id=? AND account_id=?`, now(), id, acct.ID); err != nil {
+				fail(w, 500, "could not remove the device; try again")
+				return
+			}
+			log.Printf("devices: account %d revoked session %s", acct.ID, id)
+		}
+		s.hub.DropSession(id)
+		writeJSON(w, 200, map[string]any{"revoked": id})
 	}))
 
-	// The phone's side needs no token: it proves itself with the one-time secret from the QR code.
-	phone := func(next func(http.ResponseWriter, *http.Request, *pairing)) http.HandlerFunc {
+	// The phone's side needs no token: it proves itself with the one-time secret from the QR code, and after its claim
+	// with a second secret only the claiming phone received, so someone who also saw the QR cannot collect the token.
+	type phoneIn struct{ Secret, Claim, Name, Platform string }
+	phone := func(next func(http.ResponseWriter, *http.Request, *pairing, phoneIn)) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {
 			ip := s.clientIP(r)
-			if !guard.allow("pairclaim:"+ip, 30, 10*time.Minute) {
+			if guard.count("pairfail:"+ip, 10*time.Minute) >= 20 {
 				fail(w, 429, "too many tries; wait a few minutes")
 				return
 			}
-			var in struct{ Secret, Name, Platform string }
-			_ = readJSON(r, 1<<12, &in)
+			var in phoneIn
+			if readJSON(r, 1<<12, &in) != nil {
+				fail(w, 400, "bad body")
+				return
+			}
 			pr := pairs.get(r.PathValue("id"))
 			if pr == nil || subtle.ConstantTimeCompare([]byte(in.Secret), []byte(pr.secret)) != 1 {
+				guard.allow("pairfail:"+ip, 1<<30, 10*time.Minute)
 				time.Sleep(150 * time.Millisecond)
 				fail(w, 404, "this code has expired; make a new one on the computer")
 				return
 			}
-			pr.Name, pr.Platform = clip(strings.TrimSpace(in.Name), 60), clip(strings.TrimSpace(in.Platform), 20)
-			next(w, r, pr)
+			if !guard.allow("pairpoll:"+pr.ID, 600, pairingTTL) {
+				fail(w, 429, "too many requests for this pairing")
+				return
+			}
+			next(w, r, pr, in)
 		}
 	}
-	m.HandleFunc("POST /api/pairing/{id}/claim", phone(func(w http.ResponseWriter, r *http.Request, pr *pairing) {
+	m.HandleFunc("POST /api/pairing/{id}/claim", phone(func(w http.ResponseWriter, r *http.Request, pr *pairing, in phoneIn) {
 		pairs.mu.Lock()
 		defer pairs.mu.Unlock()
+		if !pr.live() {
+			fail(w, 404, "this code has expired; make a new one on the computer")
+			return
+		}
 		if pr.State != "waiting" {
 			fail(w, 409, "this code was already used")
 			return
 		}
+		pr.Name, pr.Platform = clip(strings.TrimSpace(in.Name), 60), clip(strings.TrimSpace(in.Platform), 20)
 		if pr.Name == "" {
 			pr.Name = "Phone"
 		}
-		pr.State, pr.Match = "claimed", sixDigits()
-		writeJSON(w, 200, map[string]any{"match": pr.Match})
+		pr.State, pr.Match, pr.claim = "claimed", sixDigits(), randHex(24)
+		writeJSON(w, 200, map[string]any{"match": pr.Match, "claim": pr.claim})
 	}))
-	m.HandleFunc("POST /api/pairing/{id}/token", phone(func(w http.ResponseWriter, r *http.Request, pr *pairing) {
+	m.HandleFunc("POST /api/pairing/{id}/token", phone(func(w http.ResponseWriter, r *http.Request, pr *pairing, in phoneIn) {
 		pairs.mu.Lock()
 		defer pairs.mu.Unlock()
+		if pr.claim == "" || subtle.ConstantTimeCompare([]byte(in.Claim), []byte(pr.claim)) != 1 {
+			fail(w, 403, "only the phone that scanned the code can finish pairing")
+			return
+		}
+		if !pr.live() {
+			fail(w, 404, "this pairing has expired; start again")
+			return
+		}
 		switch pr.State {
 		case "confirmed":
 			tok, role := pr.token, pr.Role
-			pr.State, pr.token = "done", ""
+			pr.State, pr.token, pr.secret, pr.claim = "done", "", "", ""
 			writeJSON(w, 200, map[string]any{"token": tok, "role": role})
 		case "claimed":
 			writeJSON(w, 202, map[string]any{"state": "waiting for the computer"})

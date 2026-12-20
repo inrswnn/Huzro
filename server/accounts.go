@@ -108,11 +108,11 @@ func (s *Server) resolveToken(tok string) (Account, bool) {
 	if tok == "" {
 		return Account{}, false
 	}
-	if strings.HasPrefix(tok, "hzd_") {
-		return s.resolveSession(tok)
-	}
 	if subtle.ConstantTimeCompare([]byte(tok), []byte(s.cfg.Token)) == 1 {
 		return Account{ID: ownerID, Name: "Owner", Role: "owner"}, true
+	}
+	if strings.HasPrefix(tok, "hzd_") {
+		return s.resolveSession(tok)
 	}
 	row := s.db.One(`SELECT id,name,role,status FROM accounts WHERE token_hash=? AND id<>1`, hashToken(tok))
 	if row == nil || str(row["status"]) != "active" {
