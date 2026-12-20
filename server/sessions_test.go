@@ -193,3 +193,21 @@ func TestPairingWrongMatchEnds(t *testing.T) {
 		t.Fatal("a claimed pairing cannot be claimed again")
 	}
 }
+
+func TestApprovalParts(t *testing.T) {
+	item := map[string]any{"id": "a1", "title": "t", "reason": "r"}
+	msg := map[string]any{"customer": "Barang saya sobek", "draft": "Maaf ya kak", "channel": "WhatsApp", "contact": "Budi", "by": "Ayu", "kind": "reply", "held": "refund", "other": "x"}
+	for k, max := range approvalParts {
+		if v := clip(str(msg[k]), max); v != "" {
+			item[k] = v
+		}
+	}
+	if item["customer"] != "Barang saya sobek" || item["other"] != nil {
+		t.Fatalf("parts: %v", item)
+	}
+	a := approvalHash(item)
+	item["draft"] = "Maaf ya kak, kami ganti"
+	if approvalHash(item) == a {
+		t.Fatal("hash must cover the draft")
+	}
+}

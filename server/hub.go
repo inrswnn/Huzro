@@ -287,6 +287,13 @@ func (h *Hub) Handle(key string, msg map[string]any) {
 		}
 		item := map[string]any{"id": msg["id"], "device": key, "title": str(msg["title"]), "reason": str(msg["reason"]),
 			"auto": str(msg["auto"]), "timeout_ms": timeout, "created": now()}
+		// optional parts, so a phone can lay the decision out (who, which channel, the customer's words, the draft, why
+		// it was held); kept short, and covered by the hash like the rest of what is shown
+		for k, max := range approvalParts {
+			if v := clip(str(msg[k]), max); v != "" {
+				item[k] = v
+			}
+		}
 		// every request gets a deadline: the phone's own timeout, at most 30 minutes; 10 minutes when it set none
 		ms, _ := num(timeout)
 		if ms <= 0 || ms > 30*60*1000 {
@@ -540,3 +547,6 @@ func (h *Hub) Snapshot(acct int64) map[string]any {
 	h.mu.Unlock()
 	return map[string]any{"type": "snapshot", "online": h.Online(acct), "status": st, "approvals": h.Approvals(acct), "questions": h.Questions(acct)}
 }
+
+// approvalParts are the optional fields of an approval request and their longest length in characters.
+var approvalParts = map[string]int{"kind": 16, "channel": 40, "contact": 120, "by": 60, "customer": 2000, "draft": 2000, "held": 300}
