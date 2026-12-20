@@ -8,7 +8,7 @@ COMPANY = {
     "works": "Bekerja dengan",
     "edition": "Edisi Desember 2026",
     "title": "Company Profile",
-    "running": "Huzro · Company Profile",
+    "running": "Huzro Company Profile",
     "cover_sub": "Tim AI di HP dan komputer pemilik usaha. Chat pelanggan, posting produk dan cek pesanan tetap jalan 24 jam, tanpa menambah admin.",
     "sections": [
         [("h", "Tentang Huzro"),
@@ -86,7 +86,7 @@ PROPOSAL = {
     "works": "Bekerja dengan",
     "edition": "Edisi Desember 2026",
     "title": "Proposal Bisnis",
-    "running": "Huzro · Proposal Bisnis",
+    "running": "Huzro Proposal Bisnis",
     "cover_sub": "Satu Manajer dan beberapa karyawan AI di HP dan komputer Anda, yang membalas chat pelanggan, memposting produk dan mengecek pesanan 24 jam.",
     "sections": [
         [("h", "Ringkasan"),

@@ -249,7 +249,7 @@ h1,h2,h3{font-weight:700}
 <h2 class="h2">{{ t.get_h[0] }}<br>{{ t.get_h[1] }}</h2>
 <p class="lead">{{ t.get_p }}</p>
 <div class="plat">{% for p in platforms %}<div><span style="font-weight:500">{{ p[1] }}</span><span class="mono"{% if loop.first %} style="color:var(--ember)"{% endif %}>{{ t.avail if loop.first else t.coming }}</span></div>{% endfor %}</div>
-<p class="note" style="margin-top:16px">{{ t.source_line }}: <a href="https://github.com/inrswnn/Huzro">github.com/inrswnn/Huzro</a> · AGPL-3.0</p>
+<p class="note" style="margin-top:16px">{{ t.source_line }}: <a href="https://github.com/inrswnn/Huzro">github.com/inrswnn/Huzro</a>, AGPL-3.0</p>
 </div>
 <div class="panel">
 <form class="wl" id="wl" novalidate>
@@ -290,7 +290,7 @@ h1,h2,h3{font-weight:700}
 <div class="col"><p class="mono" style="margin:0 0 4px">{{ t.ft_research }}</p><a href="https://www.alphaxiv.org/abs/2611.huzro-digital-representation">Digital Representation</a><a href="https://www.alphaxiv.org/abs/2611.huzro-verified-digital-representation">Verified Representation</a><a href="https://www.alphaxiv.org/abs/2612.huzro-artificial-embodiment">Artificial Embodiment</a><a href="https://github.com/inrswnn/Huzro">GitHub</a></div>
 <div class="col"><p class="mono" style="margin:0 0 4px">{{ t.ft_community }}</p><a href="https://x.com/Huzroofficial">X</a><a href="https://t.me/HuzroUpdates">Telegram channel</a><a href="https://t.me/HuzraCommunity">Telegram community</a><a href="https://instagram.com/huzroofficial">Instagram</a></div>
 <div class="col"><p class="mono" style="margin:0 0 4px">{{ t.ft_lang }}</p>{% for l in langs %}<a href="{{ l.host }}" hreflang="{{ l.code }}" lang="{{ l.code }}"{% if l.code == t.lang %} aria-current="page"{% endif %}>{{ l.name }}</a>{% endfor %}</div>
-</div><p class="wrap mono copy" style="padding-bottom:40px">{{ t.ft_copy }} · <a href="https://huzro.com/privacy/">{{ {"en":"Privacy policy","id":"Kebijakan privasi","ko":"개인정보 처리방침","zh":"隐私政策","hi":"गोपनीयता नीति"}[t.lang] }}</a></p></footer>
+</div><p class="wrap mono copy" style="padding-bottom:40px">{{ t.ft_copy }}, <a href="https://huzro.com/privacy/">{{ {"en":"Privacy policy","id":"Kebijakan privasi","ko":"개인정보 처리방침","zh":"隐私政策","hi":"गोपनीयता नीति"}[t.lang] }}</a></p></footer>
 
 <script>window.HZ={{ jsdata }};</script>
 <script>{{ js }}</script>
