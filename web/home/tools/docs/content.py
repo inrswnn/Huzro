@@ -46,7 +46,7 @@ COMPANY = {
           [20, 20, 40, 20]),
          ("h2", "Kebutuhan perangkat"),
          ("ul", ["HP Android 13 atau lebih baru, atau komputer Windows, macOS, Linux atau SteamOS.",
-                 "Akun kredit AI di ai.huzro.com, atau API key AI milik sendiri.",
+                 "Akun kredit AI di ai.huzro.com.",
                  "Untuk WhatsApp lewat server: akun di server Huzro, dibuat lewat kode aktivasi."]),
          ("brk",),
          ("h2", "Tiga mode WhatsApp per nomor"),
@@ -152,17 +152,17 @@ PROPOSAL = {
                    ("Satu HP, satu layar", "Pekerjaan yang memakai layar HP dikerjakan bergantian, jadi volume sangat besar lebih cocok lewat server atau API resmi.")])],
         [("brk",), ("h", "Huzro dibanding merekrut staf"),
          ("lead", "Merekrut tiga staf untuk chat, media sosial dan pesanan bisa memakan sekitar Rp121 juta sampai Rp206 juta setahun. "
-                  "Huzro di tahun pertama sekitar Rp3,6 juta sampai Rp4,8 juta."),
+                  "Huzro di tahun pertama sekitar Rp3,3 juta sampai Rp6 juta."),
          ("table", ["Peran yang bisa dibantu Huzro", "Gaji per bulan", "Biaya gaji setahun", "Sumber"],
           [["Admin chat / customer service\n(fresh graduate)", "Rp3.000.000 sampai Rp4.500.000", "Rp36 juta sampai Rp54 juta", "KantorKu, 31 Mei 2026"],
            ["Social media specialist\n(junior)", "Rp4.500.000 sampai Rp6.500.000", "Rp54 juta sampai Rp78 juta", "KantorKu, 21 Mei 2026"],
            ["Admin toko / cek pesanan\n(minimal upah minimum)", "Rp2.602.441 (UMP NTT) sampai Rp6.136.941 (UMP DKI Jakarta)", "Rp31,2 juta sampai Rp73,6 juta", "Katadata, UMP 2027, 24 November 2026"],
            ["Total tiga staf", "", "Rp121,2 juta sampai Rp205,6 juta", ""],
-           ["Huzro tahun pertama", "Lisensi Rp1.500.000 + kredit AI", "Rp3,6 juta sampai Rp4,8 juta", ""]],
+           ["Huzro tahun pertama", "Lisensi Rp1.500.000 + kredit AI", "Rp3,3 juta sampai Rp6 juta", ""]],
           [30, 26, 22, 22], "sum"),
          ("note", "Biaya gaji di atas hanya gaji pokok 12 bulan, belum termasuk THR, BPJS dan biaya lain. Biaya Huzro menganggap pemilik "
-                  "membeli satu paket kredit AI per bulan, paket Max (US$9,37) sampai Ultra (US$14,99), dengan kurs Rp18.415 per US$ "
-                  "(15 Desember 2026); pemakaian sebenarnya tergantung jumlah chat. Server Huzro sudah termasuk lisensi."),
+                  "membeli satu paket kredit AI per bulan, paket Pro (Rp150.000) sampai Ultra (Rp375.000), harga ai.huzro.com 20 Desember 2026; "
+                  "pemakaian sebenarnya tergantung jumlah chat. Server Huzro sudah termasuk lisensi."),
          ("h2", "Yang tetap dipegang pemilik"),
          ("p", "Huzro membantu pekerjaan rutin, bukan menggantikan penilaian manusia. Keluhan pelanggan, refund, diskon, harga di luar "
                "daftar dan keputusan soal uang tetap kembali ke pemilik. Konten kreatif yang butuh selera merek juga sebaiknya tetap dicek pemilik."),
@@ -174,10 +174,10 @@ PROPOSAL = {
           [["Lisensi Huzro, promo akhir tahun", "Rp1.500.000 sekali bayar", "Seumur hidup, termasuk dukungan dan update aplikasi. Untuk pembelian sampai 15 Januari 2027"],
            ["Lisensi Huzro, harga normal", "Rp3.200.000 sekali bayar", "Berlaku setelah promo berakhir"],
            ["Server Huzro untuk WhatsApp", "Termasuk lisensi", "Akun dibuat saat aktivasi"],
-           ["Kredit AI (ai.huzro.com)", "Pro US$6,24 (250 juta kredit)\nMax US$9,37 (500 juta kredit)\nUltra US$14,99 (1 miliar kredit)",
-            "Bayar sesuai pemakaian, tanpa langganan, berlaku 30 hari. Harga Rupiah tampil saat bayar di ai.huzro.com. Boleh juga pakai API key AI sendiri"]],
+           ["Kredit AI (ai.huzro.com)", "Pro Rp150.000 (250 juta kredit)\nMax Rp225.000 (500 juta kredit)\nUltra Rp375.000 (1 miliar kredit)",
+            "Bayar sesuai pemakaian, tanpa langganan, berlaku 30 hari. Dengan model hemat, satu balasan sekitar Rp10 sampai Rp30"]],
           [28, 30, 42]),
-         ("note", "Harga kredit AI diambil dari ai.huzro.com pada 15 Desember 2026. Pembayaran lisensi lewat transfer bank atau USDT, "
+         ("note", "Harga kredit AI diambil dari ai.huzro.com pada 20 Desember 2026. Pembayaran lisensi lewat transfer bank atau USDT, "
                   "setelah Anda setuju lewat percakapan WhatsApp dengan tim Huzro."),
          ("h", "Setup tiga langkah"),
          ("p", "Pemilik usaha cukup melakukan tiga langkah, tanpa perlu mengurus server sendiri."),

@@ -45,7 +45,7 @@ COMPANY_EN = {
           [20, 20, 40, 20]),
          ("h2", "Requirements"),
          ("ul", ["An Android phone on Android 13 or newer, or a computer with Windows, macOS, Linux or SteamOS.",
-                 "An AI credit account at ai.huzro.com, or your own AI API key.",
+                 "An AI credit account at ai.huzro.com.",
                  "For WhatsApp through the server: an account on the Huzro server, created with an activation code."])],
         [("brk",),
          ("h2", "Three WhatsApp modes per number"),
@@ -153,17 +153,17 @@ PROPOSAL_EN = {
                    ("One phone, one screen", "Work that uses the phone screen is done one task at a time, so very high volume is better handled through the server or the official API.")])],
         [("brk",), ("h", "Huzro compared with hiring staff"),
          ("lead", "Hiring three staff for chats, social media and orders can cost about Rp121 million to Rp206 million a year. "
-                  "Huzro costs about Rp3.6 million to Rp4.8 million in the first year."),
+                  "Huzro costs about Rp3.3 million to Rp6 million in the first year."),
          ("table", ["Role Huzro can help with", "Monthly salary", "Yearly salary cost", "Source"],
           [["Chat admin / customer service\n(fresh graduate)", "Rp3,000,000 to Rp4,500,000", "Rp36 million to Rp54 million", "KantorKu, 31 May 2026"],
            ["Social media specialist\n(junior)", "Rp4,500,000 to Rp6,500,000", "Rp54 million to Rp78 million", "KantorKu, 21 May 2026"],
            ["Store admin / order checks\n(at least the minimum wage)", "Rp2,602,441 (NTT minimum wage) to Rp6,136,941 (Jakarta minimum wage)", "Rp31.2 million to Rp73.6 million", "Katadata, 2027 provincial minimum wages, 24 November 2026"],
            ["Three staff in total", "", "Rp121.2 million to Rp205.6 million", ""],
-           ["Huzro, first year", "Licence Rp1,500,000 + AI credit", "Rp3.6 million to Rp4.8 million", ""]],
+           ["Huzro, first year", "Licence Rp1,500,000 + AI credit", "Rp3.3 million to Rp6 million", ""]],
           [30, 26, 22, 22], "sum"),
          ("note", "Salary costs above are base pay for 12 months only, excluding the religious holiday bonus (THR), BPJS social insurance and other costs. "
-                  "Huzro's cost assumes the owner buys one AI credit pack a month, from Max (US$9.37) to Ultra (US$14.99), at Rp18,415 per US$ "
-                  "(15 December 2026); actual use depends on the number of chats. The Huzro server is included in the licence."),
+                  "Huzro's cost assumes the owner buys one AI credit pack a month, from Pro (Rp150,000) to Ultra (Rp375,000), ai.huzro.com prices on 20 December 2026; "
+                  "actual use depends on the number of chats. The Huzro server is included in the licence."),
          ("h2", "What stays with the owner"),
          ("p", "Huzro helps with routine work; it does not replace human judgement. Customer complaints, refunds, discounts, prices not on "
                "the list and decisions about money always go back to the owner. Creative content that needs a feel for the brand is best checked by the owner too."),
@@ -175,10 +175,10 @@ PROPOSAL_EN = {
           [["Huzro licence, year-end promotion", "Rp1,500,000, paid once", "Lifetime, including support and app updates. For purchases until 15 January 2027"],
            ["Huzro licence, normal price", "Rp3,200,000, paid once", "Applies after the promotion ends"],
            ["Huzro server for WhatsApp", "Included in the licence", "Account created at activation"],
-           ["AI credit (ai.huzro.com)", "Pro US$6.24 (250 million credits)\nMax US$9.37 (500 million credits)\nUltra US$14.99 (1 billion credits)",
-            "Pay for what you use, no subscription, valid 30 days. Rupiah prices are shown at checkout on ai.huzro.com. You can also use your own AI API key"]],
+           ["AI credit (ai.huzro.com)", "Pro Rp150,000 (250 million credits)\nMax Rp225,000 (500 million credits)\nUltra Rp375,000 (1 billion credits)",
+            "Pay for what you use, no subscription, valid 30 days. With a budget model a reply costs roughly Rp10 to Rp30"]],
           [28, 30, 42]),
-         ("note", "AI credit prices taken from ai.huzro.com on 15 December 2026. The licence is paid by bank transfer or USDT, "
+         ("note", "AI credit prices taken from ai.huzro.com on 20 December 2026. The licence is paid by bank transfer or USDT, "
                   "after you agree in a WhatsApp conversation with the Huzro team."),
          ("h", "Three-step setup"),
          ("p", "The business owner only needs three steps, with no server to manage."),
