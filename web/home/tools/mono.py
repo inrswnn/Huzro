@@ -87,4 +87,4 @@ def images(root: str) -> int:
 if __name__ == "__main__":
     total = sum(run(p) for p in sys.argv[1:])
     pics = sum(images(p) for p in sys.argv[1:] if os.path.isdir(p))
-    print("mono: files changed:", total, "· pictures turned light:", pics)
+    print("mono: files changed:", total, ", pictures turned light:", pics)

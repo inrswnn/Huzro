@@ -213,7 +213,7 @@
         return '<li data-id="' + (+r.id) + '"><div style="display:flex;align-items:center;gap:8px"><span class="dot"' + (awake ? '' : ' style="background:#9A9A97"') + '></span><b>' + esc(r.name) + '</b></div><div><p>' + esc(r.profession || '') + '</p><em>' + esc(HZ.w_at) + ' ' + esc(where[r.location_id] || '') + '</em></div>' +
           '<button type="button" class="btn sec2 talk" data-id="' + (+r.id) + '" data-name="' + esc(r.name) + '" data-prof="' + esc(r.profession || '') + '">' + esc(HZ.chat_btn) + '</button></li>';
       }).join('');
-      var dd = document.getElementById('wday'); if (dd && w.day) dd.textContent = '· ' + HZ.w_day + ' ' + w.day;
+      var dd = document.getElementById('wday'); if (dd && w.day) dd.textContent = ', ' + HZ.w_day + ' ' + w.day;
       recent = w.events || [];
     }).catch(function () { /* keep the server-rendered roster */ });
   }
@@ -287,7 +287,7 @@
           wait.remove();
           if (res.s === 200 && res.j.reply) {
             th.push({ role: 'resident', text: res.j.reply });
-            if (typeof res.j.left === 'number') document.getElementById('chat-left').textContent = '· ' + HZ.chat_left.replace('{k}', res.j.left);
+            if (typeof res.j.left === 'number') document.getElementById('chat-left').textContent = ', ' + HZ.chat_left.replace('{k}', res.j.left);
             if (who && who.id === id) bubble('them', res.j.reply);
           } else {
             th.pop();
