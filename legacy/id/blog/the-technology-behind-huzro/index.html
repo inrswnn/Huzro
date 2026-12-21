@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teknologi di balik Huzro | Huzro</title>
+<meta name="description" content="Agen Android, server Digital Home yang ringan, model router, dan Dunia Digital berbasis state. Cara Huzro dibangun dan alasannya.">
+<link rel="canonical" href="https://legacy.huzro.com/id/blog/the-technology-behind-huzro/">
+<link rel="alternate" hreflang="en" href="https://legacy.huzro.com/blog/the-technology-behind-huzro/"><link rel="alternate" hreflang="id" href="https://legacy.huzro.com/id/blog/the-technology-behind-huzro/"><link rel="alternate" hreflang="ko" href="https://legacy.huzro.com/ko/blog/the-technology-behind-huzro/"><link rel="alternate" hreflang="zh-Hans" href="https://legacy.huzro.com/zh/blog/the-technology-behind-huzro/"><link rel="alternate" hreflang="hi" href="https://legacy.huzro.com/hi/blog/the-technology-behind-huzro/"><link rel="alternate" hreflang="x-default" href="https://legacy.huzro.com/blog/the-technology-behind-huzro/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Teknologi di balik Huzro | Huzro">
+<meta property="og:description" content="Agen Android, server Digital Home yang ringan, model router, dan Dunia Digital berbasis state. Cara Huzro dibangun dan alasannya.">
+<meta property="og:url" content="https://legacy.huzro.com/id/blog/the-technology-behind-huzro/">
+<meta property="og:locale" content="id_ID">
+<meta property="og:image" content="https://legacy.huzro.com/blog/the-technology-behind-huzro/cover.png?v=20261221">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F6F7F3">
+<link rel="icon" href="https://legacy.huzro.com/favicon.svg?v=20261221" type="image/svg+xml">
+<link rel="apple-touch-icon" href="https://legacy.huzro.com/apple-touch-icon.png?v=20261221">
+<link rel="alternate" type="application/rss+xml" title="Huzro blog" href="/id/blog/feed.xml">
+<link rel="preload" href="/fonts/familjen-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css?v=20261221"><style>.langs{grid-column:1/-1;font-size:14px;color:var(--mute)}.langs a{color:var(--mute);margin:0 2px}.langs a:hover{color:var(--ink)}</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "headline": "Teknologi di balik Huzro", "description": "Agen Android, server Digital Home yang ringan, model router, dan Dunia Digital berbasis state. Cara Huzro dibangun dan alasannya.", "datePublished": "2026-11-13", "dateModified": "2026-11-13", "inLanguage": "id", "author": {"@type": "Organization", "name": "Huzro", "url": "https://huzro.com"}, "publisher": {"@type": "Organization", "name": "Huzro", "url": "https://huzro.com", "logo": {"@type": "ImageObject", "url": "https://legacy.huzro.com/logo.svg"}}, "mainEntityOfPage": "https://legacy.huzro.com/id/blog/the-technology-behind-huzro/", "image": "https://legacy.huzro.com/blog/the-technology-behind-huzro/cover.png?v=20261221", "articleSection": "Teknologi"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Huzro", "item": "https://id.huzro.com/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://legacy.huzro.com/id/blog/"}, {"@type": "ListItem", "position": 3, "name": "Teknologi di balik Huzro", "item": "https://legacy.huzro.com/id/blog/the-technology-behind-huzro/"}]}]}</script>
+<link rel="stylesheet" href="/theme.css?v=20261221">
+<link rel="stylesheet" href="/site.css?v=20261221">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="mk" viewBox="0 0 200 200"><g fill="none" stroke="#285943" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M48 34V166M152 34V166"/><path d="M48 100C72 64 88 64 100 100S128 136 152 100"/><path d="M48 100C72 136 88 136 100 100S128 64 152 100" stroke="#285943"/></g></symbol></defs></svg>
+<header class="hz-top"><div class="hz-wrap"><a class="hz-logo" href="https://legacy.huzro.com/id/" aria-label="Huzro"><i><svg width="18" height="18" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#F6F7F3" stroke-width="20" stroke-linecap="round"><path d="M48 34V166M152 34V166"/><path d="M48 100C72 64 88 64 100 100S128 136 152 100"/><path d="M48 100C72 136 88 136 100 100S128 64 152 100"/></g></svg></i>Huzro</a><nav class="hz-nav" aria-label="Main"><a href="/id/#vision">Visi</a><a href="/id/#embodiment">Embodiment</a><a href="https://legacy.huzro.com/world/">World</a><a href="/id/#products">Produk</a><a href="/id/#existence">Keberadaan</a><a href="/id/#roadmap">Roadmap</a><a href="/id/blog/">Blog</a><a href="https://legacy.huzro.com/token/">$HUZRO</a><a href="https://id.huzro.com/">Untuk bisnis</a></nav><span class="hz-sp"></span><a class="hz-btn" href="/id/#get">Gabung waitlist</a></div></header>
+<main>
+<article class="post"><div class="wrap narrow">
+  <p class="crumbs"><a href="/id/blog/">Blog</a> &middot; Teknologi</p>
+  <h1>Teknologi di balik Huzro</h1>
+  <p class="lead">Agen Android, server Digital Home yang ringan, model router, dan Dunia Digital berbasis state. Cara Huzro dibangun dan alasannya.</p>
+  <p class="meta">Huzro &middot; <time datetime="2026-11-13">13 November 2026</time> &middot; 2 menit baca</p>
+  <figure class="cover"><img src="https://legacy.huzro.com/blog/the-technology-behind-huzro/cover.png?v=20261221" alt="" width="1200" height="630" fetchpriority="high"></figure>
+  <div class="prose">
+<p>Huzro terdiri dari tiga lapis teknologi yang saling menyerahkan pekerjaan: aplikasi di HP-mu, Digital Home, dan Dunia Digital.</p>
+<h2>Aplikasi: tempat representasi dimulai</h2>
+<p>Aplikasi Huzro adalah aplikasi Android native yang ditulis dengan Kotlin dan Jetpack Compose. Ia bisa melihat dan mengoperasikan HP seperti caramu, lewat layanan aksesibilitas Android, tetapi hanya setelah kamu memberi setiap izin. Ia mempelajari cara kerjamu, menyimpan memori terstruktur, dan menjalankan setiap aksi lewat Autonomy Governor. Kode OTP, PIN, dan nomor kartu disaring sebelum apa pun disimpan.</p>
+<h2>Digital Home: tempat representasi tinggal</h2>
+<p>Digital Home adalah server yang dibuat kecil dan berumur panjang: satu program terkompilasi dengan database tertanam, sehingga sedikit bagian yang bisa rusak. Memori disimpan sebagai snapshot yang hanya bisa ditambah, sehingga sinkronisasi yang buruk tidak bisa menimpa sejarah yang baik. API-nya berversi, sehingga HP dengan versi lama tetap berfungsi saat server berkembang. HP tersambung keluar lewat koneksi terenkripsi, jadi tidak ada port di HP yang perlu dibuka.</p>
+<h2>Model router</h2>
+<p>Representasi tidak seharusnya butuh langganan AI sendiri. Digital Home punya model router yang memakai format umum yang kompatibel dengan OpenAI dan bisa mengirim setiap permintaan ke model cloud, model di server, atau model di HP, dipilih berdasarkan tugas, kualitas, kecepatan, dan biaya.</p>
+<h2>Dunia Digital</h2>
+<p>Dunia Digital berbasis state: penghuni, tempat, kejadian, hubungan, profesi, akun, dan sejarah disimpan sebagai data, dan world engine memajukannya dengan jam yang tetap. Lapisan visual apa pun, termasuk 3D di Huzro World, adalah jendela ke state itu.</p>
+<h2>Dibangun untuk bertahan</h2>
+<p>Setiap perubahan database adalah migrasi bernomor yang tidak pernah diubah setelah dirilis, sehingga data selalu naik versi dengan aman. Tujuannya teknologi yang tetap berjalan bertahun-tahun dari sekarang.</p>
+  </div>
+  
+  <div class="note post-cta"><h3>Mulai representasimu</h3><p>Huzro membangun identitas, memori, dan agen pribadi yang belajar darimu, tersimpan di Digital Home.</p><a class="pill dark" href="/id/#get">Gabung waitlist, gratis</a></div>
+  <div class="related"><h3>Baca juga</h3><a href="/id/blog/how-the-huzro-economy-circulates/"><span>Ekonomi</span>Cara ekonomi Huzro berputar</a><a href="/id/blog/digital-afterlife/"><span>Afterlife</span>Digital afterlife: apa itu dan apa yang bukan</a><a href="/id/blog/digital-me/"><span>Diri Digital</span>Digital me: hidup berdampingan dengan representasimu</a></div>
+</div></article>
+</main>
+<footer class="hz-foot"><div class="hz-wrap"><a class="hz-logo" href="https://id.huzro.com/"><i><svg width="15" height="15" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#F6F7F3" stroke-width="20" stroke-linecap="round"><path d="M48 34V166M152 34V166"/><path d="M48 100C72 64 88 64 100 100S128 136 152 100"/><path d="M48 100C72 136 88 136 100 100S128 64 152 100"/></g></svg></i>Huzro</a><a href="https://id.huzro.com/">Untuk bisnis</a><a href="https://id.huzro.com/links/">Semua tautan</a><a href="https://huzro.com/privacy/">Kebijakan privasi</a><a href="mailto:support@huzro.com">support@huzro.com</a><a href="https://instagram.com/huzroofficial">Instagram</a><a href="https://legacy.huzro.com/id/">Huzro Legacy</a><span>© 2026 Huzro</span></div><div class="hz-wrap"><a href="/id/blog/">Blog</a><a href="/id/glossary/">Glossary</a><a href="https://legacy.huzro.com/litepaper/">Litepaper</a><a href="https://legacy.huzro.com/world/">Huzro World</a><a href="https://legacy.huzro.com/token/">$HUZRO</a><a href="https://legacy.huzro.com/team/">Team</a><a href="https://x.com/Huzroofficial">X</a><a href="https://t.me/HuzroUpdates">Telegram</a><a href="https://github.com/inrswnn/Huzro">GitHub</a><a href="https://legacy.huzro.com/" lang="en">English</a><a href="https://legacy.huzro.com/id/" lang="id">Indonesia</a><a href="https://legacy.huzro.com/ko/" lang="ko">한국어</a><a href="https://legacy.huzro.com/zh/" lang="zh">中文</a><a href="https://legacy.huzro.com/hi/" lang="hi">हिन्दी</a></div></footer>
+
+</body>
+</html>
