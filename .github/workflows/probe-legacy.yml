@@ -1,0 +1,30 @@
+name: Probe legacy move (temporary)
+on:
+  push:
+    branches: [legacy-probe]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Pages projects and their domains
+        run: |
+          api=https://api.cloudflare.com/client/v4
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          curl -sS -H "$auth" "$api/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects" | jq '{success, errors, projects: [.result[]? | {name, subdomain, domains}]}'
+          for p in huzro sekar legacy; do echo "== $p"; curl -sS -H "$auth" "$api/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$p/domains" | jq -c '{success, d: [.result[]? | {name, status}]}'; done
+      - name: How hosts answer
+        run: |
+          for u in https://huzro.com/legacy/ https://huzro.com/id/legacy/ https://id.huzro.com/ https://id.huzro.com/legacy/ https://ko.huzro.com/legacy/ https://huzro.com/world/ https://huzro.com/token/ https://legacy.huzro.com/ https://sekar.huzro.com/ https://www.huzro.com/ https://huzro.com/legacy ; do
+            echo "== $u"; curl -sS -o /tmp/b -D - --max-time 20 "$u" | grep -iE '^(HTTP|location|server|cf-ray|x-)' ; grep -o '<title>[^<]*' /tmp/b | head -1
+          done
+      - name: CORS for legacy.huzro.com on the API
+        run: |
+          for o in https://huzro.com https://legacy.huzro.com https://id.huzro.com; do
+            for p in /api/public/waitlist /api/public/world/chat; do
+              echo "== $o $p"; curl -sS -o /dev/null -D - -X OPTIONS "https://api.huzro.com$p" -H "Origin: $o" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type" | grep -iE "^HTTP|access-control" || true
+            done
+            echo "== GET world $o"; curl -sS -o /dev/null -D - "https://api.huzro.com/api/public/world" -H "Origin: $o" | grep -iE "^HTTP|access-control-allow-origin" || true
+          done
