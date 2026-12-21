@@ -1,10 +1,11 @@
 """Film the "how it works" video for the business page: python3 film.py id  (or en).
 
-The screens are the official app screenshots from the huzro-app CI artifact "huzro-screenshots"
-(branch feat/employee-jobdesks), put in img/ as described in film.html; they are not kept in this repo.
+The screens are rendered from the Huzro desktop and phone apps with sample data (scratch screenshot tests in the
+huzro-app repo) and put in img/ as dk_manajer_<lang>.jpg, dk_tim_<lang>.jpg, dk_laporan_<lang>.jpg (1920x1200) and
+hp_setujui_<lang>.jpg (1233x2673); they are not kept in this repo.
 
 Steps film.html's clock frame by frame (30 fps), then encodes huzro-business-<lang>.mp4 next to this file.
-Upload the mp4 and a poster frame (ffmpeg -ss 9.95 -i X.mp4 -frames:v 1 -q:v 4 X.jpg) to /business/ on huzro.com.
+Upload the mp4 and a poster frame (ffmpeg -ss 16 -i X.mp4 -frames:v 1 -q:v 4 X.jpg) to /business/ on huzro.com.
 """
 import os, shutil, subprocess, sys
 from playwright.sync_api import sync_playwright
