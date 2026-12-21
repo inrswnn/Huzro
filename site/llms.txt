@@ -1,6 +1,6 @@
 # Huzro
 
-> Huzro for business is an AI team that answers customer chats for small businesses. It runs on the owner's own computer (Windows, macOS, Linux or SteamOS desktop mode) and answers WhatsApp, Shopee, Tokopedia, TikTok Shop, Lazada and other seller centres in Chrome. The owner approves from an Android phone. Anything about money waits for the owner.
+> Huzro for business is an AI team that answers customer chats for businesses that sell through chat, from home shops to growing companies. It runs on the owner's own computer (Windows, macOS, Linux or SteamOS desktop mode) and answers WhatsApp, Shopee, Tokopedia, TikTok Shop, Lazada and other seller centres in Chrome. The owner approves from an Android phone. Anything about money waits for the owner.
 
 ## Huzro for business
 - What it does: the owner tells a Manager what the business needs; the Manager sets up AI team members, each with one job (for example answering WhatsApp, looking after the Shopee chat, or writing the evening report).
