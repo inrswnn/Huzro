@@ -16,7 +16,7 @@
 - All official links: https://huzro.com/links/
 
 ## Huzro Legacy (paused)
-Huzro Legacy, the Digital Representation Engine and Huzro World are paused. Their pages stay online: https://huzro.com/legacy/
+Huzro Legacy, the Digital Representation Engine and Huzro World are paused. Their pages stay online: https://legacy.huzro.com/
 - Source: https://github.com/inrswnn/Huzro
 
 ## Contact
