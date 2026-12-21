@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Huzro dApp: your $HUZRO and the Existence &amp; Community Fund</title>
+<meta name="description" content="Connect a Solana wallet to see your $HUZRO, verify the token on-chain and support the Huzro Existence & Community Fund. Your wallet signs everything.">
+<link rel="canonical" href="https://legacy.huzro.com/app/">
+<meta name="theme-color" content="#F6F7F3">
+<link rel="icon" href="/favicon.svg?v=20261221" type="image/svg+xml">
+<link rel="stylesheet" href="/tool.css?v=20261221">
+<link rel="stylesheet" href="/theme.css?v=20261221">
+<link rel="stylesheet" href="/site.css?v=20261221">
+</head>
+<body><header class="hz-top"><div class="hz-wrap"><a class="hz-logo" href="https://legacy.huzro.com/" aria-label="Huzro"><i><svg width="18" height="18" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#F6F7F3" stroke-width="20" stroke-linecap="round"><path d="M48 34V166M152 34V166"/><path d="M48 100C72 64 88 64 100 100S128 136 152 100"/><path d="M48 100C72 136 88 136 100 100S128 64 152 100"/></g></svg></i>Huzro</a><nav class="hz-nav" aria-label="Main"><a href="https://huzro.com/">For business</a></nav><span class="hz-sp"></span><a class="hz-btn" href="https://legacy.huzro.com/#get">Join the waitlist</a></div></header>
+<div class="wrap">
+  <nav class="top"><a class="brand" href="/"><img src="/favicon.svg" alt="">Huzro</a><span class="sp"></span><a class="l" href="/token/">Token</a><a class="l" href="/world/">World</a></nav>
+  <h1>Your $HUZRO</h1>
+  <p class="sub">Connect a Solana wallet to see your balance and support the Existence &amp; Community Fund. Your wallet signs every transaction. This page never asks for a seed phrase or private key.</p>
+
+  <div class="card">
+    <div class="row"><button id="connect">Connect wallet</button><span class="fine">Phantom, Solflare or Backpack</span></div>
+    <table class="kv" id="mine" hidden style="margin-top:18px">
+      <tr><td>Wallet</td><td id="who">-</td></tr>
+      <tr><td>SOL</td><td id="sol">-</td></tr>
+      <tr><td>$HUZRO</td><td id="huz">-</td></tr>
+      <tr><td>USDC</td><td id="usdc">-</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:22px;margin:0 0 6px;letter-spacing:-.02em">Support the Existence &amp; Community Fund</h2>
+    <p class="sub" style="margin-bottom:16px">The fund keeps representations at rest or preserved when they run low on resources, never erased. Support goes straight to the fund's wallet on Solana and is visible to anyone.</p>
+    <table class="kv">
+      <tr><td>Fund wallet</td><td id="fund">-</td></tr>
+      <tr><td>Fund holds</td><td id="fundBal">-</td></tr>
+    </table>
+    <div class="row" style="margin-top:16px"><input class="amt" id="amt" inputmode="decimal" placeholder="Amount" autocomplete="off"><select id="cur" aria-label="Currency"><option>HUZRO</option><option>USDC</option></select></div>
+    <label class="ack"><input type="checkbox" id="ack"> I understand support is a gift. It does not buy ownership, a return or any promise about price.</label>
+    <button id="send" disabled>Send support</button>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:22px;margin:0 0 10px;letter-spacing:-.02em">Check the token yourself</h2>
+    <table class="kv">
+      <tr><td>Mint address</td><td id="mint">Reading from Solana…</td></tr>
+      <tr><td>Total supply</td><td id="supply">-</td></tr>
+      <tr><td>Mint authority</td><td id="mintAuth">-</td></tr>
+      <tr><td>Freeze authority</td><td id="freezeAuth">-</td></tr>
+    </table>
+    <p class="fine" style="margin-top:12px">Anyone can create a token with a similar name. The only $HUZRO is the mint published on huzro.com/token. Crypto assets can lose value.</p>
+  </div>
+</div>
+<script src="/app/app.js?v=20261115a"></script>
+
+
+
+<footer class="hz-foot"><div class="hz-wrap"><a class="hz-logo" href="https://huzro.com/"><i><svg width="15" height="15" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#F6F7F3" stroke-width="20" stroke-linecap="round"><path d="M48 34V166M152 34V166"/><path d="M48 100C72 64 88 64 100 100S128 136 152 100"/><path d="M48 100C72 136 88 136 100 100S128 64 152 100"/></g></svg></i>Huzro</a><a href="https://huzro.com/">For business</a><a href="https://huzro.com/links/">All links</a><a href="https://huzro.com/privacy/">Privacy policy</a><a href="mailto:support@huzro.com">support@huzro.com</a><a href="https://instagram.com/huzroofficial">Instagram</a><a href="https://legacy.huzro.com/">Huzro Legacy</a><span>© 2026 Huzro</span></div><div class="hz-wrap"><a href="/blog/">Blog</a><a href="/glossary/">Glossary</a><a href="https://legacy.huzro.com/litepaper/">Litepaper</a><a href="https://legacy.huzro.com/world/">Huzro World</a><a href="https://legacy.huzro.com/token/">$HUZRO</a><a href="https://legacy.huzro.com/team/">Team</a><a href="https://x.com/Huzroofficial">X</a><a href="https://t.me/HuzroUpdates">Telegram</a><a href="https://github.com/inrswnn/Huzro">GitHub</a><a href="https://legacy.huzro.com/" lang="en">English</a><a href="https://legacy.huzro.com/id/" lang="id">Indonesia</a><a href="https://legacy.huzro.com/ko/" lang="ko">한국어</a><a href="https://legacy.huzro.com/zh/" lang="zh">中文</a><a href="https://legacy.huzro.com/hi/" lang="hi">हिन्दी</a></div></footer></body>
+</html>
