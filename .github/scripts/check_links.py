@@ -35,7 +35,7 @@ with cf.ThreadPoolExecutor(8) as ex:
             if st != 200 or urlsplit(final).hostname not in OURS: continue
             for m in LINK.finditer(body):
                 v = html.unescape(next(g for g in m.groups() if g)).strip()
-                if v.startswith(('mailto:', 'tel:', 'data:', 'javascript:', '#', '{')): continue
+                if v.startswith(('/cdn-cgi/', 'mailto:', 'tel:', 'data:', 'javascript:', '#', '{')): continue
                 a = urldefrag(urljoin(final, v))[0]
                 sp = urlsplit(a)
                 if sp.scheme not in ('http', 'https') or sp.hostname not in OURS: continue
