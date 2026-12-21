@@ -93,6 +93,35 @@ jobs:
             "$api/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT/domains" \
             | jq '.result[]? | {name, status, verification: .verification_data.status, validation: .validation_data.status}'
           echo "sekar.huzro.com did not show the site within 10 minutes. Run this workflow again in a few minutes."; exit 1
+      - name: Check links on sekar.huzro.com
+        run: |
+          python3 - <<'PY'
+          import re, sys, urllib.request, urllib.parse, html
+          base = "https://sekar.huzro.com/"
+          def get(u, method="GET"):
+              r = urllib.request.Request(u, method=method, headers={"User-Agent": "huzro-linkcheck"})
+              with urllib.request.urlopen(r, timeout=25) as f:
+                  return f.status, f.read() if method == "GET" else b""
+          bad, seen = [], set()
+          for page in ["", "404.html"]:
+              _, body = get(base + page)
+              for u in re.findall(r'(?:href|src)="([^"]+)"', body.decode("utf-8", "replace")):
+                  u = html.unescape(u)
+                  if u.startswith(("#", "mailto:", "tel:", "data:", "javascript:")): continue
+                  full = urllib.parse.urljoin(base + page, u).split("#")[0]
+                  if full in seen: continue
+                  seen.add(full)
+                  try:
+                      code, _ = get(full)
+                  except Exception as e:
+                      code = getattr(e, "code", str(e))
+                  print(code, full)
+                  if code != 200:
+                      if urllib.parse.urlparse(full).hostname.endswith("huzro.com"): bad.append(full)
+                      else: print("  (outside site, not counted)")
+          print(f"{len(seen)} links checked, {len(bad)} broken")
+          sys.exit(1 if bad else 0)
+          PY
       - name: Check the sign-up form can reach the API
         continue-on-error: true
         run: |
