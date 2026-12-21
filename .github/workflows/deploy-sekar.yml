@@ -52,20 +52,34 @@ jobs:
           else
             echo "$HOST is already attached."
           fi
-      - name: Add the DNS record (skipped if it exists)
+      - name: Point sekar.huzro.com at the project (skipped if it already does)
         run: |
           api=https://api.cloudflare.com/client/v4
           auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          # The project's own address is not always sekar.pages.dev (that name can be taken), so read it.
+          target=$(curl -fsS -H "$auth" "$api/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT" | jq -r '.result.subdomain // empty')
+          if [ -z "$target" ]; then echo "Could not read the project's pages.dev address."; exit 1; fi
+          echo "Project address: $target"
           zone=$(curl -fsS -H "$auth" "$api/zones?name=$ZONE" | jq -r '.result[0].id // empty')
           if [ -z "$zone" ]; then echo "Zone $ZONE not found for this token."; exit 1; fi
-          count=$(curl -fsS -H "$auth" "$api/zones/$zone/dns_records?name=$HOST" | jq -r '.result | length')
-          if [ "$count" = "0" ]; then
-            curl -sS -X POST -H "$auth" -H "Content-Type: application/json" "$api/zones/$zone/dns_records" \
-              --data "{\"type\":\"CNAME\",\"name\":\"sekar\",\"content\":\"$PROJECT.pages.dev\",\"proxied\":true,\"ttl\":1}" \
-              | jq '{success, errors, type: .result.type, content: .result.content, proxied: .result.proxied}'
-          else
-            curl -fsS -H "$auth" "$api/zones/$zone/dns_records?name=$HOST" | jq '.result[] | {type, content, proxied}'
+          list=$(curl -sS -H "$auth" "$api/zones/$zone/dns_records?name=$HOST")
+          if [ "$(echo "$list" | jq -r '.success')" != "true" ]; then
+            echo "Cloudflare refused to read DNS records for $ZONE:"; echo "$list" | jq '.errors'
+            echo "The API token needs the permission Zone, DNS, Edit on $ZONE."; exit 1
           fi
+          rec=$(echo "$list" | jq -c '.result[0] // empty')
+          body="{\"type\":\"CNAME\",\"name\":\"sekar\",\"content\":\"$target\",\"proxied\":true,\"ttl\":1}"
+          if [ -z "$rec" ]; then
+            echo "Adding CNAME sekar to $target"
+            res=$(curl -sS -X POST -H "$auth" -H "Content-Type: application/json" "$api/zones/$zone/dns_records" --data "$body")
+          elif [ "$(echo "$rec" | jq -r '.type + " " + .content + " " + (.proxied|tostring)')" != "CNAME $target true" ]; then
+            echo "Fixing the record: $(echo "$rec" | jq -c '{type, content, proxied}') to CNAME $target"
+            res=$(curl -sS -X PUT -H "$auth" -H "Content-Type: application/json" "$api/zones/$zone/dns_records/$(echo "$rec" | jq -r .id)" --data "$body")
+          else
+            echo "CNAME sekar already points to $target."; exit 0
+          fi
+          echo "$res" | jq '{success, errors, type: .result.type, content: .result.content, proxied: .result.proxied}'
+          [ "$(echo "$res" | jq -r .success)" = "true" ]
       - name: Check sekar.huzro.com shows the site
         run: |
           for i in $(seq 1 40); do
