@@ -104,10 +104,10 @@ jobs:
                   return f.status, f.read() if method == "GET" else b""
           bad, seen = [], set()
           for page in ["", "404.html"]:
-              _, body = get(base + page)
+              _, body = get(base + page + "?fresh=" + __import__("os").environ.get("GITHUB_RUN_ID", "0"))
               for u in re.findall(r'(?:href|src)="([^"]+)"', body.decode("utf-8", "replace")):
                   u = html.unescape(u)
-                  if u.startswith(("#", "mailto:", "tel:", "data:", "javascript:")): continue
+                  if u.startswith(("#", "mailto:", "tel:", "data:", "javascript:")) or "/cdn-cgi/" in u: continue  # cdn-cgi: Cloudflare's own email and analytics scripts
                   full = urllib.parse.urljoin(base + page, u).split("#")[0]
                   if full in seen: continue
                   seen.add(full)
