@@ -1,0 +1,42 @@
+/* Huzro: Pinus & Kertas, the app's colours, and two fonts: Geist for headings, Inter for the rest. Loaded after every page's own styles. */
+@font-face{font-family:"Geist";src:url(/fonts/geist-semibold.woff2) format("woff2");font-weight:600 700;font-display:swap}
+@font-face{font-family:"Geist";src:url(/fonts/geist-medium.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Inter";src:url(/fonts/inter-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Inter";src:url(/fonts/inter-medium.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Inter";src:url(/fonts/inter-semibold.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Inter";src:url(/fonts/inter-bold.woff2) format("woff2");font-weight:700;font-display:swap}
+
+html:root{
+  --char-0:#F6F7F3;--char-1:#FFFFFF;--char-2:#EDF0E9;--char-3:#D9DED6;
+  --silver-0:#202820;--silver-1:#545F56;--silver-2:#737C72;--silver-3:#9AA39A;
+  --ember:#285943;--ember-ink:#FFFFFF;--ember-soft:#E2ECE5;
+  --line:rgba(32,40,32,.12);--line2:rgba(32,40,32,.22);
+  --s-limited:#946000;
+  --bg:#F6F7F3;--bg2:#EDF0E9;--card:#FFFFFF;--paper:#FFFFFF;--ink:#202820;--ink2:#545F56;--sub:#545F56;--mute:#545F56;--dim:#737C72;--warn:#946000;
+}
+html:root{--ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari","Noto Sans KR","Noto Sans SC",sans-serif;
+  --read:var(--ui);--sans:var(--ui);--display:var(--ui);--text:var(--ui);--mono:var(--ui)}
+body,body *{font-family:var(--ui)!important}
+h1,h2,h3,h4,.h2,.brand{font-family:"Geist",var(--ui)!important;letter-spacing:-.03em}
+html,body{background:#F6F7F3;color:#202820}
+p{color:#545F56}
+::selection{background:#E2ECE5;color:#202820}
+:focus-visible{outline-color:#285943}
+a:hover{color:#285943}
+.nav,header.top{background:rgba(246,247,243,.9)!important;border-bottom:1px solid #D9DED6}
+.brand,.logo{color:#202820!important}
+.btn.pri,.pill.cta,.cta{background:#285943!important;color:#FFFFFF!important;border-color:#285943!important}
+.btn.sec2{border-color:rgba(32,40,32,.3)}
+html body .btn,html body .pill,html body .navcta,html body .cta,html body button{border-radius:12px!important}
+body:has(header.top) .panel,body:has(header.top) .card,body:has(header.top) .roster,body:has(header.top) .stage,body:has(header.top) .biz,body:has(header.top) dialog.chat{border-radius:16px!important}
+html body .inp,html body input,html body select,html body textarea,html body .chips span{border-radius:10px!important}
+header.top .btn{white-space:nowrap;min-height:40px;padding:0 16px;font-size:15px}
+@media (max-width:420px){header.top nav a{font-size:13px}}
+.btn.sec2:hover{border-color:#285943;color:#285943}
+.arsip{background:#F7EDD9;color:#5c3d00;font-size:15px;line-height:1.5;padding:12px 0;border-bottom:1px solid #ecd9b0}
+.arsip .wrap{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.arsip a{color:#285943;font-weight:600}
+footer.biz-foot{border-top:1px solid #D9DED6;padding:36px 0;color:#737C72;font-size:14px;background:#F6F7F3}
+footer.biz-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+footer.biz-foot a{color:#545F56}
+.wa-float{position:fixed;right:18px;bottom:18px;z-index:50;display:flex;align-items:center;gap:10px;padding:14px 20px;border-radius:999px;background:#285943;color:#fff!important;text-decoration:none;font-weight:600;box-shadow:0 10px 30px rgba(32,40,32,.25)}
