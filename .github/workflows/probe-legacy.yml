@@ -6,16 +6,16 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: CORS for legacy.huzro.com on the API
+      - name: Old Legacy addresses on huzro.com
         run: |
-          for o in https://huzro.com https://legacy.huzro.com https://legacy-e77.pages.dev; do
-            for p in /api/public/waitlist /api/public/world/chat; do
-              echo "== $o OPTIONS $p"; curl -sS -o /dev/null -D - -X OPTIONS "https://api.huzro.com$p" -H "Origin: $o" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type" | grep -iE "^HTTP|access-control" || true
-            done
-            echo "== $o GET /api/public/world"; curl -sS -o /dev/null -D - "https://api.huzro.com/api/public/world" -H "Origin: $o" | grep -iE "^HTTP|access-control-allow-origin" || true
+          for u in https://huzro.com/legacy https://huzro.com/legacy/ https://huzro.com/id/legacy/ https://id.huzro.com/legacy/ https://ko.huzro.com/legacy/ https://hi.huzro.com/legacy/ https://zh.huzro.com/legacy/ https://huzro.com/world/ https://huzro.com/token/ https://huzro.com/mint/ https://huzro.com/litepaper/ https://huzro.com/team/ https://huzro.com/glossary/ https://huzro.com/blog/ https://huzro.com/blog/autonomy-governor/ https://id.huzro.com/blog/ https://ko.huzro.com/blog/autonomy-governor/ https://zh.huzro.com/glossary/ https://huzro.com/app/ https://huzro.com/allocations.json https://huzro.com/token.json; do
+            r=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "$u")
+            loc=$(echo "$r" | cut -d' ' -f2)
+            fin=""; [ -n "$loc" ] && fin=$(curl -s -o /dev/null -L -w '%{http_code}' --max-time 20 "$loc")
+            echo "$r -> $fin   $u"
           done
-      - name: Some addresses today
+      - name: Business pages still on huzro.com
         run: |
-          for u in https://id.huzro.com/blog/ https://id.huzro.com/favicon.svg https://huzro.com/logo.svg https://legacy-e77.pages.dev/id/ https://legacy-e77.pages.dev/ko/blog/ https://legacy-e77.pages.dev/fonts/geist-medium.woff2; do
+          for u in https://huzro.com/ https://id.huzro.com/ https://huzro.com/business/ https://id.huzro.com/bisnis/ https://huzro.com/links/ https://huzro.com/privacy/ https://huzro.com/produk/sekar/ https://sekar.huzro.com/ https://legacy.huzro.com/ https://legacy.huzro.com/id/ https://legacy.huzro.com/world/ https://legacy.huzro.com/sitemap.xml; do
             echo "$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$u") $u"
           done
