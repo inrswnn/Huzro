@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://sekar.huzro.com/">
 <meta property="og:image" content="https://sekar.huzro.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/geist-semibold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -54,11 +54,11 @@ header{position:sticky;top:0;z-index:30;background:rgba(246,247,243,.92);backdro
 header .wrap{display:flex;align-items:center;gap:28px;height:70px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
 .brand b{font-family:var(--head);font-weight:600;font-size:22px;letter-spacing:-.03em}
-.brand small{font-size:12px;color:var(--dim);border-left:1px solid var(--line);padding-left:10px;margin-left:2px;line-height:1.2}
+.brand .logo{height:58px;width:auto;margin:0 -8px 0 -9px}.brand .logo.sm{height:46px;margin:-6px -7px}
 nav.main{display:flex;gap:24px;margin-left:auto}nav.main a{color:var(--sub);text-decoration:none;font-size:15px}nav.main a:hover{color:var(--pine)}
 header .btn{min-height:42px;padding:0 16px;font-size:15px}
 @media (max-width:960px){nav.main{display:none}header .btn{margin-left:auto}}
-@media (max-width:460px){.brand small{display:none}header .btn{padding:0 12px;font-size:14px}}
+@media (max-width:460px){.brand .logo{height:52px}header .btn{padding:0 12px;font-size:14px}}
 /* hero: a page from the shift book */
 .hero{position:relative;padding:64px 0 88px;background-image:repeating-linear-gradient(180deg,transparent 0,transparent calc(var(--rule) - 1px),rgba(40,89,67,.07) calc(var(--rule) - 1px),rgba(40,89,67,.07) var(--rule));}
 .hero:before{content:"";position:absolute;top:0;bottom:0;left:max(calc(50% - 590px + var(--pad) - 22px),10px);width:1px;background:rgba(148,96,0,.28)}
@@ -203,7 +203,6 @@ img{max-width:100%;height:auto;display:block}
 footer{border-top:1px solid var(--line);padding:36px 0 96px;font-size:14px;color:var(--dim)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
 footer a{color:var(--sub);text-decoration:none}footer a:hover{color:var(--pine)}
-footer .brand b{font-size:18px}
 /* whatsapp */
 .wa{position:fixed;right:18px;bottom:18px;z-index:40;display:flex;align-items:center;gap:10px;padding:13px 18px 13px 14px;border-radius:999px;background:var(--pine);color:#fff;border:0;font-weight:600;cursor:pointer;box-shadow:0 12px 30px rgba(32,40,32,.25);text-decoration:none}
 .wa:hover{background:var(--pine2)}
@@ -211,7 +210,7 @@ dialog{border:0;padding:0;border-radius:22px;width:min(460px,calc(100% - 24px));
 dialog::backdrop{background:rgba(32,40,32,.35)}
 .dlg{padding:28px}
 .dlg-h{display:flex;gap:14px;align-items:center;margin-bottom:14px}
-.dlg-h .av{width:48px;height:48px;border-radius:14px;background:var(--psoft);display:grid;place-items:center;flex:none}
+.dlg-h .av{width:48px;height:48px;border-radius:50%;overflow:hidden;flex:none}.dlg-h .av img{width:48px;height:48px}
 .dlg-h b{font-family:var(--head);font-size:20px;display:block;line-height:1.2}.dlg-h small{color:var(--dim);font-size:13px}
 .bubble{background:var(--soft);border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:15px;color:var(--ink);margin-bottom:18px}
 .dlg label{display:block;font-size:14px;color:var(--sub);margin:12px 0 6px}
@@ -227,7 +226,7 @@ dialog::backdrop{background:rgba(32,40,32,.35)}
 <body>
 <a class="skip" href="#isi">Langsung ke isi</a>
 <header><div class="wrap">
-<a class="brand" href="/" aria-label="Sekar, beranda"><svg width="34" height="34" viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="46" fill="#285943"/><g fill="none" stroke="#F6F7F3" stroke-width="14" stroke-linejoin="round"><path d="M100 96C76 76 78 50 100 36C122 50 124 76 100 96Z"/><path transform="rotate(90 100 100)" d="M100 96C76 76 78 50 100 36C122 50 124 76 100 96Z"/><path transform="rotate(180 100 100)" d="M100 96C76 76 78 50 100 36C122 50 124 76 100 96Z"/><path transform="rotate(270 100 100)" d="M100 96C76 76 78 50 100 36C122 50 124 76 100 96Z"/></g></svg><b>Sekar</b><small>dari Huzro</small></a>
+<a class="brand" href="/" aria-label="Sekar by Huzro, beranda"><img class="logo" src="/img/logo/sekar-logo-horizontal.png" width="857" height="420" alt="Sekar by Huzro" fetchpriority="high"></a>
 <nav class="main" aria-label="Menu utama"><a href="#kenalan">Kenalan</a><a href="#kerja">Cara kerja</a><a href="#harga">Harga</a><a href="#unduh">Unduh</a><a href="#tanya">Tanya jawab</a></nav>
 <a class="btn pri" href="#wa" data-wa>Chat di WhatsApp</a>
 </div></header>
@@ -385,7 +384,7 @@ dialog::backdrop{background:rgba(32,40,32,.35)}
 </main>
 
 <footer><div class="wrap">
-<a class="brand" href="/"><svg width="26" height="26" viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="46" fill="#285943"/><g fill="none" stroke="#F6F7F3" stroke-width="14" stroke-linejoin="round"><path d="M100 96C76 76 78 50 100 36C122 50 124 76 100 96Z"/><path transform="rotate(90 100 100)" d="M100 96C76 76 78 50 100 36C122 50 124 76 100 96Z"/><path transform="rotate(180 100 100)" d="M100 96C76 76 78 50 100 36C122 50 124 76 100 96Z"/><path transform="rotate(270 100 100)" d="M100 96C76 76 78 50 100 36C122 50 124 76 100 96Z"/></g></svg><b>Sekar</b></a>
+<a class="brand" href="/" aria-label="Sekar by Huzro, beranda"><img class="logo sm" src="/img/logo/sekar-logo-horizontal.png" width="857" height="420" alt="Sekar by Huzro" loading="lazy" decoding="async"></a>
 <a href="https://huzro.com/">Produk dari Huzro</a><a href="https://huzro.com/privacy/">Kebijakan privasi</a><a href="mailto:support@huzro.com">support@huzro.com</a><a href="https://instagram.com/huzroofficial">Instagram</a><span>© 2026 Huzro</span>
 </div></footer>
 
@@ -394,7 +393,7 @@ dialog::backdrop{background:rgba(32,40,32,.35)}
 <dialog id="wa" aria-labelledby="wa-t">
 <form class="dlg" id="wa-f" novalidate>
 <button class="x" type="button" data-close aria-label="Tutup">×</button>
-<div class="dlg-h"><span class="av"><svg width="30" height="30" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#285943" stroke-width="14" stroke-linejoin="round"><path d="M100 96C76 76 78 50 100 36C122 50 124 76 100 96Z"/><path transform="rotate(90 100 100)" d="M100 96C76 76 78 50 100 36C122 50 124 76 100 96Z"/><path transform="rotate(180 100 100)" d="M100 96C76 76 78 50 100 36C122 50 124 76 100 96Z"/><path transform="rotate(270 100 100)" d="M100 96C76 76 78 50 100 36C122 50 124 76 100 96Z"/></g></svg></span><div><b id="wa-t">Ngobrol di WhatsApp</b><small>Tim Huzro membalas di jam kerja</small></div></div>
+<div class="dlg-h"><span class="av"><img src="/img/logo/sekar-avatar-192.png" width="48" height="48" alt=""></span><div><b id="wa-t">Ngobrol di WhatsApp</b><small>Tim Huzro membalas di jam kerja</small></div></div>
 <div id="wa-body">
 <p class="bubble">Tinggalin nomor WhatsApp-mu. Tim Huzro yang chat kamu duluan buat jelasin Sekar dan jawab pertanyaanmu.</p>
 <label for="f-name">Nama kamu</label><input id="f-name" name="name" autocomplete="name" maxlength="80" required>
