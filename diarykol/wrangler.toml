@@ -1,6 +1,7 @@
 name = "diarykol"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_als"]
 
 [[d1_databases]]
 binding = "DB"
