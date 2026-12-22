@@ -101,7 +101,7 @@ func LoadConfig() Config {
 		c.DataKey = k
 	}
 	c.AccountQuotaMB = envInt("ACCOUNT_QUOTA_MB", 512)
-	c.ChatURL = strings.TrimRight(env([]string{"CHAT_URL"}, "https://router.classai.id/v1"), "/")
+	c.ChatURL = strings.TrimRight(env([]string{"CHAT_URL"}, "https://ai.huzro.com/v1"), "/")
 	c.ChatKey = env([]string{"CHAT_KEY"}, "")
 	c.ChatModel = env([]string{"CHAT_MODEL"}, "minimax-m2.7")
 	c.ChatDaily = envInt("CHAT_DAILY", 5)
