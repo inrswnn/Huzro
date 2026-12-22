@@ -60,20 +60,21 @@ class APILM:
     yes_prob asks all questions for one context in a single call (numbered list) and returns 1, 0 or 0.5 (unparsed).
     A file-locked limiter shares each key's request budget across processes; several keys (one per line) are used
     round-robin."""
-    URL = "https://router.classai.id/v1/chat/completions"
+    # The router's chat-completions address comes from LM_API_URL (for example https://ai.huzro.com/v1/chat/completions).
     PER_KEY_PER_MIN = 34  # the router also caps the account at 180 a minute
 
     def __init__(self, model):
         import os
         self.model = model
-        self.keys = [k.strip() for k in open(os.environ.get("CLASSAI_KEY_FILE", "/home/claude/.classai_key")) if k.strip()]
+        self.URL = os.environ["LM_API_URL"]
+        self.keys = [k.strip() for k in open(os.environ.get("LM_KEY_FILE", os.path.expanduser("~/.lm_api_key"))) if k.strip()]
         self.usage = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "failed": 0}
 
     def _slot(self):
         """Block until some key has a free slot in the last 60 s; return that key."""
         import fcntl, json as _j, time as _t
         while True:
-            with open("/tmp/classai_rate.lock", "a+") as f:
+            with open("/tmp/lm_api_rate.lock", "a+") as f:
                 fcntl.flock(f, fcntl.LOCK_EX)
                 f.seek(0)
                 try:
