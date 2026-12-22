@@ -86,7 +86,7 @@ ENV
 # Resident chat (1.5.0): visitors chat with the Digital World's residents on huzro.com.
 grep -q '^CHAT_MODEL=' /etc/huzro/huzro.env || cat >> /etc/huzro/huzro.env <<'ENV'
 # Chat with residents: OpenAI-compatible endpoint, key, model, and daily limits (per visitor, whole site)
-CHAT_URL=https://router.classai.id/v1
+CHAT_URL=https://ai.huzro.com/v1
 CHAT_KEY=
 CHAT_MODEL=minimax-m2.7
 CHAT_DAILY=5

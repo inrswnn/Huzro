@@ -6,7 +6,7 @@ Huzro Legacy only keeps what you give it. It does not read your screen, your not
 
 ## What it does
 - **Memories:** write memories in your own words (likes, beliefs, decisions, people, things never to do), or import a chat export from WhatsApp, Telegram or Discord. Only your own messages are kept as your words.
-- **Talk:** your digital self answers from what you kept, in your way of writing, and always says it is a representation. You choose the AI brain (OpenAI-compatible providers, ClassAI, OpenRouter, Together, Fireworks, Ollama and others) and enter your own API key, which is stored encrypted on the phone.
+- **Talk:** your digital self answers from what you kept, in your way of writing, and always says it is a representation. You choose the AI brain (OpenAI-compatible providers, Huzro AI, OpenRouter, Together, Fireworks, Ollama and others) and enter your own API key, which is stored encrypted on the phone.
 - **Identity snapshots:** signed, hash-chained snapshots of your profile, style and memories, built only from your own records. Passwords, codes, numbers, addresses, health, money and other people's private matters are left out.
 - **Guardians:** a representation is never activated because you go inactive. Your guardians must report your death, submit evidence and approve with their own keys; then a waiting period runs, during which you are notified and can cancel everything.
 - **Backup:** one file locked with a password you choose (PBKDF2 and AES-GCM), to move to a new phone.
