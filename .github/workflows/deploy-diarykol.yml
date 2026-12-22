@@ -102,7 +102,7 @@ jobs:
         run: |
           for i in $(seq 1 40); do
             body=$(curl -fsSL --max-time 20 "https://$HOST/?check=$GITHUB_RUN_ID" 2>/dev/null || true)
-            if echo "$body" | grep -q "portfolio, job"; then echo "Live: https://$HOST/ (try $i)"; exit 0; fi
+            if echo "$body" | grep -q "DiaryKOL by Huzro"; then echo "Live: https://$HOST/ (try $i)"; exit 0; fi
             echo "Not live yet (try $i), waiting 15 s"; sleep 15
           done
           api=https://api.cloudflare.com/client/v4
