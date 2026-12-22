@@ -1,0 +1,2 @@
+// Wakes Hyperpoint once a minute so alerts can ring while nobody has the page open. It holds no secret: the site itself decides what is due.
+export default { async scheduled(_event, _env, ctx) { ctx.waitUntil(fetch("https://hyperpoint.pages.dev/api/tick", { method: "POST", headers: { "x-tick": "1" } }).then((r) => r.body?.cancel()).catch(() => {})); }, fetch: () => new Response("Hyperpoint tick", { headers: { "content-type": "text/plain" } }) };

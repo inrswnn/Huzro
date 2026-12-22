@@ -1,0 +1,6 @@
+name = "hyperpoint-tick"
+main = "tick.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+[triggers]
+crons = ["* * * * *"]

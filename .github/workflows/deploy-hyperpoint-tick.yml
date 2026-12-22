@@ -1,0 +1,19 @@
+name: Deploy the Hyperpoint clock
+# A tiny scheduled Worker. Needs Workers Scripts Edit on the token; without it this fails and nothing else is affected.
+on:
+  push:
+    branches: [site-live]
+    paths:
+      - "hyperpoint-tick/**"
+      - ".github/workflows/deploy-hyperpoint-tick.yml"
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npx --yes wrangler@4 deploy
+        working-directory: hyperpoint-tick
