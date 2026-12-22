@@ -1,0 +1,8 @@
+name = "diarykol"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "diarykol-db"
+database_id = "aeba7e8d-8033-4c30-9b86-7adf03012921"

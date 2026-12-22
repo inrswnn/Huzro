@@ -1,0 +1,6 @@
+/aset/*
+  Cache-Control: public, max-age=31536000, immutable
+  X-Content-Type-Options: nosniff
+/aset/app
+  ! Cache-Control
+  Cache-Control: no-cache
