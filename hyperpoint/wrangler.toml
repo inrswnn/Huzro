@@ -6,3 +6,8 @@ compatibility_date = "2026-12-01"
 binding = "DB"
 database_name = "hyperpoint-db"
 database_id = "591d7c50-2d8c-4835-9a53-a7b4703938a9"
+
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "Room"
+script_name = "hyperpoint-room"
