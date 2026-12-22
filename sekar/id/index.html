@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sekar: Manajer AI untuk chat usahamu, dari Huzro</title>
+<meta name="description" content="Sekar menyusun tim AI di komputermu yang membalas chat WhatsApp, Shopee, Tokopedia, TikTok Shop dan Lazada siang malam. Kamu setujui dari HP. Rp1.500.000 sekali bayar sampai 15 Januari 2027.">
+<link rel="canonical" href="https://sekar.huzro.com/id/">
+<link rel="alternate" hreflang="en" href="https://sekar.huzro.com/"><link rel="alternate" hreflang="id" href="https://sekar.huzro.com/id/"><link rel="alternate" hreflang="x-default" href="https://sekar.huzro.com/">
+<meta name="theme-color" content="#F6F7F3">
+<meta property="og:site_name" content="Sekar dari Huzro">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Sekar: Manajer AI untuk chat usahamu">
+<meta property="og:description" content="Tim AI di komputermu yang membalas chat WhatsApp dan marketplace siang malam. Kamu setujui dari HP, urusan uang selalu nunggu kamu.">
+<meta property="og:url" content="https://sekar.huzro.com/id/">
+<meta property="og:image" content="https://sekar.huzro.com/og-id.png?v=20261222c">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/geist-semibold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-regular.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","@id":"https://sekar.huzro.com/#app","name":"Sekar","applicationCategory":"BusinessApplication","operatingSystem":"Windows, macOS, Linux, SteamOS, Android","url":"https://sekar.huzro.com/","inLanguage":"id","description":"Manajer AI yang menyusun tim AI di komputer pemilik usaha untuk membalas chat WhatsApp dan marketplace, dengan persetujuan dari HP.","isAccessibleForFree":false,"offers":{"@type":"Offer","price":"1500000","priceCurrency":"IDR","priceValidUntil":"2027-01-15","url":"https://sekar.huzro.com/#harga"},"brand":{"@type":"Brand","name":"Sekar"},"publisher":{"@type":"Organization","name":"Huzro","url":"https://huzro.com/"}}]}</script>
+<style>
+@font-face{font-family:"Geist";src:url(/fonts/geist-semibold.woff2) format("woff2");font-weight:600 700;font-display:swap}
+@font-face{font-family:"Geist";src:url(/fonts/geist-medium.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Inter";src:url(/fonts/inter-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Inter";src:url(/fonts/inter-medium.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Inter";src:url(/fonts/inter-semibold.woff2) format("woff2");font-weight:600 700;font-display:swap}
+:root{--bg:#F6F7F3;--card:#FFFFFF;--soft:#EDF0E9;--ink:#202820;--sub:#545F56;--dim:#737C72;--pine:#285943;--pine2:#1F4A37;--psoft:#E2ECE5;--line:#D9DED6;--line2:rgba(32,40,32,.2);--wait:#946000;--waitsoft:#F7EDD9;
+  --head:"Geist","Inter",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--pad:clamp(20px,4vw,56px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:var(--bg);scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}img,svg{display:block}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--pine);outline-offset:3px;border-radius:6px}
+::selection{background:var(--psoft);color:var(--ink)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--pine);color:#fff;padding:10px 16px;border-radius:10px;z-index:99}.skip:focus{left:8px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 var(--pad)}
+h1,h2,h3{font-family:var(--head);font-weight:600;margin:0;letter-spacing:-.035em;color:var(--ink)}
+p{margin:0;color:var(--sub)}
+.nb{white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid transparent;cursor:pointer;background:none;transition:background .15s,border-color .15s,transform .15s}
+.btn.pri{background:var(--pine);color:#fff}.btn.pri:hover{background:var(--pine2)}
+.btn.line{border-color:var(--line2);color:var(--ink)}.btn.line:hover{border-color:var(--pine);color:var(--pine)}
+.btn:active{transform:scale(.98)}
+.kicker{font:500 13px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--pine)}
+.h2{font-size:clamp(32px,4.4vw,56px);line-height:1.02;letter-spacing:-.045em;margin-top:14px}
+.h2 em{font-style:normal;color:var(--dim)}
+.sec{padding:92px 0;border-top:1px solid var(--line)}
+.sechead{display:grid;gap:18px;max-width:720px}
+.sechead p{font-size:18px}
+/* header */
+header{position:sticky;top:0;z-index:30;background:rgba(246,247,243,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:28px;height:70px}
+.brand{display:flex;flex:none;align-items:center;gap:10px;min-height:44px;text-decoration:none}
+.brand b{font-family:var(--head);font-weight:600;font-size:22px;letter-spacing:-.03em}
+.brand .logo{flex:none;height:58px;width:auto;max-width:none;margin:0 -8px 0 -9px}.brand .logo.sm{height:46px;margin:-6px -7px}
+.brand .icon{display:none;flex:none;width:40px;height:40px}header .brand b{display:none}
+nav.main{display:flex;gap:16px;margin-left:auto}nav.main a{padding:0 4px;display:inline-flex;align-items:center;min-height:44px;color:var(--sub);text-decoration:none;font-size:15px}nav.main a:hover{color:var(--pine)}
+/* phone menu */
+.menu{display:none;position:relative;margin-left:auto}
+.menu summary{list-style:none;display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 14px;border:1px solid var(--line2);border-radius:12px;font-weight:600;font-size:15px;cursor:pointer}
+.menu summary::-webkit-details-marker{display:none}
+.menu[open] summary{background:var(--psoft);border-color:var(--pine);color:var(--pine)}
+.menu nav{position:absolute;right:0;top:calc(100% + 8px);width:210px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 40px rgba(32,40,32,.14)}
+.menu nav a{display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:10px;text-decoration:none;font-weight:500}
+.menu nav a+a{border-top:1px solid var(--line);border-radius:0 0 10px 10px}.menu nav a:hover{color:var(--pine)}
+@media (max-width:960px){nav.main{display:none}.menu{display:block}}
+@media (max-width:640px){header .brand .logo{display:none}header .brand .icon,header .brand b{display:block}}
+/* hero: a page from the shift book */
+.hero{position:relative;padding:64px 0 88px;}
+.hgrid{display:grid;gap:56px;align-items:center}@media (min-width:1000px){.hgrid{grid-template-columns:1.15fr .85fr}}
+.h1{font-size:clamp(46px,6.4vw,88px);line-height:.95;letter-spacing:-.055em;margin-top:22px}
+.h1 span{display:block;color:var(--pine)}
+.lead{font-size:19px;line-height:1.6;max-width:560px;margin-top:24px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.promo{margin-top:22px;font-size:15px;color:var(--ink)}.promo b{color:var(--pine)}
+.promo s{color:var(--dim)}
+/* ID badge */
+.badge-wrap{position:relative;display:grid;justify-items:center;padding-top:34px}
+.strap{position:absolute;top:-64px;width:30px;height:110px;background:repeating-linear-gradient(135deg,var(--pine) 0 8px,#2f6a50 8px 16px);border-radius:0 0 6px 6px}
+@media (max-width:999px){.strap{top:-20px;height:66px}}
+.badge{position:relative;width:min(340px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 30px 60px rgba(32,40,32,.12),0 2px 4px rgba(32,40,32,.05);transform:rotate(2.2deg);transform-origin:50% -40px;animation:sway 7s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(2.2deg)}50%{transform:rotate(-1.2deg)}}
+.badge .clip{position:absolute;top:-9px;left:50%;margin-left:-26px;width:52px;height:16px;border-radius:6px;background:var(--soft);border:1px solid var(--line)}
+.badge .top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+.badge .face{margin:18px 0 16px;aspect-ratio:1/1;border-radius:16px;background:var(--psoft);display:grid;place-items:center}
+.badge .face svg{width:58%;height:auto}
+.badge h3{font-size:34px;letter-spacing:-.04em}
+.badge .role{color:var(--sub);font-size:15px;margin-top:2px}
+.badge dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:18px 0 0;padding-top:16px;border-top:1px dashed var(--line2);font-size:14px}
+.badge dt{color:var(--dim)}.badge dd{margin:0;color:var(--ink);font-weight:500}
+.ai-tag{display:inline-flex;align-items:center;gap:6px;background:var(--pine);color:#fff;font-size:12px;font-weight:600;letter-spacing:.06em;padding:4px 10px;border-radius:999px;text-transform:uppercase}
+.ai-tag i{width:6px;height:6px;border-radius:50%;background:#B9D7C5}
+@media (prefers-reduced-motion:reduce){.badge{animation:none}*{scroll-behavior:auto!important}}
+/* shift log */
+.log{margin-top:56px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.log-h{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:baseline;padding:20px 28px;border-bottom:1px solid var(--line);background:var(--soft)}
+.log-h b{font-family:var(--head);font-size:20px;letter-spacing:-.02em}.log-h span{font-size:14px;color:var(--dim)}
+.log ol{list-style:none;margin:0;padding:0}
+.log li{display:grid;grid-template-columns:72px 1fr auto;gap:18px;align-items:baseline;padding:18px 28px;border-bottom:1px solid var(--line);opacity:1;transition:opacity .5s,transform .5s}
+.log li:last-child{border-bottom:0}
+.js .log li.pre{opacity:0;transform:translateY(8px)}
+.log time{font-family:var(--head);font-weight:600;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+.log p{color:var(--ink)}.log p small{display:block;color:var(--dim);font-size:14px;margin-top:2px}
+.st{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap;background:var(--psoft);color:var(--pine)}
+.st.w{background:var(--waitsoft);color:var(--wait)}
+@media (max-width:640px){.log li{grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 16px}.log li p{grid-column:1/-1;grid-row:2;line-height:1.45}.log li p small{margin:0}.log time{font-size:16px}.log-h{padding:14px 16px;gap:2px 16px}}
+/* steps */
+.steps{display:grid;gap:0;margin:48px 0 0;padding:0;border-top:1px solid var(--ink)}
+.steps li{list-style:none;display:grid;grid-template-columns:90px 1fr;gap:24px;padding:30px 0;border-bottom:1px solid var(--line)}
+@media (min-width:900px){.steps li{grid-template-columns:120px 1fr 1fr;align-items:start}}
+.steps .n{font-family:var(--head);font-size:56px;line-height:.9;letter-spacing:-.05em;color:var(--pine)}
+.steps h3{font-size:26px;letter-spacing:-.03em}
+.steps p{font-size:16px}
+.steps ol{margin:0;padding:0}
+.quote{grid-column:2;margin-top:4px;background:var(--soft);border-radius:14px 14px 14px 4px;padding:12px 16px;color:var(--ink);font-size:15px;max-width:440px}
+@media (min-width:900px){.quote{grid-column:3;margin-top:0}}
+/* work list */
+.work{display:grid;gap:16px;margin-top:48px}@media (min-width:820px){.work{grid-template-columns:repeat(2,1fr)}}@media (min-width:1100px){.work{grid-template-columns:repeat(3,1fr)}}
+.job{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:12px}
+.job .ic{width:40px;height:40px;border-radius:10px;background:var(--psoft);display:grid;place-items:center}
+.job h3{font-size:20px;letter-spacing:-.02em}.job p{font-size:15px}
+/* facts above the questions */
+.spec{margin:0;border-top:1px solid var(--ink)}
+.spec div{display:grid;gap:2px 28px;padding:16px 0;border-bottom:1px solid var(--line)}
+@media (min-width:600px){.spec div{grid-template-columns:150px 1fr}}
+.spec dt{font-family:var(--head);font-weight:600;font-size:18px;letter-spacing:-.02em}
+.spec dd{margin:0;color:var(--sub)}.spec dd b{color:var(--ink);font-weight:600}
+.facts{display:grid;gap:28px 48px;margin-top:40px}@media (min-width:1000px){.facts{grid-template-columns:1fr 380px;align-items:stretch}}
+.facts .ph{display:flex;flex-direction:column}.facts .ph img{flex:1;min-height:0;aspect-ratio:16/9;object-fit:cover;object-position:50% 72%}
+/* price */
+.price{display:grid;gap:20px;margin-top:48px}@media (min-width:960px){.price{grid-template-columns:1.1fr .9fr}}
+.ticket{position:relative;background:var(--pine);color:#fff;border-radius:22px;padding:36px;overflow:hidden}
+.ticket:after{content:"";position:absolute;right:-60px;bottom:-60px;width:260px;height:260px;opacity:.12;background:url(/img/sekar-garis-kertas.png) center/contain no-repeat}
+.ticket .k{color:#B9D7C5}
+.ticket .amt{font-family:var(--head);font-weight:600;font-size:clamp(44px,6vw,72px);letter-spacing:-.05em;line-height:1;margin-top:14px;color:#fff}
+.ticket p{color:#DCE9E1;margin-top:10px}.ticket s{color:#B9D7C5}
+.ticket ul{list-style:none;padding:0;margin:26px 0 30px;display:grid;gap:10px}
+.ticket li{display:flex;gap:10px;color:#fff}.ticket li:before{content:"";flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;background:#F6F7F3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 12.5l3 3 7-7' fill='none' stroke='%23285943' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.ticket .btn{background:#F6F7F3;color:var(--pine)}.ticket .btn:hover{background:#fff}
+.packs{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px}
+.packs h3{font-size:22px}.packs>p{margin-top:8px;font-size:15px}
+.pk{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.pk:last-of-type{border-bottom:0}
+.pk b{font-family:var(--head);font-size:18px}.pk strong{font-family:var(--head);font-size:18px;text-align:right}
+.pk small{color:var(--dim);font-size:14px}
+/* compare */
+.calc{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px;display:grid;gap:28px}
+@media (min-width:960px){.calc{grid-template-columns:1fr 1fr;align-items:center}}
+.calc label{display:flex;justify-content:space-between;font-size:15px;color:var(--sub)}
+.calc label output{font-weight:600;color:var(--ink)}
+.calc input[type=range]{display:block;width:100%;height:44px;accent-color:var(--pine);margin:0 0 6px}
+.bars{display:grid;gap:14px}
+.bar{display:grid;gap:6px}.bar span{font-size:14px;color:var(--sub);display:flex;justify-content:space-between}.bar span b{color:var(--ink)}
+.bar i{display:block;height:14px;border-radius:999px;background:var(--line);transition:width .4s}
+.bar.s i{background:var(--pine)}
+.calc .note{font-size:14px;color:var(--dim)}
+/* devices */
+.dev{margin:28px 0 0;padding:0 0 0 20px;color:var(--sub)}
+.dev li{padding:4px 0 4px 4px}.dev li::marker{color:var(--pine)}.dev b{color:var(--ink);font-weight:600}
+@media (min-width:760px){.dev{columns:2;column-gap:56px;max-width:760px}.dev li{break-inside:avoid}}
+/* faq */
+.faq{margin-top:44px;border-top:1px solid var(--ink);max-width:860px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;padding:22px 0;font-family:var(--head);font-weight:600;font-size:19px;letter-spacing:-.02em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";color:var(--pine);font-size:24px;line-height:1}.faq details[open] summary:after{content:"−"}
+.faq details p{padding:0 0 22px;max-width:720px}
+/* photos */
+img{max-width:100%;height:auto;display:block}
+.badge .face{overflow:hidden;position:relative}
+.badge .face img{width:100%;height:100%;object-fit:cover}
+.badge .face .mark{position:absolute;right:10px;bottom:10px;width:40px;height:40px;border-radius:50%;overflow:hidden;box-shadow:0 4px 10px rgba(32,40,32,.22)}
+.badge .face .mark img{width:40px;height:40px;display:block}
+.intro{display:grid;gap:40px;align-items:end}@media (min-width:960px){.intro{grid-template-columns:1fr 1fr}}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.duo figure:nth-child(2){margin-top:48px}
+.ph{margin:0}.ph img{width:100%;border-radius:18px;border:1px solid var(--line);background:var(--soft)}
+.ph figcaption{font-size:13px;color:var(--dim);margin-top:10px;line-height:1.45}
+.ph.tall img{aspect-ratio:3/4;object-fit:cover}
+.fits{display:grid;gap:16px;margin-top:48px}
+.fits .lead-ph img{aspect-ratio:16/8;object-fit:cover}
+.fit-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.fit{margin:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.fit img{width:100%;aspect-ratio:3/4;object-fit:cover}
+.fit figcaption{padding:12px 14px 14px}.fit b{display:block;font-family:var(--head);font-weight:600;font-size:16px;letter-spacing:-.02em;color:var(--ink)}
+.fit span{font-size:13px;color:var(--sub);line-height:1.45;display:block;margin-top:2px}
+.job.pic{padding:0;overflow:hidden}.job.pic img{width:100%;aspect-ratio:4/3;object-fit:cover;border-bottom:1px solid var(--line)}
+.job.pic .in{padding:22px 26px 26px;display:flex;flex-direction:column;gap:10px}
+.feat-head{display:grid;gap:32px;align-items:end}@media (min-width:960px){.feat-head{grid-template-columns:1.1fr .9fr}}
+.feat-head .ph img{aspect-ratio:4/3;object-fit:cover}
+.then{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:40px;max-width:860px}
+.then figure{margin:0;position:relative}
+.then img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;border:1px solid var(--line)}
+.then .tag{position:absolute;top:12px;left:12px;background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink)}
+.then .tag.now{background:var(--pine);color:#fff}
+.then figcaption{font-size:14px;color:var(--sub);margin-top:10px;line-height:1.5}
+.close .wide{max-width:980px;margin:0 auto 48px}.close .wide img{width:100%;aspect-ratio:16/8;object-fit:cover;border-radius:22px;border:1px solid var(--line)}
+/* the shops: one row to swipe on phones and tablets */
+@media (max-width:899px){.fits{display:flex;gap:12px;margin:28px calc(var(--pad)*-1) 0;padding:0 var(--pad) 6px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--pad);-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.fits::-webkit-scrollbar{display:none}.fit-grid{display:contents}
+.fits>figure,.fit{flex:none;scroll-snap-align:start}.fits .lead-ph{width:min(300px,78vw)}.fits .lead-ph img,.fit img{height:200px;aspect-ratio:auto}.fit{width:184px}.fit img{object-position:50% 35%}}
+@media (max-width:819px){.sec,section.close{padding:64px 0}.sechead{gap:14px}
+.work{margin-top:28px;gap:0;border-top:1px solid var(--line)}
+.job{display:grid;grid-template-columns:40px 1fr;gap:4px 16px;padding:16px 0;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0}.job .ic{grid-row:1/3}.job h3{font-size:18px}.job p{line-height:1.5}
+.job.pic{grid-template-columns:92px 1fr;align-items:start;padding:16px 0;overflow:visible}.job.pic img{height:104px;margin-top:3px;aspect-ratio:auto;border:0;border-radius:12px}.job.pic .in{padding:0;gap:4px}}
+@media (max-width:640px){.sec,section.close{padding:39px 0}.sechead p{font-size:16px}.h2{font-size:30px;line-height:1.06;margin-top:10px}.sechead .kicker{font-size:13px}
+.hero{padding:36px 0 44px}.hgrid{gap:44px}.h1{margin-top:16px}.lead{font-size:17px;line-height:1.55;margin-top:18px}.hero .cta{margin-top:24px;flex-wrap:nowrap;gap:10px}.hero .cta .btn{padding:0 16px;white-space:nowrap}.promo{margin-top:16px}
+.badge-wrap{padding-top:26px}.badge{display:grid;grid-template-columns:84px 1fr;column-gap:16px;padding:16px 18px;border-radius:18px;width:100%;animation:none;transform:rotate(1.2deg)}
+.badge .top{grid-column:1/-1}.badge .face{grid-row:2/4;margin:12px 0 0;align-self:start}.badge .face .mark{display:none}.badge h3{font-size:28px;margin-top:12px;align-self:end;line-height:1.1}.badge .role{font-size:14px;margin:2px 0 0}
+.badge dl{grid-column:1/-1;margin:14px 0 0;padding-top:12px;gap:3px 14px}
+.log{margin-top:28px;border-radius:16px}.log li:nth-child(2){display:none}
+.intro{gap:24px}.duo{gap:12px}.duo figure:nth-child(2){margin-top:0}.ph figcaption{margin-top:8px}.duo .ph.tall img{aspect-ratio:1/1;object-position:50% 12%}
+.steps{margin-top:28px}.steps li{grid-template-columns:40px 1fr;gap:4px 12px;padding:18px 0}.steps .n{font-size:28px;line-height:1.1}.steps h3{font-size:20px;line-height:1.25;margin-bottom:4px}.steps p{font-size:15px;line-height:1.5}.quote{margin-top:6px;padding:10px 14px}
+.feat-head{gap:20px}.feat-head .ph img{aspect-ratio:16/8}
+.then{gap:10px;margin-top:24px}.then img{aspect-ratio:1/1;object-position:50% 30%}.then figcaption{font-size:13px;margin-top:8px}
+.price{gap:12px;margin-top:24px}.ticket,.packs,.calc{padding:22px 20px;border-radius:18px}.ticket ul{margin:16px 0 18px;gap:8px}.pk{grid-template-columns:auto 1fr auto;align-items:baseline;padding:11px 0}.pk small{grid-row:1;grid-column:2;font-size:13px}.pk strong{grid-column:3}.packs h3{letter-spacing:-.02em}.calc{margin-top:12px;gap:8px}.calc h3{font-size:19px!important}.calc h3+p{margin:4px 0 12px!important}
+.dev{margin-top:12px}.dev li{padding:1px 0 1px 4px}#unduh .cta{margin-top:18px}
+.facts{margin-top:24px;gap:20px}.facts .ph img{aspect-ratio:16/7}.spec div{padding:13px 0}.spec dt{font-size:17px}.spec dd{font-size:15px;line-height:1.5}.faq{margin-top:26px}.faq summary{padding:15px 0;font-size:17px}.faq details p{padding-bottom:16px}
+.close .wide{margin-bottom:28px}.close .wide img{aspect-ratio:16/9;border-radius:18px}.close .cta{margin-top:22px;flex-wrap:nowrap;gap:10px}.close .cta .btn{padding:0 13px;font-size:15px;white-space:nowrap}}
+@media (max-width:374px){.hero .cta .btn{padding:0 12px;font-size:15px}}
+/* closing */
+.close{padding:92px 0;border-top:1px solid var(--line);text-align:center}
+.close .h2{max-width:760px;margin:14px auto 0}
+.close .cta{justify-content:center}
+footer{border-top:1px solid var(--line);padding:28px 0 32px;font-size:14px;color:var(--dim)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center}
+footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--sub);text-decoration:none}footer a:hover{color:var(--pine)}
+/* whatsapp */
+/* shown once the hero is gone, hidden again at the closing section. Narrow screens get a bar of its own, wide ones use the empty margin, so it never sits on the text. */
+.wa-dock{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:8px var(--pad) calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);transform:translateY(100%);visibility:hidden;transition:transform .25s,visibility .25s}
+.wa-dock.on{transform:none;visibility:visible}
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border-radius:12px;background:var(--pine);color:#fff;font-weight:600;text-decoration:none}
+@media (min-width:1240px){.wa-dock{left:auto;right:14px;bottom:20px;padding:0;background:none;border:0;transform:translateY(90px)}.wa{width:54px;height:54px;box-shadow:0 12px 30px rgba(32,40,32,.2)}.wa span{display:none}}
+@media (min-width:1600px){.wa-dock{right:20px}.wa{width:auto;padding:0 18px 0 14px}.wa span{display:inline}}
+@media (prefers-reduced-motion:reduce){.wa-dock{transition:none}}
+.wa:hover{background:var(--pine2)}
+dialog{border:0;padding:0;border-radius:22px;width:min(460px,calc(100% - 24px));background:var(--card);color:var(--ink);box-shadow:0 40px 80px rgba(32,40,32,.3)}
+dialog::backdrop{background:rgba(32,40,32,.35)}
+.dlg{padding:28px}
+.dlg-h{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.dlg-h .av{width:48px;height:48px;border-radius:50%;overflow:hidden;flex:none}.dlg-h .av img{width:48px;height:48px}
+.dlg-h b{font-family:var(--head);font-size:20px;display:block;line-height:1.2}.dlg-h small{color:var(--dim);font-size:13px}
+.bubble{background:var(--soft);border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:15px;color:var(--ink);margin-bottom:18px}
+.dlg label{display:block;font-size:14px;color:var(--sub);margin:12px 0 6px}
+.dlg input,.dlg select{width:100%;min-height:46px;border:1px solid var(--line2);border-radius:10px;padding:0 14px;background:var(--bg)}
+.dlg input:focus,.dlg select:focus{outline:2px solid var(--pine);outline-offset:0;border-color:var(--pine)}
+.dlg .row{display:flex;gap:10px;margin-top:20px}
+.dlg .row .btn{flex:1}
+.err{color:#9A2D1F;font-size:14px;margin-top:12px}
+.hp{position:absolute;left:-9999px}
+.x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:18px;line-height:1}
+.lg{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;font-weight:600;font-size:15px;color:var(--sub);text-decoration:none}.lg:hover{color:var(--pine)}@media (max-width:960px){.lg{margin-left:auto}.menu{margin-left:0}}</style>
+</head>
+<body>
+<a class="skip" href="#isi">Langsung ke isi</a>
+<header><div class="wrap">
+<a class="brand" href="/id/" aria-label="Sekar by Huzro, beranda"><img class="logo" src="/img/logo/sekar-logo-horizontal.png" width="857" height="420" alt="Sekar by Huzro"><img class="icon" src="/img/logo/sekar-avatar-192.png" width="192" height="192" alt=""><b>Sekar</b></a>
+<nav class="main" aria-label="Menu utama"><a href="#kenalan">Kenalan</a><a href="#kerja">Cara kerja</a><a href="#harga">Harga</a><a href="#unduh">Unduh</a><a href="#tanya">Tanya jawab</a></nav>
+<a class="lg" href="/" hreflang="en" aria-label="English">EN</a>
+<details class="menu" id="menu"><summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>Menu</summary><nav aria-label="Menu ringkas"><a href="#kerja">Cara kerja</a><a href="#harga">Harga</a><a href="#tanya">Tanya jawab</a></nav></details>
+</div></header>
+
+<main id="isi">
+<section class="hero"><div class="wrap hgrid">
+<div>
+<p class="kicker">Automasi chat bisnis</p>
+<h1 class="h1">Kenalan sama Sekar.<span>Manajer AI usahamu.</span></h1>
+<p class="lead">Sekar menyusun tim AI di komputermu yang membalas chat WhatsApp, Shopee, Tokopedia, TikTok Shop dan Lazada siang malam. Kamu cukup setujui dari HP, dan urusan uang selalu nunggu kamu.</p>
+<div class="cta"><a class="btn pri" href="#wa" data-wa>Ngobrol di WhatsApp</a><a class="btn line" href="#harga">Lihat harga</a></div>
+<p class="promo">Promo sampai 15 Januari 2027: <b>Rp1.500.000 sekali bayar</b>, normalnya <s>Rp3.200.000</s>.</p>
+</div>
+<div class="badge-wrap" aria-label="Kartu identitas Sekar">
+<div class="strap" aria-hidden="true"></div>
+<div class="badge">
+<span class="clip" aria-hidden="true"></span>
+<div class="top"><span>Kartu staf</span><span class="ai-tag"><i></i>AI</span></div>
+<div class="face"><img src="/img/foto/08-avatar-sekar.webp" width="1024" height="1024" alt="Wajah Sekar, karakter AI berkemeja hijau sage dengan tali kartu staf" fetchpriority="high" decoding="async"><span class="mark" aria-hidden="true"><img src="/img/logo/sekar-avatar-192.png" width="40" height="40" alt="" decoding="async"></span></div>
+<h3>Sekar</h3>
+<p class="role">Manajer tim chat</p>
+<dl><dt>Jenis</dt><dd>AI, bukan manusia</dd><dt>Jam kerja</dt><dd>24 jam, selama komputermu nyala</dd><dt>Melapor ke</dt><dd>Kamu, lewat HP</dd></dl>
+</div>
+</div>
+</div>
+
+<div class="wrap">
+<div class="log" id="log">
+<div class="log-h"><b>Buku shift semalam</b><span>Contoh catatan Sekar di HP-mu</span></div>
+<ol>
+<li><time>21.14</time><p>Ayu membalas Budi di WhatsApp<small>“Ukuran L masih ada, Kak. Mau sekalian dicek ongkirnya?”</small></p><span class="st">Terkirim</span></li>
+<li><time>22.40</time><p>Bima menjawab 6 chat di Shopee<small>Stok, ukuran, dan jam kirim, semua dari daftar hargamu</small></p><span class="st">Beres</span></li>
+<li><time>23.05</time><p>Refund Rp185.000 untuk Budi<small>Soal uang, Sekar nunggu kamu</small></p><span class="st w">Menunggu kamu</span></li>
+<li><time>07.30</time><p>Laporan pagi dikirim ke HP-mu<small>48 chat dibalas, 3 butuh kamu, 0 gagal</small></p><span class="st">Siap dibaca</span></li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="sec" id="kenalan"><div class="wrap">
+<div class="intro"><div class="sechead"><p class="kicker">Kenalan</p><h2 class="h2">Sekar itu siapa? <em>Manajer AI, dan dia nggak pura-pura jadi orang.</em></h2>
+<p>Sekar adalah AI yang kamu ajak ngobrol di app. Kamu cerita soal usahamu, Sekar membagi kerjaan ke tim AI-nya, lalu tiap anggota tim menjaga satu jobdesk. Kalau ada yang tanya, Sekar dan timnya selalu mengaku AI.</p></div>
+<div class="duo"><figure class="ph tall"><img src="/img/foto/04-sekar-selfie.webp" width="756" height="1344" alt="Sekar melambaikan tangan menyapa pemilik usaha" loading="lazy" decoding="async"><figcaption>“Halo, aku Sekar, Manajer kamu.”</figcaption></figure><figure class="ph tall"><img src="/img/foto/10-sekar-tablet.webp" width="864" height="1152" alt="Sekar memegang tablet berisi daftar tugas tim" loading="lazy" decoding="async"><figcaption>Membagi kerjaan ke tim AI-nya.</figcaption></figure></div></div>
+<ol class="steps" id="kerja">
+<li><span class="n">01</span><div><h3>Ceritakan usahamu</h3><p>Kamu jualan apa, buka jam berapa, dan daftar harganya. Kirim lewat chat, foto, atau file Excel.</p></div><p class="quote">“Tolong balas chat WhatsApp dan Shopee ya, ramah, pakai daftar harga ini.”</p></li>
+<li><span class="n">02</span><div><h3>Sekar menyusun tim</h3><p>Tiap anggota tim dapat satu jobdesk, misalnya jaga WhatsApp, jaga chat Shopee, atau bikin laporan tiap malam.</p></div><p class="quote">“Siap. Ayu jaga WhatsApp, Bima jaga Shopee. Mereka tanya kamu dulu sebelum balas, ya.”</p></li>
+<li><span class="n">03</span><div><h3>Kamu setujui dari HP</h3><p>Setujui, ubah atau tolak balasan, jawab pertanyaan tim, jeda semua sekaligus, dan baca laporan harian. Kerjanya sendiri jalan di komputermu.</p></div><p class="quote">“Refund Rp185.000 untuk Budi nunggu persetujuanmu.”</p></li>
+</ol>
+</div></section>
+
+<section class="sec" id="cocok"><div class="wrap">
+<div class="sechead"><p class="kicker">Cocok untuk</p><h2 class="h2">Dari usaha rumahan sampai bisnis yang sudah besar. <em>Online maupun yang ada etalasenya.</em></h2></div>
+<div class="fits"><figure class="ph lead-ph"><img src="/img/foto/11-sekar-warung.webp" width="1344" height="756" alt="Sekar menemani pemilik warung mengecek pesanan di HP" loading="lazy" decoding="async"><figcaption>Dari warung, klinik, sampai toko online, Sekar menyesuaikan dengan cara usahamu melayani pelanggan.</figcaption></figure>
+<div class="fit-grid"><figure class="fit"><img src="/img/foto/12-skincare.webp" width="756" height="1344" alt="Penjual skincare mengemas pesanan di rumah" loading="lazy" decoding="async"><figcaption><b>Skincare online</b><span>Banyak tanya soal kulit, stok, dan pengiriman.</span></figcaption></figure><figure class="fit"><img src="/img/foto/13-katering.webp" width="756" height="1344" alt="Pemilik katering menyiapkan kotak makan" loading="lazy" decoding="async"><figcaption><b>Katering</b><span>Pesanan harian, menu, dan jam antar.</span></figcaption></figure><figure class="fit"><img src="/img/foto/14-laundry.webp" width="756" height="1344" alt="Pemilik laundry melipat pakaian di meja kasir" loading="lazy" decoding="async"><figcaption><b>Laundry</b><span>Cek status cucian dan jam jemput.</span></figcaption></figure><figure class="fit"><img src="/img/foto/15-kedai-kopi.webp" width="756" height="1344" alt="Barista kedai kopi mengecek HP di balik meja bar" loading="lazy" decoding="async"><figcaption><b>Kedai kopi</b><span>Menu, jam buka, dan pesanan antar.</span></figcaption></figure><figure class="fit"><img src="/img/foto/16-toko-bangunan.webp" width="756" height="1344" alt="Pemilik toko bangunan mengecek HP di antara karung semen" loading="lazy" decoding="async"><figcaption><b>Toko bangunan</b><span>Harga semen, cat, dan stok hari ini.</span></figcaption></figure><figure class="fit"><img src="/img/foto/17-percetakan.webp" width="756" height="1344" alt="Pemilik percetakan memeriksa hasil cetak di samping laptop" loading="lazy" decoding="async"><figcaption><b>Percetakan</b><span>Ukuran, bahan, dan kapan jadi.</span></figcaption></figure></div></div>
+</div></section>
+
+<section class="sec" id="fitur"><div class="wrap">
+<div class="feat-head"><div class="sechead"><p class="kicker">Fitur</p><h2 class="h2">Yang diurus tim Sekar. <em>Kamu urus usahanya.</em></h2></div>
+<figure class="ph"><img src="/img/foto/20-kemas-paket.webp" width="864" height="1152" alt="Tangan pemilik toko mengemas paket di samping HP yang menampilkan chat WhatsApp" loading="lazy" decoding="async"><figcaption>Kamu kemas paket, tim Sekar jaga chatnya.</figcaption></figure></div>
+<div class="work">
+<div class="job pic"><img src="/img/foto/22-toko-tutup.webp" width="864" height="1152" alt="HP di meja kasir toko yang sudah tutup, chat WhatsApp tetap dibalas" loading="lazy" decoding="async"><div class="in"><h3>Balas WhatsApp</h3><p>Tim membalas lewat WhatsApp-mu sendiri sebagai perangkat tertaut, jadi nomornya tetap sama dan nggak ada biaya per pesan dari WhatsApp.</p></div></div>
+<div class="job pic"><img src="/img/foto/02-ruang-packing.webp" width="756" height="1344" style="object-position:50% 46%" alt="Penjual online membaca chat pembeli di HP di antara paket yang siap dikirim" loading="lazy" decoding="async"><div class="in"><h3>Jaga chat marketplace</h3><p>Tim menjaga chat Shopee, Tokopedia, TikTok Shop dan Lazada di akun tokomu sendiri. Kata sandinya tetap cuma kamu yang pegang.</p></div></div>
+<div class="job pic"><img src="/img/foto/19-setujui-refund.webp" width="864" height="1152" alt="Tangan memegang HP dengan tombol untuk menyetujui refund" loading="lazy" decoding="async"><div class="in"><h3>Tanya dulu atau jalan sendiri</h3><p>Pilih buat tiap anggota tim: balasan nunggu persetujuanmu, atau langsung terkirim. Bisa diubah kapan aja.</p></div></div>
+<div class="job pic"><img src="/img/foto/26-cek-stok.webp" width="864" height="1152" alt="Tangan pemilik toko mencocokkan stok di rak dengan daftar harga" loading="lazy" decoding="async"><div class="in"><h3>Hafal harga dan stok</h3><p>Impor daftar harga dari Excel atau Google Sheets. Tim ngecek stok dulu sebelum jawab, dan cuma menjawab dari pengetahuan usahamu.</p></div></div>
+<div class="job pic"><img src="/img/foto/27-laporan-malam.webp" style="object-position:50% 34%" width="864" height="1152" alt="Pemilik usaha membaca laporan di HP pada malam hari di rumah" loading="lazy" decoding="async"><div class="in"><h3>Laporan harian</h3><p>Chat yang dibalas, yang butuh kamu, dan yang gagal, per anggota tim. Dikirim ke HP-mu.</p></div></div>
+<div class="job pic"><img src="/img/foto/28-setujui-toko.webp" style="object-position:50% 48%" width="864" height="1152" alt="Pemilik toko menyetujui balasan dari HP di depan tokonya" loading="lazy" decoding="async"><div class="in"><h3>Satu HP buat menyetujui</h3><p>App Android buat memantau, menyetujui, dan menjeda semua sekaligus. Kerjanya tetap di komputer.</p></div></div>
+</div>
+</div></section>
+
+<section class="sec" id="dulu"><div class="wrap">
+<div class="sechead"><p class="kicker">Dulu dan sekarang</p><h2 class="h2">Pembeli di depan, chat di HP. <em>Sekarang satu bisa ditinggal.</em></h2></div>
+<div class="then"><figure><span class="tag">Dulu</span><img src="/img/foto/07a-pasar-sibuk.webp" width="756" height="1344" alt="Pedagang di pasar kewalahan membalas chat sambil melayani pembeli" loading="lazy" decoding="async"><figcaption>Melayani pembeli sambil membalas chat satu per satu.</figcaption></figure><figure><span class="tag now">Sekarang</span><img src="/img/foto/07b-pasar-tenang.webp" width="756" height="1344" alt="Pedagang yang sama tenang melayani pembeli, chat dijaga tim Sekar" loading="lazy" decoding="async"><figcaption>Fokus ke pembeli di depan, chat dijaga tim Sekar.</figcaption></figure></div>
+</div></section>
+
+<section class="sec" id="harga"><div class="wrap">
+<div class="sechead"><p class="kicker">Harga</p><h2 class="h2">Bayar app-nya sekali. <em><span class="nb">AI-nya</span> sesuai pemakaian.</em></h2></div>
+<div class="price">
+<div class="ticket">
+<p class="kicker k">Promo sampai 15 Januari 2027</p>
+<p class="amt">Rp1.500.000</p>
+<p>Sekali bayar, seumur hidup. Normalnya <s>Rp3.200.000</s>.</p>
+<ul><li>App Sekar di komputermu, plus app HP buat menyetujui</li><li>Anggota tim sebanyak yang kamu perlu</li><li>Dukungan dan update app</li><li>Bayar lewat transfer bank atau USDT</li></ul>
+<a class="btn" href="#wa" data-wa>Mulai lewat WhatsApp</a>
+</div>
+<div class="packs">
+<h3>Paket AI di ai.huzro.com</h3>
+<p>Kredit AI dibeli terpisah, langsung dari app, dan tiap paket berlaku 30 hari. Usaha yang lagi sepi nggak makan kredit.</p>
+<div class="pk"><b>Pro</b><strong>Rp150.000</strong><small>250 juta kredit</small></div>
+<div class="pk"><b>Max</b><strong>Rp225.000</strong><small>500 juta kredit</small></div>
+<div class="pk"><b>Ultra</b><strong>Rp375.000</strong><small>1 miliar kredit</small></div>
+</div>
+</div>
+<div class="calc" aria-label="Bandingkan biaya">
+<div>
+<h3 style="font-size:22px">Bandingkan sama admin jaga chat</h3>
+<p style="margin:8px 0 24px;font-size:15px">Geser angkanya. Hitungannya per bulan.</p>
+<label for="c-chat">Chat per hari <output id="o-chat">100</output></label>
+<input type="range" id="c-chat" min="10" max="1000" step="10" value="100">
+<label for="c-gaji">Gaji satu admin per bulan <output id="o-gaji">Rp3.000.000</output></label>
+<input type="range" id="c-gaji" min="1000000" max="8000000" step="250000" value="3000000">
+</div>
+<div class="bars">
+<div class="bar"><span>Admin, 2 shift <b id="b-admin">Rp6.000.000</b></span><i id="i-admin" style="width:100%"></i></div>
+<div class="bar s"><span>Kredit AI Sekar <b id="b-ai">Rp150.000</b></span><i id="i-ai" style="width:3%"></i></div>
+<p class="note" id="c-note">Paket Pro cukup. App-nya balik modal dalam kurang dari sebulan.</p>
+</div>
+</div>
+</div></section>
+
+<section class="sec" id="unduh"><div class="wrap">
+<div class="sechead"><p class="kicker">Unduh</p><h2 class="h2">Satu tim, di semua perangkatmu.</h2><p>Setelah kamu bergabung, link unduhnya kami kirim lewat WhatsApp bersama panduan pemakaian.</p></div>
+<ul class="dev">
+<li><b>Windows</b>, installer .msi</li>
+<li><b>macOS</b>, installer .dmg</li>
+<li><b>Linux</b>, .deb atau portable</li>
+<li><b>SteamOS</b>, mode desktop</li>
+<li><b>Android 13 ke atas</b>, buat menyetujui</li>
+</ul>
+<div class="cta"><a class="btn pri" href="#wa" data-wa>Minta link unduh</a></div>
+</div></section>
+
+<section class="sec" id="tanya"><div class="wrap">
+<div class="sechead"><p class="kicker">Tanya jawab</p><h2 class="h2">Cara kerjanya, apa adanya.</h2></div>
+<div class="facts" id="spek"><dl class="spec">
+<div><dt>WhatsApp</dt><dd>Tersambung sebagai <b>perangkat tertaut</b> lewat server Huzro milikmu sendiri. Nomormu tetap sama.</dd></div>
+<div><dt>Komputer</dt><dd><b>Harus tetap menyala</b> supaya tim bisa kerja, dengan Google Chrome terpasang. HP cukup buat memantau dan menyetujui.</dd></div>
+<div><dt>Batas kirim</dt><dd>Bawaannya <b>8 pesan per menit</b> dan <b>120 pesan per jam</b>, biar ritmenya tetap wajar.</dd></div>
+<div><dt>Marketplace</dt><dd>Di <b>akun tokomu sendiri</b>. Kamu yang login, kata sandinya nggak pernah kami minta.</dd></div>
+</dl>
+<figure class="ph"><img src="/img/foto/18-laptop-malam.webp" width="864" height="1152" alt="Laptop menyala di meja kerja pada malam hari, tim Sekar tetap bekerja" loading="lazy" decoding="async"><figcaption>Malam hari, komputer tetap menyala dan tim tetap kerja.</figcaption></figure></div>
+<div class="faq">
+<details><summary>Sekar itu orang beneran?</summary><p>Bukan. Sekar adalah AI buatan Huzro yang berperan sebagai manajer timmu di app. Sekar dan timnya mengaku AI kalau ada pelanggan yang bertanya.</p></details>
+<details><summary>Bedanya sama chatbot WhatsApp apa?</summary><p>Chatbot biasanya butuh WhatsApp Business API, nomor terpisah, dan biaya per pesan. Sekar tersambung ke WhatsApp-mu sebagai perangkat tertaut lewat server Huzro milikmu, dan menjaga chat marketplace di akun tokomu sendiri. Nomor dan akunmu tetap sama.</p></details>
+<details><summary>Apa yang selalu nunggu persetujuanku?</summary><p>Pembayaran dan transfer, nomor rekening, harga, diskon, refund dan ongkir yang belum tercatat, kode, kata sandi dan PIN, juga apa pun yang nggak bisa dibatalkan.</p></details>
+<details><summary>Biaya AI-nya berapa?</summary><p>Tergantung banyaknya chat. AI-nya pakai kredit dari ai.huzro.com yang dibeli langsung dari app. Satu balasan sekitar Rp2 sampai Rp5, dan kebanyakan usaha cukup pakai paket Pro Rp150.000 untuk 30 hari.</p></details>
+<details><summary>Bayarnya gimana?</summary><p>Lewat transfer bank atau USDT. Setelah kamu chat kami di WhatsApp, kami jelasin cara kerjanya, dan kamu baru bayar kalau udah yakin.</p></details>
+<details><summary>Hubungannya sama Huzro apa?</summary><p>Huzro adalah perusahaan dan infrastrukturnya, termasuk server dan ai.huzro.com. Sekar adalah produk Huzro untuk automasi chat bisnis.</p></details>
+</div>
+</div></section>
+
+<section class="close"><div class="wrap">
+<figure class="wide"><img src="/img/foto/25-ruko-senja.webp" width="1344" height="756" alt="Deretan ruko saat senja" loading="lazy" decoding="async"></figure>
+<p class="kicker">Mulai malam ini</p>
+<h2 class="h2">Usahamu tetap jalan. <em>Kamu tetap bisa tidur.</em></h2>
+<div class="cta"><a class="btn pri" href="#wa" data-wa>Ngobrol di WhatsApp</a><a class="btn line" href="https://huzro.com/">Tentang Huzro</a></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+<a class="brand" href="/id/" aria-label="Sekar by Huzro, beranda"><img class="logo sm" src="/img/logo/sekar-logo-horizontal.png" width="857" height="420" alt="Sekar by Huzro" loading="lazy" decoding="async"></a>
+<a href="https://huzro.com/">Produk dari Huzro</a><a href="https://huzro.com/privacy/">Kebijakan privasi</a><a href="mailto:support@huzro.com">support@huzro.com</a><a href="https://instagram.com/huzroofficial">Instagram</a><span>© 2026 Huzro</span>
+</div></footer>
+
+<div class="wa-dock" id="wa-dock"><a class="wa" href="#wa" data-wa aria-label="Chat Sekar di WhatsApp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.6 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-.9-.8.9c-1-.4-1.8-1.2-2.2-2.2l.9-.8-.9-2z"/></svg><span>Chat di WhatsApp</span></a></div>
+
+<dialog id="wa" aria-labelledby="wa-t">
+<form class="dlg" id="wa-f" novalidate>
+<button class="x" type="button" data-close aria-label="Tutup">×</button>
+<div class="dlg-h"><span class="av"><img src="/img/logo/sekar-avatar-192.png" width="48" height="48" alt=""></span><div><b id="wa-t">Ngobrol di WhatsApp</b><small>Tim Huzro membalas di jam kerja</small></div></div>
+<div id="wa-body">
+<p class="bubble">Tinggalin nomor WhatsApp-mu. Tim Huzro yang chat kamu duluan buat jelasin Sekar dan jawab pertanyaanmu.</p>
+<label for="f-name">Nama kamu</label><input id="f-name" name="name" autocomplete="name" maxlength="80" required>
+<label for="f-wa">Nomor WhatsApp</label><input id="f-wa" name="wa" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="0812 3456 7890" required>
+<label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="120" required>
+<label for="f-type">Usahamu di bidang apa?</label><select id="f-type" name="type"><option>Toko online</option><option>Makanan dan minuman</option><option>Jasa atau klinik</option><option>Reseller atau dropshipper</option><option>Lainnya</option></select>
+<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p class="err" id="f-err" role="alert" hidden></p>
+<div class="row"><button class="btn pri" id="f-go" type="submit">Kirim</button></div>
+</div>
+<div id="wa-ok" hidden tabindex="-1"><p class="bubble" id="wa-okline">Makasih! Sebentar lagi tim Huzro chat kamu di WhatsApp.</p><div class="row"><button class="btn line" type="button" data-close>Tutup</button></div></div>
+</form>
+</dialog>
+
+<script>
+(function () {
+  document.documentElement.className = 'js';
+  // Set a WhatsApp number (like 6281234567890) to open a chat directly instead of the form.
+  var WA_NUMBER = '62895383413520';
+  var WA_TEXT = 'Halo, aku mau tahu soal Sekar.';
+  var API = 'https://api.huzro.com';
+  var dlg = document.getElementById('wa'), f = document.getElementById('wa-f');
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  [].forEach.call(document.querySelectorAll('[data-wa]'), function (a) {
+    if (WA_NUMBER) { a.href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(WA_TEXT); a.target = '_blank'; a.rel = 'noopener'; return; }
+    a.addEventListener('click', function (e) { if (!dlg.showModal) return; e.preventDefault(); dlg.showModal(); document.getElementById('f-name').focus(); });
+  });
+  [].forEach.call(document.querySelectorAll('[data-close]'), function (b) { b.addEventListener('click', function () { dlg.close(); }); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  // phone menu: close after a choice, a tap outside, or Escape
+  var menu = document.getElementById('menu');
+  document.addEventListener('click', function (e) { if (menu.open && (!menu.contains(e.target) || e.target.closest('nav'))) menu.open = false; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
+  // floating WhatsApp button: only between the hero and the closing section, which have their own
+  var dock = document.getElementById('wa-dock'), seen = [];
+  if ('IntersectionObserver' in window) {
+    var dio = new IntersectionObserver(function (es) {
+      es.forEach(function (x) { var i = seen.indexOf(x.target); if (x.isIntersecting && i < 0) seen.push(x.target); if (!x.isIntersecting && i >= 0) seen.splice(i, 1); });
+      dock.classList.toggle('on', !seen.length);
+    });
+    [].forEach.call(document.querySelectorAll('.hero,.close,body>footer'), function (el) { dio.observe(el); });
+  }
+  var err = document.getElementById('f-err'), go = document.getElementById('f-go');
+  function fail(msg, el) { err.textContent = msg; err.hidden = false; if (el) el.focus(); }
+  f.addEventListener('submit', function (e) {
+    e.preventDefault(); err.hidden = true;
+    var el = f.elements, name = el.name.value.trim(), wa = el.wa.value.trim(), email = el.email.value.trim();
+    if (!name) return fail('Namanya diisi dulu ya.', el.name);
+    if (!/^\+?[0-9]{8,15}$/.test(wa.replace(/[\s.()-]/g, ''))) return fail('Nomor WhatsApp-nya belum bener. Contohnya 0812 3456 7890.', el.wa);
+    if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) return fail('Email-nya kayaknya belum bener. Cek lagi ya.', el.email);
+    var body = { name: name, contact: email, phone: wa, platform: 'android', lang: 'id', country: '', reason: ('WA: ' + wa + '\nType: ' + el.type.value + '\nFrom: sekar.huzro.com').slice(0, 600), collaborate: false, skills: [], source: 'sekar-id', website: el.website.value };
+    go.disabled = true; go.textContent = 'Mengirim...';
+    fetch(API + '/api/public/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'omit' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
+      .then(function (res) {
+        go.disabled = false; go.textContent = 'Kirim';
+        if (res.s === 429) return fail('Udah banyak kiriman dari jaringan ini. Coba lagi sebentar lagi ya.');
+        if (res.s >= 400 || !res.j.ok) { var d = (res.j && (res.j.detail || res.j.error)) || ''; if (/phone|whatsapp/i.test(d)) return fail('Nomor WhatsApp-nya belum bener. Contohnya 0812 3456 7890.', el.wa); if (/contact|email/i.test(d)) return fail('Email-nya kayaknya belum bener. Cek lagi ya.', el.email); return fail('Gagal terkirim. Coba sekali lagi, atau email support@huzro.com.'); }
+        if (res.j.already) document.getElementById('wa-okline').textContent = 'Nomormu udah kami catat sebelumnya. Tim Huzro bakal chat kamu di WhatsApp.';
+        document.getElementById('wa-body').hidden = true; var ok = document.getElementById('wa-ok'); ok.hidden = false; ok.focus();
+      })
+      .catch(function () { go.disabled = false; go.textContent = 'Kirim'; fail('Gagal terkirim. Coba sekali lagi, atau email support@huzro.com.'); });
+  });
+  // shift log: lines appear one by one the first time it is seen
+  var items = [].slice.call(document.querySelectorAll('#log li'));
+  if (!still && 'IntersectionObserver' in window) {
+    items.forEach(function (li) { li.classList.add('pre'); });
+    var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); items.forEach(function (li, i) { setTimeout(function () { li.classList.remove('pre'); }, 180 + i * 420); }); } }, { threshold: .3 });
+    io.observe(document.getElementById('log'));
+  }
+  // cost comparison: two admin shifts against the AI credit pack that covers the chats (no electricity)
+  var fmt = new Intl.NumberFormat('id-ID'), rp = function (n) { return 'Rp' + fmt.format(Math.round(n)); };
+  var packs = [['Pro', 150000, 250], ['Max', 225000, 500], ['Ultra', 375000, 1000]];
+  var cC = document.getElementById('c-chat'), cG = document.getElementById('c-gaji');
+  function calc() {
+    var chats = +cC.value, gaji = +cG.value, need = chats * 30 * 5000 / 1e6, pack = null;
+    for (var i = 0; i < packs.length; i++) if (need <= packs[i][2]) { pack = packs[i]; break; }
+    var ai = pack ? pack[1] : Math.ceil(need / 1000) * 375000, admin = gaji * 2, save = admin - ai;
+    document.getElementById('o-chat').textContent = fmt.format(chats);
+    document.getElementById('o-gaji').textContent = rp(gaji);
+    document.getElementById('b-admin').textContent = rp(admin);
+    document.getElementById('b-ai').textContent = rp(ai);
+    var max = Math.max(admin, ai);
+    document.getElementById('i-admin').style.width = (admin / max * 100) + '%';
+    document.getElementById('i-ai').style.width = Math.max(2, ai / max * 100) + '%';
+    var back = save > 0 ? 1500000 / save : null;
+    var packTxt = pack ? 'Paket ' + pack[0] + ' cukup.' : 'Perlu Ultra lebih dari satu.';
+    document.getElementById('c-note').textContent = packTxt + (back === null ? '' : back < 1 ? ' App-nya balik modal dalam kurang dari sebulan.' : ' App-nya balik modal dalam sekitar ' + Math.ceil(back) + ' bulan.');
+  }
+  cC.addEventListener('input', calc); cG.addEventListener('input', calc); calc();
+})();
+</script>
+</body>
+</html>
