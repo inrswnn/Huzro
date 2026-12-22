@@ -1,26 +1,17 @@
-name: Check links on huzro.com, legacy.huzro.com and sekar.huzro.com
-# Crawls the three sites and fails if any link on them ends in an error (404 and the like).
-# Runs after a push that changes a site (it waits a few minutes for the deploy), or by hand.
+name: Check links on all Huzro sites
+# Crawls huzro.com, id.huzro.com, sekar.huzro.com, ai.huzro.com and legacy.huzro.com and lists broken links.
+# Run by hand from the Actions tab, or after "Deploy huzro.com" finishes. No secrets needed.
 on:
-  push:
-    branches: [site-live]
-    paths:
-      - "site/**"
-      - "legacy/**"
-      - "sekar/**"
-      - ".github/scripts/check_links.py"
-      - ".github/workflows/check-links.yml"
   workflow_dispatch:
-concurrency:
-  group: check-links
-  cancel-in-progress: true
+  workflow_run:
+    workflows: ["Deploy huzro.com"]
+    types: [completed]
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Give the deploys a moment
-        if: github.event_name == 'push'
-        run: sleep 240
-      - name: Crawl and list broken links
+      - name: Crawl and check
         run: python3 .github/scripts/check_links.py

@@ -1,60 +1,82 @@
-"""Crawl huzro.com, its language hosts, legacy.huzro.com and sekar.huzro.com and list every link that ends in an error.
-Only our own hosts are crawled; links to other sites are not fetched."""
-import re, sys, html, urllib.request, urllib.error, concurrent.futures as cf
-from urllib.parse import urljoin, urldefrag, urlsplit
+"""Crawls huzro.com, id.huzro.com, sekar.huzro.com, ai.huzro.com and legacy.huzro.com and reports broken links.
+Pages on these hosts are crawled; every link and asset they use is checked. Exits 1 if a link on our own hosts is broken."""
+import re, sys, urllib.request, urllib.error
+from urllib.parse import urljoin, urldefrag, urlparse
+from concurrent.futures import ThreadPoolExecutor
 
-OURS = {'huzro.com', 'www.huzro.com', 'id.huzro.com', 'ko.huzro.com', 'hi.huzro.com', 'zh.huzro.com',
-        'legacy.huzro.com', 'sekar.huzro.com'}
-START = ['https://huzro.com/', 'https://id.huzro.com/', 'https://huzro.com/sitemap.xml', 'https://id.huzro.com/sitemap.xml',
-         'https://legacy.huzro.com/', 'https://legacy.huzro.com/sitemap.xml', 'https://sekar.huzro.com/']
-LINK = re.compile(r'''(?:href|src|action)\s*=\s*["']([^"']+)["']|url\(["']?([^"')]+)|<loc>([^<]+)</loc>|<xhtml:link[^>]*href="([^"]+)"''', re.I)
-UA = {'User-Agent': 'huzro-link-check/1.0'}
+OWN = {"huzro.com", "id.huzro.com", "sekar.huzro.com", "ai.huzro.com", "legacy.huzro.com"}
+START = [f"https://{h}/" for h in sorted(OWN)]
+UA = {"User-Agent": "Mozilla/5.0 (huzro link check)"}
+MAX_PAGES = 600
+status, pages, refs = {}, [], {}
+
 
 def fetch(url):
-    req = urllib.request.Request(url, headers=UA)
     try:
-        with urllib.request.urlopen(req, timeout=25) as r:
-            ctype = r.headers.get('Content-Type', '')
-            body = r.read().decode('utf-8', 'ignore') if any(t in ctype for t in ('html', 'xml', 'css')) else ''
-            return r.status, r.geturl(), body
+        r = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=25)
+        ct = r.headers.get("Content-Type", "")
+        body = r.read(3_000_000).decode("utf-8", "replace") if "html" in ct else ""
+        return r.status, body, r.geturl()
     except urllib.error.HTTPError as e:
-        return e.code, url, ''
+        return e.code, "", url
     except Exception as e:
-        return 'ERR ' + type(e).__name__ + ': ' + str(e)[:80], url, ''
+        return f"ERR {type(e).__name__}", "", url
 
-seen, refs, status = set(), {}, {}
-todo = list(START)
-for u in START: refs.setdefault(u, set()).add('(start)')
-with cf.ThreadPoolExecutor(8) as ex:
-    while todo:
-        batch = [u for u in dict.fromkeys(todo) if u not in seen]
-        todo = []
-        for u in batch: seen.add(u)
-        for u, (st, final, body) in zip(batch, ex.map(fetch, batch)):
-            status[u] = (st, final)
-            if st != 200 or urlsplit(final).hostname not in OURS: continue
-            for m in LINK.finditer(body):
-                v = html.unescape(next(g for g in m.groups() if g)).strip()
-                if v.startswith(('/cdn-cgi/', 'mailto:', 'tel:', 'data:', 'javascript:', '#', '{')): continue
-                a = urldefrag(urljoin(final, v))[0]
-                sp = urlsplit(a)
-                if sp.scheme not in ('http', 'https') or sp.hostname not in OURS: continue
-                if 'check=' in sp.query: continue
-                refs.setdefault(a, set()).add(final)
-                if a not in seen: todo.append(a)
 
-bad = {u: s for u, s in status.items() if s[0] != 200}
-redir = {u: s[1] for u, s in status.items() if s[0] == 200 and s[1].rstrip('/') != u.rstrip('/')}
-print(f'Checked {len(status)} addresses on our hosts.')
-for host in sorted({urlsplit(u).hostname for u in status}):
-    n = sum(1 for u in status if urlsplit(u).hostname == host)
-    b = sum(1 for u in bad if urlsplit(u).hostname == host)
-    print(f'  {host}: {n} checked, {b} broken')
-print(f'Redirected to a working page: {len(redir)}')
-for u in sorted(redir)[:40]: print('  ', u, '->', redir[u])
-print(f'Broken: {len(bad)}')
-for u in sorted(bad):
-    print(f'  {bad[u][0]}  {u}')
-    for r in sorted(refs.get(u, []))[:3]: print(f'        linked from {r}')
-open('broken.txt', 'w').write('\n'.join(f'{bad[u][0]} {u}' for u in sorted(bad)))
-sys.exit(1 if bad else 0)
+def links(base, html):
+    out = set()
+    for m in re.finditer(r'(?:href|src)\s*=\s*["\']([^"\']+)["\']', html):
+        u = m.group(1).strip()
+        if u.startswith(("mailto:", "tel:", "javascript:", "data:", "#", "{", "$")) or "${" in u:
+            continue
+        u = urldefrag(urljoin(base, u))[0]
+        if u.startswith("http"):
+            out.add(u)
+    for m in re.finditer(r'srcset\s*=\s*["\']([^"\']+)["\']', html):
+        for part in m.group(1).split(","):
+            p = part.strip().split(" ")[0]
+            if p:
+                out.add(urldefrag(urljoin(base, p))[0])
+    return out
+
+
+queue, seen = list(START), set(START)
+while queue and len(pages) < MAX_PAGES:
+    batch, queue = queue[:16], queue[16:]
+    with ThreadPoolExecutor(8) as ex:
+        res = list(ex.map(fetch, batch))
+    for url, (code, body, final) in zip(batch, res):
+        status[url] = code
+        if code != 200 or not body:
+            continue
+        if urlparse(final).hostname not in OWN:
+            continue
+        pages.append(url)
+        for l in links(final, body):
+            refs.setdefault(l, set()).add(url)
+            if l in seen:
+                continue
+            seen.add(l)
+            path = urlparse(l).path
+            is_page = urlparse(l).hostname in OWN and (path.endswith("/") or "." not in path.rsplit("/", 1)[-1] or path.endswith(".html"))
+            if is_page:
+                queue.append(l)
+
+rest = [u for u in refs if u not in status]
+with ThreadPoolExecutor(12) as ex:
+    for u, (code, _, _) in zip(rest, ex.map(fetch, rest)):
+        status[u] = code
+
+bad_own, bad_ext = [], []
+for u, code in sorted(status.items()):
+    if code == 200:
+        continue
+    (bad_own if urlparse(u).hostname in OWN else bad_ext).append((u, code))
+print(f"Crawled {len(pages)} pages, checked {len(status)} URLs.")
+for title, rows in (("BROKEN on our sites", bad_own), ("External links that did not answer 200 (often bot blocking)", bad_ext)):
+    print(f"\n== {title}: {len(rows)}")
+    for u, code in rows:
+        print(f"{code}  {u}")
+        for p in sorted(refs.get(u, []))[:5]:
+            print(f"      on {p}")
+sys.exit(1 if bad_own else 0)
