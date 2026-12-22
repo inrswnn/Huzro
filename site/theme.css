@@ -30,7 +30,7 @@ a:hover{color:#285943}
 html body .btn,html body .pill,html body .navcta,html body .cta,html body button{border-radius:12px!important}
 body:has(header.top) .panel,body:has(header.top) .card,body:has(header.top) .roster,body:has(header.top) .stage,body:has(header.top) .biz,body:has(header.top) dialog.chat{border-radius:16px!important}
 html body .inp,html body input,html body select,html body textarea,html body .chips span{border-radius:10px!important}
-header.top .btn{white-space:nowrap;min-height:40px;padding:0 16px;font-size:15px}
+header.top .btn{white-space:nowrap;min-height:44px;padding:0 16px;font-size:15px}
 @media (max-width:420px){header.top nav a{font-size:13px}}
 .btn.sec2:hover{border-color:#285943;color:#285943}
 .arsip{background:#F7EDD9;color:#5c3d00;font-size:15px;line-height:1.5;padding:12px 0;border-bottom:1px solid #ecd9b0}
@@ -39,4 +39,4 @@ header.top .btn{white-space:nowrap;min-height:40px;padding:0 16px;font-size:15px
 footer.biz-foot{border-top:1px solid #D9DED6;padding:36px 0;color:#737C72;font-size:14px;background:#F6F7F3}
 footer.biz-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
 footer.biz-foot a{color:#545F56}
-.wa-float{position:fixed;right:18px;bottom:18px;z-index:50;display:flex;align-items:center;gap:10px;padding:14px 20px;border-radius:999px;background:#285943;color:#fff!important;text-decoration:none;font-weight:600;box-shadow:0 10px 30px rgba(32,40,32,.25)}
+.wa-float{position:fixed;right:18px;bottom:18px;z-index:50;display:flex;align-items:center;gap:10px;padding:14px 20px;border-radius:12px;background:#285943;color:#fff!important;text-decoration:none;font-weight:600;box-shadow:0 10px 30px rgba(32,40,32,.25)}
