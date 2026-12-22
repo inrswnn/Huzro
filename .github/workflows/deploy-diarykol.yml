@@ -48,6 +48,14 @@ jobs:
           if echo "$list" | grep -q "APP_KEY"; then echo "APP_KEY is there."; else
             openssl rand -hex 32 | npx --yes wrangler@4 pages secret put APP_KEY --project-name="$PROJECT" | tail -n 1
           fi
+      - name: Key for sending e-mail (skipped until it is added)
+        working-directory: diarykol
+        env:
+          MAIL_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          if [ -z "$MAIL_KEY" ]; then echo "No RESEND_API_KEY yet: password links by e-mail stay off."; exit 0; fi
+          printf %s "$MAIL_KEY" | npx --yes wrangler@4 pages secret put MAIL_KEY --project-name="$PROJECT" | tail -n 1
+          printf %s "DiaryKOL <diarykol@mail.huzro.com>" | npx --yes wrangler@4 pages secret put MAIL_FROM --project-name="$PROJECT" | tail -n 1
       - name: Upload diarykol/dist
         working-directory: diarykol
         run: npx --yes wrangler@4 pages deploy dist --project-name="$PROJECT" --branch=main --commit-dirty=true
