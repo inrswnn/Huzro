@@ -39,6 +39,13 @@ jobs:
           if [ $code -ne 0 ]; then
             if echo "$out" | grep -qiE "already exists|8000002"; then echo "Project already exists, carrying on."; else exit $code; fi
           fi
+      - name: Secret the server needs (made once, never shown)
+        working-directory: hyperpoint
+        run: |
+          list=$(npx --yes wrangler@4 pages secret list --project-name="$PROJECT" 2>&1) || { echo "$list" | tail -n 5; exit 1; }
+          if echo "$list" | grep -q "APP_KEY"; then echo "APP_KEY is there."; else
+            openssl rand -hex 32 | npx --yes wrangler@4 pages secret put APP_KEY --project-name="$PROJECT" | tail -n 1
+          fi
       - name: Upload hyperpoint/dist
         working-directory: hyperpoint
         run: npx --yes wrangler@4 pages deploy dist --project-name="$PROJECT" --branch=main --commit-dirty=true
