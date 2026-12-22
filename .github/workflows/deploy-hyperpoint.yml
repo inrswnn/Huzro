@@ -1,0 +1,97 @@
+name: Deploy hyperpoint.huzro.com
+# Uploads the folder hyperpoint/ to the Cloudflare Pages project "hyperpoint" and points hyperpoint.huzro.com at it.
+# The built site only; the source lives in a private repository.
+# Safe to run again and again: every step checks first and only adds what is missing.
+# Uses the same repository secrets as huzro.com: CLOUDFLARE_API_TOKEN (Pages Edit + DNS Edit on huzro.com)
+# and CLOUDFLARE_ACCOUNT_ID.
+on:
+  push:
+    branches: [site-live]
+    paths:
+      - "hyperpoint/**"
+      - ".github/workflows/deploy-hyperpoint.yml"
+  workflow_dispatch:
+concurrency:
+  group: deploy-hyperpoint
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      HOST: hyperpoint.huzro.com
+      ZONE: huzro.com
+      PROJECT: hyperpoint
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the secrets are there
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in Settings, Secrets and variables, Actions."; exit 1
+          fi
+      - name: Create the Pages project (skipped if it exists)
+        run: |
+          set +e
+          out=$(npx --yes wrangler@3 pages project create "$PROJECT" --production-branch=main 2>&1); code=$?
+          set -e
+          echo "$out" | tail -n 5
+          if [ $code -ne 0 ]; then
+            if echo "$out" | grep -qiE "already exists|8000002"; then echo "Project already exists, carrying on."; else exit $code; fi
+          fi
+      - name: Upload hyperpoint/dist
+        working-directory: hyperpoint
+        run: npx --yes wrangler@4 pages deploy dist --project-name="$PROJECT" --branch=main --commit-dirty=true
+      - name: Attach hyperpoint.huzro.com to the project
+        run: |
+          api=https://api.cloudflare.com/client/v4
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          have=$(curl -fsS -H "$auth" "$api/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT/domains" | jq -r --arg h "$HOST" '[.result[]? | select(.name==$h)] | length')
+          if [ "$have" = "0" ]; then
+            curl -sS -X POST -H "$auth" -H "Content-Type: application/json" \
+              "$api/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT/domains" \
+              --data "{\"name\":\"$HOST\"}" | jq '{success, errors, status: .result.status}'
+          else
+            echo "$HOST is already attached."
+          fi
+      - name: Point hyperpoint.huzro.com at the project (skipped if it already does)
+        run: |
+          api=https://api.cloudflare.com/client/v4
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          # The project's own address is not always hyperpoint.pages.dev (that name can be taken), so read it.
+          target=$(curl -fsS -H "$auth" "$api/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT" | jq -r '.result.subdomain // empty')
+          if [ -z "$target" ]; then echo "Could not read the project's pages.dev address."; exit 1; fi
+          echo "Project address: $target"
+          zone=$(curl -fsS -H "$auth" "$api/zones?name=$ZONE" | jq -r '.result[0].id // empty')
+          if [ -z "$zone" ]; then echo "Zone $ZONE not found for this token."; exit 1; fi
+          list=$(curl -sS -H "$auth" "$api/zones/$zone/dns_records?name=$HOST")
+          if [ "$(echo "$list" | jq -r '.success')" != "true" ]; then
+            echo "Cloudflare refused to read DNS records for $ZONE:"; echo "$list" | jq '.errors'
+            echo "::warning::The API token cannot read DNS on $ZONE. Add CNAME hyperpoint to $target (proxied) by hand, or give the token Zone, DNS, Edit. The next step checks whether the site shows."
+            exit 0
+          fi
+          rec=$(echo "$list" | jq -c '.result[0] // empty')
+          body="{\"type\":\"CNAME\",\"name\":\"hyperpoint\",\"content\":\"$target\",\"proxied\":true,\"ttl\":1}"
+          if [ -z "$rec" ]; then
+            echo "Adding CNAME hyperpoint to $target"
+            res=$(curl -sS -X POST -H "$auth" -H "Content-Type: application/json" "$api/zones/$zone/dns_records" --data "$body")
+          elif [ "$(echo "$rec" | jq -r '.type + " " + .content + " " + (.proxied|tostring)')" != "CNAME $target true" ]; then
+            echo "Fixing the record: $(echo "$rec" | jq -c '{type, content, proxied}') to CNAME $target"
+            res=$(curl -sS -X PUT -H "$auth" -H "Content-Type: application/json" "$api/zones/$zone/dns_records/$(echo "$rec" | jq -r .id)" --data "$body")
+          else
+            echo "CNAME hyperpoint already points to $target."; exit 0
+          fi
+          echo "$res" | jq '{success, errors, type: .result.type, content: .result.content, proxied: .result.proxied}'
+          [ "$(echo "$res" | jq -r .success)" = "true" ]
+      - name: Check hyperpoint.huzro.com shows the site
+        run: |
+          for i in $(seq 1 40); do
+            body=$(curl -fsSL --max-time 20 "https://$HOST/?check=$GITHUB_RUN_ID" 2>/dev/null || true)
+            if echo "$body" | grep -q "Swappy by Huzro"; then echo "Live: https://$HOST/ (try $i)"; exit 0; fi
+            echo "Not live yet (try $i), waiting 15 s"; sleep 15
+          done
+          api=https://api.cloudflare.com/client/v4
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "$api/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT/domains" \
+            | jq '.result[]? | {name, status, verification: .verification_data.status, validation: .validation_data.status}'
+          echo "hyperpoint.huzro.com did not show the site within 10 minutes. Run this workflow again in a few minutes."; exit 1
