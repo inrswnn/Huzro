@@ -39,6 +39,7 @@ button,input,select{font:inherit;color:inherit}
 .wrap{max-width:1180px;margin:0 auto;padding:0 var(--pad)}
 h1,h2,h3{font-family:var(--head);font-weight:600;margin:0;letter-spacing:-.035em;color:var(--ink)}
 p{margin:0;color:var(--sub)}
+.nb{white-space:nowrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid transparent;cursor:pointer;background:none;transition:background .15s,border-color .15s,transform .15s}
 .btn.pri{background:var(--pine);color:#fff}.btn.pri:hover{background:var(--pine2)}
 .btn.line{border-color:var(--line2);color:var(--ink)}.btn.line:hover{border-color:var(--pine);color:var(--pine)}
@@ -46,7 +47,7 @@ p{margin:0;color:var(--sub)}
 .kicker{font:500 13px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--pine)}
 .h2{font-size:clamp(32px,4.4vw,56px);line-height:1.02;letter-spacing:-.045em;margin-top:14px}
 .h2 em{font-style:normal;color:var(--dim)}
-.sec{padding:110px 0;border-top:1px solid var(--line)}
+.sec{padding:92px 0;border-top:1px solid var(--line)}
 .sechead{display:grid;gap:18px;max-width:720px}
 .sechead p{font-size:18px}
 /* header */
@@ -56,11 +57,17 @@ header .wrap{display:flex;align-items:center;gap:28px;height:70px}
 .brand b{font-family:var(--head);font-weight:600;font-size:22px;letter-spacing:-.03em}
 .brand .logo{flex:none;height:58px;width:auto;max-width:none;margin:0 -8px 0 -9px}.brand .logo.sm{height:46px;margin:-6px -7px}
 .brand .icon{display:none;flex:none;width:40px;height:40px}header .brand b{display:none}
-nav.main{display:flex;gap:24px;margin-left:auto}nav.main a{color:var(--sub);text-decoration:none;font-size:15px}nav.main a:hover{color:var(--pine)}
-header .btn{min-height:42px;padding:0 16px;font-size:15px}
-@media (max-width:960px){nav.main{display:none}header .btn{margin-left:auto}}
+nav.main{display:flex;gap:16px;margin-left:auto}nav.main a{padding:0 4px;display:inline-flex;align-items:center;min-height:44px;color:var(--sub);text-decoration:none;font-size:15px}nav.main a:hover{color:var(--pine)}
+/* phone menu */
+.menu{display:none;position:relative;margin-left:auto}
+.menu summary{list-style:none;display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 14px;border:1px solid var(--line2);border-radius:12px;font-weight:600;font-size:15px;cursor:pointer}
+.menu summary::-webkit-details-marker{display:none}
+.menu[open] summary{background:var(--psoft);border-color:var(--pine);color:var(--pine)}
+.menu nav{position:absolute;right:0;top:calc(100% + 8px);width:210px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 40px rgba(32,40,32,.14)}
+.menu nav a{display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:10px;text-decoration:none;font-weight:500}
+.menu nav a+a{border-top:1px solid var(--line);border-radius:0 0 10px 10px}.menu nav a:hover{color:var(--pine)}
+@media (max-width:960px){nav.main{display:none}.menu{display:block}}
 @media (max-width:640px){header .brand .logo{display:none}header .brand .icon,header .brand b{display:block}}
-@media (max-width:460px){header .btn{padding:0 12px;font-size:14px}}
 /* hero: a page from the shift book */
 .hero{position:relative;padding:64px 0 88px;background-image:repeating-linear-gradient(180deg,transparent 0,transparent calc(var(--rule) - 1px),rgba(40,89,67,.07) calc(var(--rule) - 1px),rgba(40,89,67,.07) var(--rule));}
 .hero:before{content:"";position:absolute;top:0;bottom:0;left:max(calc(50% - 590px + var(--pad) - 22px),10px);width:1px;background:rgba(148,96,0,.28)}
@@ -100,9 +107,9 @@ header .btn{min-height:42px;padding:0 16px;font-size:15px}
 .log p{color:var(--ink)}.log p small{display:block;color:var(--dim);font-size:14px;margin-top:2px}
 .st{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap;background:var(--psoft);color:var(--pine)}
 .st.w{background:var(--waitsoft);color:var(--wait)}
-@media (max-width:640px){.log li{grid-template-columns:56px 1fr;padding:16px 18px}.log li .st{grid-column:2;justify-self:start}.log-h{padding:18px}}
+@media (max-width:640px){.log li{grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 16px}.log li p{grid-column:1/-1;grid-row:2;line-height:1.45}.log li p small{margin:0}.log time{font-size:16px}.log-h{padding:14px 16px;gap:2px 16px}}
 /* steps */
-.steps{display:grid;gap:0;margin-top:56px;border-top:1px solid var(--ink)}
+.steps{display:grid;gap:0;margin:48px 0 0;padding:0;border-top:1px solid var(--ink)}
 .steps li{list-style:none;display:grid;grid-template-columns:90px 1fr;gap:24px;padding:30px 0;border-bottom:1px solid var(--line)}
 @media (min-width:900px){.steps li{grid-template-columns:120px 1fr 1fr;align-items:start}}
 .steps .n{font-family:var(--head);font-size:56px;line-height:.9;letter-spacing:-.05em;color:var(--pine)}
@@ -112,20 +119,20 @@ header .btn{min-height:42px;padding:0 16px;font-size:15px}
 .quote{grid-column:2;margin-top:4px;background:var(--soft);border-radius:14px 14px 14px 4px;padding:12px 16px;color:var(--ink);font-size:15px;max-width:440px}
 @media (min-width:900px){.quote{grid-column:3;margin-top:0}}
 /* work list */
-.work{display:grid;gap:16px;margin-top:56px}@media (min-width:820px){.work{grid-template-columns:repeat(2,1fr)}}@media (min-width:1100px){.work{grid-template-columns:repeat(3,1fr)}}
+.work{display:grid;gap:16px;margin-top:48px}@media (min-width:820px){.work{grid-template-columns:repeat(2,1fr)}}@media (min-width:1100px){.work{grid-template-columns:repeat(3,1fr)}}
 .job{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:12px}
 .job .ic{width:40px;height:40px;border-radius:10px;background:var(--psoft);display:grid;place-items:center}
 .job h3{font-size:20px;letter-spacing:-.02em}.job p{font-size:15px}
-/* spec sheet */
-.spec{margin-top:48px;border-top:1px solid var(--ink)}
-.spec div{display:grid;gap:6px 32px;padding:22px 0;border-bottom:1px solid var(--line)}
-@media (min-width:820px){.spec div{grid-template-columns:260px 1fr}}
+/* facts above the questions */
+.spec{margin:0;border-top:1px solid var(--ink)}
+.spec div{display:grid;gap:2px 28px;padding:16px 0;border-bottom:1px solid var(--line)}
+@media (min-width:600px){.spec div{grid-template-columns:150px 1fr}}
 .spec dt{font-family:var(--head);font-weight:600;font-size:18px;letter-spacing:-.02em}
 .spec dd{margin:0;color:var(--sub)}.spec dd b{color:var(--ink);font-weight:600}
-.always{margin-top:40px;display:flex;flex-wrap:wrap;gap:10px}
-.always span{border:1px solid var(--line2);border-radius:999px;padding:8px 14px;font-size:14px;color:var(--ink);background:var(--card)}
+.facts{display:grid;gap:28px 48px;margin-top:40px}@media (min-width:1000px){.facts{grid-template-columns:1fr 380px;align-items:stretch}}
+.facts .ph{display:flex;flex-direction:column}.facts .ph img{flex:1;min-height:0;aspect-ratio:16/9;object-fit:cover;object-position:50% 72%}
 /* price */
-.price{display:grid;gap:20px;margin-top:56px}@media (min-width:960px){.price{grid-template-columns:1.1fr .9fr}}
+.price{display:grid;gap:20px;margin-top:48px}@media (min-width:960px){.price{grid-template-columns:1.1fr .9fr}}
 .ticket{position:relative;background:var(--pine);color:#fff;border-radius:22px;padding:36px;overflow:hidden}
 .ticket:after{content:"";position:absolute;right:-60px;bottom:-60px;width:260px;height:260px;opacity:.12;background:url(/img/sekar-garis-kertas.png) center/contain no-repeat}
 .ticket .k{color:#B9D7C5}
@@ -143,21 +150,20 @@ header .btn{min-height:42px;padding:0 16px;font-size:15px}
 /* compare */
 .calc{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px;display:grid;gap:28px}
 @media (min-width:960px){.calc{grid-template-columns:1fr 1fr;align-items:center}}
-.calc label{display:flex;justify-content:space-between;font-size:15px;color:var(--sub);margin-bottom:8px}
+.calc label{display:flex;justify-content:space-between;font-size:15px;color:var(--sub)}
 .calc label output{font-weight:600;color:var(--ink)}
-.calc input[type=range]{width:100%;accent-color:var(--pine);margin:0 0 20px}
+.calc input[type=range]{display:block;width:100%;height:44px;accent-color:var(--pine);margin:0 0 6px}
 .bars{display:grid;gap:14px}
 .bar{display:grid;gap:6px}.bar span{font-size:14px;color:var(--sub);display:flex;justify-content:space-between}.bar span b{color:var(--ink)}
 .bar i{display:block;height:14px;border-radius:999px;background:var(--line);transition:width .4s}
 .bar.s i{background:var(--pine)}
 .calc .note{font-size:14px;color:var(--dim)}
 /* devices */
-.dev{display:grid;gap:12px;margin-top:48px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
-.dev div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
-.dev b{display:block;font-family:var(--head);font-size:20px;letter-spacing:-.02em}.dev small{color:var(--dim);font-size:14px}
-.dev .ph{background:var(--soft)}
+.dev{margin:28px 0 0;padding:0 0 0 20px;color:var(--sub)}
+.dev li{padding:4px 0 4px 4px}.dev li::marker{color:var(--pine)}.dev b{color:var(--ink);font-weight:600}
+@media (min-width:760px){.dev{columns:2;column-gap:56px;max-width:760px}.dev li{break-inside:avoid}}
 /* faq */
-.faq{margin-top:48px;border-top:1px solid var(--ink);max-width:860px}
+.faq{margin-top:44px;border-top:1px solid var(--ink);max-width:860px}
 .faq details{border-bottom:1px solid var(--line)}
 .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;padding:22px 0;font-family:var(--head);font-weight:600;font-size:19px;letter-spacing:-.02em}
 .faq summary::-webkit-details-marker{display:none}
@@ -175,13 +181,9 @@ img{max-width:100%;height:auto;display:block}
 .ph{margin:0}.ph img{width:100%;border-radius:18px;border:1px solid var(--line);background:var(--soft)}
 .ph figcaption{font-size:13px;color:var(--dim);margin-top:10px;line-height:1.45}
 .ph.tall img{aspect-ratio:3/4;object-fit:cover}
-.note-ai{grid-column:1/-1;font-size:13px;color:var(--dim)}
-.fits{display:grid;gap:16px;margin-top:56px}
-@media (min-width:900px){.fits{grid-template-columns:1.25fr 1fr;align-items:stretch}}
-.fits .lead-ph img{aspect-ratio:16/10;object-fit:cover}
-.fit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-@media (min-width:640px){.fit-grid{grid-template-columns:repeat(3,1fr)}}
-@media (min-width:900px){.fits{grid-template-columns:1fr}.fit-grid{grid-template-columns:repeat(6,1fr)}}
+.fits{display:grid;gap:16px;margin-top:48px}
+.fits .lead-ph img{aspect-ratio:16/8;object-fit:cover}
+.fit-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
 .fit{margin:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .fit img{width:100%;aspect-ratio:3/4;object-fit:cover}
 .fit figcaption{padding:12px 14px 14px}.fit b{display:block;font-family:var(--head);font-weight:600;font-size:16px;letter-spacing:-.02em;color:var(--ink)}
@@ -190,24 +192,51 @@ img{max-width:100%;height:auto;display:block}
 .job.pic .in{padding:22px 26px 26px;display:flex;flex-direction:column;gap:10px}
 .feat-head{display:grid;gap:32px;align-items:end}@media (min-width:960px){.feat-head{grid-template-columns:1.1fr .9fr}}
 .feat-head .ph img{aspect-ratio:4/3;object-fit:cover}
-.spec-wrap{display:grid;gap:40px}@media (min-width:1000px){.spec-wrap{grid-template-columns:1fr 340px;align-items:start}.spec-wrap .ph{position:sticky;top:96px;margin-top:48px}}
-.then{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:48px;max-width:860px}
+.then{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:40px;max-width:860px}
 .then figure{margin:0;position:relative}
 .then img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;border:1px solid var(--line)}
 .then .tag{position:absolute;top:12px;left:12px;background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink)}
 .then .tag.now{background:var(--pine);color:#fff}
 .then figcaption{font-size:14px;color:var(--sub);margin-top:10px;line-height:1.5}
 .close .wide{max-width:980px;margin:0 auto 48px}.close .wide img{width:100%;aspect-ratio:16/8;object-fit:cover;border-radius:22px;border:1px solid var(--line)}
-@media (max-width:640px){.duo figure:nth-child(2){margin-top:28px}.then{gap:10px}.close .wide img{aspect-ratio:4/3}}
+/* the shops: one row to swipe on phones and tablets */
+@media (max-width:899px){.fits{display:flex;gap:12px;margin:28px calc(var(--pad)*-1) 0;padding:0 var(--pad) 6px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--pad);-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.fits::-webkit-scrollbar{display:none}.fit-grid{display:contents}
+.fits>figure,.fit{flex:none;scroll-snap-align:start}.fits .lead-ph{width:min(300px,78vw)}.fits .lead-ph img,.fit img{height:200px;aspect-ratio:auto}.fit{width:184px}.fit img{object-position:50% 35%}}
+@media (max-width:819px){.sec,section.close{padding:64px 0}.sechead{gap:14px}
+.work{margin-top:28px;gap:0;border-top:1px solid var(--line)}
+.job{display:grid;grid-template-columns:40px 1fr;gap:4px 16px;padding:16px 0;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0}.job .ic{grid-row:1/3}.job h3{font-size:18px}.job p{line-height:1.5}
+.job.pic{grid-template-columns:92px 1fr;align-items:start;padding:16px 0;overflow:visible}.job.pic img{height:104px;margin-top:3px;aspect-ratio:auto;border:0;border-radius:12px}.job.pic .in{padding:0;gap:4px}}
+@media (max-width:640px){.sec,section.close{padding:39px 0}.sechead p{font-size:16px}.h2{font-size:30px;line-height:1.06;margin-top:10px}.sechead .kicker{font-size:13px}
+.hero{padding:36px 0 44px}.hgrid{gap:44px}.h1{margin-top:16px}.lead{font-size:17px;line-height:1.55;margin-top:18px}.hero .cta{margin-top:24px;flex-wrap:nowrap;gap:10px}.hero .cta .btn{padding:0 16px;white-space:nowrap}.promo{margin-top:16px}
+.badge-wrap{padding-top:26px}.badge{display:grid;grid-template-columns:84px 1fr;column-gap:16px;padding:16px 18px;border-radius:18px;width:100%;animation:none;transform:rotate(1.2deg)}
+.badge .top{grid-column:1/-1}.badge .face{grid-row:2/4;margin:12px 0 0;align-self:start}.badge .face .mark{display:none}.badge h3{font-size:28px;margin-top:12px;align-self:end;line-height:1.1}.badge .role{font-size:14px;margin:2px 0 0}
+.badge dl{grid-column:1/-1;margin:14px 0 0;padding-top:12px;gap:3px 14px}
+.log{margin-top:28px;border-radius:16px}.log li:nth-child(2){display:none}
+.intro{gap:24px}.duo{gap:12px}.duo figure:nth-child(2){margin-top:0}.ph figcaption{margin-top:8px}.duo .ph.tall img{aspect-ratio:1/1;object-position:50% 12%}
+.steps{margin-top:28px}.steps li{grid-template-columns:40px 1fr;gap:4px 12px;padding:18px 0}.steps .n{font-size:28px;line-height:1.1}.steps h3{font-size:20px;line-height:1.25;margin-bottom:4px}.steps p{font-size:15px;line-height:1.5}.quote{margin-top:6px;padding:10px 14px}
+.feat-head{gap:20px}.feat-head .ph img{aspect-ratio:16/8}
+.then{gap:10px;margin-top:24px}.then img{aspect-ratio:1/1;object-position:50% 30%}.then figcaption{font-size:13px;margin-top:8px}
+.price{gap:12px;margin-top:24px}.ticket,.packs,.calc{padding:22px 20px;border-radius:18px}.ticket ul{margin:16px 0 18px;gap:8px}.pk{grid-template-columns:auto 1fr auto;align-items:baseline;padding:11px 0}.pk small{grid-row:1;grid-column:2;font-size:13px}.pk strong{grid-column:3}.packs h3{letter-spacing:-.02em}.calc{margin-top:12px;gap:8px}.calc h3{font-size:19px!important}.calc h3+p{margin:4px 0 12px!important}
+.dev{margin-top:12px}.dev li{padding:1px 0 1px 4px}#unduh .cta{margin-top:18px}
+.facts{margin-top:24px;gap:20px}.facts .ph img{aspect-ratio:16/7}.spec div{padding:13px 0}.spec dt{font-size:17px}.spec dd{font-size:15px;line-height:1.5}.faq{margin-top:26px}.faq summary{padding:15px 0;font-size:17px}.faq details p{padding-bottom:16px}
+.close .wide{margin-bottom:28px}.close .wide img{aspect-ratio:16/9;border-radius:18px}.close .cta{margin-top:22px;flex-wrap:nowrap;gap:10px}.close .cta .btn{padding:0 13px;font-size:15px;white-space:nowrap}}
+@media (max-width:374px){.hero .cta .btn{padding:0 12px;font-size:15px}}
 /* closing */
-.close{padding:110px 0;border-top:1px solid var(--line);text-align:center}
+.close{padding:92px 0;border-top:1px solid var(--line);text-align:center}
 .close .h2{max-width:760px;margin:14px auto 0}
 .close .cta{justify-content:center}
-footer{border-top:1px solid var(--line);padding:36px 0 96px;font-size:14px;color:var(--dim)}
-footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
-footer a{color:var(--sub);text-decoration:none}footer a:hover{color:var(--pine)}
+footer{border-top:1px solid var(--line);padding:28px 0 32px;font-size:14px;color:var(--dim)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center}
+footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--sub);text-decoration:none}footer a:hover{color:var(--pine)}
 /* whatsapp */
-.wa{position:fixed;right:18px;bottom:18px;z-index:40;display:flex;align-items:center;gap:10px;padding:13px 18px 13px 14px;border-radius:999px;background:var(--pine);color:#fff;border:0;font-weight:600;cursor:pointer;box-shadow:0 12px 30px rgba(32,40,32,.25);text-decoration:none}
+/* shown once the hero is gone, hidden again at the closing section. Narrow screens get a bar of its own, wide ones use the empty margin, so it never sits on the text. */
+.wa-dock{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:8px var(--pad) calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);transform:translateY(100%);visibility:hidden;transition:transform .25s,visibility .25s}
+.wa-dock.on{transform:none;visibility:visible}
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border-radius:12px;background:var(--pine);color:#fff;font-weight:600;text-decoration:none}
+@media (min-width:1240px){.wa-dock{left:auto;right:14px;bottom:20px;padding:0;background:none;border:0;transform:translateY(90px)}.wa{width:54px;height:54px;box-shadow:0 12px 30px rgba(32,40,32,.2)}.wa span{display:none}}
+@media (min-width:1600px){.wa-dock{right:20px}.wa{width:auto;padding:0 18px 0 14px}.wa span{display:inline}}
+@media (prefers-reduced-motion:reduce){.wa-dock{transition:none}}
 .wa:hover{background:var(--pine2)}
 dialog{border:0;padding:0;border-radius:22px;width:min(460px,calc(100% - 24px));background:var(--card);color:var(--ink);box-shadow:0 40px 80px rgba(32,40,32,.3)}
 dialog::backdrop{background:rgba(32,40,32,.35)}
@@ -223,7 +252,7 @@ dialog::backdrop{background:rgba(32,40,32,.35)}
 .dlg .row .btn{flex:1}
 .err{color:#9A2D1F;font-size:14px;margin-top:12px}
 .hp{position:absolute;left:-9999px}
-.x{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:18px;line-height:1}
+.x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:18px;line-height:1}
 </style>
 </head>
 <body>
@@ -231,7 +260,7 @@ dialog::backdrop{background:rgba(32,40,32,.35)}
 <header><div class="wrap">
 <a class="brand" href="/" aria-label="Sekar by Huzro, beranda"><img class="logo" src="/img/logo/sekar-logo-horizontal.png" width="857" height="420" alt="Sekar by Huzro"><img class="icon" src="/img/logo/sekar-avatar-192.png" width="192" height="192" alt=""><b>Sekar</b></a>
 <nav class="main" aria-label="Menu utama"><a href="#kenalan">Kenalan</a><a href="#kerja">Cara kerja</a><a href="#harga">Harga</a><a href="#unduh">Unduh</a><a href="#tanya">Tanya jawab</a></nav>
-<a class="btn pri" href="#wa" data-wa>Chat di WhatsApp</a>
+<details class="menu" id="menu"><summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>Menu</summary><nav aria-label="Menu ringkas"><a href="#kerja">Cara kerja</a><a href="#harga">Harga</a><a href="#tanya">Tanya jawab</a></nav></details>
 </div></header>
 
 <main id="isi">
@@ -281,7 +310,7 @@ dialog::backdrop{background:rgba(32,40,32,.35)}
 </div></section>
 
 <section class="sec" id="cocok"><div class="wrap">
-<div class="sechead"><p class="kicker">Cocok untuk</p><h2 class="h2">Toko kecil yang chatnya ramai. <em>Online maupun yang ada etalasenya.</em></h2></div>
+<div class="sechead"><p class="kicker">Cocok untuk</p><h2 class="h2">Dari toko rumahan sampai bisnis yang sudah besar. <em>Online maupun yang ada etalasenya.</em></h2></div>
 <div class="fits"><figure class="ph lead-ph"><img src="img/foto/11-sekar-warung.webp" width="1344" height="756" alt="Sekar menemani pemilik warung mengecek pesanan di HP" loading="lazy" decoding="async"><figcaption>Dari warung sampai toko online, Sekar menyesuaikan dengan cara tokomu jualan.</figcaption></figure>
 <div class="fit-grid"><figure class="fit"><img src="img/foto/12-skincare.webp" width="756" height="1344" alt="Penjual skincare mengemas pesanan di rumah" loading="lazy" decoding="async"><figcaption><b>Skincare online</b><span>Banyak tanya soal kulit, stok, dan pengiriman.</span></figcaption></figure><figure class="fit"><img src="img/foto/13-katering.webp" width="756" height="1344" alt="Pemilik katering menyiapkan kotak makan" loading="lazy" decoding="async"><figcaption><b>Katering</b><span>Pesanan harian, menu, dan jam antar.</span></figcaption></figure><figure class="fit"><img src="img/foto/14-laundry.webp" width="756" height="1344" alt="Pemilik laundry melipat pakaian di meja kasir" loading="lazy" decoding="async"><figcaption><b>Laundry</b><span>Cek status cucian dan jam jemput.</span></figcaption></figure><figure class="fit"><img src="img/foto/15-kedai-kopi.webp" width="756" height="1344" alt="Barista kedai kopi mengecek HP di balik meja bar" loading="lazy" decoding="async"><figcaption><b>Kedai kopi</b><span>Menu, jam buka, dan pesanan antar.</span></figcaption></figure><figure class="fit"><img src="img/foto/16-toko-bangunan.webp" width="756" height="1344" alt="Pemilik toko bangunan mengecek HP di antara karung semen" loading="lazy" decoding="async"><figcaption><b>Toko bangunan</b><span>Harga semen, cat, dan stok hari ini.</span></figcaption></figure><figure class="fit"><img src="img/foto/17-percetakan.webp" width="756" height="1344" alt="Pemilik percetakan memeriksa hasil cetak di samping laptop" loading="lazy" decoding="async"><figcaption><b>Percetakan</b><span>Ukuran, bahan, dan kapan jadi.</span></figcaption></figure></div></div>
 </div></section>
@@ -299,28 +328,13 @@ dialog::backdrop{background:rgba(32,40,32,.35)}
 </div>
 </div></section>
 
-<section class="sec" id="spek"><div class="wrap">
-<div class="sechead"><p class="kicker">Spesifikasi</p><h2 class="h2">Cara kerjanya, apa adanya.</h2></div>
-<div class="spec-wrap"><dl class="spec">
-<div><dt>WhatsApp</dt><dd>Tersambung sebagai <b>perangkat tertaut</b> lewat server Huzro milikmu sendiri. Nomor WhatsApp-mu tetap sama.</dd></div>
-<div><dt>Marketplace</dt><dd>Lewat <b>ekstensi Chrome</b> di komputermu, di akun Seller Centre yang udah kamu login.</dd></div>
-<div><dt>Komputer</dt><dd>Windows, macOS, Linux atau SteamOS dengan Google Chrome. Komputernya <b>harus tetap menyala</b> supaya tim bisa kerja.</dd></div>
-<div><dt>Batas kirim bawaan</dt><dd><b>8 pesan per menit</b> dan <b>120 pesan per jam</b>, biar ritmenya tetap wajar.</dd></div>
-<div><dt>Mesin AI</dt><dd>Kredit AI dari <b>ai.huzro.com</b>, dibeli langsung dari app. Satu balasan sekitar Rp2 sampai Rp5.</dd></div>
-<div><dt>Identitas</dt><dd>Sekar dan timnya adalah <b>AI</b>, dan mengaku AI kalau pelanggan bertanya.</dd></div>
-</dl>
-<figure class="ph"><img src="img/foto/18-laptop-malam.webp" width="864" height="1152" alt="Laptop menyala di meja kerja pada malam hari, tim Sekar tetap bekerja" loading="lazy" decoding="async"><figcaption>Malam hari, komputer tetap menyala dan tim tetap kerja.</figcaption></figure></div>
-<p class="kicker" style="margin-top:48px">Selalu nunggu kamu</p>
-<div class="always"><span>Pembayaran dan transfer</span><span>Nomor rekening</span><span>Harga, diskon, refund dan ongkir yang belum tercatat</span><span>Kode, kata sandi dan PIN</span><span>Apa pun yang nggak bisa dibatalkan</span></div>
-</div></section>
-
 <section class="sec" id="dulu"><div class="wrap">
 <div class="sechead"><p class="kicker">Dulu dan sekarang</p><h2 class="h2">Pembeli di depan, chat di HP. <em>Sekarang satu bisa ditinggal.</em></h2></div>
 <div class="then"><figure><span class="tag">Dulu</span><img src="img/foto/07a-pasar-sibuk.webp" width="756" height="1344" alt="Pedagang di pasar kewalahan membalas chat sambil melayani pembeli" loading="lazy" decoding="async"><figcaption>Melayani pembeli sambil membalas chat satu per satu.</figcaption></figure><figure><span class="tag now">Sekarang</span><img src="img/foto/07b-pasar-tenang.webp" width="756" height="1344" alt="Pedagang yang sama tenang melayani pembeli, chat dijaga tim Sekar" loading="lazy" decoding="async"><figcaption>Fokus ke pembeli di depan, chat dijaga tim Sekar.</figcaption></figure></div>
 </div></section>
 
 <section class="sec" id="harga"><div class="wrap">
-<div class="sechead"><p class="kicker">Harga</p><h2 class="h2">Bayar app-nya sekali. <em>AI-nya sesuai pemakaian.</em></h2></div>
+<div class="sechead"><p class="kicker">Harga</p><h2 class="h2">Bayar app-nya sekali. <em><span class="nb">AI-nya</span> sesuai pemakaian.</em></h2></div>
 <div class="price">
 <div class="ticket">
 <p class="kicker k">Promo sampai 15 Januari 2027</p>
@@ -331,10 +345,10 @@ dialog::backdrop{background:rgba(32,40,32,.35)}
 </div>
 <div class="packs">
 <h3>Paket AI di ai.huzro.com</h3>
-<p>Kredit AI dibeli terpisah, langsung dari app. Toko yang lagi sepi nggak makan kredit.</p>
-<div class="pk"><b>Pro</b><strong>Rp150.000</strong><small>250 juta kredit, 30 hari</small></div>
-<div class="pk"><b>Max</b><strong>Rp225.000</strong><small>500 juta kredit, 30 hari</small></div>
-<div class="pk"><b>Ultra</b><strong>Rp375.000</strong><small>1 miliar kredit, 30 hari</small></div>
+<p>Kredit AI dibeli terpisah, langsung dari app, dan tiap paket berlaku 30 hari. Toko yang lagi sepi nggak makan kredit.</p>
+<div class="pk"><b>Pro</b><strong>Rp150.000</strong><small>250 juta kredit</small></div>
+<div class="pk"><b>Max</b><strong>Rp225.000</strong><small>500 juta kredit</small></div>
+<div class="pk"><b>Ultra</b><strong>Rp375.000</strong><small>1 miliar kredit</small></div>
 </div>
 </div>
 <div class="calc" aria-label="Bandingkan biaya">
@@ -356,23 +370,30 @@ dialog::backdrop{background:rgba(32,40,32,.35)}
 
 <section class="sec" id="unduh"><div class="wrap">
 <div class="sechead"><p class="kicker">Unduh</p><h2 class="h2">Satu tim, di semua perangkatmu.</h2><p>Setelah kamu bergabung, link unduhnya kami kirim lewat WhatsApp bersama panduan pemakaian.</p></div>
-<div class="dev">
-<div><b>Windows</b><small>Installer .msi</small></div>
-<div><b>macOS</b><small>Installer .dmg</small></div>
-<div><b>Linux</b><small>.deb atau portable</small></div>
-<div><b>SteamOS</b><small>Mode desktop</small></div>
-<div class="ph"><b>Android</b><small>Android 13 ke atas, buat menyetujui</small></div>
-</div>
+<ul class="dev">
+<li><b>Windows</b>, installer .msi</li>
+<li><b>macOS</b>, installer .dmg</li>
+<li><b>Linux</b>, .deb atau portable</li>
+<li><b>SteamOS</b>, mode desktop</li>
+<li><b>Android 13 ke atas</b>, buat menyetujui</li>
+</ul>
 <div class="cta"><a class="btn pri" href="#wa" data-wa>Minta link unduh</a></div>
 </div></section>
 
 <section class="sec" id="tanya"><div class="wrap">
-<div class="sechead"><p class="kicker">Tanya jawab</p><h2 class="h2">Yang sering ditanyain.</h2></div>
+<div class="sechead"><p class="kicker">Tanya jawab</p><h2 class="h2">Cara kerjanya, apa adanya.</h2></div>
+<div class="facts" id="spek"><dl class="spec">
+<div><dt>WhatsApp</dt><dd>Tersambung sebagai <b>perangkat tertaut</b> lewat server Huzro milikmu sendiri. Nomormu tetap sama.</dd></div>
+<div><dt>Komputer</dt><dd><b>Harus tetap menyala</b> supaya tim bisa kerja, dengan Google Chrome terpasang. HP cukup buat memantau dan menyetujui.</dd></div>
+<div><dt>Batas kirim</dt><dd>Bawaannya <b>8 pesan per menit</b> dan <b>120 pesan per jam</b>, biar ritmenya tetap wajar.</dd></div>
+<div><dt>Marketplace</dt><dd>Lewat <b>ekstensi Chrome</b> di komputermu, di akun Seller Centre yang udah kamu login.</dd></div>
+</dl>
+<figure class="ph"><img src="img/foto/18-laptop-malam.webp" width="864" height="1152" alt="Laptop menyala di meja kerja pada malam hari, tim Sekar tetap bekerja" loading="lazy" decoding="async"><figcaption>Malam hari, komputer tetap menyala dan tim tetap kerja.</figcaption></figure></div>
 <div class="faq">
 <details><summary>Sekar itu orang beneran?</summary><p>Bukan. Sekar adalah AI buatan Huzro yang berperan sebagai manajer timmu di app. Sekar dan timnya mengaku AI kalau ada pelanggan yang bertanya.</p></details>
 <details><summary>Bedanya sama chatbot WhatsApp apa?</summary><p>Chatbot biasanya butuh WhatsApp Business API, nomor terpisah, dan biaya per pesan. Sekar tersambung ke WhatsApp-mu sebagai perangkat tertaut lewat server Huzro milikmu, dan menjaga Seller Centre lewat Chrome-mu sendiri. Nomor dan akunmu tetap sama.</p></details>
-<details><summary>Komputerku harus nyala terus?</summary><p>Iya. Tim Sekar kerja di komputermu, jadi selama komputernya menyala, chat tetap dijaga. HP cukup buat memantau dan menyetujui.</p></details>
-<details><summary>Biaya AI-nya berapa?</summary><p>Tergantung banyaknya chat. Satu balasan sekitar Rp2 sampai Rp5, dan kebanyakan toko cukup pakai paket Pro Rp150.000 untuk 30 hari dari ai.huzro.com.</p></details>
+<details><summary>Apa yang selalu nunggu persetujuanku?</summary><p>Pembayaran dan transfer, nomor rekening, harga, diskon, refund dan ongkir yang belum tercatat, kode, kata sandi dan PIN, juga apa pun yang nggak bisa dibatalkan.</p></details>
+<details><summary>Biaya AI-nya berapa?</summary><p>Tergantung banyaknya chat. AI-nya pakai kredit dari ai.huzro.com yang dibeli langsung dari app. Satu balasan sekitar Rp2 sampai Rp5, dan kebanyakan toko cukup pakai paket Pro Rp150.000 untuk 30 hari.</p></details>
 <details><summary>Bayarnya gimana?</summary><p>Lewat transfer bank atau USDT. Setelah kamu chat kami di WhatsApp, kami jelasin cara kerjanya, dan kamu baru bayar kalau udah yakin.</p></details>
 <details><summary>Hubungannya sama Huzro apa?</summary><p>Huzro adalah perusahaan dan infrastrukturnya, termasuk server dan ai.huzro.com. Sekar adalah produk Huzro untuk automasi chat bisnis.</p></details>
 </div>
@@ -391,7 +412,7 @@ dialog::backdrop{background:rgba(32,40,32,.35)}
 <a href="https://huzro.com/">Produk dari Huzro</a><a href="https://huzro.com/privacy/">Kebijakan privasi</a><a href="mailto:support@huzro.com">support@huzro.com</a><a href="https://instagram.com/huzroofficial">Instagram</a><span>© 2026 Huzro</span>
 </div></footer>
 
-<a class="wa" href="#wa" data-wa aria-label="Chat Sekar di WhatsApp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.6 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-.9-.8.9c-1-.4-1.8-1.2-2.2-2.2l.9-.8-.9-2z"/></svg>WhatsApp</a>
+<div class="wa-dock" id="wa-dock"><a class="wa" href="#wa" data-wa aria-label="Chat Sekar di WhatsApp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.6 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-.9-.8.9c-1-.4-1.8-1.2-2.2-2.2l.9-.8-.9-2z"/></svg><span>Chat di WhatsApp</span></a></div>
 
 <dialog id="wa" aria-labelledby="wa-t">
 <form class="dlg" id="wa-f" novalidate>
@@ -426,6 +447,19 @@ dialog::backdrop{background:rgba(32,40,32,.35)}
   });
   [].forEach.call(document.querySelectorAll('[data-close]'), function (b) { b.addEventListener('click', function () { dlg.close(); }); });
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  // phone menu: close after a choice, a tap outside, or Escape
+  var menu = document.getElementById('menu');
+  document.addEventListener('click', function (e) { if (menu.open && (!menu.contains(e.target) || e.target.closest('nav'))) menu.open = false; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
+  // floating WhatsApp button: only between the hero and the closing section, which have their own
+  var dock = document.getElementById('wa-dock'), seen = [];
+  if ('IntersectionObserver' in window) {
+    var dio = new IntersectionObserver(function (es) {
+      es.forEach(function (x) { var i = seen.indexOf(x.target); if (x.isIntersecting && i < 0) seen.push(x.target); if (!x.isIntersecting && i >= 0) seen.splice(i, 1); });
+      dock.classList.toggle('on', !seen.length);
+    });
+    [].forEach.call(document.querySelectorAll('.hero,.close,body>footer'), function (el) { dio.observe(el); });
+  }
   var err = document.getElementById('f-err'), go = document.getElementById('f-go');
   function fail(msg, el) { err.textContent = msg; err.hidden = false; if (el) el.focus(); }
   f.addEventListener('submit', function (e) {
