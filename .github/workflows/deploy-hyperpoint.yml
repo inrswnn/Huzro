@@ -46,6 +46,10 @@ jobs:
           if echo "$list" | grep -q "APP_KEY"; then echo "APP_KEY is there."; else
             openssl rand -hex 32 | npx --yes wrangler@4 pages secret put APP_KEY --project-name="$PROJECT" | tail -n 1
           fi
+          # The key that signs notifications. Kept once made: a new one would cut off every device.
+          if echo "$list" | grep -q "VAPID"; then echo "VAPID is there."; else
+            node -e 'const{generateKeyPairSync:g}=require("crypto");process.stdout.write(JSON.stringify(g("ec",{namedCurve:"P-256"}).privateKey.export({format:"jwk"})))' | npx --yes wrangler@4 pages secret put VAPID --project-name="$PROJECT" | tail -n 1
+          fi
       - name: Upload hyperpoint/dist
         working-directory: hyperpoint
         run: npx --yes wrangler@4 pages deploy dist --project-name="$PROJECT" --branch=main --commit-dirty=true
