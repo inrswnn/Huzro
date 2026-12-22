@@ -1,24 +1,32 @@
 # Huzro
 
-> Huzro for business is an AI team that answers customer chats for businesses that sell through chat, from home shops to growing companies. It runs on the owner's own computer (Windows, macOS, Linux or SteamOS desktop mode) and answers WhatsApp, Shopee, Tokopedia, TikTok Shop, Lazada and other seller centres in Chrome. The owner approves from an Android phone. Anything about money waits for the owner.
+> Huzro is one door to many services. It brings many providers together into one account and one place, so you don't have to deal with each one separately. Indonesian: "Satu pintu ke banyak layanan." Huzro's products are paid.
 
-## Huzro for business
-- What it does: the owner tells a Manager what the business needs; the Manager sets up AI team members, each with one job (for example answering WhatsApp, looking after the Shopee chat, or writing the evening report).
-- WhatsApp: linked as a device to the owner's own number. No WhatsApp Business API and no per-message WhatsApp fees.
-- Marketplaces: each team member opens its own tab in the owner's Chrome, in a seller centre where the owner is already logged in.
-- Control: each team member either waits for approval or answers on its own. Payments, account numbers, codes, and prices, discounts, refunds or shipping not written in the shop knowledge always wait for the owner.
+Products that can be used today, in order:
+
+## Sekar (https://sekar.huzro.com/)
+Many chat channels, one inbox. An AI Manager for online shops.
+- What it does: answers a shop's WhatsApp, Shopee, Tokopedia, TikTok Shop and Lazada chats from one inbox. Sekar sets up AI team members, each with one job.
+- Runs on: the owner's own computer (Windows, macOS, Linux), with an Android app for approvals.
+- Control: anything about money (payments, account numbers, prices, discounts, refunds or shipping not written in the shop knowledge) waits for the owner's approval.
+- Sekar is an AI, not a person.
 - Price: Rp3,200,000 paid once; year-end promo Rp1,500,000 until 15 January 2027. Support and app updates included.
-- AI cost: billed by use through ai.huzro.com, from Rp150,000 for 250 million credits valid 30 days; a reply costs roughly Rp2 to Rp5.
-- Payment: bank transfer or USDT, after the owner agrees.
-- Sign up: https://huzro.com/ (Indonesian: https://id.huzro.com/)
-- Company profile: https://huzro.com/business/company-profile/
-- Business proposal: https://huzro.com/business/proposal/
-- All official links: https://huzro.com/links/
+- AI use is paid from a Huzro AI balance.
+- Summary page on huzro.com: https://huzro.com/produk/sekar/
 
-## Huzro Legacy (paused)
-Huzro Legacy, the Digital Representation Engine and Huzro World are paused. Their pages stay online: https://legacy.huzro.com/
-- Source: https://github.com/inrswnn/Huzro
+## Huzro AI (https://ai.huzro.com/)
+Many AI models, one balance.
+- One balance for the AI models a user needs, without an account at each provider. Sekar uses the same balance.
+- Balance from Rp150,000, valid for 30 days.
+
+## Huzro Legacy (https://legacy.huzro.com/)
+Huzro's digital representation project, with its own site.
 
 ## Contact
-- support@huzro.com
+- Email: support@huzro.com
+- WhatsApp: https://wa.me/62895383413520
 - Instagram: https://instagram.com/huzroofficial
+- Indonesian site: https://id.huzro.com/
+- Privacy policy: https://huzro.com/privacy/
+- All official links: https://huzro.com/links/
+- Source: https://github.com/inrswnn/Huzro

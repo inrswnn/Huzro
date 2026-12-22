@@ -1,12 +1,12 @@
-"""Crawl huzro.com, its language hosts, legacy.huzro.com and sekar.huzro.com and list every link that ends in an error.
+"""Crawl huzro.com, its language hosts, legacy.huzro.com, sekar.huzro.com and ai.huzro.com and list every link that ends in an error.
 Only our own hosts are crawled; links to other sites are not fetched."""
 import re, sys, html, urllib.request, urllib.error, concurrent.futures as cf
 from urllib.parse import urljoin, urldefrag, urlsplit
 
 OURS = {'huzro.com', 'www.huzro.com', 'id.huzro.com', 'ko.huzro.com', 'hi.huzro.com', 'zh.huzro.com',
-        'legacy.huzro.com', 'sekar.huzro.com'}
+        'legacy.huzro.com', 'sekar.huzro.com', 'ai.huzro.com'}
 START = ['https://huzro.com/', 'https://id.huzro.com/', 'https://huzro.com/sitemap.xml', 'https://id.huzro.com/sitemap.xml',
-         'https://legacy.huzro.com/', 'https://legacy.huzro.com/sitemap.xml', 'https://sekar.huzro.com/']
+         'https://legacy.huzro.com/', 'https://legacy.huzro.com/sitemap.xml', 'https://sekar.huzro.com/', 'https://ai.huzro.com/']
 LINK = re.compile(r'''(?:href|src|action)\s*=\s*["']([^"']+)["']|url\(["']?([^"')]+)|<loc>([^<]+)</loc>|<xhtml:link[^>]*href="([^"]+)"''', re.I)
 UA = {'User-Agent': 'huzro-link-check/1.0'}
 

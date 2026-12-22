@@ -1,5 +1,5 @@
-name: Check links on huzro.com, legacy.huzro.com and sekar.huzro.com
-# Crawls the three sites and fails if any link on them ends in an error (404 and the like).
+name: Check links on huzro.com, legacy.huzro.com, sekar.huzro.com and ai.huzro.com
+# Crawls the four sites and fails if any link on them ends in an error (404 and the like).
 # Runs after a push that changes a site (it waits a few minutes for the deploy), or by hand.
 on:
   push:
