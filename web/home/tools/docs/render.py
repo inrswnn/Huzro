@@ -40,7 +40,7 @@ body { margin: 0; font-family: HI, "Helvetica Neue", Helvetica, Arial, sans-seri
 .cover .sub { font-size: 14pt; line-height: 1.45; color: #333331; max-width: 128mm; margin: 0; }
 .works { margin-top: auto; }
 .works h3 { font: 600 9pt/1 HI, sans-serif; color: #6B6B68; margin: 0 0 6mm; letter-spacing: 0; }
-.grid { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 0.6pt solid #D4D4D2; border-left: 0.6pt solid #D4D4D2; }
+.grid { display: grid; grid-template-columns: repeat(6, 1fr); border-top: 0.6pt solid #D4D4D2; border-left: 0.6pt solid #D4D4D2; }
 .grid div { height: 19mm; display: flex; align-items: center; justify-content: center;
             border-right: 0.6pt solid #D4D4D2; border-bottom: 0.6pt solid #D4D4D2; }
 .grid img { max-width: 26mm; filter: grayscale(1) contrast(1.05); opacity: .8; }
@@ -186,6 +186,8 @@ def logos_grid():
     cells = []
     for row in LOGO_ROWS:
         for img, alt, h in row:
+            if alt in ("Kypso", "Bukalapak"):  # eighteen logos fill three rows of six
+                continue
             px = round(h * 0.82)
             cells.append(f'<div><img src="file://{LOGOS / img}" alt="{esc(alt)}" style="height:{px}px"></div>')
     return '<div class="grid">' + "".join(cells) + "</div>"
