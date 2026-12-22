@@ -45,14 +45,14 @@ html,body{margin:0;width:1080px;height:1350px;overflow:hidden;background:var(--b
 const lang = new URLSearchParams(location.search).get('lang') || 'id';
 const L = {
  id: { title: "Cara pakai Huzro untuk bisnis", sub: "Tim AI di komputermu. Kamu pantau dan setujui dari HP.",
-  caps: ["Bilang ke Manajer apa yang perlu dikerjain.", "Tiap karyawan jaga satu chat, 24 jam di komputermu.", "Yang berisiko nunggu kamu. Setujui dari HP.", "Pantau semuanya dari laporan."],
+  caps: ["Bilang ke Manajer apa yang perlu dikerjain.", "Tiap anggota tim jaga satu chat, 24 jam di komputermu.", "Yang berisiko nunggu kamu. Setujui dari HP.", "Pantau semuanya dari laporan."],
   toast: "Terkirim ke Budi",
-  e1: "Tim AI di komputermu sendiri.", e2: "Promo akhir tahun: Rp1.500.000 sekali bayar<br>(normalnya Rp3.200.000), sampai 15 Januari 2027.", e3: "Daftar sekarang", e4: "huzro.com/business",
+  e1: "Tim AI di komputermu sendiri.", e2: "Promo akhir tahun: Rp1.500.000 sekali bayar<br>(normalnya Rp3.200.000), sampai 15 Januari 2027.", e3: "Chat di WhatsApp", e4: "huzro.com/business",
   tag: "Tampilan asli app, data contoh" },
  en: { title: "How Huzro for business works", sub: "An AI team on your computer. You watch and approve on your phone.",
   caps: ["Tell the Manager what needs doing.", "Each team member looks after one chat, 24/7 on your computer.", "Anything risky waits for you. Approve it on your phone.", "Keep an eye on it all in the report."],
   toast: "Sent to Budi",
-  e1: "An AI team on your own computer.", e2: "Year-end promo: Rp1,500,000, paid once<br>(normally Rp3,200,000), until 15 January 2027.", e3: "Sign up now", e4: "huzro.com/business",
+  e1: "An AI team on your own computer.", e2: "Year-end promo: Rp1,500,000, paid once<br>(normally Rp3,200,000), until 15 January 2027.", e3: "Chat on WhatsApp", e4: "huzro.com/business",
   tag: "Real app screens, sample data" }
 }[lang];
 const $ = id => document.getElementById(id);
@@ -94,7 +94,7 @@ function render(t) {
   CAM.forEach(c => { const z = eio(seg(t, c[0], c[0] + 1.0)) * (1 - eio(seg(t, c[1] - 1.0, c[1]))); if (z > 0) { s = 1 + (c[2] - 1) * z; fx = c[3]; fy = c[4]; } });
   const ox = fx * K, oy = fy * K;
   $('cam').style.transformOrigin = `${ox}px ${oy}px`; tf('cam', `scale(${s})`);
-  // ring on the marketplace employee's "Ready" line
+  // ring on the marketplace team member's "Ready" line
   const rv = inout(t, 14.6, 15.1, 18.4, 18.9);
   ring.style.left = (330 * K) + 'px'; ring.style.top = (858 * K) + 'px'; ring.style.width = (700 * K) + 'px'; ring.style.height = (48 * K) + 'px';
   ring.style.opacity = rv * (.8 + .2 * Math.sin(t * 6));
