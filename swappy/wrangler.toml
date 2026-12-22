@@ -1,3 +1,7 @@
 name = "swappy"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-12-01"
+
+# Open to the public. Remove this line to close it again; the trial link keeps working.
+[vars]
+BUKA = "ya"
