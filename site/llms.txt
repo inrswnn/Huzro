@@ -1,14 +1,14 @@
 # Huzro
 
-> Huzro is one door to many services. It brings many providers together into one account and one place, so you don't have to deal with each one separately. Indonesian: "Satu pintu ke banyak layanan." Huzro's products are paid.
+> Huzro is one door to many services. It brings many providers together into one place, so you don't have to deal with each one separately. Indonesian: "Satu pintu ke banyak layanan." Huzro's products are paid.
 
 Products that can be used today, in order:
 
 ## Sekar (https://sekar.huzro.com/)
-Many chat channels, one inbox. An AI Manager for online shops.
-- What it does: answers a shop's WhatsApp, Shopee, Tokopedia, TikTok Shop and Lazada chats from one inbox. Sekar sets up AI team members, each with one job.
+Many chat channels, one inbox. An AI Manager for your business.
+- What it does: answers a business's WhatsApp, Shopee, Tokopedia, TikTok Shop and Lazada chats from one inbox. Sekar sets up AI team members, each with one job.
 - Runs on: the owner's own computer (Windows, macOS, Linux), with an Android app for approvals.
-- Control: anything about money (payments, account numbers, prices, discounts, refunds or shipping not written in the shop knowledge) waits for the owner's approval.
+- Control: anything about money (payments, account numbers, prices, discounts, refunds or shipping not written in the business knowledge) waits for the owner's approval.
 - Sekar is an AI, not a person.
 - Price: Rp3,200,000 paid once; year-end promo Rp1,500,000 until 15 January 2027. Support and app updates included.
 - AI use is paid from a Huzro AI balance.

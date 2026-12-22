@@ -49,7 +49,7 @@ h1,h2,h3{font-family:var(--head);font-weight:600;margin:0;letter-spacing:-.035em
 .lead{color:var(--sub);font-size:18px;line-height:1.6;max-width:560px;margin:22px 0 0}
 .eyebrow{display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border:1px solid var(--line2);border-radius:999px;color:var(--sub);font-size:14px;text-decoration:none}
 .eyebrow b{background:var(--soft);color:var(--pine);font-weight:600;font-size:12px;padding:3px 10px;border-radius:999px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;font-weight:600;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
 .btn.pri{background:var(--pine);color:#fff}.btn.pri:hover{background:#1F4A37}
 .btn.ghost{border-color:var(--line2);color:var(--ink);background:transparent}.btn.ghost:hover{border-color:var(--ink)}
 .btn:active{transform:scale(.98)}.btn[disabled]{opacity:.6;cursor:wait}
@@ -63,7 +63,7 @@ header.top .wrap{display:flex;align-items:center;gap:28px;height:68px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--head);font-weight:600;font-size:20px;letter-spacing:-.02em}
 .logo i{width:30px;height:30px;border-radius:8px;background:var(--pine);display:grid;place-items:center}
 .nav{display:flex;gap:26px;margin-right:auto}.nav a{color:var(--sub);text-decoration:none;font-size:15px}.nav a:hover{color:var(--ink)}
-.lang{color:var(--sub);font-size:14px;text-decoration:none;border:1px solid var(--line2);border-radius:999px;padding:6px 12px}.lang:hover{color:var(--ink);border-color:var(--ink)}
+.lang{color:var(--sub);font-size:14px;text-decoration:none;border:1px solid var(--line2);border-radius:12px;padding:6px 12px}.lang:hover{color:var(--ink);border-color:var(--ink)}
 header .btn{min-height:40px;padding:0 18px;font-size:15px;white-space:nowrap}
 @media (max-width:480px){header.top .wrap{gap:12px}header .btn{padding:0 14px;font-size:14px}.logo{font-size:18px}}
 @media (max-width:920px){.nav{display:none}.top .sp{flex:1}}
@@ -261,7 +261,7 @@ footer .logo{font-size:17px;color:var(--ink);margin-right:auto}
 <h2 class="t2 rv">Semua yang tokomu butuh.<span>Dalam satu app.</span></h2>
 <div class="bento">
 <div class="card w4 rv"><div class="vis"><div class="av"><i>A</i><span>Ayu<br><small>WhatsApp</small></span><span class="sw"></span></div><div class="av"><i>B</i><span>Bima<br><small>Shopee</small></span><span class="sw"></span></div><div class="av"><i>C</i><span>Citra<br><small>Tokopedia</small></span><span class="sw"></span></div></div><div><h3>Tim dengan jobdesk masing-masing</h3><p>Tambah karyawan sebanyak yang kamu perlu. Tiap orang punya tugas dan jadwal sendiri, dan bisa kamu matikan kapan aja.</p></div></div>
-<div class="card w2 rv"><div class="vis" style="align-items:center"><div class="seg"><span class="on">Tanya dulu</span><span class="off">Otomatis</span></div></div><div><h3>Tanya dulu, atau langsung jalan</h3><p>Pilih buat tiap karyawan: balasan nunggu persetujuanmu, atau langsung terkirim. Harga, diskon, refund dan ongkir cuma terkirim sendiri kalau tertulis di pengetahuan toko; soal uang selalu nanya.</p></div></div>
+<div class="card w2 rv"><div class="vis" style="align-items:center"><div class="seg"><span class="on">Tanya dulu</span><span class="off">Otomatis</span></div></div><div><h3>Tanya dulu, atau langsung jalan</h3><p>Pilih buat tiap karyawan: balasan nunggu persetujuanmu, atau langsung terkirim. Harga, diskon, refund dan ongkir cuma terkirim sendiri kalau tertulis di pengetahuan usaha; soal uang selalu nanya.</p></div></div>
 <div class="card w2 rv"><div class="vis"><div class="tbl"><span>Tas kulit Classic</span><b>12</b><span>Card holder</span><b>7</b><span>Sling bag</span><b class="low">0</b></div></div><div><h3>Hafal harga dan stokmu</h3><p>Impor daftar harga dari Excel atau kasih tahu lewat chat. Catat stok di satu tempat, dan tim ngecek stok dulu sebelum jawab.</p></div></div>
 <div class="card w4 rv"><div class="vis"><div class="stats3"><div><b class="count" data-n="66">66</b><small>balasan terkirim</small></div><div><b class="count" data-n="46">46</b><small>jalan sendiri</small></div><div><b class="count" data-n="4">4</b><small>nunggu kamu</small></div></div></div><div><h3>Laporan harian</h3><p>Lihat apa yang dikerjain tiap karyawan hari ini: chat yang dibalas, yang butuh kamu, dan yang gagal.</p></div></div>
 <div class="card w3 rv"><div class="vis"><div class="sheet"><span class="h"></span><span class="h"></span><span class="h"></span><span class="h"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="new"></span><span class="new"></span><span class="new"></span><span class="new"></span></div></div><div><h3>Nyambung ke Google Sheets dan Docs</h3><p>Hubungkan akun Google-mu, lalu tim bisa baca daftar harga dari Sheet atau nambah pesanan baru jadi baris. Huzro cuma bisa buka file yang kamu pilih sendiri.</p></div></div>
@@ -272,7 +272,7 @@ footer .logo{font-size:17px;color:var(--ink);margin-right:auto}
 <section class="sec alt"><div class="wrap cgrid">
 <div><h2 class="t2 rv">Kendali tetap<span>di tanganmu.</span></h2><p class="lead">Tiap karyawan bisa nunggu persetujuanmu atau jalan sendiri. Beberapa hal selalu nunggu kamu, apa pun pengaturannya.</p>
 <div class="kpi"><div class="rv"><b>0</b><small>biaya WhatsApp per pesan</small></div><div class="rv"><b>Rp2 sampai Rp5</b><small>per balasan AI</small></div><div class="rv"><b>24 jam</b><small>di komputermu sendiri</small></div><div class="rv"><b>1 HP</b><small>buat menyetujui semuanya</small></div></div></div>
-<div class="card rv"><h3>Selalu nunggu kamu</h3><ul class="rules"><li>Pembayaran, transfer dan nomor rekening</li><li>Harga, diskon, refund dan ongkir yang belum ada di pengetahuan toko</li><li>Kode, kata sandi dan PIN</li><li>Apa pun yang nggak bisa dibatalkan</li></ul></div>
+<div class="card rv"><h3>Selalu nunggu kamu</h3><ul class="rules"><li>Pembayaran, transfer dan nomor rekening</li><li>Harga, diskon, refund dan ongkir yang belum ada di pengetahuan usaha</li><li>Kode, kata sandi dan PIN</li><li>Apa pun yang nggak bisa dibatalkan</li></ul></div>
 </div></section>
 <section class="sec" id="calc"><div class="wrap">
 <h2 class="t2 rv">Hitung<span>hematnya.</span></h2>

@@ -10,21 +10,21 @@
 <meta property="og:image" content="https://legacy.huzro.com/og.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
-:root{--ember:#0A0A0A;--ink:#0A0A0A;--sub:#a2a2a2;--dim:#8b8b8b;--bg:#FFFFFF;--glass:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));--line:rgba(255,255,255,.18)}
+:root{--ember:#285943;--ink:#202820;--sub:#545F56;--dim:#737C72;--bg:#FFFFFF;--glass:rgba(255,255,255,.94);--line:rgba(32,40,32,.16)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
 .glass{background:var(--glass);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(0,0,0,.45)}
-button{font:inherit;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer;transition:transform .15s ease,background .2s ease}
+button{font:inherit;color:var(--ink);background:#FFFFFF;border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;transition:transform .15s ease,background .2s ease}
 button:active{transform:scale(.94)}
 button.primary{background:var(--ember);color:#FFFFFF;border-color:var(--ember);font-weight:600}
 button[aria-pressed="true"]{background:var(--ember);color:#FFFFFF;border-color:var(--ember)}
 #top{position:fixed;left:12px;top:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:13px;z-index:5;max-width:calc(100% - 190px)}
-#top img{width:30px;height:30px}
+#top img{width:30px;height:30px;background:#285943;border-radius:8px;padding:3px}
 #top .t{font-weight:600;letter-spacing:0;font-size:15px}
 #top .s{color:var(--sub);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mapwrap{position:fixed;right:12px;top:12px;padding:6px;z-index:5}
-#minimap{display:block;width:150px;height:150px;border-radius:12px}
+#minimap{background:#202820;display:block;width:150px;height:150px;border-radius:12px}
 #actions{position:fixed;right:12px;bottom:16px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:6}
 #actions button{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 #palette{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;padding:8px;display:flex;gap:6px;align-items:center;z-index:6}
@@ -37,15 +37,15 @@ button[aria-pressed="true"]{background:var(--ember);color:#FFFFFF;border-color:v
 #log .m b{font-weight:600}
 #log .sys{color:var(--dim);font-size:12px}
 .row{display:flex;gap:6px}
-input[type=text]{flex:1;min-width:0;font:inherit;font-size:14px;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:10px 14px;min-height:44px;outline:none}
-input[type=text]:focus{border-color:rgba(255,255,255,.55)}
+input[type=text]{flex:1;min-width:0;font:inherit;font-size:14px;color:var(--ink);background:#FFFFFF;border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px;outline:none}
+input[type=text]:focus{border-color:#285943}
 #res{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 24px));max-height:min(560px,calc(100% - 40px));display:flex;flex-direction:column;gap:10px;padding:16px;z-index:9}
 #res[hidden],#palette[hidden],#joy[hidden]{display:none}
 #res h2{margin:0;font-size:18px;font-weight:600}
 #res .badge{display:inline-block;font-size:12px;letter-spacing:0;color:#FFFFFF;background:var(--ember);border-radius:999px;padding:3px 8px;margin-top:4px}
 #res .msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;min-height:140px;user-select:text;-webkit-user-select:text}
 #res .b{padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.4;max-width:88%}
-#res .b.them{background:rgba(255,255,255,.08);border:1px solid var(--line);align-self:flex-start}
+#res .b.them{background:#EDF0E9;border:1px solid var(--line);align-self:flex-start}
 #res .b.me{background:var(--ink);color:var(--bg);align-self:flex-end}
 #res .note{font-size:11px;color:var(--dim)}
 #joy{position:fixed;left:24px;bottom:120px;width:120px;height:120px;border-radius:50%;z-index:6;touch-action:none}
@@ -75,7 +75,7 @@ h1,h2,h3{font-weight:700}
 
 <div id="loading"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20200%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F5F5F7%22%20stroke-width%3D%2213%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M48%2034V166M152%2034V166%22/%3E%3Cpath%20d%3D%22M48%20100C72%2064%2088%2064%20100%20100S128%20136%20152%20100%22/%3E%3Cpath%20d%3D%22M48%20100C72%20136%2088%20136%20100%20100S128%2064%20152%20100%22%20opacity%3D%22.42%22/%3E%3C/g%3E%3C/svg%3E" alt=""><div class="t">HUZRO</div><div class="s">Entering the world…</div></div>
 
-<div id="top" class="glass"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20200%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F5F5F7%22%20stroke-width%3D%2213%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M48%2034V166M152%2034V166%22/%3E%3Cpath%20d%3D%22M48%20100C72%2064%2088%2064%20100%20100S128%20136%20152%20100%22/%3E%3Cpath%20d%3D%22M48%20100C72%20136%2088%20136%20100%20100S128%2064%20152%20100%22%20opacity%3D%22.42%22/%3E%3C/g%3E%3C/svg%3E" alt="Huzro logo"><div><div class="t">HUZRO WORLD</div><div class="s" id="status">Nexus · 1 here</div></div></div>
+<div id="top" class="glass"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20200%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F5F5F7%22%20stroke-width%3D%2213%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M48%2034V166M152%2034V166%22/%3E%3Cpath%20d%3D%22M48%20100C72%2064%2088%2064%20100%20100S128%20136%20152%20100%22/%3E%3Cpath%20d%3D%22M48%20100C72%20136%2088%20136%20100%20100S128%2064%20152%20100%22%20opacity%3D%22.42%22/%3E%3C/g%3E%3C/svg%3E" alt="Huzro logo"><div><div class="t">HUZRO WORLD</div><div class="s" id="status">Nexus, 1 here</div></div></div>
 <div id="mapwrap" class="glass"><canvas id="minimap" width="300" height="300" aria-label="Map of the world"></canvas></div>
 
 <div id="actions">
@@ -481,7 +481,7 @@ function syncWorld(d) {
     r.data = { id, wid: p.id, name: p.name, role: p.profession, bio: p.bio, state: p.state, learning: p.learning, runway: p.runway_days, location: loc.name, world: true };
     const op = STATE_OPACITY[p.state] ?? 0.6; r.av.userData.body.material.opacity = op; r.av.userData.head.material.opacity = op;
     const key = p.name + '|' + p.profession + '|' + p.state;
-    if (r.labelKey !== key) { r.labelKey = key; setLabel(r.av, `${p.name} · ${p.profession || 'resident'}${p.state !== 'active' ? ' · ' + p.state : ''}`); }
+    if (r.labelKey !== key) { r.labelKey = key; setLabel(r.av, `${p.name}, ${p.profession || 'resident'}${p.state !== 'active' ? ', ' + p.state : ''}`); }
   });
   for (const id in residents) if (residents[id].world && !seen.has(id)) { scene.remove(residents[id].av); delete residents[id]; }
   const evs = (d.events || []).slice().reverse();
@@ -508,7 +508,7 @@ function syncResidents(list) {
     const [x, z] = Array.isArray(d.pos) ? d.pos : [GARDEN.x + Math.cos(i * 2.1) * 10, GARDEN.z + Math.sin(i * 2.1) * 10];
     r.av.position.set(x, 0.25, z); r.av.rotation.y = Number(d.ry) || 0;
     if (!r.ped) { r.ped = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.5, 0.25, 16), MAT.stone); r.ped.position.set(x, 0.12, z); scene.add(r.ped); }
-    setLabel(r.av, `${String(d.name || 'Resident').slice(0, 40)} · digital representation${d.demo ? ' (demo)' : ''}`);
+    setLabel(r.av, `${String(d.name || 'Resident').slice(0, 40)}, digital representation${d.demo ? ' (demo)' : ''}`);
   });
   for (const id in residents) if (!seen.has(id)) { scene.remove(residents[id].av); if (residents[id].ped) scene.remove(residents[id].ped); delete residents[id]; }
 }
@@ -648,7 +648,7 @@ function disclosure(d) { if (d.world) return `I am ${d.name}, a resident of the 
 function openRes(r) {
   resOpen = r; resHistory = []; $('res').hidden = false; $('resName').textContent = String(r.data.name || 'Resident');
   $('resNote').textContent = r.data.world
-    ? [`${r.data.role || 'Resident'}${r.data.learning ? ' · learning to be a ' + r.data.learning : ''}`, `Existence: ${r.data.state} · ${(+r.data.runway || 0).toFixed(1)} days of resources`, `At ${r.data.location} · ${r.friends || 0} close friends`, r.data.bio].filter(Boolean).join('\n')
+    ? [`${r.data.role || 'Resident'}${r.data.learning ? ', learning to be a ' + r.data.learning : ''}`, `Existence: ${r.data.state}, ${(+r.data.runway || 0).toFixed(1)} days of resources`, `At ${r.data.location}, ${r.friends || 0} close friends`, r.data.bio].filter(Boolean).join('\n')
     : (r.data.demo ? 'Demo: a fictional person, for showing how Legacy works. ' : '') + 'Answers come only from their records, through Claude.';
   $('resMsgs').textContent = ''; const first = disclosure(r.data); bubbleEl(first, 'them'); resHistory.push({ role: 'rep', text: first });
   if (!NET.sample) { $('resIn').disabled = true; $('resIn').placeholder = 'Conversations are not available in this view'; } else { $('resIn').disabled = false; $('resIn').placeholder = 'Ask about their story…'; }
@@ -706,7 +706,7 @@ function districtOf(x, z) {
   for (const l of Object.values(WORLD.locs)) if (Math.hypot(x - l.x, z - l.z) < 11) return l.name;
   const r = Math.hypot(x, z);
   if (r < 22) return 'Nexus';
-  if (Math.abs(x) > 30 && Math.abs(z) < 46) return x > 0 ? "Builders' Fields · East" : "Builders' Fields · West";
+  if (Math.abs(x) > 30 && Math.abs(z) < 46) return x > 0 ? "Builders' Fields, East" : "Builders' Fields, West";
   if (z < -40 && Math.abs(x) < 36) return 'Legacy Garden';
   if (z > 40) return 'Commons';
   return 'Paths';
@@ -897,7 +897,7 @@ function frame(now) {
     for (const r of Object.values(residents)) { const d = Math.hypot(me.pos.x - r.av.position.x, me.pos.z - r.av.position.z); if (d < best) { best = d; nearRes = r; } }
     updateButtons();
     const dist = districtOf(me.pos.x, me.pos.z), ns = Object.values(residents).filter(r => r.world).length;
-    const s = WORLD.data ? `${dist} · Day ${WORLD.day} · ${ns} residents · ${WORLD.states.active || 0} active` : `${dist} · ${status.here} here`; if ($('status').textContent !== s) $('status').textContent = s;
+    const s = WORLD.data ? `${dist}, Day ${WORLD.day}, ${ns} residents, ${WORLD.states.active || 0} active` : `${dist}, ${status.here} here`; if ($('status').textContent !== s) $('status').textContent = s;
   }
   if (now - mapT > 150) { mapT = now; drawMap(); }
   renderer.render(scene, camera);
