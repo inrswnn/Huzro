@@ -6,7 +6,7 @@
   Permissions-Policy: camera=(), geolocation=(), microphone=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
   ! Access-Control-Allow-Origin
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://gibs.earthdata.nasa.gov; font-src 'self'; connect-src 'self' https://api.hyperliquid.xyz wss://api.hyperliquid.xyz https://ai.huzro.com https://swappy.huzro.com https://li.quest https://www.deribit.com https://gibs.earthdata.nasa.gov https://eonet.gsfc.nasa.gov https://api.met.no; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self' https://accounts.google.com; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://gibs.earthdata.nasa.gov; font-src 'self'; connect-src 'self' https://api.hyperliquid.xyz https://api.hyperliquid-testnet.xyz wss://api.hyperliquid.xyz https://ai.huzro.com https://swappy.huzro.com https://li.quest https://www.deribit.com https://gibs.earthdata.nasa.gov https://eonet.gsfc.nasa.gov https://api.met.no; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self' https://accounts.google.com; object-src 'none'; upgrade-insecure-requests
 /aset/*
   Cache-Control: public, max-age=86400
 https://:project.pages.dev/*
