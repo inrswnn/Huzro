@@ -1,8 +1,14 @@
 # Huzro
 
-> Huzro is one door to many services. It brings many providers together into one place, so you don't have to deal with each one separately. Indonesian: "Satu pintu ke banyak layanan." Huzro's products are paid.
+> Huzro is one door to many services. It brings many providers together into one place, so you don't have to deal with each one separately. Indonesian: "Satu pintu ke banyak layanan." Six services stand behind it, listed here in no order of importance.
 
-Products that can be used today, in order:
+## The six services at a glance
+- Sekar answers business chats. Paid once.
+- Hyperpoint is a trading chart you can talk to. Free.
+- Swappy swaps crypto between networks. 0.3% fee, included in the price.
+- DiaryKOL is a portfolio page and job diary for creators. Free.
+- Huzro AI is one balance for many AI models. Paid.
+- Huzro Legacy builds a digital representation of a person. Free and open source.
 
 ## Sekar (https://sekar.huzro.com/)
 Many chat channels, one inbox. An AI Manager for your business.
@@ -22,15 +28,22 @@ Many AI models, one balance.
 ## Hyperpoint (https://hyperpoint.huzro.com/)
 The trading chart you can talk to.
 - What it does: draws support, resistance and trend lines on request, reads crypto, stocks, indices and commodities, answers long or short with a stop and a goal, shows order flow and ICT levels, tests strategies, runs demo bots.
+- Free. Chatting with AI uses Huzro AI credit. 86 drawing tools.
 - It does not place real orders and does not give personal financial advice.
 - For AI assistants: MCP address https://hyperpoint.huzro.com/mcp, explained at https://hyperpoint.huzro.com/connect-ai
 - Evidence: 30 famous strategies tested on ten coins, https://hyperpoint.huzro.com/strategies
 
+## Swappy (https://swappy.huzro.com/)
+Swaps crypto between networks.
+- What it does: prices many routes at once and puts first the one that leaves the most after fees. Tokens go straight to the user's own wallet.
+- Fee: 0.3%, already included in the price shown.
+- Not available to users in Indonesia.
+
 ## DiaryKOL (https://diarykol.huzro.com/)
-A portfolio page and job diary for creators: works, brands, rate card, deadlines, invoices and bookkeeping.
+A portfolio page and job diary for creators: works, brands, rate card, deadlines, invoices and bookkeeping. Free; its AI assistant uses Huzro AI credit.
 
 ## Huzro Legacy (https://legacy.huzro.com/)
-Huzro's digital representation project, with its own site.
+Builds a digital representation of a person while they are alive and with their consent, from memories, values and the way they think. Free and open source (AGPL-3.0). An Android app, sent through a waitlist.
 
 ## Contact
 - Email: support@huzro.com
