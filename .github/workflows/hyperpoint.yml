@@ -1,7 +1,7 @@
 name: Hyperpoint
 on:
   schedule:
-    - cron: "12 * * * *"
+    - cron: "13 * * * *"
     - cron: "41 10,22 * * *"
     - cron: "25 */6 * * *"
     - cron: "17 21 * * *"
