@@ -162,8 +162,8 @@ def news():
     names, keep, n = set(), [], {}
     for x in sorted(l.values(), key=lambda x: (-(x["at"] // 216e5), -x.get("r", 1), -x["at"])):
         a = " ".join(sorted(set(re.findall(r"[a-z]{4,}", x["t"].lower())))[:7])
-        if a in names or n.get(x["k"], 0) >= 24: continue
-        names.add(a); n[x["k"]] = n.get(x["k"], 0) + 1; keep.append(x)
+        if a in names or n.get(x["k"], 0) >= 24 or n.get(x["s"], 0) >= 9: continue
+        names.add(a); n[x["k"]] = n.get(x["k"], 0) + 1; n[x["s"]] = n.get(x["s"], 0) + 1; keep.append(x)
     # How much is written about each subject: the same four moments of every day, counted out of all articles.
     w = was.get("w") or {}; days = 75
     for b in range(days, -1, -1):
