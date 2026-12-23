@@ -50,6 +50,13 @@ jobs:
           if echo "$list" | grep -q "VAPID"; then echo "VAPID is there."; else
             node -e 'const{generateKeyPairSync:g}=require("crypto");process.stdout.write(JSON.stringify(g("ec",{namedCurve:"P-256"}).privateKey.export({format:"jwk"})))' | npx --yes wrangler@4 pages secret put VAPID --project-name="$PROJECT" | tail -n 1
           fi
+      - name: The key that opens our own sealed files (made once, never shown)
+        working-directory: hyperpoint
+        run: |
+          list=$(npx --yes wrangler@4 pages secret list --project-name="$PROJECT" 2>&1) || { echo "$list" | tail -n 5; exit 1; }
+          if echo "$list" | grep -q "JOB_KEY"; then echo "JOB_KEY is there."; else
+            node -e 'const{generateKeyPairSync:g}=require("crypto");process.stdout.write(JSON.stringify(g("ec",{namedCurve:"P-256"}).privateKey.export({format:"jwk"})))' | npx --yes wrangler@4 pages secret put JOB_KEY --project-name="$PROJECT" | tail -n 1
+          fi
       - name: Upload hyperpoint/dist
         working-directory: hyperpoint
         run: npx --yes wrangler@4 pages deploy dist --project-name="$PROJECT" --branch=main --commit-dirty=true
