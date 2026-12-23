@@ -1,0 +1,49 @@
+name: Hyperpoint forecasts
+# Every three hours: Kronos, an open model of candlesticks (MIT licence, github.com/shiyu-coder/Kronos), draws many possible paths for a few markets.
+# hyperpoint.huzro.com reads the result from the branch hp-forecast-data. "check" remakes past forecasts and compares them with what happened.
+on:
+  schedule:
+    - cron: "25 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      what: { description: "forecast or check", default: "forecast" }
+permissions:
+  contents: write
+concurrency:
+  group: hyperpoint-forecast-${{ github.event.inputs.what || 'forecast' }}
+  cancel-in-progress: false
+jobs:
+  forecast:
+    if: github.event.inputs.what != 'check'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: kronos-small-1 }
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q numpy pandas einops safetensors huggingface_hub tqdm && git clone -q --depth 1 https://github.com/shiyu-coder/Kronos kronos
+      - run: mkdir -p out && (curl -sf -o out/forecast.json "https://raw.githubusercontent.com/${{ github.repository }}/hp-forecast-data/forecast.json" || rm -f out/forecast.json) && python3 .github/scripts/hyperpoint-forecast.py kronos out
+      - name: Publish on hp-forecast-data
+        working-directory: out
+        run: |
+          git init -q -b hp-forecast-data && git add forecast.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Forecasts, $(date -u +'%F %H:%M')"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" hp-forecast-data
+  check:
+    if: github.event.inputs.what == 'check'
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix: { coin: [BTC, ETH, SOL, XRP, DOGE, BNB, HYPE, "xyz:GOLD", "xyz:NVDA", "xyz:SP500"] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q numpy pandas einops safetensors huggingface_hub tqdm && git clone -q --depth 1 https://github.com/shiyu-coder/Kronos kronos
+      - run: python3 .github/scripts/hyperpoint-forecast.py kronos out check "${{ matrix.coin }}"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "check-${{ strategy.job-index }}", path: out }
