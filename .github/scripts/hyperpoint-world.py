@@ -171,6 +171,67 @@ def rent():
         r["d"].append(day); r["v"].append(round(p[len(p) // 2], 3)); r["lo"].append(round(p[len(p) // 10], 3)); r["n"].append(len(p)); ok += 1
     if not ok: raise ValueError("nothing")
     return {"s": was}
+# --- Fear: what insurance against a fall costs, for days up to a year, and how many buy it. Cboe's public files
+def cboe(k):
+    r = []
+    for l in get(f"https://cdn.cboe.com/api/global/us_indices/daily_prices/{k}_History.csv").decode("utf-8", "replace").splitlines()[1:]:
+        c = l.split(",")
+        try: m, d, y = c[0].split("/"); r.append((f"{y}-{m}-{d}", float(c[-1])))
+        except Exception: continue
+    if len(r) < 100: raise ValueError(k)
+    return r
+def fear():
+    ks = ["VIX9D", "VIX", "VIX3M", "VIX6M", "VIX1Y", "VXTLT", "SKEW", "VVIX"]; a = {k: dict(cboe(k)) for k in ks}; days = sorted(a["VIX"])[-780:]; o = {"d": days, "s": {k: [a[k].get(d) for d in days] for k in ks}}; h = sorted(a["VIX"].values()); z = a["VIX"][days[-1]]; o["rank"] = round(sum(v <= z for v in h) / len(h), 3)
+    try: pc = json.load(open(os.path.join(OUT, "fear.json")))["pc"]
+    except Exception: pc = {"d": [], "all": [], "index": [], "stock": []}
+    todo = [d for d in days[-90:] if d not in pc["d"]]
+    for d in todo:
+        try:
+            r = {x["name"]: float(x["value"]) for x in json.loads(get(f"https://cdn.cboe.com/data/us/options/market_statistics/daily/{d}_daily_options"))["ratios"]}; row = [r.get("TOTAL PUT/CALL RATIO"), r.get("INDEX PUT/CALL RATIO"), r.get("EQUITY PUT/CALL RATIO")]
+        except Exception: continue
+        if all(row): pc["d"].append(d); [pc[k].append(v) for k, v in zip(("all", "index", "stock"), row)]
+        time.sleep(.2)
+    i = sorted(range(len(pc["d"])), key=lambda q: pc["d"][q])[-400:]; o["pc"] = {k: [v[q] for q in i] for k, v in pc.items()}; return o
+# --- Inflation taken apart: what each kind of spending costs against a year ago and at the pace of the last three months
+PARTS = [("shelter", "CUSR0000SAH1"), ("rent", "CUSR0000SEHA"), ("owner", "CUSR0000SEHC"), ("home", "CUSR0000SAF11"), ("out", "CUSR0000SEFV"), ("energy", "CPIENGSL"), ("fuel", "CUSR0000SETB01"), ("power", "CUSR0000SEHF01"), ("newcar", "CUSR0000SETA01"), ("usedcar", "CUSR0000SETA02"), ("insure", "CUSR0000SETE"), ("air", "CUSR0000SETG01"), ("clothes", "CPIAPPSL"), ("care", "CUSR0000SAM2"), ("drugs", "CUSR0000SAM1"), ("play", "CPIRECSL"), ("school", "CUSR0000SAE1"), ("phone", "CUSR0000SAE2"), ("hotel", "CUSR0000SEHB"), ("own", "CUSR0000SAG1")]
+def inflation():
+    def row(sid):
+        l = fred(sid, "2019-01-01"); m = {d[:7]: v for d, v in l}; ks = sorted(m); back = lambda k, n: m.get(f"{(int(k[:4]) * 12 + int(k[5:]) - 1 - n) // 12}-{(int(k[:4]) * 12 + int(k[5:]) - 1 - n) % 12 + 1:02d}"); y = [round((m[k] / back(k, 12) - 1) * 100, 2) if back(k, 12) else None for k in ks]; z = ks[-1]; t = back(z, 3); return ks, y, round(((m[z] / t) ** 4 - 1) * 100, 1) if t else None
+    o = {"d": None, "all": None, "core": None, "l": []}
+    for k, sid in (("all", "CPIAUCSL"), ("core", "CPILFESL")):
+        d, y, q = row(sid); o["d"] = o["d"] or d; o[k] = {"y": y, "q": q}
+    n = len(o["d"])
+    for k, sid in PARTS:
+        try: d, y, q = row(sid); m = dict(zip(d, y)); o["l"].append({"k": k, "y": [m.get(x) for x in o["d"]], "q": q})
+        except Exception as e: print("  no", k, repr(e)[:80])
+        time.sleep(.3)
+    keep = 40; o["d"] = o["d"][-keep:]; [o[k].update(y=o[k]["y"][-keep:]) for k in ("all", "core")]; [x.update(y=x["y"][-keep:]) for x in o["l"]]
+    if len(o["l"]) < 12: raise ValueError("parts")
+    return o
+# --- What came after: the S&P 500 since 1975 and the Nasdaq-100 since 1986, counted from every event of a kind
+def tuesday(y): d = D.date(y, 11, 2); return d + D.timedelta(days=(1 - d.weekday()) % 7)
+def history():
+    P = {"spx": cboe("SPX"), "ndx": fred("NASDAQ100", "1986-01-01")}; vix = cboe("VIX"); H = [1, 5, 10, 20, 40, 63, 126, 252]; o = {"h": H, "e": {}}
+    def first(l, on, quiet=252):
+        r, last = [], -9999
+        for i in range(len(l)):
+            if on(i):
+                if i - last > quiet: r.append(l[i][0])
+                last = i
+        return r
+    pk = 0; dd = []
+    for _, v in P["spx"]: pk = max(pk, v); dd.append(1 - v / pk)
+    E = {"mid": [str(tuesday(y)) for y in range(1978, TODAY.year + 1, 4)], "pres": [str(tuesday(y)) for y in range(1976, TODAY.year + 1, 4)], "bear": first(P["spx"], lambda i: dd[i] >= .2), "panic": first(vix, lambda i: vix[i][1] >= 40)}
+    for k, l in E.items():
+        o["e"][k] = {}
+        for m, p in P.items():
+            ds = [x[0] for x in p]; rows = []
+            for d in l:
+                i = next((j for j in range(len(ds)) if ds[j] >= d), None)
+                if i is None or (i == 0 and d < ds[0]): continue
+                path = [round((p[j][1] / p[i][1] - 1) * 100, 1) for j in range(i, min(i + 253, len(p)))]; rows.append({"d": ds[i], "r": [path[h] if h < len(path) else None for h in H], "low": min(path), "path": path[::4]})
+            o["e"][k][m] = rows
+    o["any"] = {m: [round(sum(p[i + h][1] > p[i][1] for i in range(len(p) - h)) / (len(p) - h), 3) for h in H] for m, p in P.items()}; o["mid"] = {m: [round(sorted((p[i + h][1] / p[i][1] - 1) * 100 for i in range(len(p) - h))[(len(p) - h) // 2], 1) for h in H] for m, p in P.items()}; return o
 # --- News: what is being written, by subject, from GDELT's open 15-minute files. Titles and links only.
 SUB = {"oil": r"crude|oil price|\bopec\b|\bbrent\b|\bwti\b|oil tanker|refiner(y|ies)|oil (supply|output|demand|futures|market|export)", "ships": r"hormuz|suez|red sea|panama canal|bab[ -]el|shipping (lane|route|rate|compan|traffic)|container ship|houthi|freight rate|oil tanker", "gold": r"gold (price|rate|futures|rall|hits|slips|rises|falls|climbs|steadies|surges|eases|edges|demand|reserve)|bullion|silver price|precious metal", "fed": r"federal reserve|\bfed\b.*(rate|cut|hike|chair|minutes|official|polic)|interest rate|treasury yield|rate (cut|hike)|central bank|\becb\b|bank of (japan|england)|inflation (data|report|rate|rise|fall|cool|eas)|bond yield|jobs report|payrolls", "crypto": r"bitcoin|\bbtc\b|ethereum|crypto|stablecoin|solana", "chips": r"nvidia|semiconductor|\btsmc\b|\basml\b|chipmaker|ai chip|\bhbm\b|micron|sk hynix", "spend": r"data cent(er|re)s?\b|hyperscaler|ai (spending|investment|infrastructure|boom|bubble)|capital expenditure|openai|anthropic", "stocks": r"stock market|wall street|nasdaq|s&p 500|dow jones|stocks (rise|fall|slip|climb|rally|slump|drop|gain|end|close|open|surge|tumble)|equit(y|ies) (market|rall|sell)", "food": r"(wheat|corn|soybean|coffee|cocoa|sugar|grain|rice|palm oil)s? (price|futures|export|crop|harvest|market|output|rall|supply)", "gas": r"natural gas|\blng\b|gas price|gas (supply|storage|export)", "trade": r"tariff|trade (war|deal|talks|tension)|export (control|curb|ban)|sanction"}
 SUB = {k: re.compile(v, re.I) for k, v in SUB.items()}; NOT = re.compile(r"horoscope|personal loan|\bEMI\b|credit card|gold loan|FD rate|fixed deposit|how to watch|recipe|obituar|lottery|quiz|crossword|fantasy|shares (sold|acquired|bought) by|stake in|price target|short interest|insider|lowers position|raises position|boosts (stake|holdings)|trims (stake|holdings)|\bNYSE:|NASDAQ:", re.I)
@@ -234,5 +295,5 @@ def news():
     if len(keep) < 20: raise ValueError("too few")
     print("  read", got, "files", n); return {"l": sorted(keep, key=lambda x: -x["at"]), "w": w, "seen": ms(now - D.timedelta(minutes=15))}
 os.makedirs(OUT, exist_ok=True)
-for n, f in ({"slow": [("yields", yields), ("economy", economy), ("holders", holders), ("ships", ships), ("firms", firms), ("fed", fed), ("lands", lands), ("rent", rent)], "news": [("news", news)]}.get(WHAT) or [(WHAT, globals()[WHAT])]): part(n, f)
-print("failed:", FAILED); sys.exit(1 if FAILED and len(FAILED) == (8 if WHAT == "slow" else 1) else 0)
+for n, f in ({"slow": [("yields", yields), ("economy", economy), ("holders", holders), ("ships", ships), ("firms", firms), ("fed", fed), ("lands", lands), ("rent", rent), ("fear", fear), ("inflation", inflation), ("history", history)], "news": [("news", news)]}.get(WHAT) or [(WHAT, globals()[WHAT])]): part(n, f)
+print("failed:", FAILED); sys.exit(1 if FAILED and len(FAILED) == (11 if WHAT == "slow" else 1) else 0)
