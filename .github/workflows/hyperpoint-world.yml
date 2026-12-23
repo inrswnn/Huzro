@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Start from what is already published
         run: |
-          mkdir -p out && for f in yields economy holders ships firms news; do curl -sf -o "out/$f.json" "https://raw.githubusercontent.com/${{ github.repository }}/hp-world/$f.json" || rm -f "out/$f.json"; done; ls -la out
+          mkdir -p out && for f in yields economy holders ships firms fed lands rent news; do curl -sf -o "out/$f.json" "https://raw.githubusercontent.com/${{ github.repository }}/hp-world/$f.json" || rm -f "out/$f.json"; done; ls -la out
       - name: Gather
         run: |
           if [ "$WHAT" = both ]; then python3 .github/scripts/hyperpoint-world.py out slow || true; python3 .github/scripts/hyperpoint-world.py out news; else python3 .github/scripts/hyperpoint-world.py out "$WHAT"; fi

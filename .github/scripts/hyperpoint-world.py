@@ -73,7 +73,7 @@ def arc(tab, where, fields, order):
         if len(r["features"]) < 1000 and not r.get("exceededTransferLimit"): return out
         if not r["features"]: return out
 GATES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 19, 22, 28]
-PORTS = ["Ras Tanura", "Fujairah", "Houston", "Rotterdam", "Singapore", "Corpus Christi", "Novorossiysk", "Ningbo", "Qingdao", "Port Hedland", "Santos", "Richards Bay", "Ras Laffan", "Jebel Ali", "Shanghai", "Los Angeles-Long Beach", "Primorsk", "Basrah", "Kharg Island"]
+PORTS = ["Ras Tanura", "Fujairah", "Houston", "Rotterdam", "Singapore", "Corpus Christi", "Novorossiysk", "Ningbo", "Qingdao", "Port Hedland", "Santos", "Richards Bay", "Ras Laffan", "Jebel Ali", "Shanghai", "Los Angeles-Long Beach", "Primorsk", "Basrah", "Kharg Island", "Khor Fakkan", "Khawr Fakkan", "Sohar", "Suhar"]
 def ships():
     since = str(TODAY - D.timedelta(days=740)); g = {}
     for x in arc("Daily_Chokepoints_Data", "date >= DATE '" + since + "' AND portid IN (" + ",".join(f"'chokepoint{i}'" for i in GATES) + ")", "date,portid,portname,n_total,n_tanker,n_container,n_dry_bulk,capacity_tanker", "date,portid"): g.setdefault(x["portid"], []).append(x)
@@ -94,7 +94,7 @@ def ships():
     return {"gates": o, "ports": ports}
 # --- Companies: what they told the SEC
 FIRMS = "NVDA AAPL MSFT GOOGL AMZN META TSLA AVGO ORCL AMD INTC MU PLTR NFLX COIN MSTR HOOD CRCL CRWV NBIS IREN SMCI DELL QCOM AMAT LRCX MRVL WDC SNDK LITE COHR GLW IBM NOW CRWD PANW SNOW APP RDDT RBLX COST LLY MRNA HIMS CVX BE GEV RKLB RIVN GME EBAY BX DKNG TTWO BMNR ACN HPE CSCO".split()
-TAGS = {"rev": ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueNet", "RevenuesNetOfInterestExpense"], "net": ["NetIncomeLoss", "ProfitLoss"], "eps": ["EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted"], "capex": ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets", "PaymentsToAcquireOtherPropertyPlantAndEquipment"], "cfo": ["NetCashProvidedByUsedInOperatingActivities"], "rd": ["ResearchAndDevelopmentExpense"], "op": ["OperatingIncomeLoss"], "gross": ["GrossProfit"]}
+TAGS = {"rev": ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueNet", "RevenuesNetOfInterestExpense"], "net": ["NetIncomeLoss", "ProfitLoss"], "eps": ["EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted"], "capex": ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets", "PaymentsToAcquireOtherPropertyPlantAndEquipment"], "cfo": ["NetCashProvidedByUsedInOperatingActivities"], "bond": ["ProceedsFromIssuanceOfLongTermDebt", "ProceedsFromIssuanceOfSeniorLongTermDebt", "ProceedsFromDebtNetOfIssuanceCosts", "ProceedsFromIssuanceOfDebt", "ProceedsFromIssuanceOfDebtNetOfIssuanceCosts", "ProceedsFromDebtMaturingInMoreThanThreeMonths", "ProceedsFromNotesPayable", "ProceedsFromIssuanceOfSecuredDebt"], "rd": ["ResearchAndDevelopmentExpense"], "op": ["OperatingIncomeLoss"], "gross": ["GrossProfit"]}
 def quarters(facts, tags, unit):
     """Quarter by quarter, taking year-to-date figures apart."""
     best = {}
@@ -124,11 +124,53 @@ def firms():
         if len(ends) < 4 or ends[-1] < str(TODAY - D.timedelta(days=300)): print("  old", t, ends[-1:]); continue
         def last(tag, unit="USD", ns=f):
             l = ns.get(tag, {}).get("units", {}).get(unit, []); return max(l, key=lambda x: (x["end"], x["filed"])) if l else None
+        def points(*tags):
+            """Balance sheet figures at each quarter's end; the first name that has the date wins."""
+            m = {}
+            for k in tags:
+                for x in f.get(k, {}).get("units", {}).get("USD", []): m.setdefault(x["end"], {}).setdefault(k, x["val"])
+            return [next((round(m[e][k] / 1e6, 1) for k in tags if k in m.get(e, {})), None) for e in ends]
         old = str(TODAY - D.timedelta(days=400)); sh = last("EntityCommonStockSharesOutstanding", "shares", j["facts"].get("dei", {})); pick = lambda *a: next((x["val"] for x in (last(k) for k in a) if x and x["end"] > old), None)
         d = last("WeightedAverageNumberOfDilutedSharesOutstanding", "shares")
-        o.append({"t": t, "n": re.sub(r"[,.]? (Inc|INC|Corp|CORP|Corporation|Company|CORPORATION|/DE/|\\DE\\|Ltd|plc|N\.V)\.?/?.*$", "", j["entityName"]).strip().title() if j["entityName"].isupper() else j["entityName"], "cik": cik[t], "sh": max(sh["val"] if sh and sh["end"] > old else 0, d["val"] if d and d["end"] > old else 0) or None, "cash": pick("CashCashEquivalentsAndShortTermInvestments", "CashAndCashEquivalentsAtCarryingValue"), "debt": pick("LongTermDebtNoncurrent", "LongTermDebt", "LongTermDebtAndCapitalLeaseObligations"), "q": ends, **{k: [(round(v[e] / 1e6, 1) if k != "eps" else round(v[e], 2)) if e in v else None for e in ends] for k, v in q.items() if any(e in v for e in ends)}})
+        o.append({"t": t, "n": re.sub(r"[,.]? (Inc|INC|Corp|CORP|Corporation|Company|CORPORATION|/DE/|\\DE\\|Ltd|plc|N\.V)\.?/?.*$", "", j["entityName"]).strip().title() if j["entityName"].isupper() else j["entityName"], "cik": cik[t], "sh": max(sh["val"] if sh and sh["end"] > old else 0, d["val"] if d and d["end"] > old else 0) or None, "cash": pick("CashCashEquivalentsAndShortTermInvestments", "CashAndCashEquivalentsAtCarryingValue"), "debt": pick("LongTermDebtNoncurrent", "LongTermDebt", "LongTermDebtAndCapitalLeaseObligations"), "q": ends, "owe": points("LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations", "LongTermDebt", "DebtInstrumentCarryingAmount"), "hand": points("CashCashEquivalentsAndShortTermInvestments", "CashAndCashEquivalentsAtCarryingValue"), **{k: [(round(v[e] / 1e6, 1) if k != "eps" else round(v[e], 2)) if e in v else None for e in ends] for k, v in q.items() if any(e in v for e in ends)}})
     if len(o) < 30: raise ValueError("too few")
     return {"l": o}
+# --- What the Fed's members expect, four times a year
+def fed():
+    ds = sorted(set(re.findall(r"fomcprojtabl(\d{8})\.htm", get("https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm").decode("utf-8", "replace"))))[-5:]; o = []
+    for d in ds:
+        h = get(f"https://www.federalreserve.gov/monetarypolicy/fomcprojtabl{d}.htm").decode("utf-8", "replace"); T = [[[html.unescape(re.sub(r"<[^>]+>", "", c)).strip() for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", r, re.S)] for r in re.findall(r"<tr.*?</tr>", t, re.S)] for t in re.findall(r"<table.*?</table>", h, re.S)]
+        ys = T[0][1]; n = next((i for i in range(1, len(ys)) if ys[i] == ys[0]), 5); ys = ys[:n]; num = lambda x: float(x) if re.fullmatch(r"-?\d+(\.\d+)?", x) else None; med = {}
+        for r in T[0][2:]:
+            for k, w in (("gdp", "Change in real GDP"), ("jobless", "Unemployment rate"), ("pce", "PCE inflation"), ("core", "Core PCE inflation"), ("rate", "Federal funds rate")):
+                if r and r[0].startswith(w) and k not in med: med[k] = [num(x) for x in r[1:1 + n]]
+        dots = next(t for t in T if t and t[0] and t[0][0].startswith("Midpoint of target range")); o.append({"d": f"{d[:4]}-{d[4:6]}-{d[6:]}", "y": ys, "med": med, "dots": [[float(r[0]), [int(x) if x.isdigit() else 0 for x in r[1:]]] for r in dots[1:] if len(r) > 1 and any(x.isdigit() for x in r[1:])], "dy": dots[0][1:]}); time.sleep(.5)
+    if len(o) < 2 or not o[-1]["dots"]: raise ValueError("no dots")
+    return {"l": o}
+# --- Ten-year government yields around the world, by month
+def lands():
+    o = {}
+    for k, s in (("US", "IRLTLT01USM156N"), ("DE", "IRLTLT01DEM156N"), ("FR", "IRLTLT01FRM156N"), ("IT", "IRLTLT01ITM156N"), ("ES", "IRLTLT01ESM156N"), ("GB", "IRLTLT01GBM156N"), ("JP", "IRLTLT01JPM156N")):
+        l = fred(s, "2005-01-01"); o[k] = {"d": [x[0][:7] for x in l], "v": [round(x[1], 3) for x in l]}
+    return {"s": o}
+# --- What it costs to rent a graphics chip for an hour: the middle of the open offers on Vast.ai, kept day by day
+GPU = [("H100", ["H100 SXM", "H100 PCIE", "H100 NVL"]), ("H200", ["H200", "H200 NVL"]), ("B200", ["B200"]), ("A100", ["A100 SXM4", "A100 PCIE", "A100X"]), ("RTX 4090", ["RTX 4090"]), ("RTX 5090", ["RTX 5090"])]
+def rent():
+    try: was = json.load(open(os.path.join(OUT, "rent.json")))["s"]
+    except Exception: was = {}
+    day = f"{D.datetime.now(D.timezone.utc):%Y-%m-%d}"; ok = 0
+    for k, names in GPU:
+        q = {"gpu_name": {"in": names}, "rentable": {"eq": True}, "rented": {"eq": False}, "type": "on-demand", "order": [["dph_total", "asc"]], "limit": 800}
+        try: l = json.loads(get("https://console.vast.ai/api/v0/bundles/?" + urllib.parse.urlencode({"q": json.dumps(q)})))["offers"]
+        except Exception as e: print("  no", k, repr(e)[:80]); continue
+        p = sorted(x["dph_base"] / x["num_gpus"] for x in l if x.get("num_gpus") and x.get("dph_base", 0) > 0 and x.get("gpu_name") in names); time.sleep(1.5)
+        if len(p) < 3: print("  few", k, len(p)); continue
+        r = was.setdefault(k, {"d": [], "v": [], "lo": [], "n": []})
+        if r["d"] and r["d"][-1] == day:
+            for f in ("d", "v", "lo", "n"): r[f].pop()
+        r["d"].append(day); r["v"].append(round(p[len(p) // 2], 3)); r["lo"].append(round(p[len(p) // 10], 3)); r["n"].append(len(p)); ok += 1
+    if not ok: raise ValueError("nothing")
+    return {"s": was}
 # --- News: what is being written, by subject, from GDELT's open 15-minute files. Titles and links only.
 SUB = {"oil": r"crude|oil price|\bopec\b|\bbrent\b|\bwti\b|oil tanker|refiner(y|ies)|oil (supply|output|demand|futures|market|export)", "ships": r"hormuz|suez|red sea|panama canal|bab[ -]el|shipping (lane|route|rate|compan|traffic)|container ship|houthi|freight rate|oil tanker", "gold": r"gold (price|rate|futures|rall|hits|slips|rises|falls|climbs|steadies|surges|eases|edges|demand|reserve)|bullion|silver price|precious metal", "fed": r"federal reserve|\bfed\b.*(rate|cut|hike|chair|minutes|official|polic)|interest rate|treasury yield|rate (cut|hike)|central bank|\becb\b|bank of (japan|england)|inflation (data|report|rate|rise|fall|cool|eas)|bond yield|jobs report|payrolls", "crypto": r"bitcoin|\bbtc\b|ethereum|crypto|stablecoin|solana", "chips": r"nvidia|semiconductor|\btsmc\b|\basml\b|chipmaker|ai chip|\bhbm\b|micron|sk hynix", "spend": r"data cent(er|re)s?\b|hyperscaler|ai (spending|investment|infrastructure|boom|bubble)|capital expenditure|openai|anthropic", "stocks": r"stock market|wall street|nasdaq|s&p 500|dow jones|stocks (rise|fall|slip|climb|rally|slump|drop|gain|end|close|open|surge|tumble)|equit(y|ies) (market|rall|sell)", "food": r"(wheat|corn|soybean|coffee|cocoa|sugar|grain|rice|palm oil)s? (price|futures|export|crop|harvest|market|output|rall|supply)", "gas": r"natural gas|\blng\b|gas price|gas (supply|storage|export)", "trade": r"tariff|trade (war|deal|talks|tension)|export (control|curb|ban)|sanction"}
 SUB = {k: re.compile(v, re.I) for k, v in SUB.items()}; NOT = re.compile(r"horoscope|personal loan|\bEMI\b|credit card|gold loan|FD rate|fixed deposit|how to watch|recipe|obituar|lottery|quiz|crossword|fantasy|shares (sold|acquired|bought) by|stake in|price target|short interest|insider|lowers position|raises position|boosts (stake|holdings)|trims (stake|holdings)|\bNYSE:|NASDAQ:", re.I)
@@ -192,5 +234,5 @@ def news():
     if len(keep) < 20: raise ValueError("too few")
     print("  read", got, "files", n); return {"l": sorted(keep, key=lambda x: -x["at"]), "w": w, "seen": ms(now - D.timedelta(minutes=15))}
 os.makedirs(OUT, exist_ok=True)
-for n, f in ({"slow": [("yields", yields), ("economy", economy), ("holders", holders), ("ships", ships), ("firms", firms)], "news": [("news", news)]}.get(WHAT) or [(WHAT, globals()[WHAT])]): part(n, f)
-print("failed:", FAILED); sys.exit(1 if FAILED and len(FAILED) == (5 if WHAT == "slow" else 1) else 0)
+for n, f in ({"slow": [("yields", yields), ("economy", economy), ("holders", holders), ("ships", ships), ("firms", firms), ("fed", fed), ("lands", lands), ("rent", rent)], "news": [("news", news)]}.get(WHAT) or [(WHAT, globals()[WHAT])]): part(n, f)
+print("failed:", FAILED); sys.exit(1 if FAILED and len(FAILED) == (8 if WHAT == "slow" else 1) else 0)
