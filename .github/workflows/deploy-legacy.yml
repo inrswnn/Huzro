@@ -24,6 +24,8 @@ jobs:
       PROJECT: legacy
     steps:
       - uses: actions/checkout@v4
+      - name: Strict security headers
+        run: python3 .github/scripts/lock.py legacy soft
       - name: Check the secrets are there
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
