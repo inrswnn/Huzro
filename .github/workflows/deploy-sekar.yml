@@ -9,6 +9,7 @@ on:
     paths:
       - "sekar/**"
       - ".github/workflows/deploy-sekar.yml"
+      - ".github/scripts/lock.py"
   workflow_dispatch:
 concurrency:
   group: deploy-sekar
