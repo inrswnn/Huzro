@@ -1,2 +1,2 @@
-// Wakes Hyperpoint once a minute so alerts can ring while nobody has the page open. It holds no secret: the site itself decides what is due.
-export default { async scheduled(_event, _env, ctx) { ctx.waitUntil(fetch("https://hyperpoint.pages.dev/api/tick", { method: "POST", headers: { "x-tick": "1" } }).then((r) => r.body?.cancel()).catch(() => {})); }, fetch: () => new Response("Hyperpoint tick", { headers: { "content-type": "text/plain" } }) };
+// Wakes Hyperpoint once a minute so alerts, and news from followed wallets, can ring while nobody has the page open. It holds no secret: the site itself decides what is due.
+export default { async scheduled(_event, _env, ctx) { for (const p of ["tick", "tock"]) ctx.waitUntil(fetch("https://hyperpoint.pages.dev/api/" + p, { method: "POST", headers: { "x-tick": "1" } }).then((r) => r.body?.cancel()).catch(() => {})); }, fetch: () => new Response("Hyperpoint tick", { headers: { "content-type": "text/plain" } }) };
