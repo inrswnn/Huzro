@@ -1,0 +1,35 @@
+name: Hyperpoint world data
+# Yields, the economy, futures positions, ships and company reports twice a day; headlines every hour. All from public sources.
+# hyperpoint.huzro.com reads the files from the branch hp-world. A source that fails keeps its last good file.
+on:
+  schedule:
+    - cron: "41 10,22 * * *"
+    - cron: "12 * * * *"
+  workflow_dispatch:
+    inputs:
+      what: { description: "slow, news, or both", default: "both" }
+permissions:
+  contents: write
+concurrency:
+  group: hyperpoint-world
+  cancel-in-progress: false
+jobs:
+  gather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      WHAT: ${{ github.event.inputs.what || (github.event.schedule == '12 * * * *' && 'news' || 'slow') }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start from what is already published
+        run: |
+          mkdir -p out && for f in yields economy holders ships firms news; do curl -sf -o "out/$f.json" "https://raw.githubusercontent.com/${{ github.repository }}/hp-world/$f.json" || rm -f "out/$f.json"; done; ls -la out
+      - name: Gather
+        run: |
+          if [ "$WHAT" = both ]; then python3 .github/scripts/hyperpoint-world.py out slow || true; python3 .github/scripts/hyperpoint-world.py out news; else python3 .github/scripts/hyperpoint-world.py out "$WHAT"; fi
+      - name: Publish on hp-world
+        working-directory: out
+        run: |
+          git init -q -b hp-world && git add *.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "World data, $(date -u +'%F %H:%M')"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" hp-world
